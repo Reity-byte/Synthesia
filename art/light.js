@@ -56,6 +56,7 @@ const BONE = { dopoledne: 'B4 B3 A3 B2 A2', poledne: 'B4 B3 A3 B2 A2', odpoledne
 for (const [name, m] of Object.entries(MOODS)) {
   const deep = m[`haze${LAYER.DEEP}`] = haze(name, THICK[LAYER.DEEP]), tone = BONE[name].split(' ').map(k => C[k]);
   ['D2', 'D1', 'P5', 'P4', 'P3'].forEach((k, i) => { deep[C[k]] = tone[i]; });
+  if (name === 'soumrak') { const b = m[`haze${LAYER.BACK}`] = haze(name, THICK[LAYER.BACK]); b[C.B1] = C.P3; b[C.B2] = C.B1; }   // železo by jinak splynulo s oblohou
   const tab = m.table = new Uint8Array(2048);
   for (let d = 0; d < 8; d++) for (let l = 0; l < 4; l++) for (let c = 0; c < 64; c++) {
     const from = THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
