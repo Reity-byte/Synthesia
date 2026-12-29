@@ -130,7 +130,7 @@ export class Smithy extends Place {
       if (piece.heating && this.R() > .45) this.add(AT.fire + this.rnd(-12, 12), 172, this.rnd(-16, 16), this.rnd(-60, -20), piece.heat > 1.12 ? B5 : F3, .6, -30);
     }
     if (this.R() > .93) this.add(AT.fire + this.rnd(-20, 20), 174, this.rnd(-6, 6), this.rnd(-40, -15), F3, .8, -20);
-    this.art.tick(this.view(), {}); if (piece) this.pose();
+    this.art.tick(this.view(), {}); if (this.piece) this.pose();
   }
   view() { const h = this.hero, move = Math.abs(h.vx) > 8; return { x: h.x, y: G, vx: h.vx, vy: 0, facing: h.facing, anim: move ? 'walk' : 'idle', stride: h.stride, t: this.t, onGround: true, phase: null, progress: 0, squash: 1, flash: 0, charge: 0, flinch: 0 }; }
   /** Ruce při práci: nápřah, dopad hned při stisku, pomalý návrat. */
