@@ -143,6 +143,7 @@ export function start(canvas) {
     const hud = game.hud();
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
     stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
+    stage.effects.force = Math.min(1, game.settings.shake);
     stage.speaker = ui.screen === 'talk' ? speaker : null;
     if (story.anchors) stage.anchors(story.anchors);
     const b = story.barkState;

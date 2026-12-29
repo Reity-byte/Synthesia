@@ -13,6 +13,6 @@ if (unknown.length) throw new Error(`Neznámý díl: ${unknown.join(', ')}. Na v
 for (const part of wanted.length ? wanted : PARTS) {
   if (!existsSync(`${SOURCE}/${part}`)) throw new Error(`Chybí ${SOURCE}/${part}`);
   rmSync(`${ROOT}${part}`, { recursive: true, force: true });
-  cpSync(`${SOURCE}/${part}`, `${ROOT}${part}`, { recursive: true, filter: from => !/(prototyp|zvuky)\.html$|node_modules/.test(from) });
+  cpSync(`${SOURCE}/${part}`, `${ROOT}${part}`, { recursive: true, filter: from => !/(prototyp|zvuky)\.html$|node_modules|art\/(nahledy?|pruzkum|kontrola)(\/|$)/.test(from) });
   console.log(`${part}: hotovo`);
 }

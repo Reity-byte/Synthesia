@@ -1,8 +1,8 @@
 // Jeviště: ze stavu jádra a příběhu složí jeden snímek světa. Nic nerozhoduje, jen kreslí.
 import { C } from '../art/palette.js';
 import { moodAt } from '../art/scenes/sky.js';
-import { HeroArt, paintFoe } from './cast.js';
-import { Effects } from './effects.js';
+import { HeroArt, paintFoe } from '../art/cast.js';
+import { Effects } from '../art/effects.js';
 import { createAlley } from './scenes/alley.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 

@@ -1,0 +1,160 @@
+// Zásahy, prach a jiskry. Tvar říká, co se stalo: klín = rána, svislá čára = kryt, prstenec = odražení, kříž = plný zásah.
+// Jiskry a tvary jdou do vrstvy RAW (nesvítí se, v šeru nezhasnou), prach zůstává ve světle světa.
+// Efekty si zároveň pamatují, koho rána zasáhla: touch(view) mu přidá bliknutí, třes, trhnutí a vlání.
+import { C } from './palette.js';
+const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3 } = C;
+const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const HEAD = { jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon']);
+
+export class Effects {
+  constructor(bus, easel) {
+    this.easel = easel; easel.fx = this;           // postavy si sem chodí pro reakci na ránu
+    this.force = 1;                                // 0..1 podle nastavení třesu a Klidného pohybu
+    this.bits = []; this.marks = []; this.later = []; this.seen = new Map(); this.shake = 0; this.wet = false; this.clock = 0;
+    const at = e => [e.x, e.y - easel.drop];
+    const dust = (e, n, pow = 1) => { const [x, y] = at(e); for (let i = 0; i < n; i++) this.puff(x + rnd(-6, 6), y, rnd(-1, 1) * pow, -rnd(.1, .6) * pow, rnd(1, 2.4)); };
+    /** Kam rána letí: od útočníka k zasaženému. */
+    const way = e => { const a = this.seen.get(e.who), b = this.seen.get(e.target); return Math.sign((b?.x ?? e.x) - (a?.x ?? e.x)) || a?.facing || 1; };
+    const react = (id, r) => { const s = this.seen.get(id); if (s) s.hit = { t: 0, white: true, power: .5, dir: 1, flinch: 1, ...r }; };
+
+    const touching = e => { const a = this.seen.get(e.who); if (a) { a.landed = 8; const d = (this.seen.get(e.target)?.x ?? e.x) - a.x; a.reach = Math.abs(d); a.rear = d * a.facing < 0; } };   // útočník se v pauze opravdu dotýká
+
+    bus.on('jump', e => { dust(e, 4); const v = this.seen.get(e.who); for (const d of [-1, 1]) this.puff(e.x + d * 4, e.y - easel.drop, d * 1.1 - (v?.vx ?? 0) / 200, -.1, 2); });
+    bus.on('land', e => { const n = 2 + e.strength * 5 | 0; for (let i = 0; i < n; i++) for (const d of [-1, 1]) this.puff(e.x + d * rnd(3, 8), e.y - easel.drop, d * rnd(.5, 1.6) * (.6 + e.strength), -rnd(0, .4), rnd(1.4, 2.8)); });
+    bus.on('step', e => { if (e.surface !== 'stone') dust(e, 1, .4); else if (this.wet) this.add(e.x, e.y - easel.drop, rnd(-.6, .6), -rnd(.6, 1.2), A3, 12, .1); });
+    bus.on('dodge', e => { if (!e.air) dust(e, 6, 1.3); });
+    bus.on('slam', e => { const [x, y] = at(e); this.ridge(x, y, 9, 3); this.mark('crack', x, y, 0, 13, B5, B4, 7); });
+    bus.on('hit', e => {
+      const [x, y] = at(e), dir = way(e), s = e.strength, onHero = e.target === 'hero' || this.seen.get(e.target)?.team === 'hero', heavy = HEAVY.has(e.move) || s > .75;
+      touching(e);
+      react(e.target, { power: s, dir, flinch: e.armored ? .25 : 1, white: !e.armored });
+      if (e.armored) {                             // pancíř: rána se svezla zpátky
+        this.mark('plate', x, y, dir, 9 + s * 5, B3, B2, 7);
+        for (let i = 0; i < 5; i++) this.spark(x, y, -dir * rnd(1.4, 3.4), rnd(-1.3, .3), i & 1 ? B3 : W5, rnd(7, 13));
+        return;
+      }
+      const edge = onHero ? F2 : F4;
+      if (e.critical) { this.mark('cross', x, y, dir, 21 + s * 10, B5, F3, 10); for (let i = 0; i < 9 + s * 6; i++) this.spark(x, y, dir * rnd(-.6, 2.6), -rnd(1.6, 4.2), i % 3 ? F4 : B5, rnd(14, 24), .16); }
+      else if (heavy) { this.mark('fan', x, y, dir, 19 + s * 13, B5, edge, 9); for (let i = 0; i < 7 + s * 5; i++) this.spark(x, y, dir * rnd(1.6, 4.6), rnd(-1.8, .8), i % 3 ? edge : B5, rnd(9, 17)); this.kick(e.target, dir, 5); }
+      else { this.mark('wedge', x, y, dir, 14 + s * 9, B5, edge, 7); for (let i = 0; i < 4; i++) this.spark(x, y, dir * rnd(1.4, 3.6), rnd(-1.4, .6), i & 1 ? edge : B5, rnd(7, 12)); }
+      if (onHero) for (let i = 0; i < 3 + s * 5; i++) this.add(x, y, dir * rnd(.3, 2.2), -rnd(.4, 2.4), i & 1 ? R3 : R2, rnd(26, 44), .07, 1, 'lint');   // utržená vlákna, ne krev
+    });
+    bus.on('block', e => { touching(e); const [x, y] = at(e), dir = way(e), hx = this.seen.get(e.target)?.x ?? x; react(e.target, { power: .15, dir, flinch: 0, white: false }); this.mark('bar', hx - dir * 9, y, dir, 10, B5, B3, 7); for (let i = 0; i < 5; i++) this.spark(hx - dir * 9, y + rnd(-6, 6), -dir * rnd(.6, 2), rnd(-1.6, .4), i & 1 ? B4 : B3, rnd(6, 12)); this.kick(e.target, dir, 3); });
+    bus.on('parry', e => { const [x, y] = at(e), dir = way(e); react(e.who, { power: .8, dir: -dir, flinch: 1 }); this.mark('ring', x, y, -dir, 30, B5, F4, 14); this.mark('glare', x, y, -dir, 26, B5, B4, 7); for (let i = 0; i < 12; i++) this.spark(x, y, -dir * rnd(.6, 4.4), rnd(-3, 1.2), i % 3 ? B5 : F4, rnd(10, 20)); });
+    bus.on('perfectDodge', e => { const s = this.seen.get(e.target); if (s) s.perfect = 22; });
+    bus.on('guardBreak', e => { touching(e); const [x, y] = at(e), dir = way(e); react(e.target, { power: 1, dir, flinch: 0 }); this.mark('fan', x, y, dir, 24, B5, F2, 11); this.mark('bar', x, y, dir, 15, F2, W5, 9); for (let i = 0; i < 14; i++) this.spark(x, y, rnd(-2.6, 2.6), -rnd(.4, 3.6), i & 1 ? F2 : W5, rnd(14, 26), .16); });
+    bus.on('stagger', e => { if (e.cause !== 'wall') return; const y = e.y - easel.drop, s = this.seen.get(e.who), x = e.x + (s?.facing ?? 1) * 14; react(e.who, { power: 1, dir: -(s?.facing ?? 1), white: false }); this.mark('cross', x, y - 20, 1, 20, B5, W5, 9); for (let i = 0; i < 12; i++) this.add(x, y - rnd(6, 30), -(s?.facing ?? 1) * rnd(.4, 3), -rnd(.6, 3), i % 3 ? W4 : W2, rnd(22, 40), .14, 2); this.ridge(x, y, 5, 2.4); });
+    bus.on('enemy.died', e => { const [x, y] = at(e); this.mark('cross', x, y - 20, 1, 34, B5, F4, 13); this.mark('ring', x, y - 20, 1, 38, B4, W5, 15); });
+    bus.on('charge.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x - s.facing * 9, s.y - 19, 1, 13, B5, R3, 9); });
+    bus.on('swing', e => this.#swing(e));
+    bus.on('coins', e => { const [x, y] = at(e); for (let i = 0; i < Math.min(9, e.amount); i++) this.add(x, y - 12, rnd(-1, 1), rnd(-3, -1.6), i % 3 ? F3 : F4, 50, .14, 2); });
+  }
+  /** Rána, která zasáhne i svět: hlína, jiskry o zem, vlna prachu. */
+  #swing(e) {
+    const s = this.seen.get(e.who); if (!s) return;
+    const f = s.facing, x = s.x, y = s.y;
+    if (s.team === 'hero') { if (['heavy', 'light3', 'dashLight'].includes(e.move) && s.onGround) for (let i = 0; i < 4; i++) this.puff(x - f * rnd(6, 12), y, -f * rnd(.4, 1.6), -rnd(.1, .5), rnd(1.4, 2.6)); return; }
+    if (e.move === 'lopata') for (let i = 0; i < 13; i++) this.add(x + f * rnd(0, 22), y - 1, f * rnd(.6, 2.6), -rnd(1.4, 4), i % 3 ? W4 : W2, rnd(24, 40), .16, i % 3 ? 1 : 2);
+    if (e.move === 'rozmach') for (let i = 0; i < 12; i++) this.spark(x + f * rnd(-20, 50), y - 3, f * rnd(1.4, 3.6), -rnd(.2, 1.4), i & 1 ? F4 : F3, rnd(8, 16), .1);
+    if (e.move === 'srdce') this.later.push({ t: 4, do: () => { const X = x + f * 47; this.ridge(X, y, 11, 3.6); this.mark('crack', X, y, 0, 20, B5, W5, 10); for (let i = 0; i < 18; i++) this.add(X, y - 2, rnd(-2.6, 2.6), -rnd(1.4, 4.8), i % 3 ? W3 : W5, rnd(30, 54), .17, i % 3 ? 2 : 1); } });
+    if (e.move === 'uder_na_zvon') { this.mark('ring', x + f * 12, y - 100, 1, 46, F4, W5, 20); this.later.push({ t: 5, do: () => this.mark('ring', x + f * 12, y - 100, 1, 34, W5, W4, 18) }); }
+    if (e.move === 'kopanec') for (let i = 0; i < 4; i++) this.puff(x - f * 6, y, -f * rnd(.3, 1.2), 0, 2);
+  }
+
+  /** Jak postava vypadá teď: krátké bílé bliknutí, slábnoucí třes a trhnutí po ráně. Plochu zásahu to neposouvá. */
+  touch(v) {
+    if (!v.id) return v;
+    let s = this.seen.get(v.id); if (!s) this.seen.set(v.id, s = { sway: 0, swing: 0, hit: null, perfect: 0, x: v.x });
+    if (Math.abs(v.x - s.x) > 80) s.hit = null;
+    if (s.facing && s.facing !== v.facing) { s.sway *= -1; s.swing *= -1; }
+    Object.assign(s, { x: v.x, y: v.y, vx: v.vx, vy: v.vy, facing: v.facing, team: v.team, kind: v.kind, anim: v.anim, phase: v.phase, onGround: v.onGround, stamp: this.clock });
+    const h = s.hit, out = { ...v, flash: 0, sway: s.sway, flinch: 0, perfect: s.perfect > 0, landed: s.landed > 0 };
+    // Útočník v pauze stojí v póze dotyku, ne v nápřahu. Zobrazený průběh se pak už nevrací.
+    if (v.phase !== 'active') { s.floor = 0; s.turn = null; } else if (v.anim === 'retez') {   // řetěz se točí: otáčka se srovná tak, aby srdce bylo při prvním dotyku u hrdiny
+      if (s.landed > 0) { s.turn ??= (s.rear ? .35 : .1) - v.progress; out.reach = s.reach; } out.progress = Math.max(0, v.progress + (s.turn ?? 0));   // za zády = o půl otáčky dál
+    } else { if (s.landed > 0 && v.team === 'foe' && v.anim !== 'retez') s.floor = .6; out.progress = Math.max(v.progress, s.floor || 0); }
+    if (h) {
+      out.flash = h.white && h.t < 2 ? 1 : 0;
+      const k = Math.max(0, 1 - h.t / (6 + h.power * 5)), push = (h.t >> 1 & 1 ? -1 : 1) * Math.round((1 + h.power * 2) * k * this.force);
+      if (v.onGround) out.x += push; else out.y += push;
+      out.flinch = h.flinch * (1 - Math.min(1, h.t / 16)) ** 1.5; out.behind = h.dir === v.facing;
+    }
+    return out;
+  }
+  /** Je hrdina v boji? Podle toho drží pěsti nahoře. */
+  get fighting() { for (const s of this.seen.values()) if (s.team === 'foe' && s.kind !== 'dummy' && s.anim !== 'dead' && this.clock - s.stamp < 20) return true; return false; }
+
+  add(x, y, vx, vy, c, life, g = .1, size = 1, kind = 'bit') { if (this.bits.length < 240) this.bits.push({ x, y, vx, vy, c, life, full: life, g, size, kind }); }
+  spark(x, y, vx, vy, c, life, g = .07) { this.add(x, y, vx, vy, c, life, g, 1, 'spark'); }
+  puff(x, y, vx, vy, r) { if (this.wet) { for (let i = 0; i < r; i++) this.add(x, y, vx * rnd(.6, 1.6), vy - rnd(.6, 1.5), A3, rnd(9, 17), .12); } else this.add(x, y, vx, vy, Math.random() < .5 ? W4 : W5, rnd(14, 24), -.012, r, 'puff'); }
+  /** Hřbet prachu na obě strany. */
+  ridge(x, y, n, pow) { for (let i = 0; i < n; i++) for (const d of [-1, 1]) this.puff(x + d * rnd(2, 9), y, d * rnd(.4, 1) * pow, -rnd(0, .7), rnd(1.6, 3.6)); }
+  kick(id, dir, n) { const s = this.seen.get(id); if (s?.onGround) for (let i = 0; i < n; i++) this.puff(s.x + dir * rnd(2, 8), s.y, dir * rnd(.6, 1.8), -rnd(0, .4), rnd(1.4, 2.6)); }
+  spray(x, y, n, c, pow) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28); this.add(x, y, Math.cos(a) * pow * rnd(.4, 1), Math.sin(a) * pow * rnd(.4, 1) - .4, c, rnd(8, 20), .08, i % 3 ? 1 : 2); } }
+  mark(kind, x, y, dir, r, c, edge, life) { this.marks.push({ kind, x, y, dir, r, c, edge, life, age: 0, seed: Math.random() * 99 | 0 }); }
+  clear() { this.bits.length = this.marks.length = this.later.length = 0; this.seen.clear(); }
+
+  tick() {
+    this.clock++;
+    const floor = this.easel.ground + 5;
+    for (const b of this.bits) {
+      b.x += b.vx; b.y += b.vy; b.vy += b.g; b.life--;
+      if (b.kind === 'puff') { b.vx *= .9; b.vy *= .92; continue; }
+      if (b.kind === 'lint') { b.vx = b.vx * .94 + Math.sin(b.life * .3) * .06; b.vy = Math.min(b.vy, .7); }
+      b.vx *= .97; if (b.y > floor && b.g > 0) { b.y = floor; b.vy *= -.3; b.vx *= .6; }
+    }
+    this.bits = this.bits.filter(b => b.life > 0);
+    for (const m of this.marks) m.age++; this.marks = this.marks.filter(m => m.age < m.life);
+    for (const l of this.later) if (--l.t <= 0) l.do(); this.later = this.later.filter(l => l.t > 0);
+    for (const [id, s] of this.seen) {
+      if (this.clock - s.stamp > 60) { this.seen.delete(id); continue; }
+      if (s.hit && ++s.hit.t > 20) s.hit = null; if (s.perfect > 0) s.perfect--; if (s.landed > 0) s.landed--;
+      s.swing += (clamp(s.vx * s.facing / -24, -8, 8) - s.sway) * .16; s.swing *= .78; s.sway += s.swing;   // látka dobíhá za tělem
+      if (s.anim === 'beran' && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
+      if (s.anim === 'charge' && s.team === 'hero' && this.clock % 4 === 0) { const a = rnd(0, 6.28); this.add(s.x - s.facing * 9 + Math.cos(a) * 17, s.y - 19 + Math.sin(a) * 17, -Math.cos(a) * 1.9, -Math.sin(a) * 1.9, this.clock % 8 ? B4 : R3, 8, 0, 1, 'spark'); }
+    }
+  }
+
+  paint(easel) {
+    for (const b of this.bits) {
+      const x = easel.wx(b.x);
+      if (b.kind === 'puff') easel.disc(x, b.y - 1, Math.round(b.size * Math.min(1, b.life / b.full * 1.5)), b.life / b.full > .5 ? b.c : W4);
+      else if (b.kind === 'spark') easel.seg(x, b.y, x - b.vx * 1.6, b.y - b.vy * 1.6, b.c, RAW);
+      else if (b.kind === 'lint') easel.seg(x, b.y, x + Math.sin(b.life * .4) * 2, b.y + 1, b.c, RAW);
+      else easel.box(x, b.y, b.size, b.size, b.c);
+    }
+    for (const m of this.marks) this.#mark(easel, m);
+    for (const s of this.seen.values()) if (s.anim === 'stagger' && s.team === 'foe' && this.clock - s.stamp < 3) {   // otřesený: teď do něj
+      const top = s.y - (HEAD[s.kind] ?? 40);
+      for (let i = 0; i < 3; i++) { const a = this.clock * .09 + i * 2.094, x = Math.round(easel.wx(s.x) + Math.cos(a) * 13), y = Math.round(top + Math.sin(a) * 4), c = Math.sin(a) > 0 ? F4 : W5; easel.box(x - 1, y, 3, 1, c, RAW); easel.box(x, y - 1, 1, 3, c, RAW); }
+    }
+  }
+  /** Tvar se počítá pro každý pixel: u = ve směru rány, w = napříč. */
+  #mark(easel, m) {
+    const k = m.age / m.life, X = Math.round(easel.wx(m.x)), Y = Math.round(m.y), R = Math.ceil(m.r * 1.15) + 2, r = m.r, grow = 1 - (1 - Math.min(1, m.age / 2.5)) ** 2;
+    // klíny: hrot vepředu, tělo se odzadu uklidí. Nejdřív všechny obrysy, pak výplně.
+    const blades = { wedge: [[-.12, 1.15, 4.4, -3]], fan: [-2, -1, 0, 1, 2].map(n => [n * .5 - .12 + (m.seed % 5 - 2) * .04, [.7, 1, 1.2, .8, .95][n + 2], n ? 3 : 5, -5]), cross: [-.7, .7, Math.PI - .7, Math.PI + .7].map(a => [a, 1, 4.2, 0]) }[m.kind];
+    if (blades) {
+      for (const pass of [0, 1]) for (const [ang, size, fat, back] of blades) {
+        const co = Math.cos(ang), si = Math.sin(ang), len = r * size, end = len * (.45 + .55 * grow), from = Math.max(0, k * 1.05 - .12);
+        for (let u = from * end; u <= end; u += .7) {
+          const a = u / end, h = fat * (1 - k * .75) * Math.min(1, (a - k * 1.05 + .12) * 5) * (1 - a) ** .7, H = pass ? h : h + 1;
+          for (let w = -H; w <= H; w += .7) easel.put(X + (back + u * co - w * si) * (m.dir || 1), Y + u * si + w * co, pass ? Math.abs(w) < h * .55 ? m.c : m.edge : P1, RAW);
+        }
+      }
+      if (m.kind === 'wedge' && k < .3) easel.box(X, Y - 7, 1, 15, m.c, RAW);
+      if (m.kind === 'cross' && k < .35) easel.disc(X, Y, Math.round(r * .2), m.c, RAW);
+      return;
+    }
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const u = i * (m.dir || 1), q = Math.hypot(i, j); let c = 0;
+      if (m.kind === 'plate') { const d = Math.hypot(u - 7, j); c = Math.abs(d - r * .8) < 1.5 * (1 - k) && u < 3 && Math.abs(j) < r * .75 ? (j < 0 ? m.c : m.edge) : 0; }
+      else if (m.kind === 'bar') { const h = r * (.6 + .6 * grow), t = 2.6 * (1 - k) * (1 - (j / h) ** 2); c = Math.abs(j) < h && Math.abs(i) < t ? (Math.abs(i) < t * .5 ? m.c : m.edge) : 0; }
+      else if (m.kind === 'ring') { const R1 = r * (1 - (1 - k) ** 2.4), d = Math.abs(q - R1), a = Math.atan2(j, i); c = d < 2.6 * (1 - k) && (k < .45 || Math.sin(a * 7 + m.seed) > k * 2 - 1.5) ? (d < 1.2 * (1 - k) ? m.c : m.edge) : 0; }
+      else if (m.kind === 'glare') c = Math.abs(j) < 1.6 * (1 - Math.abs(i) / r) * (1 - k * .6) && Math.abs(i) < r * grow ? m.c : 0;
+      else if (m.kind === 'crack') c = j <= 1 && j > -3 && Math.abs(i) < r * 1.1 * grow && Math.abs(j + 1) < 2.4 * (1 - Math.abs(i) / (r * 1.15)) * (1 - k) ? (j > -1 ? m.c : m.edge) : 0;
+      if (c) easel.put(X + i, Y + j, c, RAW);
+    }
+  }
+}

@@ -76,8 +76,14 @@ function jiraPose(v) {
   return I;
 }
 function paw(p, x, y, c, wrap, d) { p.disc(x, y, 5.4, P1); for (let i = -2; i <= 2; i++) { const a = -Math.PI / 2 + i * .55 + d * .15; p.limb(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8, 2.6, 2.1, P1); } for (let i = -2; i <= 2; i++) { const a = -Math.PI / 2 + i * .55 + d * .15; p.limb(x, y, x + Math.cos(a) * 7.4, y + Math.sin(a) * 7.4, 1.5, 1.1, c); } p.disc(x, y, 4, c); p.line(x - 3, y + 3, x + 3, y + 3, wrap, 2); }
+// Trhnutí po ráně: póza se na okamžik stočí k bolesti a vrátí se. Rozehraný útok jen škubne, aby zůstal čitelný.
+function flinch(q, hurt, v) {
+  const k = (v.flinch || 0) * (v.phase ? .3 : 1); if (!k || v.anim === 'dead' || v.anim === 'stagger') return q;
+  const h = { ...hurt }; if (v.behind) { h.x = -h.x; h.lean = -h.lean; } return blend(q, h, k);
+}
+const pained = v => v.anim === 'hurt' || v.flinch > .3;
 function drawJira(v) {
-  const q = jiraPose(v), p = jb, an = { haymaker: 'lopata', charge: 'beran' }[v.anim] || v.anim; p.clear();
+  const q = flinch(jiraPose(v), J({ x: -5, dip: 2, lean: -11, hf: [-4, -30], hb: [15, -35], f: [9, -2] }), v), p = jb, an = { haymaker: 'lopata', charge: 'beran' }[v.anim] || v.anim; p.clear();
   const hand = (u, o) => { const z = jiraPose(u); return [JX + z[o][0], JY + z[o][1]]; };
   if (an === 'objeti') trail(p, u => hand(u, 'hb'), v, 5);
   if (an === 'beran' && v.phase === 'active') for (let i = 0; i < 7; i++) { const y = JY - 6 - i * 5, o = (v.t * 190 + i * 37) % 26; p.line(JX - 26 - o, y, JX - 40 - o * .6, y, i & 1 ? B4 : B5, i % 3 ? 1 : 2); } // čáry rychlosti
@@ -92,6 +98,7 @@ function drawJira(v) {
   p.line(sx - 7, sy, x + 8, y - 1, W2, 3); p.rect(Math.round(x) - 10, Math.round(y), 21, 3, W3); p.rect(Math.round(x) + 1, Math.round(y), 4, 3, W5);
   const hx = Math.round(sx + q.lean * .35) - 2, hy = Math.round(sy) - 7 + (q.lean > 9 ? 6 : 0) + (an === 'objeti' && v.phase === 'recovery' ? 1 : 0);
   p.stamp(JHEAD, hx, hy, { o: W1, s: S2, S: S3, e: P1, b: W2, r: q.mad ? P1 : S1 }); if (q.mad) { p.px(hx + 2, hy + 2, P1); p.px(hx + 3, hy + 3, P1); }
+  if (pained(v)) { p.rect(hx + 2, hy + 3, 2, 1, P1); p.rect(hx + 5, hy + 3, 2, 1, P1); p.rect(hx + 4, hy + 4, 2, 2, P1); }
   p.outline(P1);
   const hf = [JX + q.hf[0], JY + q.hf[1]], kf = ik(sx - 8, sy + 4, ...hf, 10.5, 10.5, -1); // loket vždy dolů a dozadu, nikdy dopředu
   if (['lopata', 'jab', 'cross', 'objeti'].includes(an)) trail(p, u => hand(u, an === 'cross' ? 'hb' : 'hf'), v, an === 'lopata' ? 7 : 4.5);
@@ -140,7 +147,7 @@ function vranaPose(v) {
 }
 const VHEAD = ['..kkkk.k.', '.kkkKkkk.', 'kkkkKkkkk', 'kkkkkkSk.', '.kkkeSe..', '.kkSSSS..', '...sss...'];
 function drawVranaFight(v) {
-  const q = vranaPose(v), p = vb, an = { jab: 'klovnuti', cross: 'klovnuti2', haymaker: 'finta', charge: 'slet' }[v.anim] || v.anim; p.clear();
+  const raw = flinch(vranaPose(v), K({ x: -5, hy: -11, lean: -9, hf: [10, -6], hb: [8, -9], f: [9, -2], hd: [-2, -1] }), v), q = { ...raw, fly: raw.fly + Math.max(-3, -(v.sway || 0)) * .8 }, p = vb, an = { jab: 'klovnuti', cross: 'klovnuti2', haymaker: 'finta', charge: 'slet' }[v.anim] || v.anim; p.clear();
   const hx = VX + q.x, hy = VY + q.hy, sx = hx + q.lean, sy = hy - 10, wob = i => Math.sin(v.t * 9 - i * 1.3) * 1.6;
   if (q.wing > .3) for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { // křídla z cárů
     const f = Math.sin(v.t * 13) * 2.5, L = (30 - i * 3) * q.wing, a0 = -.75 + i * .42, tip = [sx + d * Math.cos(a0) * L, sy + 2 + Math.sin(a0) * L + f * (1 - i * .2)]; p.poly([[sx, sy - 2], [sx + d * 3, sy + 4 + i * 2], tip], i & 1 ? P3 : A1); p.line(sx, sy, ...tip, i & 1 ? P4 : A2);
@@ -180,12 +187,13 @@ const ZT = {
     s: [[.18, Z({ dip: 4, lean: 3 })], [.48, Z({ x: -4, dip: -3, lean: -8, hem: 9, h: [-32, -38], hb: [27, -48], f: [17, -25], b: [-6, 0], a: 2.2 }), 'snap'], [1, Z({ x: -6, dip: -4, lean: -10, hem: 11, h: [-34, -42], hb: [28, -52], f: [13, -29], b: [-6, 0], a: 2.2 })]],
     a: [[.45, Z({ x: 2, dip: 0, lean: -13, hem: 12, h: [-34, -32], hb: [20, -52], f: [41, -23], b: [-4, 0], a: 2.2 }), 'lin'], [1, Z({ x: 3, dip: 0, lean: -13, hem: 12, h: [-34, -32], hb: [20, -52], f: [42, -22], b: [-4, 0], a: 2.2 })]], r: [[.3, Z({ x: 3, lean: -8, hem: 8, h: [-28, -30], hb: [20, -44], f: [34, -16], b: [-4, 0] })]] },
 };
+const SPUN = 3.387;                                       // řetěz: tolik otoček v nápřahu, aby srdce bylo vpředu v 10 % úderu, kdy přijde první zásah
 const spin = (v, turns) => (v.progress ** 1.7) * turns * TAU;
 const heart = (q, v) => {
   const k = v.progress || 0;
   if (v.anim === 'uder_na_zvon' && v.phase === 'startup' && k > .12) { const a = 2.3 + spin(v, 4), r = Math.min(1, (k - .12) * 5); return [mix(-34, -36 + Math.cos(a) * 23, r), Math.min(-GRAY, mix(-6, -36 + Math.sin(a) * 25, r))]; } // kolo vedle těla
-  if (v.anim === 'retez' && v.phase === 'startup' && k > .1) { const a = 2.6 + spin(v, 3), r = Math.min(1, (k - .1) * 3); return [mix(-34, Math.cos(a) * (26 + 26 * k), r), mix(-6, -88 + Math.sin(a) * 8, r)]; } // vrtule nad hlavou
-  if ((v.anim === 'retez' || v.anim === 'charge') && v.phase === 'active') { const a = 2.6 + 3 * TAU + k * 2 * TAU, r = Math.min(1, k * 5); return [Math.cos(a) * mix(52, 78, r), mix(-88, -30, r) + Math.sin(a) * mix(8, 15, r)]; }
+  if (v.anim === 'retez' && v.phase === 'startup' && k > .1) { const a = 2.6 + spin(v, SPUN), r = Math.min(1, (k - .1) * 3); return [mix(-34, Math.cos(a) * (26 + 26 * k), r), mix(-6, -88 + Math.sin(a) * 8, r)]; } // vrtule nad hlavou
+  if ((v.anim === 'retez' || v.anim === 'charge') && v.phase === 'active') { const a = 2.6 + (SPUN + k * 2) * TAU, r = Math.min(1, k * 11); return [Math.cos(a) * Math.min(mix(52, 78, r), (v.reach ?? 99) + 9), mix(-88, -30, r) + Math.sin(a) * mix(8, 15, r)]; }
   return [q.r * Math.cos(q.a), Math.min(-GRAY, -44 + q.r * Math.sin(q.a))];
 };
 function zvonPose(v) {
@@ -202,7 +210,7 @@ function zvonPose(v) {
     case 'cross': case 'rozmach': return track(I, ZT.rozmach, v);
     case 'jab': case 'kopanec': return track(I, ZT.kopanec, v);
     case 'zvon': case 'uder_na_zvon': { const h = Z({ dip: -3, lean: 2, hem: -2, h: [4, -72], hb: [18, -44], a: 4.9, r: 66, head: -2 }); return v.phase === 'recovery' ? back(h, .2) : strike(I, Z({ dip: 2 + Math.sin(spin(v, 4)) * 2, lean: -5, h: [-27, -40], hb: [18, -30], a: 3.0, r: 58, hem: 5, head: -3 }), h, v); }
-    case 'charge': case 'retez': if (v.phase === 'active') return Z({ dip: 2, lean: 3, hem: Math.sin(v.t * 14) * 5, h: [Math.cos(k * 2 * TAU + 2.5) * 7, -64], hb: [17, -36], f: foot(k * 2, 9, 4, .6), b: foot(k * 2 + .5, 9, 4, .6), len: 40 }); return strike(I, Z({ dip: -1, lean: 0, h: [-1 + Math.cos(spin(v, 3) + 2.6) * 4, -72], hb: [24, -42], a: 3.5, r: 58, hem: Math.sin(spin(v, 3)) * 6, f: [13, 0], b: [-13, 0], head: -1 }), Z({ h: [-6, -40], a: 2.4, r: 60 }), v);
+    case 'charge': case 'retez': if (v.phase === 'active') return Z({ dip: 2, lean: 3, hem: Math.sin(v.t * 14) * 5, h: [Math.cos((SPUN + k * 2) * TAU + 2.6) * 7, -64], hb: [17, -36], f: foot(k * 2, 9, 4, .6), b: foot(k * 2 + .5, 9, 4, .6), len: 40 }); return strike(I, Z({ dip: -1, lean: 0, h: [-1 + Math.cos(spin(v, SPUN) + 2.6) * 4, -72], hb: [24, -42], a: 3.5, r: 58, hem: Math.sin(spin(v, SPUN)) * 6, f: [13, 0], b: [-13, 0], head: -1 }), Z({ h: [-6, -40], a: 2.4, r: 60 }), v);
     case 'hurt': return Z({ x: -3, lean: -6, hem: 5, h: [-22, -26], hb: [13, -34] });
     case 'stagger': { const w = Math.sin(v.t * 4); return Z({ dip: 15 + w, lean: 5, h: [-15, -14], hb: [17, -6], a: 2.2, r: 45, f: [12, 0], b: [-12, 0], head: 4, hem: 2 }); }
     case 'dead': return Z({ dip: 22, lean: 4, h: [-19, -5], hb: [14, -6], a: 2.25, r: 47, f: [10, 0], b: [-14, 0], head: 6, len: 30 });
@@ -220,7 +228,7 @@ export function drawHeart(p, hand, at, len) { // řetěz a srdce zvonu
   p.line(at[0] - ay * 5 - ax * 2, at[1] + ax * 5 - ay * 2, at[0] + ay * 5 - ax * 2, at[1] - ax * 5 - ay * 2, W4); p.disc(...ring, 2.2, W4); p.px(...ring, P1); // bronzový prstenec, kus původního zvonu
 }
 function drawZvon(v) {
-  const q = zvonPose(v), p = zb; p.clear(); zc.clear();
+  const raw = flinch(zvonPose(v), { ...zvonPose(v), x: -4, lean: -9, hem: 9, head: -3, hb: [22, -46] }, v), q = { ...raw, hem: raw.hem + (v.sway || 0) * .7 }, p = zb; p.clear(); zc.clear();
   const x = ZX + q.x, sx = x + q.lean, sy = ZY - 47 + q.dip, wy = ZY - 27 + q.dip * .8, hemY = ZY - 4;
   const leg = (f, o) => { const X = ZX + f[0], Y = ZY + f[1] - 2, k = ik(x + o, ZY - 17 + q.dip * .5, X, Y, 8.4, 8.4, 1); p.limb(x + o, ZY - 17 + q.dip * .5, ...k, 4, 3.4, P1); p.limb(...k, X, Y, 3.4, 3, W1); p.rect(Math.round(X) - 4, Math.round(Y) - 1, 11, 4, W2); p.rect(Math.round(X) - 4, Math.round(Y) + 2, 11, 1, P1); p.rect(Math.round(X) + 4, Math.round(Y) - 1, 3, 2, B1); };
   leg(q.b, -5); 
