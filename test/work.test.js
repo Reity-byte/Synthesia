@@ -4,6 +4,8 @@ import data from '../design/vydelky.json' with { type: 'json' };
 import { Piece, gradeOf, payFor } from '../game/work/forge.js';
 import { FIELDS, Memory, debtOf, fieldOf, maxStake, nudge, overdue, rollFor, settle } from '../game/work/dice.js';
 
+import { Ledger, buyAt, newsOf, partOf, priceOf } from '../game/work/trade.js';
+
 const { veci, znamky } = data.kovarna, DT = 1 / 120;
 /** Odková kus s danou chybou v taktu a vrátí známku. */
 function forge(spec, { error = 0, lazy = false, um = 1 } = {}) {
@@ -57,4 +59,18 @@ test('sázku omezuje kapsa hráče i domu a dluh roste', () => {
 test('rozhovory vedou vždycky někam', () => {
   const at = Object.keys(data.dialogy);
   for (const [id, n] of Object.entries(data.dialogy)) for (const go of [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean)) assert.ok(go[0] === '@' || at.includes(go), `${id} -> ${go}`);
+});
+
+test('trh: bez zpráv se prodělává, se zprávou i se vzpomínkou vydělává', () => {
+  const R = data.trh, ids = Object.keys(R.zbozi); let blind = 0, told = 0, known = 0;
+  for (let i = 0; i < 4000; i++) {
+    const news = newsOf(i, 3, R), gain = id => priceOf(i, 3, 1, id, R) - buyAt(priceOf(i, 3, 0, id, R));
+    blind += gain(ids[i % 4]); if (news.smer > 0) told += gain(news.zbozi); known += Math.max(0, ...ids.map(gain));
+  }
+  assert.ok(blind < 0, `naslepo ${blind}`); assert.ok(told > 0, `podle zpráv ${told}`); assert.ok(known > told, `se vzpomínkou ${known}`);
+});
+test('trh si po smrti pamatuje jen to, co hrdina zažil', () => {
+  const run = { deaths: 0, keep: {}, today: { day: 4 } }, l = new Ledger(run, () => .5); l.see(0); l.see(1); assert.equal(l.recall(0), null);
+  run.deaths = 1; assert.equal(new Ledger(run).recall(0), 1); assert.equal(new Ledger(run).recall(1), null);
+  assert.equal(partOf(719, data.trh.casti), 0); assert.equal(partOf(720, data.trh.casti), 1);
 });

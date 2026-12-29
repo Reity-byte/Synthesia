@@ -29,7 +29,7 @@ export const GROUPS = [
   { id: 'prace', title: 'Kovárna a kostky', items: [
     ['work.tap', 'Mistr ťukne'], ['work.tap.heavy', 'Mistr ukáže těžké místo'], ['work.hammer', 'Úder do železa'], ['work.hammer.heavy', 'Těžký úder'], ['work.hammer.dull', 'Špatná síla'], ['work.hammer.bad', 'Úder mimo takt'],
     ['work.bellows', 'Měch'], ['work.burn', 'Železo se pálí'], ['work.quench', 'Do vody'], ['dice.shake', 'Třesení pohárkem'], ['dice.throw', 'Hod'], ['dice.knock', 'Kostka se odráží'], ['dice.coin', 'Groš na sukno'], ['dice.table', 'Drcnutí do stolu'], ['dice.lose', 'Dům bere'],
-    ['talk.kovar', 'Mluví Hromek'], ['talk.licha', 'Mluví Lichá'],
+    ['talk.kovar', 'Mluví Hromek'], ['talk.licha', 'Mluví Lichá'], ['talk.pytlik', 'Mluví Pytlík'], ['talk.kout', 'Mluví muž v koutě'],
   ] },
   { id: 'smrt', title: 'Smrt a návrat', items: [
     ['death.fall', 'Poslední rána'], ['return.rewind.1', 'Pozpátku, zbývá 1 návrat'], ['return.rewind.0', 'Pozpátku, nezbývá nic'], ['death.final', 'Konec hry, zvon nezvoní'],

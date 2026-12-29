@@ -239,6 +239,8 @@ export const SFX = {
   'dice.lose': def(0.7, (s) => { for (let i = 0; i < 6; i++) coin(s, i * 0.055 + s.r() * 0.02, 0.35 - i * 0.03, 2300); s.swell(0, 0.35, { f: 500, peakF: 1100, q: 0.5, amp: 0.4, peak: 0.5 }); }, { gain: 0.3, n: 2 }),
   'talk.kovar': def(0.16, (s) => { ring(s, 0, 520 * s.rand(0.96, 1.05), 0.6, 0.025); s.thump(0, { f0: 140, f1: 100, d: 0.03, amp: 0.7 }); }, { bus: 'ui', send: 0.04, gain: 0.22, n: 4, pitch: 0.05, gap: 0.05 }),
   'talk.licha': def(0.1, (s) => { wood(s, 0, 980 * s.rand(0.94, 1.06), 0.8, 0.5); wood(s, 0.018, 1240, 0.4, 0.4); }, { bus: 'ui', send: 0.05, gain: 0.2, n: 4, pitch: 0.07, gap: 0.05 }),
+  'talk.pytlik': def(0.14, (s) => { ring(s, 0, 360 * s.rand(0.92, 1.1), 0.5, 0.04); s.thump(0.01, { f0: 210, f1: 150, d: 0.04, amp: 0.5 }); }, { bus: 'ui', send: 0.04, gain: 0.2, n: 4, pitch: 0.08, gap: 0.05 }),
+  'talk.kout': def(0.12, (s) => { s.thump(0, { f0: 120, f1: 84, d: 0.05, amp: 0.7 }); wood(s, 0.01, 420 * s.rand(0.96, 1.04), 0.3, 0.4); }, { bus: 'ui', send: 0.08, gain: 0.2, n: 4, pitch: 0.04, gap: 0.05 }),
 
   // World
   'world.coin.gain': def(1, (s) => { [0, 0.055, 0.13].forEach((t, i) => coin(s, t + s.r() * 0.015, 0.6 - i * 0.1, 3100 * s.rand(0.9, 1.25))); s.noise(0, { d: 0.02, f: 900, amp: 0.15 }); }, { gain: 0.34 }),
