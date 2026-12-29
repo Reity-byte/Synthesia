@@ -40,7 +40,7 @@ export const MOODS = {
 MOODS.soumrak.actor = lut([.98, .86, .86], [6, 2, 4]); MOODS.noc.actor = lut([.74, .78, .92], [2, 4, 8]);
 
 // ---- Hloubka: čím dál, tím blíž k barvě oblohy a tím menší kontrast ----
-export const LAYER = { BACK: 7, MID: 6, FAR: 2, DEEP: 5, NEAR: 1, RAW: 3, ACTOR: 4 };   // za plotem, blízké střechy, město, žebra
+export const LAYER = { BACK: 7, MID: 6, FAR: 2, DEEP: 5, NEAR: 1, RAW: 3, ACTOR: 4, CROWD: 8 };   // za plotem, blízké střechy, město, žebra; diváci mají vlastní
 const AIR = { dopoledne: [150, 196, 204], poledne: [168, 206, 206], odpoledne: [222, 206, 178], soumrak: [196, 116, 92], usvit: [214, 170, 158], noc: [46, 76, 104] };
 const THICK = { [LAYER.BACK]: .15, [LAYER.MID]: .26, [LAYER.FAR]: .5, [LAYER.DEEP]: .56 };
 const DARK = new Set(['soumrak', 'noc', 'usvit']);        // kdy se ve městě svítí
@@ -52,14 +52,21 @@ function haze(mood, k) {
 }
 // Žebra jsou nejdál a táhnou oko, proto mají tóny vybrané ručně: [světlo, tělo, stín, domky světlo, domky stín]
 const BONE = { dopoledne: 'B4 B3 A3 B2 A2', poledne: 'B4 B3 A3 B2 A2', odpoledne: 'B4 D2 D1 S2 P5', soumrak: 'S3 S2 P5 P4 P3', usvit: 'D2 D1 P5 P5 P4', noc: 'A2 A1 V2 V2 V1' };
+// Diváci za šera: tmavá hmota s malým kontrastem, aby před nimi vynikl soupeř. Pochodeň je jen přihřeje.
+// [okolní světlo, teplé, žár], každé jako [násobek, přídavek]. Přes den se kreslí jako vše ostatní blízko.
+const CROWD_DIM = {
+  soumrak: [[[.34, .25, .32], [14, 6, 18]], [[.52, .37, .34], [16, 8, 12]], [[.74, .54, .42], [18, 8, 8]]],
+  noc: [[[.2, .22, .32], [10, 8, 18]], [[.46, .34, .33], [14, 8, 12]], [[.68, .5, .4], [16, 8, 8]]],
+};
+const LAYERS = 9;
 // Jedna plochá tabulka na náladu: [vrstva << 8 | úroveň << 6 | barva]
 for (const [name, m] of Object.entries(MOODS)) {
   const deep = m[`haze${LAYER.DEEP}`] = haze(name, THICK[LAYER.DEEP]), tone = BONE[name].split(' ').map(k => C[k]);
   ['D2', 'D1', 'P5', 'P4', 'P3'].forEach((k, i) => { deep[C[k]] = tone[i]; });
   if (name === 'soumrak') { const b = m[`haze${LAYER.BACK}`] = haze(name, THICK[LAYER.BACK]); b[C.B1] = C.P3; b[C.B2] = C.B1; }   // železo by jinak splynulo s oblohou
-  const tab = m.table = new Uint8Array(2048);
-  for (let d = 0; d < 8; d++) for (let l = 0; l < 4; l++) for (let c = 0; c < 64; c++) {
-    const from = THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
+  const tab = m.table = new Uint8Array(LAYERS << 8), crowd = CROWD_DIM[name]?.map(([mul, add]) => lut(mul, add));
+  for (let d = 0; d < LAYERS; d++) for (let l = 0; l < 4; l++) for (let c = 0; c < 64; c++) {
+    const from = d === LAYER.CROWD && crowd ? crowd[Math.max(0, l - 1)] : THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
       : d === LAYER.ACTOR && l < 2 ? m.actor ?? m.levels[1] : m.levels[l];         // stín mraku ani plotu postavy neztmaví
     tab[d << 8 | l << 6 | c] = d === LAYER.RAW || c >= N ? c : from[c];
   }

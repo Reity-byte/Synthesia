@@ -74,6 +74,7 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - **Vítr:** jediný zdroj je `windAt(t, x)` ve `wind.js`. Cokoli vlaje, kouří nebo hoří, bere sílu odtud, žádná vlastní náhoda.
 - **Vzduch:** `scenes/air.js`: `createAir` (piliny, jiskry, kouř, prach v poryvu), `bunting`, `pennant`. Částice se kreslí pod postavy.
 - **Diváci:** `scenes/crowd.js`. Typ = silueta + vlastní způsob fandění, bez obrysu. Nový typ se přidá do `KIND` a do řady `FRONT` nebo `REAR`. `crowdWave(waves, x, t, síla)` spustí reakci, která běží od rány do stran.
+- **Dav za šera:** diváci jsou ve vlastní vrstvě 8 (`LAYER.CROWD`). Za soumraku a v noci jsou tmavá hmota s malým kontrastem (`CROWD_DIM`), pochodeň je jen přihřeje. Soupeř musí být aspoň o 8 světlejší (L*) než okolí do 22 px.
 - **Popředí:** jen tmavé siluety, dav nejvýš do y = 250, vysoké kusy jen na krajích Ohrady.
 - **Město:** `buildSkyline(...)` a `mistBand(...)` v `scenes/paint.js`. `buildRoofs` zůstává pro starší kód.
 - `calm: true` (Klidný pohyb) vypne prach, ubere jiskry a poskakování davu.

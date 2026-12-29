@@ -93,12 +93,12 @@ export function createYard(easel) {
       bunting(put, cam, t, [246, 104], [418, 66], 20, 0, LAYER.BACK); bunting(put, cam, t, [544, 66], [772, 138], 22, 3, LAYER.BACK);
       for (let y = 88; y < G; y++) { easel.put(wx(244), y, W2, LAYER.BACK); easel.put(wx(245), y, W3, LAYER.BACK); easel.put(wx(246), y, W1, LAYER.BACK); }
       pennant(put, cam, t, 247, 90, 40, [V5, V4, V3], LAYER.BACK);
-      layer.clear(); drawCrowdRear(layer, cam, t, S.crowd, S.hero, crowd); layer.blit(fb, 0, 0, false, LAYER.BACK, depth);
+      layer.clear(); drawCrowdRear(layer, cam, t, S.crowd, S.hero, crowd); layer.blit(fb, 0, 0, false, dark ? LAYER.CROWD : LAYER.BACK, depth);
       layer.clear();
       for (const w of back.windows) if (wx(w.x) > -30 && wx(w.x) < VW + 30) drawWindow(layer, wx(w.x), w.y, { ...w, lit: dark, night: dark, t });
       drawBell(layer, cam, S.bell.a, S.bell.fall);
-      drawCrowd(layer, cam, t, S.crowd, S.hero, crowd);
       layer.blit(fb, 0, 0, false, 1, depth);
+      layer.clear(); drawCrowd(layer, cam, t, S.crowd, S.hero, crowd); layer.blit(fb, 0, 0, false, LAYER.CROWD, depth);
       fence.blit(fb, -cam, 0, false, 1, depth); floor.blit(fb, -cam, 0, false, 1, depth);
       for (let y = 268; y < 271; y++) for (let x = 0; x < VW; x++) easel.put(x, y, P2);
       for (let i = 0; i < VW; i++) if (groove[i + cam]) { easel.put(i, G + 5, P2); easel.put(i, G + 6, W1); easel.put(i, G + 4, W4); }
