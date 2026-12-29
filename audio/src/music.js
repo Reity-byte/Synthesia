@@ -75,6 +75,30 @@ export const TRACKS = {
     win: { cimbal: 'D4! F4 A4 D5! . . . .', stomp: 'X..X....', hey: '...X....', bigDrum: 'X..X....' },
   },
 
+  // Dolní Brod, a limping waltz on the hurdy-gurdy. 0 the street by day, 1 evening at the tavern, 2 work, 3 dice.
+  // The tune is the one Slepý Ondřej plays: its last bar is missing, so it always starts over one step too soon.
+  mestecko: {
+    bpm: 92, beats: 3, humanize: 0.012, room: 'yard',
+    lanes: [
+      { inst: 'gurdy', on: [0, 1, 2, 3], gain: 0.09, send: 0.25, text: 'D2+A2 - - | - - - | - - - | - - - | C2+G2 - - | - - - | D2+A2 - - | - - - | F2+C3 - - | - - - | C2+G2 - - | - - - | A1+E2 - - | - - - | D2+A2 - -' },
+      { inst: 'cimbalMuted', on: [0, 1, 2], gain: 0.27, send: 0.15, pan: -0.25, text: "D3 A3' A3' | F3 A3' A3' | D3 A3' A3' | F3 A3' A3' | C3 G3' G3' | E3 G3' G3' | D3 A3' A3' | F3 A3' A3' | F3 C4' C4' | A3 C4' C4' | C3 G3' G3' | E3 G3' G3' | A2 E3' E3' | C3 E3' E3' | D3 A3' A3'" },
+      { inst: 'cimbalSoft', on: [0, 2], every: [2, 0], gain: 0.36, send: 0.4, pan: 0.1, text: `
+        D4 . F4 . A4 . | A4 - - . G#4 A4 | F4 . E4 . D4 . | F4 - - - . . | E4 . G4 . C5 . | B4 - A4 . G4 . | A4 - - - - . | . . D4' . E4' . |
+        F4 . A4 . C5 . | C5 - - . B4 A4 | G4 . E4 . C4 . | E4 - - - . . | C4 . E4 . A4 . | G#4 - F4 . E4 . | D4 - - - - .` },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.11, send: 0.7, pan: 0.25, text: '. . . | . . . | D5 - - | C5 - A4 | . . . | . . . | A4 - - | - - . | . . . | . . . | C5 - B4 | G4 - - | . . . | . . . | A4 - -' },
+      { inst: 'frame', on: [1, 2], gain: 0.34, send: 0.15, text: 'X..o.o | x..o.. | X..o.o | x..ox.' },
+      { inst: 'shaker', on: [1, 3], gain: 0.2, send: 0.1, pan: 0.4, text: 'o.xo.x' },
+      { inst: 'cimbal', on: [1], gain: 0.36, send: 0.3, pan: 0.1, text: `
+        D4! . F4 . A4 . | A4 - . A4 G#4 A4 | F4 . E4 . D4 . | F4 - - . A3 . | E4! . G4 . C5 . | B4 - A4 . G4 . | A4! - - - . . | A4 G#4 A4 . D4 . |
+        F4! . A4 . C5 . | C5 - . C5 B4 A4 | G4 . E4 . C4 . | E4 - - . G3 . | C4! . E4 . A4 . | G#4 - F4 . E4 . | D4! - - - . .` },
+      { inst: 'clap', on: [1], gain: 0.3, send: 0.3, text: '..x..x | ..x... ' },
+      { inst: 'iron', on: [2], gain: 0.14, send: 0.4, pan: 0.2, text: 'X..... | ..x... | X..... | ..x.x.' },
+      { inst: 'stick', on: [3], gain: 0.34, send: 0.3, pan: 0.3, text: 'x.o..x | ..ox.. | x.o..x | .xo.xo' },
+      { inst: 'chug', on: [3], gain: 0.2, send: 0.15, text: riff("D2! . D2' G#2 . D2'", 'D2 D2 D2 D2 C2 C2 D2 D2 F2 F2 C2 C2 A1 A1 D2') },
+    ],
+    win: { cimbal: 'D4! F4 A4 D5! . .', frame: 'X..X..' },
+  },
+
   // Vavřinec Zvon, in seven. 0 he walks in, 1 phase one, 2 phase two, 3 the last quarter.
   zvon: {
     bpm: 138, beats: 3.5, humanize: 0.004, room: 'yard',

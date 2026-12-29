@@ -50,6 +50,6 @@ export class Overlay {
     ctx.fillStyle = PAL.ink; ctx.fillRect(0, 0, W, H);
     title.draw(ctx, { write: (t - .4) / .9, fresh: 1 });
     lines.forEach((line, i) => { if (t > 1.5 + i * .5) drawText(ctx, line, W / 2, 128 + i * 18, PAL.text[i ? 2 : 3], { align: 'center' }); });
-    if (this.ready) drawText(ctx, 'Enter: zpět na začátek', W / 2, 230, PAL.text[1], { align: 'center' });
+    if (this.ready) drawText(ctx, 'Enter: vyspat se a jít dál', W / 2, 230, PAL.text[1], { align: 'center' });
   }
 }

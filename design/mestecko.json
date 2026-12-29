@@ -1,0 +1,984 @@
+{
+ "verze": 1,
+ "poznamka": "Texty městečka za Ohradou. {prezdivka}, {navraty} a {grose} doplní hra. slyset = útržky řeči na ulici, zazní jednou za den.",
+ "nocleh": 3,
+ "jmena": {
+  "mechova": "Mechová",
+  "sudy": "Sudý",
+  "matlova": "Matlová",
+  "kubat": "Kubát",
+  "tuhyk": "Ťuhýk",
+  "repka": "Řepka",
+  "klika": "Klika",
+  "ondrej": "Slepý Ondřej"
+ },
+ "dialogy": {
+  "mesto.dura": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Celá noc na lavici a záda pořád drží. Mládí.",
+     "kdyz": "den==2"
+    },
+    {
+     "kdo": "dura",
+     "text": "Zas ty. Lavice je volná.",
+     "kdyz": "den>2"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Můžu tu přespat?",
+     "do": "mesto.dura.spat"
+    },
+    {
+     "text": "Kde se tu dá vydělat?",
+     "do": "mesto.dura.prace"
+    },
+    {
+     "text": "Co je s Ohradou?",
+     "do": "mesto.dura.ohrada"
+    },
+    {
+     "text": "Nic, jdu.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.dura.spat": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Lavice nic nestojí. Vstávat budeš, až zazvoní."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Lehnout si a počkat na ráno.",
+     "do": "@spat_ohrada"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.dura.prace": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Za vratama. Mistr Hromek v kovárně bere každýho, kdo unese kladivo."
+    },
+    {
+     "kdo": "dura",
+     "text": "A pod převrácenou lodí se hrajou kostky. Tam se spíš prodělává."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tys tam prodělala co?"
+    },
+    {
+     "kdo": "dura",
+     "text": "Dva prsty."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.dura.ohrada": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Zvon ráno zametal. Zametal! Nevím, cos s ním udělal, ale dělej to dál.",
+     "kdyz": "osud==spojenec"
+    },
+    {
+     "kdo": "dura",
+     "text": "Tvoje, {pane majiteli|paní majitelko}. Střecha teče, dluh taky.",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "dura",
+     "text": "Zvon si zavřel dveře a nevylez. A já vím proč.",
+     "kdyz": "osud==okraden"
+    },
+    {
+     "kdo": "dura",
+     "text": "Dneska se nezápasí. Lidi potřebujou den, aby si to stihli převyprávět."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.jira": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Bolí mě i vlasy. Dobrej zápas."
+    },
+    {
+     "kdo": "jira",
+     "text": "Kdybys chtěl nosit železo, u Hromka mě jednou vyhodili. Moc jsem jed."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.vrana": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Kdo se na tebe v městě usměje první, ten už ví, kolik máš v kapse."
+    },
+    {
+     "kdo": "vrana",
+     "text": "Nejlepší výhled je ze střech. Začni u hranice dřeva."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.zvon": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Ty. Dobře, že jdeš. Splátka je za tejden a já mám koště."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Slyšels ho dneska? Zazvonil dvakrát. Důra tvrdí, že jednou."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.matlova": {
+   "radky": [
+    {
+     "kdo": "matlova",
+     "text": "Boty dole, hlava nahoře. Jinak tu pravidla nemáme.",
+     "kdyz": "den==2"
+    },
+    {
+     "kdo": "matlova",
+     "text": "Zase ty, {prezdivka}. Postel je ustlaná, za ni už nemůžu.",
+     "kdyz": "den>2"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Chci přespat. (3 groše)",
+     "do": "mesto.matlova.spat",
+     "kdyz": "grose>=3"
+    },
+    {
+     "text": "Kolik stojí postel?",
+     "do": "mesto.matlova.cena",
+     "kdyz": "grose<3"
+    },
+    {
+     "text": "Kdo tu bydlí?",
+     "do": "mesto.matlova.kdo"
+    },
+    {
+     "text": "[Vzpomínka] Dneska vám uteče husa.",
+     "do": "mesto.matlova.husa",
+     "kdyz": "navraty>0&&den>1"
+    },
+    {
+     "text": "Jdu dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.matlova.spat": {
+   "radky": [
+    {
+     "kdo": "matlova",
+     "text": "Třetí dveře. Co chrápe za zdí, to je můj muž. Teda byl."
+    }
+   ],
+   "do": "@spat_nocleh"
+  },
+  "mesto.matlova.cena": {
+   "radky": [
+    {
+     "kdo": "matlova",
+     "text": "Tři groše. Ty jich tolik nemáš, to poznám po chůzi."
+    },
+    {
+     "kdo": "matlova",
+     "text": "Důra v Ohradě nechá spát zadarmo. Na lavici a s blechama."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.matlova.kdo": {
+   "radky": [
+    {
+     "kdo": "matlova",
+     "text": "Dva tesaři, jeden mnich a pán, co nikdy neplatí a nikdy nespí."
+    },
+    {
+     "kdo": "matlova",
+     "text": "Na toho posledního se neptej. Já se taky neptám."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.matlova.husa": {
+   "radky": [
+    {
+     "kdo": "matlova",
+     "text": "Husy jsou zavřený. Sama jsem… no to snad ne!"
+    },
+    {
+     "kdo": "matlova",
+     "text": "Jaks to {věděl|věděla}?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Už jsem ji jednou {honil|honila}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.repka": {
+   "radky": [
+    {
+     "kdo": "repka",
+     "text": "Řepa! Řepa jak kámen! Kámen jak dvě řepy!"
+    },
+    {
+     "kdo": "repka",
+     "text": "Moment. Ty jsi {ten|ta} z Ohrady. Včera jsem po tobě chtěla hodit!",
+     "kdyz": "den==2"
+    },
+    {
+     "kdo": "repka",
+     "text": "{prezdivka}! Dneska jsou čerstvý. Ty včerejší koupila Ohrada.",
+     "kdyz": "den>2"
+    }
+   ],
+   "volby": [
+    {
+     "text": "A hodila?",
+     "do": "mesto.repka.hod"
+    },
+    {
+     "text": "Co je novýho?",
+     "do": "mesto.repka.nove"
+    },
+    {
+     "text": "Nemám hlad.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.repka.hod": {
+   "radky": [
+    {
+     "kdo": "repka",
+     "text": "Jen když se nudím. Do tebe by byla škoda.",
+     "kdyz": "!dohoda_splnena"
+    },
+    {
+     "kdo": "repka",
+     "text": "Po tom, jak sis {lehnul|lehla} Vráně k nohám? Dvě. A netrefila jsem.",
+     "kdyz": "dohoda_splnena"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.repka.nove": {
+   "radky": [
+    {
+     "kdo": "repka",
+     "text": "Zvon prej dostal druhou šanci. Od žebráka! Tak kdo je tu žebrák?",
+     "kdyz": "osud==spojenec"
+    },
+    {
+     "kdo": "repka",
+     "text": "Ohrada má {novýho pána|novou paní}. Prej spí na lavici. To jsi ty, že jo.",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "repka",
+     "text": "Někdo Zvona obral. Lidi říkaj, že si to zasloužil. A pak si zamknou.",
+     "kdyz": "osud==okraden"
+    },
+    {
+     "kdo": "repka",
+     "text": "A Hromek zas hledá učně. Ten poslední se vrátil k mamince."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.mechova": {
+   "radky": [
+    {
+     "kdo": "mechova",
+     "text": "Mluv rychle, železo stydne."
+    },
+    {
+     "kdo": "mechova",
+     "text": "Ten hřebík na krku. Ukaž. …Kdo ho koval, už to nikdy nezopakoval.",
+     "kdyz": "prani==hrebik"
+    },
+    {
+     "kdo": "mechova",
+     "text": "Mistr Hromek má dneska zavřeno. Já ne, já nemám kdy."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.sudy": {
+   "radky": [
+    {
+     "kdo": "sudy",
+     "text": "Sedm světel. Jedno nesvítí. Hádej který a vejdeš zadarmo."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Všech sedm svítí."
+    },
+    {
+     "kdo": "sudy",
+     "text": "Tak si pro dnešek zaplatíš."
+    },
+    {
+     "kdo": "sudy",
+     "text": "Dům Sedmi zdraví {novýho pána|novou paní} Ohrady. A jeho dluh.",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "sudy",
+     "text": "Lichá dneska nehraje. Vrať se."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.trziste": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Ryby, sůl a řepa. Bez zboží tu není co prodávat."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma": {
+   "radky": [
+    {
+     "kdo": "okno",
+     "text": "Vevnitř je plno! Kdo má žízeň, má i lavici venku!"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.ondrej": {
+   "radky": [
+    {
+     "kdo": "ondrej",
+     "text": "Bosý nohy v dobrejch botách. To slyším poprvý.",
+     "kdyz": "den==2"
+    },
+    {
+     "kdo": "ondrej",
+     "text": "Ty boty zas. Dneska jdou jistějc.",
+     "kdyz": "den>2"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jak víš, že nejsou moje?",
+     "do": "mesto.ondrej.boty"
+    },
+    {
+     "text": "Co to hraješ?",
+     "do": "mesto.ondrej.pisen"
+    },
+    {
+     "text": "Slyšíš ráno zvon?",
+     "do": "mesto.ondrej.zvon"
+    },
+    {
+     "text": "Hraj dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.ondrej.boty": {
+   "radky": [
+    {
+     "kdo": "ondrej",
+     "text": "Došlapuješ, jako bys je nechtěl vzbudit."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.ondrej.pisen": {
+   "radky": [
+    {
+     "kdo": "ondrej",
+     "text": "Jednu starou. Chybí jí konec."
+    },
+    {
+     "kdo": "ondrej",
+     "text": "Kdysi jsem ho uměl. Pak přišlo jedno ráno a byl pryč. Jako by mi ho někdo vzal z kapsy."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.ondrej.zvon": {
+   "radky": [
+    {
+     "kdo": "ondrej",
+     "text": "Každej ho slyší. Otázka je kolikrát."
+    },
+    {
+     "kdo": "ondrej",
+     "text": "Ty dneska vstáváš po {navraty}. Nebo se mejlím?",
+     "kdyz": "navraty>1"
+    },
+    {
+     "kdo": "ondrej",
+     "text": "Já dneska slyšel dva. A ty máš na krku kus z toho třetího.",
+     "kdyz": "prani==strep"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.klika": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Klíče, kliky, zámky. Dveře si přineste vlastní."
+    },
+    {
+     "kdo": "klika",
+     "text": "Klíč bez zámku? Za ten ti dám… ne. Nech si ho. Takovej jsem hledal a už nechci.",
+     "kdyz": "prani==klic"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co se dá koupit?",
+     "do": "mesto.klika.zbozi"
+    },
+    {
+     "text": "Čí jsou ty zvonky?",
+     "do": "mesto.klika.zvonky"
+    },
+    {
+     "text": "Jen koukám.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.klika.zbozi": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Pro tebe zatím nic. Beru groše a ty máš jen {grose}."
+    },
+    {
+     "kdo": "klika",
+     "text": "Přijď, až budeš mít co zamykat."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.klika.zvonky": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Moje. Kdo projde a nezazvoní, ten u mě kradl."
+    },
+    {
+     "kdo": "klika",
+     "text": "Zatím nezazvonil jenom jeden. A ten ani neměl stín."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kubat": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Brána je zavřená. Dál jen s papírem."
+    },
+    {
+     "kdo": "kubat",
+     "text": "A ty jsi {ten, co složil|ta, co složila} Zvona. Papír nemáš, ale ruku ti podám.",
+     "kdyz": "osud==spojenec"
+    },
+    {
+     "kdo": "kubat",
+     "text": "{Pán|Paní} Ohrady, jo? Páni maj papíry. Ty máš díru v rukávu.",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Zvonovi se v noci ztratilo šedesát grošů. Ty o tom nic nevíš, viď.",
+     "kdyz": "osud==okraden"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kde vezmu papír?",
+     "do": "mesto.kubat.papir"
+    },
+    {
+     "text": "Co je za bránou?",
+     "do": "mesto.kubat.brana"
+    },
+    {
+     "text": "[Vzpomínka] V poledne ti spadne přilba.",
+     "do": "mesto.kubat.prilba",
+     "kdyz": "navraty>0"
+    },
+    {
+     "text": "Hezkej den.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.kubat.papir": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Od cechu, od pána, nebo od někoho, kdo umí psát jako pán."
+    },
+    {
+     "kdo": "kubat",
+     "text": "To poslední jsem neřek."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kubat.brana": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Zbytek Sedmibrodu. Šest čtvrtí, víc zlata a horší pivo."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kubat.prilba": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Cože? Ta sedí jak…"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Dopadla na stejný kámen jako minule."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.tuhyk": {
+   "radky": [
+    {
+     "kdo": "tuhyk",
+     "text": "Heleď, {dospělej|dospělá}! Na střeše!"
+    },
+    {
+     "kdo": "tuhyk",
+     "text": "Ty jsi z té louže, co? Viděl jsem tě spadnout. Teda… viděl jsem tě tam ležet."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Odkud jsem {spadl|spadla}?",
+     "do": "mesto.tuhyk.spad"
+    },
+    {
+     "text": "Co je odsud vidět?",
+     "do": "mesto.tuhyk.videt"
+    },
+    {
+     "text": "Nespadni.",
+     "do": "mesto.tuhyk.konec"
+    }
+   ]
+  },
+  "mesto.tuhyk.spad": {
+   "radky": [
+    {
+     "kdo": "tuhyk",
+     "text": "To je právě to. Nad tou louží žádná střecha není."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.tuhyk.videt": {
+   "radky": [
+    {
+     "kdo": "tuhyk",
+     "text": "Všechno! Kdo nosí peníze pod loď a kdo je nese zpátky."
+    },
+    {
+     "kdo": "tuhyk",
+     "text": "Druhejch je míň."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.tuhyk.konec": {
+   "radky": [
+    {
+     "kdo": "tuhyk",
+     "text": "Já nikdy nespadnul. Jenom jsem jednou rychle slez."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.vyveska.0": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "„Ztratila se husa. Slyší na Matlová. Matlová neslyší na husu.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Kovárna bere učně. Prsty s sebou.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Dům Sedmi půjčí každému.“ Pod tím někdo připsal: a každého."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.vyveska.1": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "„Husa se našla. Matlová se omlouvá sousedovi.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Koupím přilbu, i promáčklou. Kubát.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Dole je křídou nakreslená louže a v ní panáček. Pod ním: {prezdivka}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.vyveska.2": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "„Kdo našel konec písničky, ať ho vrátí Ondřejovi.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Rada vah oznamuje, že daň z oken se platí i z děr.“"
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Hledá se svědek rána, kdy zvon zazvonil dvakrát.“ Papír je starý. Písmo je moje."
+    }
+   ],
+   "do": "@konec"
+  }
+ },
+ "slyset": [
+  {
+   "id": "husy",
+   "x": 250,
+   "radky": [
+    {
+     "kdo": "okno",
+     "text": "Zavři ty husy, než ti je někdo zavře do hrnce!",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cas==den",
+   "kde": {
+    "okno": [
+     212,
+     170
+    ]
+   }
+  },
+  {
+   "id": "board1",
+   "x": 738,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Prej třikrát na zem a třikrát zas nahoru.",
+     "s": 2.4
+    },
+    {
+     "kdo": "deda",
+     "text": "Já slyšel desetkrát.",
+     "s": 1.8
+    },
+    {
+     "kdo": "zena",
+     "text": "Do večera to bude armáda.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "cas==den&&!dohoda_splnena",
+   "kde": {
+    "zena": [
+     728,
+     186
+    ],
+    "deda": [
+     750,
+     190
+    ]
+   }
+  },
+  {
+   "id": "board2",
+   "x": 738,
+   "radky": [
+    {
+     "kdo": "deda",
+     "text": "Za dvacet grošů prej. Na zem. Dobrovolně.",
+     "s": 2.4
+    },
+    {
+     "kdo": "zena",
+     "text": "Za dvacet bych si lehla taky.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "cas==den&&dohoda_splnena",
+   "kde": {
+    "zena": [
+     728,
+     186
+    ],
+    "deda": [
+     750,
+     190
+    ]
+   }
+  },
+  {
+   "id": "trh1",
+   "x": 975,
+   "radky": [
+    {
+     "kdo": "ucen",
+     "text": "Hele, to {je on|je ona}. Nekoukej!",
+     "s": 2
+    },
+    {
+     "kdo": "zena",
+     "text": "Vždyť tam ukazuješ.",
+     "s": 1.8
+    },
+    {
+     "kdo": "ucen",
+     "text": "Ale nekoukám.",
+     "s": 1.6
+    }
+   ],
+   "kdyz": "cas==den",
+   "kde": {
+    "ucen": [
+     962,
+     186
+    ],
+    "zena": [
+     988,
+     186
+    ]
+   }
+  },
+  {
+   "id": "krcma1",
+   "x": 1890,
+   "radky": [
+    {
+     "kdo": "nosic",
+     "text": "Na toho z louže!",
+     "s": 1.8
+    },
+    {
+     "kdo": "deda",
+     "text": "Kterýho z louže?",
+     "s": 1.6
+    },
+    {
+     "kdo": "nosic",
+     "text": "Na všechny.",
+     "s": 1.8
+    }
+   ],
+   "kdyz": "cas!=den",
+   "kde": {
+    "nosic": [
+     1876,
+     186
+    ],
+    "deda": [
+     1904,
+     190
+    ]
+   }
+  },
+  {
+   "id": "kapuce",
+   "x": 2196,
+   "radky": [
+    {
+     "kdo": "kapuce",
+     "text": "Zvonice tě čeká. Nespěchá, ona nikdy.",
+     "s": 2.8
+    }
+   ],
+   "kdyz": "cas!=den",
+   "kde": {
+    "kapuce": [
+     2196,
+     186
+    ]
+   }
+  },
+  {
+   "id": "most",
+   "x": 1446,
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Sedm brodů a já si nepamatuju ani jeden.",
+     "s": 2.8
+    }
+   ]
+  },
+  {
+   "id": "okno-krcma",
+   "x": 1830,
+   "radky": [
+    {
+     "kdo": "okno",
+     "text": "Jestli zas hraje tu bez konce, já mu ji dohraju!",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cas==den",
+   "kde": {
+    "okno": [
+     1816,
+     110
+    ]
+   }
+  },
+  {
+   "id": "strecha",
+   "x": 1120,
+   "radky": [
+    {
+     "kdo": "tuhyk",
+     "text": "Drž se hřebene! Ty hnědý tašky lžou!",
+     "s": 2.4
+    }
+   ],
+   "kdyz": "cas==den",
+   "blizko": 60
+  },
+  {
+   "id": "deti",
+   "x": 0,
+   "radky": [
+    {
+     "kdo": "dite",
+     "text": "Já jsem {prezdivka} a ty jsi Zvon!",
+     "s": 2
+    },
+    {
+     "kdo": "dite",
+     "text": "Já chci bejt taky {prezdivka}!",
+     "s": 2
+    }
+   ],
+   "kdyz": "deti"
+  },
+  {
+   "id": "prani-jilec",
+   "x": 2256,
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Počkej. Ten jílec znám z obrazu. Kdes ho vzal?",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==jilec&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "prani-klic",
+   "x": 2130,
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Ty! S tím klíčem! Neutíkej, já jen koukám.",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==klic&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "prani-hrebik",
+   "x": 1250,
+   "radky": [
+    {
+     "kdo": "mechova",
+     "text": "Hej. Ten hřebík. Kdo ho koval?",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==hrebik&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "prani-gros",
+   "x": 866,
+   "radky": [
+    {
+     "kdo": "repka",
+     "text": "Jeden groš? Na ten se nejdřív usměju, pak ti ho vezmu!",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==gros&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "prani-kostka",
+   "x": 1704,
+   "radky": [
+    {
+     "kdo": "sudy",
+     "text": "Tu kostku poznávám. Chybí nám od minulé zimy.",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==kostka&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "prani-strep",
+   "x": 1944,
+   "radky": [
+    {
+     "kdo": "ondrej",
+     "text": "Neseš něco, co zní, i když to nezvoní.",
+     "s": 3
+    }
+   ],
+   "kdyz": "prani==strep&&den==2",
+   "blizko": 110
+  }
+ ]
+}

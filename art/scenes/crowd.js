@@ -7,9 +7,9 @@ const G = 224, SPREAD = 380;                 // rychlost, jakou se reakce šíř
 // typ, poloha ve světě, výška ramen nad zemí
 const FRONT = [['reznik', 318], ['kluk', 343], ['zena', 366], ['dlouhan', 392], ['babka', 416], ['otec', 446], ['pijak', 512], ['kluk', 536], ['strazny', 556], ['zena', 582], ['babka', 606], ['kovar', 632], ['dlouhan', 690], ['reznik', 716]];
 const REAR = [['dlouhan', 330], ['zena', 354], ['pijak', 379], ['strazny', 404], ['reznik', 462], ['zena', 486], ['kovar', 526], ['dlouhan', 570], ['otec', 596], ['pijak', 646], ['zena', 672], ['strazny', 702]];
-const COATS = [[V2, V3, V4], [P3, P4, P5], [P2, A1, A2], [W2, W3, W4], [V1, V2, V3], [W1, W2, W3], [P3, B1, B2]];
-const HAIRS = [P2, W1, W4, W3, B1, W2];
-const SKIN = [[P3, W2, W3], [S1, S2, S3]];
+export const COATS = [[V2, V3, V4], [P3, P4, P5], [P2, A1, A2], [W2, W3, W4], [V1, V2, V3], [W1, W2, W3], [P3, B1, B2]];
+export const HAIRS = [P2, W1, W4, W3, B1, W2];
+export const SKIN = [[P3, W2, W3], [S1, S2, S3]];
 
 /** Jak moc je divák zrovna strhnutý vlnou po ráně: 0 až 1. */
 function shock(waves, wx, t) {
@@ -17,7 +17,7 @@ function shock(waves, wx, t) {
   for (const w of waves) { const age = t - w.t - Math.abs(wx - w.x) / SPREAD; if (age > 0 && age < .62) { const v = Math.sin(Math.min(1, age / .62 * 1.6) * Math.PI * .5) * (1 - age / .62) * 1.5 * w.power; if (v > best) { best = v; dir = Math.sign(wx - w.x) || 1; } } }
   return [Math.min(1, best), dir];
 }
-function arm(p, x0, y0, x1, y1, [d, m], skin, bend = 0) {
+export function arm(p, x0, y0, x1, y1, [d, m], skin, bend = 0) {
   const ex = (x0 + x1) / 2 + bend, ey = (y0 + y1) / 2 + Math.abs(bend) * .6;
   p.limb(x0, y0, ex, ey, 2.3, 2, d); p.limb(ex, ey, x1, y1, 1.9, 1.5, m); p.disc(x1, y1, 1.8, skin[2]); p.px(x1, y1 + 1, skin[1]);
 }
@@ -25,7 +25,7 @@ function torso(p, x, y, w, [d, m, l], lean = 0) { // ramena y, dolů až za plot
   p.poly([[x - w + 2 + lean, y], [x + w - 2 + lean, y], [x + w, y + 5], [x + w + 1, y + 34], [x - w - 1, y + 34], [x - w, y + 5]], m);
   for (let j = 1; j < 34; j++) { const a = Math.round(x + w - 2 + (j < 5 ? lean : 0)); p.over(a, y + j, d); p.over(a - 1, y + j, d); if (j < 16) p.over(x - w + 2 + (j < 5 ? lean : 0), y + j, l); }
 }
-function head(p, x, y, r, skin, look, { blink, mouth, brow } = {}) { // střed hlavy; o má kulatý tvar, ne čtverec
+export function head(p, x, y, r, skin, look, { blink, mouth, brow } = {}) { // střed hlavy; o má kulatý tvar, ne čtverec
   p.disc(x, y, r, skin[1]); p.disc(x - .6, y - .6, r - 1, skin[2]);
   p.rect(x + look * (r - .5), y, 1, 2, skin[2]); p.px(x - look * (r - 1.5), y + 1, skin[0]);             // nos a ucho
   const e = Math.round(x + look * 1.4);

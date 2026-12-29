@@ -52,6 +52,16 @@ const PLACES = {
       ['amb.rope', 6, 16, () => 1], ['amb.drip', 1, 4, (s) => s.rain], ['amb.cricket', 0.8, 2.6, (s) => (s.time > 0.72 && s.rain < 0.2 ? 1 : 0)], ['amb.dog', 30, 80, (s) => (s.time > 0.7 ? 1 : 0.4)],
     ],
   },
+  // small town: a lived-in street with the river in the middle; birds by day, crickets and voices by night
+  mestecko: {
+    room: 'yard',
+    beds: { rain: (s) => s.rain, stream: () => 0.22, wind: () => 0.35 },
+    scatter: [
+      ['amb.bird', 1.8, 6, (s) => (s.rain < 0.3 && s.time < 0.72 ? 0.8 : 0)], ['amb.crowd', 4, 11, (s) => (s.time < 0.9 ? 0.55 : 0)], ['amb.goose', 16, 44, (s) => (s.time < 0.7 ? 0.4 : 0)],
+      ['amb.dog', 26, 70, (s) => (s.time > 0.7 ? 1 : 0.5)], ['amb.shutter', 16, 40, () => 0.8], ['amb.quarrel', 26, 60, (s) => (s.time > 0.5 ? 0.8 : 0.4)], ['amb.rope', 8, 20, () => 0.7],
+      ['amb.drip', 0.6, 2.4, (s) => s.rain], ['amb.cricket', 0.8, 2.6, (s) => (s.time > 0.75 && s.rain < 0.2 ? 1 : 0)],
+    ],
+  },
 };
 const CROWD_BED = { calm: 'crowdCalm', hot: 'crowdHot', angry: 'crowdAngry', hush: 'hush' };
 
