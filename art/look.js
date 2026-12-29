@@ -1,5 +1,5 @@
 // Vzhled hrdiny: co se dá zvolit v editoru a jak se to promítne do kresby. Texty jsou v ui/src/strings.cs.js.
-// Vzhled = { hair, hairColor, skin, face, eyes, cloth, height, build }. Výchozí je původní hrdina, pixel po pixelu.
+// Vzhled = { form, hair, hairColor, skin, face, eyes, cloth, height, build }. Výchozí je původní hrdina, pixel po pixelu.
 import { C } from './palette.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, A3 } = C;
 
@@ -53,7 +53,7 @@ export const FACES = ['cista', 'rasy', 'pihy', 'jizva', 'strniste', 'vousy', 'pa
 export function drawFace(b, id, x, y, { skin: [dark, mid], hair: [h0, h1] }) {
   const p = (c, ...at) => { for (const [i, j] of at) b.px(x + i, y + j, c); };
   switch (id) {
-    case 'rasy': return p(P1, [6, 7], [12, 7], [6, 8]);
+    case 'rasy': return p(P1, [6, 7], [12, 7]);
     case 'pihy': return p(mid, [6, 10], [8, 10], [10, 10], [9, 9]);
     case 'jizva': return p(dark, [8, 7], [6, 9], [6, 10], [5, 11]);
     case 'strniste': return p(dark, [5, 10], [7, 11], [9, 11], [6, 12], [8, 12], [11, 10]);
@@ -80,8 +80,8 @@ const HEADS = Object.fromEntries(Object.entries(HAIR).map(([id, { top, up = 0 }]
   return [id, { rows: out, up }];
 }));
 
-export const LOOK = { hair: Object.keys(HAIR), hairColor: Object.keys(HAIR_COLOR), skin: Object.keys(SKIN), face: FACES, eyes: Object.keys(EYES), cloth: Object.keys(CLOTH), height: [-1, 0, 1], build: [-1, 0, 1] };
-export const DEFAULT = Object.freeze({ hair: 'rozcuch', hairColor: 'svestka', skin: 'osmahla', face: 'cista', eyes: 'tmave', cloth: 'pytlovina', height: 0, build: 0 });
+export const LOOK = { form: ['on', 'ona'], hair: Object.keys(HAIR), hairColor: Object.keys(HAIR_COLOR), skin: Object.keys(SKIN), face: FACES, eyes: Object.keys(EYES), cloth: Object.keys(CLOTH), height: [-1, 0, 1], build: [-1, 0, 1] };
+export const DEFAULT = Object.freeze({ form: 'on', hair: 'rozcuch', hairColor: 'svestka', skin: 'osmahla', face: 'cista', eyes: 'tmave', cloth: 'pytlovina', height: 0, build: 0 });
 
 /** Z uložené hry může přijít cokoli: co neznáme, nahradí výchozí. */
 export function asLook(v) {
@@ -98,3 +98,6 @@ let worn = DEFAULT, from = null;
 /** Obleče hrdinu všude, kde se kreslí. Volá se klidně každý snímek. */
 export function wear(look) { if (look !== from) { from = look; worn = asLook(look); } }
 export const current = () => worn;
+
+/** Tvar podle hrdiny: 'Umřel{|a} jsem.', '{Mokrej|Mokrá}'. Vlevo on, vpravo ona. Text bez závorek vrátí beze změny. */
+export const inForm = (text, form = worn.form) => text.replace(/\{([^{|}]*)\|([^{|}]*)\}/g, form === 'ona' ? '$2' : '$1');

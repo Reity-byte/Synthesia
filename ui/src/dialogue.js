@@ -5,10 +5,11 @@ import { drawBrush } from './brush.js';
 import { drawRing } from './ring.js';
 import { TALK } from './style.js';
 import { T } from './strings.cs.js';
+import { inForm } from '../../art/look.js';
 // jak kdo mluví: rychlost, velikost, třes
 const VOICE = { zvon: { speed: .5, k: 2 }, dav: { speed: 1.6, k: 2 }, cvrcek: { speed: 1.5, shake: 1 }, vrana: { speed: 1.4 }, jira: { speed: .8 }, mysl: { speed: .8, thought: true } };
 const MEMORY = /^\[Vzpomínka\]\s*/;
-export function wrap(s, width, k = 1) { const out = []; let line = ''; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (line && measure(t, k) > width) { out.push(line); line = w; } else line = t; } return [...out, line]; }
+export function wrap(s, width, k = 1) { const out = []; let line = ''; for (const w of inForm(s).split(' ')) { const t = line ? line + ' ' + w : w; if (line && measure(t, k) > width) { out.push(line); line = w; } else line = t; } return [...out, line]; }
 
 /** Zalomí tak, aby řádky byly podobně dlouhé a nezůstalo osamocené slovo. */
 export function balance(s, width, k = 1) { const n = wrap(s, width, k).length; let w = width; while (n > 1 && wrap(s, w - 6, k).length === n && w > 40) w -= 6; return wrap(s, w, k); }
@@ -39,7 +40,7 @@ export class Dialogue {
   /** { nodes: dialogy z JSON, start: id, vars: hodnoty pro podmínky, at: { kdo: [x, y] nad hlavou } } */
   enter({ nodes, start, vars = {}, at = {} }) { this.nodes = nodes; this.vars = vars; this.at = at; this.t = 0; this.over = false; this.goto(start); }
   goto(id) { const n = this.nodes[id]; if (!n || id[0] === '@') { this.over = true; return this.emit('ui:talkEnd', { go: id }); }
-    this.id = id; this.node = n; this.lines = (n.radky || []).filter(r => check(r.kdyz, this.vars)); this.options = (n.volby || []).filter(c => check(c.kdyz, this.vars)).map(c => ({ ...c, memory: MEMORY.test(c.text), label: c.text.replace(MEMORY, ''), fresh: 0 }));
+    this.id = id; this.node = n; this.lines = (n.radky || []).filter(r => check(r.kdyz, this.vars)).map(r => ({ ...r, text: inForm(r.text) })); this.options = (n.volby || []).filter(c => check(c.kdyz, this.vars)).map(c => ({ ...c, text: inForm(c.text) })).map(c => ({ ...c, memory: MEMORY.test(c.text), label: c.text.replace(MEMORY, ''), fresh: 0 }));
     if (n.efekt) this.emit('ui:effect', { effect: n.efekt, id }); this.i = -1; this.sel = 0; this.next(); }
   next() { this.i++; this.n = 0; this.lt = 0; this.ct = 0; if (this.i < this.lines.length) return; if (this.options.length) { this.i = this.lines.length - 1; this.n = 999; } else this.goto(this.node.do ?? '@konec'); }
   get line() { return this.lines[this.i]; }
