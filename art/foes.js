@@ -36,7 +36,7 @@ function glint(p, x, y, v, from = .74) {
 
 // ============ Jíra Špalek: čtverec s malou hlavou ============
 const jb = new Pix(140, 96), JX = 64, JY = 84;
-const J = o => ({ x: 0, dip: 0, lean: 0, hf: [-6, -14], hb: [14, -15], f: [6, 0], b: [-7, 0], mad: 0, fs: 1, open: 0, ...o });
+const J = o => ({ x: 0, dip: 0, lean: 0, hf: [9, -20], hb: [18, -25], f: [6, 0], b: [-7, 0], mad: 0, fs: 1, open: 0, ...o });
 const JT = {
   lopata: { // pěst táhne po zemi daleko za sebou, pak celý vyletí zdola nahoru
     s: [[.18, J({ x: 2, dip: -2, hf: [5, -28], hb: [16, -22] })], [.42, J({ x: -7, dip: 10, lean: -7, hf: [-31, -4], hb: [18, -27], f: [10, 0], b: [-15, 0], mad: 1, fs: 1.5 }), 'snap'], [1, J({ x: -10, dip: 12, lean: -9, hf: [-36, -4], hb: [17, -29], f: [10, 0], b: [-17, 0], mad: 1, fs: 1.75 })]],
@@ -53,9 +53,9 @@ const JT = {
 };
 const JHEAD = ['..ooooo.', '.ooooooo', '.ossssso', '.sSeSSe.', '.sSSrSS.', '.bbSSbb.', '..bbbb..'];
 function jiraPose(v) {
-  const s = Math.sin(v.t * 2.6), I = J({ dip: s > 0 ? 1 : 0, hf: [-6, -14 + (s > .3 ? 1 : 0)] }), c = (v.stride || 0) / 34;
+  const s = Math.sin(v.t * 2.6), I = J({ dip: s > 0 ? 1 : 0, hf: [9, -20 + (s > .3 ? 1 : 0)], hb: [18, -25 + (s > .3 ? 1 : 0)] }), c = (v.stride || 0) / 34;
   switch (v.anim) {
-    case 'walk': case 'run': { const r = v.anim === 'run', a = r ? 9 : 6; return J({ dip: Math.abs(Math.sin(c * TAU)) * 1.5, lean: r ? 4 : 1, f: foot(c, a, 4, .55), b: foot(c + .5, a, 4, .55), hf: [-7 - Math.sin(c * TAU) * 6, -15], hb: [13 + Math.sin(c * TAU) * 5, -16] }); }
+    case 'walk': case 'run': { const r = v.anim === 'run', a = r ? 9 : 6; return J({ dip: Math.abs(Math.sin(c * TAU)) * 1.5, lean: r ? 4 : 1, f: foot(c, a, 4, .55), b: foot(c + .5, a, 4, .55), hf: [(r ? 8 : 9) - Math.sin(c * TAU) * (r ? 5 : 2), -20], hb: [18 + Math.sin(c * TAU) * (r ? 5 : 2), -25] }); }
     case 'jump': return J({ dip: -2, f: [6, -5], b: [-7, -1], hf: [-16, -26], hb: [17, -26] });
     case 'fall': return J({ f: [7, -2], b: [-7, -6], hf: [-19, -27], hb: [20, -28] });
     case 'jab': return strike(I, J({ x: -2, lean: -2, hf: [-17, -21], hb: [15, -20] }), J({ x: 4, lean: 4, hf: [22, -21], hb: [12, -14], f: [11, 0] }), v);
@@ -69,8 +69,8 @@ function jiraPose(v) {
       return p;
     }
     case 'objeti': return track(I, JT.objeti, v);
-    case 'hurt': return J({ x: -2, lean: -7, hf: [-17, -24], hb: [10, -25], f: [8, -1] });
-    case 'stagger': { const w = Math.sin(v.t * 6); return J({ x: w * 2, dip: 5, lean: w * 3, hf: [-11 + w * 2, -6], hb: [12 + w * 2, -6] }); }
+    case 'hurt': return J({ x: -2, lean: -7, hf: [1, -14], hb: [14, -29], f: [8, -1] });
+    case 'stagger': { const w = Math.sin(v.t * 6); return J({ x: w * 2, dip: 5, lean: w * 3, hf: [5 + w * 2, -9], hb: [16 + w * 2, -10] }); }
     case 'dead': return J({ lean: -5, hf: [-17, -26], hb: [15, -26] });
   }
   return I;
@@ -84,7 +84,7 @@ function drawJira(v) {
   const x = JX + q.x, y = JY - 12 + q.dip * .5, sx = x + q.lean, sy = JY - 27 + q.dip;
   const leg = (f, o, c, r) => { const X = JX + f[0], Y = JY + f[1] - 2, k = ik(x + o, y, X, Y, 6, 6, 1); p.limb(x + o, y, ...k, 4.2, 3.4, c); p.limb(...k, X, Y, 3.4, 2.6, c); p.rect(Math.round(X) - 4, Math.round(Y), 9, 3, r); };
   leg(q.b, -5, V1, W1); leg(q.f, 5, V2, W2);
-  const hb = [JX + q.hb[0], JY + q.hb[1]], kb = ik(sx + 9, sy + 4, ...hb, 9, 9, 1);
+  const hb = [JX + q.hb[0], JY + q.hb[1]], kb = ik(sx + 9, sy + 4, ...hb, 9, 9, -1);
   p.limb(sx + 9, sy + 4, ...kb, 3.8, 3, S1); p.limb(...kb, ...hb, 3, 2.4, S1); if (q.open > .5) paw(p, ...hb, S1, B2, 1); else p.disc(...hb, 3.3 * Math.min(1.2, q.fs), B2);
   p.poly([[sx - 11, sy + 3], [sx - 7, sy], [sx + 7, sy - 1], [sx + 11, sy + 3], [x + 10, y + 2], [x - 10, y + 2]], S3);
   p.poly([[sx - 11, sy + 3], [sx - 7, sy], [sx - 5, sy + 5], [x - 4, y + 2], [x - 10, y + 2]], S2);
@@ -93,7 +93,7 @@ function drawJira(v) {
   const hx = Math.round(sx + q.lean * .35) - 2, hy = Math.round(sy) - 7 + (q.lean > 9 ? 6 : 0) + (an === 'objeti' && v.phase === 'recovery' ? 1 : 0);
   p.stamp(JHEAD, hx, hy, { o: W1, s: S2, S: S3, e: P1, b: W2, r: q.mad ? P1 : S1 }); if (q.mad) { p.px(hx + 2, hy + 2, P1); p.px(hx + 3, hy + 3, P1); }
   p.outline(P1);
-  const hf = [JX + q.hf[0], JY + q.hf[1]], kf = ik(sx - 8, sy + 4, ...hf, 10.5, 10.5, q.hf[0] > 4 ? -1 : 1);
+  const hf = [JX + q.hf[0], JY + q.hf[1]], kf = ik(sx - 8, sy + 4, ...hf, 10.5, 10.5, -1); // loket vždy dolů a dozadu, nikdy dopředu
   if (['lopata', 'jab', 'cross', 'objeti'].includes(an)) trail(p, u => hand(u, an === 'cross' ? 'hb' : 'hf'), v, an === 'lopata' ? 7 : 4.5);
   const fr = 3.6 * q.fs;
   p.limb(sx - 8, sy + 4, ...kf, 4.8, 3.9, P1); p.limb(...kf, ...hf, 3.9, 3.4, P1); if (q.open <= .5) p.disc(...hf, fr + 1, P1);
@@ -166,7 +166,7 @@ function drawVranaFight(v) {
 // ============ Vavřinec Zvon: sám má tvar zvonu, srdce vleče na řetězu ============
 const zb = new Pix(300, 150), zc = new Pix(300, 150), ZX = 150, ZY = 136;
 const GRAY = 5; // srdce se nikdy nezaboří pod zem
-const Z = o => ({ x: 0, dip: 0, lean: 0, hem: 0, h: [-18, -22], hb: [15, -25], a: 2.3, r: 51, f: [8, 0], b: [-8, 0], head: 0, len: 50, ...o });
+const Z = o => ({ x: 0, dip: 0, lean: 0, hem: 0, h: [-18, -22], hb: [27, -36], a: 2.3, r: 51, f: [8, 0], b: [-8, 0], head: 0, len: 50, ...o });
 const slam = Z({ x: 7, dip: 12, lean: 12, hem: -6, h: [24, -20], hb: [19, -22], a: .78 + TAU, r: 57, f: [21, 0], b: [-14, 0], head: 3 });
 const slamR = { ...slam, a: .78 };
 const ZT = {
@@ -192,7 +192,7 @@ function zvonPose(v) {
   const s = Math.sin(v.t * 1.7), I = Z({ dip: s > 0 ? 1 : 0, hem: s }), c = (v.stride || 0) / 40, k = v.progress || 0;
   const back = (hit, hold) => { const h = { ...hit, a: hit.a > 6.3 ? hit.a - TAU : hit.a }; return blend(h, I, smooth(Math.max(0, (k - hold) / (1 - hold)))); };
   switch (v.anim) {
-    case 'walk': case 'run': return Z({ dip: Math.abs(Math.sin(c * TAU)) * 2, lean: 3, hem: -3 + Math.sin(c * TAU * 2), f: foot(c, 9, 4, .6), b: foot(c + .5, 9, 4, .6), h: [-19, -24], hb: [15 + Math.sin(c * TAU) * 3, -26], a: 2.42, r: 58 });
+    case 'walk': case 'run': return Z({ dip: Math.abs(Math.sin(c * TAU)) * 2, lean: 3, hem: -3 + Math.sin(c * TAU * 2), f: foot(c, 9, 4, .6), b: foot(c + .5, 9, 4, .6), h: [-19, -24], hb: [26 + Math.sin(c * TAU) * 3, -35], a: 2.42, r: 58 });
     case 'haymaker': case 'srdce': {
       const p = track(I, ZT.srdce, v);
       if (v.phase === 'startup' && k > .5) p.x += Math.sin(v.t * 50) * .7;
@@ -224,7 +224,7 @@ function drawZvon(v) {
   const x = ZX + q.x, sx = x + q.lean, sy = ZY - 47 + q.dip, wy = ZY - 27 + q.dip * .8, hemY = ZY - 4;
   const leg = (f, o) => { const X = ZX + f[0], Y = ZY + f[1] - 2, k = ik(x + o, ZY - 17 + q.dip * .5, X, Y, 8.4, 8.4, 1); p.limb(x + o, ZY - 17 + q.dip * .5, ...k, 4, 3.4, P1); p.limb(...k, X, Y, 3.4, 3, W1); p.rect(Math.round(X) - 4, Math.round(Y) - 1, 11, 4, W2); p.rect(Math.round(X) - 4, Math.round(Y) + 2, 11, 1, P1); p.rect(Math.round(X) + 4, Math.round(Y) - 1, 3, 2, B1); };
   leg(q.b, -5); 
-  const hb = [ZX + q.hb[0], ZY + q.hb[1]], kb = ik(sx + 11, sy + 4, ...hb, 12, 12, 1);
+  const hb = [ZX + q.hb[0], ZY + q.hb[1]], kb = ik(sx + 11, sy + 4, ...hb, 12, 12, -1);
   p.limb(sx + 11, sy + 4, ...kb, 5.4, 4.6, P2); p.limb(...kb, ...hb, 4.6, 4, P2); p.disc(...hb, 3.6, S2);
   const kick = q.f[1] < -4; if (!kick) leg(q.f, 5);
   // plášť jako zvon: rovná ramena, břicho, rozevřený lem s bronzovým pásem
@@ -244,7 +244,7 @@ function drawZvon(v) {
   const hx = Math.round(sx + q.lean * .3) - 5, hy = Math.round(sy + q.head) - 13;
   p.stamp(ZHEAD, hx, hy, { s: S1, S: S2, 4: S3, k: P2, e: B5, n: S1, b: B1, l: B2 });
   p.outline(P1);
-  const h = [ZX + q.h[0], ZY + q.h[1]], ks = ik(sx - 11, sy + 4, ...h, 13, 13, q.h[0] > 0 ? -1 : 1), c = heart(q, v), H = [ZX + c[0], ZY + c[1]];
+  const h = [ZX + q.h[0], ZY + q.h[1]], ks = ik(sx - 11, sy + 4, ...h, 13, 13, -1), c = heart(q, v), H = [ZX + c[0], ZY + c[1]];
   const an = { haymaker: 'srdce', cross: 'rozmach', jab: 'kopanec', zvon: 'uder_na_zvon', charge: 'retez' }[v.anim] || v.anim, hv = u => { const m = heart(zvonPose(u), u); return [ZX + m[0], ZY + m[1]]; };
   if (an === 'kopanec') trail(p, u => { const z = zvonPose(u); return [ZX + z.f[0] + 5, ZY + z.f[1] - 2]; }, v, 7);
   else if (an === 'retez') trail(p, hv, v, 6.6, .3, .08); else if (['srdce', 'rozmach', 'uder_na_zvon'].includes(an)) trail(p, hv, v, 8, an === 'rozmach' ? .8 : .6, .14);
