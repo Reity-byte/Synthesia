@@ -8,6 +8,16 @@ export const T = {
     normal: ['Třikrát', 'Normální', 'Smrt tě vrátí na ráno', 'téhož dne. Potom už ne.'],
     easy: ['Pokaždé', 'Lehká', 'Do třiceti let se vrátíš', 'vždycky. Pak už jen třikrát.'],
   },
+  look: { ask: 'Kdo se to na mě dívá?', done: 'To jsem já', random: 'Rozčeřit vodu', reset: 'Původní podoba',
+    rows: { height: 'Výška', build: 'Postava', hair: 'Účes', hairColor: 'Vlasy', skin: 'Pleť', eyes: 'Oči', face: 'Tvář', cloth: 'Hadr' },
+    values: {
+      height: { '-1': 'malá', 0: 'střední', 1: 'vysoká' }, build: { '-1': 'drobná', 0: 'běžná', 1: 'ramenatá' },
+      hair: { rozcuch: 'rozcuch', kratke: 'nakrátko', podholene: 'podholené', jezek: 'ježek', cop: 'cop', dlouhe: 'rozpuštěné', drdol: 'drdol', hole: 'dohola' },
+      hairColor: { svestka: 'švestkové', uhel: 'uhlové', kastan: 'kaštanové', rez: 'rezavé', slama: 'slámové', popel: 'popelavé', snih: 'bílé', modra: 'modré' },
+      skin: { svetla: 'světlá', osmahla: 'osmahlá', olivova: 'olivová', medena: 'měděná', tmava: 'tmavá' },
+      eyes: { tmave: 'tmavé', modre: 'modré', zelene: 'zelené', jantar: 'jantarové', sede: 'šedé' },
+      face: { cista: 'čistá', rasy: 'dlouhé řasy', pihy: 'pihy', jizva: 'jizva', strniste: 'strniště', vousy: 'vousy', paska: 'páska přes oko' },
+      cloth: { pytlovina: 'pytlovina', bridlice: 'břidlicový', mech: 'mechový', modrina: 'modrý', hlina: 'hliněný', svestka: 'švestkový' } } },
   wish: { ask: 'Co bys chtěl, kdybys moh chtít cokoli?', list: [
     { id: 'jilec', name: 'Sláva', line: 'Chci, aby si mě pamatovali.' },
     { id: 'klic', name: 'Panství', line: 'Chci místo, které je moje.' },
@@ -27,5 +37,5 @@ export const T = {
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}  (↑ přidat)`,
     stats: { sila: ['Síla', 'Jak tvrdě biješ a co uneseš.'], telo: ['Tělo', 'Kolik toho vydržíš, než padneš.'], hbitost: ['Hbitost', 'Uhnout, skočit, zmizet.'], um: ['Um', 'Řemeslo a čísla.'], jazyk: ['Jazyk', 'Obchod, lež a velení.'] },
     unknown: 'Něco v sobě máš. Zatím nevíš co.', sense: 'Něco se ukazuje', gift: 'Vloha: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
-  hint: { pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
+  hint: { look: '↑ ↓ co změnit   ← → jak   Enter hotovo   Esc zpět', pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
 };
