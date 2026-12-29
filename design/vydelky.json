@@ -1,0 +1,140 @@
+{
+  "kovarna": {
+    "otevreno": [360, 1200],
+    "kusu_za_den": 3,
+    "minut_za_kus": 75,
+    "veci": {
+      "hrebiky": { "nazev": "Hřebíky", "cena": 3, "xp": 14, "od": 0, "takt": 0.62, "dily": "llhll" },
+      "podkova": { "nazev": "Podkova", "cena": 5, "xp": 20, "od": 1, "takt": 0.56, "dily": "hllhllh" },
+      "nuz": { "nazev": "Nůž", "cena": 8, "xp": 28, "od": 3, "takt": 0.5, "dily": "hllhlllhl" },
+      "kudla": { "nazev": "Kudla bez značky", "cena": 20, "xp": 28, "od": 0, "takt": 0.5, "dily": "hllhlhlll", "sam": true }
+    },
+    "znamky": [
+      { "od": 0.9, "id": "mistr", "cena": 1.5, "slova": ["To jsi dělal ty? Nelži.", "Tohle prodám s chutí.", "Tak. A teď to udělej ještě stokrát."] },
+      { "od": 0.68, "id": "dobre", "cena": 1, "slova": ["Drží. Víc po tom nechtěj.", "Slušná práce.", "Tohle mi zákazník nevrátí."] },
+      { "od": 0.42, "id": "ujde", "cena": 0.6, "slova": ["Křivý jako moje záda.", "Prodám to někomu, kdo špatně vidí.", "Dám ti půlku. A buď rád."] },
+      { "od": 0, "id": "smejd", "cena": 0, "slova": ["Zpátky do ohně s tím.", "Železo za to nemohlo.", "Tohle nekoupí ani Zvon."] }
+    ],
+    "pokuta_za_kudlu": 10
+  },
+  "herna": {
+    "banka": 40,
+    "sazka_max": 10,
+    "minut_za_hod": 4,
+    "pujcka": 10,
+    "vratit": 15,
+    "prirazka_za_den": 3,
+    "slova": {
+      "vyhra": ["Bereš. Zatím.", "Kostky tě mají rády. Mě taky měly.", "Užij si to, než to prohraješ."],
+      "sedma": ["Přesně sedm. Dům to nerad vidí."],
+      "prohra": ["Moje.", "Dům děkuje.", "Škoda. Ještě jednou?", "To nic. To se poddá."],
+      "prazdno": "Bez groše se nehází. Leda na dluh.",
+      "banka": "Dneska jsi mě vybral. Přijď zítra, až budu mít z čeho brát.",
+      "stul": "Hele, ten stůl je starej. Nesahej na něj."
+    }
+  },
+  "jmena": { "kovar": "Hromek", "licha": "Lichá", "cvrcek": "Cvrček" },
+  "dialogy": {
+    "kovar.poprve": { "radky": [
+      { "kdo": "kovar", "text": "Zavři dveře, utíká mi teplo." },
+      { "kdo": "kovar", "text": "Ruce máš. Boty taky. Zbytek naučím." },
+      { "kdo": "kovar", "text": "Já ťuknu, kam to má přijít. Ty tam za jednu dobu praštíš. Nic víc v tom není." }
+    ], "do": "kovar.prace" },
+    "kovar.prace": { "radky": [{ "kdo": "kovar", "text": "Co chceš kovat?" }], "volby": [
+      { "text": "Hřebíky, za 3 groše.", "do": "@kovat_hrebiky" },
+      { "text": "Podkovu, za 5.", "kdyz": "dobrych>=1", "do": "@kovat_podkova" },
+      { "text": "Nůž, za 8.", "kdyz": "dobrych>=3", "do": "@kovat_nuz" },
+      { "text": "Dneska nic.", "do": "@zpet" }
+    ] },
+    "kovar.dost": { "radky": [{ "kdo": "kovar", "text": "Pro dnešek dost. Unavená ruka kazí železo." }], "do": "@zpet" },
+    "kovar.zavreno": { "radky": [{ "kdo": "kovar", "text": "Výheň spí. Přijď ráno, od šesti." }], "do": "@zpet" },
+    "kovar.povysil": { "radky": [
+      { "kdo": "kovar", "text": "Od zítřka tu máš svoje kladivo. To, co visí u dveří." },
+      { "kdo": "mysl", "text": "Něco, co je moje. Zvláštní pocit." }
+    ], "do": "@zpet" },
+    "kovar.kudla": { "radky": [
+      { "kdo": "kovar", "text": "V noci na břehu někoho píchli. Kudlou bez značky." },
+      { "kdo": "kovar", "text": "Moje železo poznám i po tmě. Kdo ji koval?" }
+    ], "volby": [
+      { "text": "Já. Dostal jsem zaplaceno.", "do": "kovar.kudla.priznal", "nastav": "kudla=priznal" },
+      { "text": "Nevím, o čem mluvíš.", "do": "kovar.kudla.zaprel", "nastav": "kudla=zaprel" },
+      { "text": "Já. A řeknu ti, kdo si ji objednal.", "do": "kovar.kudla.udal", "nastav": "kudla=udal" }
+    ] },
+    "kovar.kudla.priznal": { "radky": [
+      { "kdo": "kovar", "text": "Deset grošů dáš vdově. Odnesu je sám." },
+      { "kdo": "kovar", "text": "Kladivo ti nechám. Lhář by ho nedostal." }
+    ], "do": "@zpet" },
+    "kovar.kudla.zaprel": { "radky": [
+      { "kdo": "kovar", "text": "Dobře." },
+      { "kdo": "mysl", "text": "Řekl to moc klidně. Ví to." }
+    ], "do": "@zpet" },
+    "kovar.kudla.udal": { "radky": [
+      { "kdo": "kovar", "text": "Cvrček. Je mu patnáct, a už dohazuje smrt." },
+      { "kdo": "kovar", "text": "Promluvím s jeho mámou. To je horší než stráž." }
+    ], "do": "@zpet" },
+    "cvrcek.kudla": { "radky": [
+      { "kdo": "cvrcek", "text": "Pst. Mokrej. Mistr chodí v poledne na pivo." },
+      { "kdo": "cvrcek", "text": "Jeden pán chce kudlu. Bez značky. Dvacet grošů a žádný otázky." }
+    ], "volby": [
+      { "text": "Dej to sem. Ukovu ji.", "do": "cvrcek.kudla.ano", "nastav": "kudla=slibil" },
+      { "text": "Na co ji chce?", "do": "cvrcek.kudla.proc" },
+      { "text": "Zmiz, než tě uvidí.", "do": "cvrcek.kudla.ne", "nastav": "kudla=odmitl" }
+    ] },
+    "cvrcek.kudla.proc": { "radky": [{ "kdo": "cvrcek", "text": "To je přesně ta otázka, za kterou se neplatí." }], "volby": [
+      { "text": "Tak dobře. Ukovu ji.", "do": "cvrcek.kudla.ano", "nastav": "kudla=slibil" },
+      { "text": "Pak nemám zájem.", "do": "cvrcek.kudla.ne", "nastav": "kudla=odmitl" }
+    ] },
+    "cvrcek.kudla.ano": { "radky": [{ "kdo": "cvrcek", "text": "Budu hlídat u dveří. Musíš sám, takt si drž v hlavě." }], "do": "@kovat_kudla" },
+    "cvrcek.kudla.ne": { "radky": [{ "kdo": "cvrcek", "text": "Čestnej kovář. Chudej kovář." }], "do": "@zpet" },
+    "cvrcek.kudla.hotovo": { "radky": [{ "kdo": "cvrcek", "text": "Krása. Nikdy jsme se neviděli." }], "do": "@zpet" },
+    "cvrcek.kudla.smejd": { "radky": [{ "kdo": "cvrcek", "text": "S tímhle nepíchneš ani do sejra. Nic nebude." }], "do": "@zpet" },
+
+    "licha.poprve": { "radky": [
+      { "kdo": "licha", "text": "Sedni. Loď už nikam nepopluje, tak nespěchej." },
+      { "kdo": "licha", "text": "Dvě kostky. Pod sedm, nad sedm, nebo přesně sedm. Za přesnou platím čtyřikrát." },
+      { "kdo": "licha", "text": "A na kostky se kouká, nesahá se na ně. Mám jedno oko, ale dobrý." }
+    ], "do": "@ke_stolu" },
+    "licha.rec": { "radky": [{ "kdo": "licha", "text": "Copak?" }], "volby": [
+      { "text": "Půjč mi deset grošů.", "kdyz": "grose<10&&!dluh", "do": "licha.pujcka" },
+      { "text": "Tady máš svoje peníze.", "kdyz": "dluh>0&&ma_na_dluh", "do": "@splatit" },
+      { "text": "Kolik ti dlužím?", "kdyz": "dluh>0&&!ma_na_dluh", "do": "licha.dluh" },
+      { "text": "Nic. Hraju dál.", "do": "@ke_stolu" },
+      { "text": "Vstávám.", "do": "@odejit" }
+    ] },
+    "licha.pujcka": { "radky": [{ "kdo": "licha", "text": "Deset teď. Patnáct zítra. Pak každý den o tři víc." }], "volby": [
+      { "text": "Platí.", "do": "@pujcit" },
+      { "text": "To radši půjdu.", "do": "@odejit" }
+    ] },
+    "licha.dluh": { "radky": [{ "kdo": "licha", "text": "Víc, než máš. Dům Sedmi počká. Ale ne potichu." }], "do": "@ke_stolu" },
+    "licha.splaceno": { "radky": [{ "kdo": "licha", "text": "Přesně. Skoro mě to mrzí." }], "do": "@ke_stolu" },
+    "licha.pristizen": { "radky": [
+      { "kdo": "licha", "text": "Tak ty mi budeš drncat do stolu." },
+      { "kdo": "licha", "text": "Za tohle se u nás platí prstem. Nebo jinak." }
+    ], "volby": [
+      { "text": "Zaplatím. Vezmi si, co chceš.", "do": "@pokuta" },
+      { "text": "Dlužím ti laskavost.", "do": "licha.laskavost" },
+      { "text": "Ten stůl se viklá sám.", "kdyz": "jazyk>=3", "do": "licha.ukecal" },
+      { "text": "Ten stůl se viklá sám.", "kdyz": "jazyk<3", "do": "licha.neukecal" }
+    ] },
+    "licha.laskavost": { "radky": [
+      { "kdo": "licha", "text": "Laskavost. To je dražší než prst, víš to?" },
+      { "kdo": "licha", "text": "Dům si pro ni přijde. Až se to bude hodit nám." }
+    ], "do": "@laskavost" },
+    "licha.ukecal": { "radky": [{ "kdo": "licha", "text": "…Viklá. Dám pod něj klín. A tebe budu mít na očích." }], "do": "@ukecal" },
+    "licha.neukecal": { "radky": [{ "kdo": "licha", "text": "Ten stůl je přibitej k lodi, zlato." }], "do": "@pokuta" },
+    "licha.odkud": { "radky": [
+      { "kdo": "licha", "text": "Neházíš jako někdo, kdo má štěstí. Házíš jako někdo, kdo to už viděl." },
+      { "kdo": "licha", "text": "Odkud to víš?" }
+    ], "volby": [
+      { "text": "Mám štěstí.", "do": "licha.odkud.stesti" },
+      { "text": "[Vzpomínka] Umřel jsem. Tenhle den už znám.", "do": "licha.odkud.pravda", "nastav": "licha_vi=true" }
+    ] },
+    "licha.odkud.stesti": { "radky": [{ "kdo": "licha", "text": "Štěstí nemá takhle klidný ruce. Pro dnešek zavřeno." }], "do": "@vyhozen" },
+    "licha.odkud.pravda": { "radky": [
+      { "kdo": "licha", "text": "…" },
+      { "kdo": "licha", "text": "Taky jsem ho slyšela. Ten zvon. Myslela jsem, že jen já." },
+      { "kdo": "licha", "text": "Běž. A Domu o tom neříkej. Já taky nebudu." }
+    ], "do": "@vyhozen" },
+    "licha.zavreno": { "radky": [{ "kdo": "licha", "text": "S tebou dneska nehraju. Zítra budu mít kratší paměť." }], "do": "@odejit" }
+  }
+}
