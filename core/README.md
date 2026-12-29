@@ -1,0 +1,243 @@
+# Jádro hry: pohyb, souboj, smrt a návrat
+
+Čistý JavaScript (ES moduly), Canvas 2D, žádné závislosti. Tahle složka řeší chování, ne vzhled.
+Grafika, UI a zvuk se připojují přes tři rozhraní níže a **nemusí měnit nic v `src/`**.
+
+## Spuštění
+
+```
+npx http-server isekai/core     # moduly nejdou otevřít přímo z disku (file://)
+cd isekai/core && npm test       # testy bez prohlížeče
+```
+
+## Společné konvence
+
+| Věc | Hodnota |
+|---|---|
+| Logické rozlišení | 480 × 270, dlaždice 16 × 16 |
+| Jednotky | pixely a **sekundy** (rychlost px/s), osa y dolů |
+| Pozice postavy `x, y` | střed **chodidel**, ne levý horní roh |
+| Tělo hrdiny / rváče | 12 × 26 / 16 × 30 px (kolize; sprite může přesahovat) |
+| `facing` | `1` vpravo, `-1` vlevo; sprity kreslete vpravo |
+| Simulace | pevných 120 kroků/s, kreslení interpolované |
+| Plátno | násobek 480 × 270 (celé číslo), takže kamera jede plynule a pixely zůstanou ostré |
+
+```js
+import { startGame } from './src/main.js';
+const { game, renderer, bus, input } = startGame({ canvas, level });
+```
+
+`Game` (`src/game.js`) neví nic o plátně ani o DOM. Dá se spustit v Node.
+
+---
+
+## 1. Háčky pro grafiku
+
+```js
+renderer.sprites.set('hero', (ctx, view, frame) => { /* kresli */ });
+renderer.sprites.set('brawler', ...);
+renderer.drawTile = (ctx, tile, px, py, frame) => {};     // tile = položka legendy
+renderer.drawBackground = (ctx, frame) => {};             // frame.camera, frame.level
+renderer.drawBody = (ctx, body, frame) => {};             // řepa, vlna, zvon (viz část 7)
+renderer.drawLedge = (ctx, ledge, frame) => {};           // plošiny mimo mřížku
+renderer.drawProp = (ctx, prop, frame) => {};             // postel, cedule...
+renderer.drawGate = (ctx, zone, frame) => {};             // zavřená vrata kolem zóny, když běží souboj
+renderer.postWorld = (ctx, frame) => {};                  // nepovinné, viz níže
+```
+
+Co není zaregistrované, kreslí se šedou náhradou, takže lze měnit po kouskách.
+Pro `sprites` je počátek už posunutý na chodidla a otočený podle `facing`: kreslete kolem `(0,0)`, nahoru je `-y`.
+`frame = { time, dt, camera:{x,y}, level, game }`, `time` běží i při hitstopu.
+
+**`postWorld`** (světlo): když je nastavené, svět se kreslí na malé plátno **481 × 271** v celých pixelech,
+zavolá se `postWorld` a teprve výsledek se zvětší celým násobkem. Pixel navíc kryje zbytek pohybu kamery,
+která tak jede dál plynule. `frame.camera` je v tomhle režimu celočíselná. UI zůstává nahoře v plném rozlišení.
+
+### `view` postavy
+
+| Pole | Význam |
+|---|---|
+| `id, kind, team` | `kind` je klíč do `sprites` |
+| `x, y, vx, vy, facing, onGround` | interpolovaná pozice, rychlost |
+| `anim` | název animace (tabulka níže) |
+| `phase` | u útoku `startup` / `active` / `recovery`, jinak `null` |
+| `progress` | 0..1 v rámci `phase`, nebo celého stavu s pevnou délkou |
+| `t` | sekundy od začátku `anim` (smyčky) |
+| `stride` | ujetá dráha v px; krok běhu odvozujte z ní, ne z času, a nohy nebudou klouzat |
+| `flash` | 0..1, bílé bliknutí po zásahu |
+| `squash` | svislé měřítko kolem 1 (odraz, dopad) |
+| `telegraph` | `null`, nebo `{ kind:'normal'\|'heavy'\|'unblockable', progress }` |
+| `charge` | 0..1 nabití těžkého úderu |
+| `invulnerable, hp, maxHp` | |
+
+### Názvy animací
+
+- **Hrdina, pohyb:** `idle run skid jump fall land dodge airDodge`
+- **Hrdina, souboj:** `light1 light2 light3 dashLight airLight charge heavy slam guard parry`
+- **Hrdina, ostatní:** `hurt guardBreak dead`
+- **Jíra, Vrána, Zvon** (`jira vrana zvon`): společné `idle walk run jump fall hurt stagger dead` a útoky pod id z návrhu:
+  `lopata beran objeti` / `klovnuti slet finta` / `srdce rozmach kopanec uder_na_zvon retez`
+- **Rváč:** `idle walk run jump fall jab cross haymaker charge hurt stagger dead`
+
+Animace útoku musí sedět na `phase` + `progress`, ne na vlastní časovač. Délky fází jsou v `data/moves.js`
+a budou se ladit. Fáze `active` je okamžik, kdy úder skutečně zasahuje.
+Klávesa **H** ukáže zásahové oblasti.
+
+---
+
+## 2. Háčky pro UI
+
+```js
+renderer.overlays.push((ctx, hud, frame) => { /* v souřadnicích 480×270 */ });
+renderer.placeholderHud = false;   // vypne dočasné UI
+```
+
+`hud` (totéž vrací `game.hud()`):
+
+```js
+{ mode,                     // 'menu' | 'play' | 'paused' | 'dying' | 'knockedOut' | 'returning' | 'wiped'
+  modeT,                    // sekundy v tomto režimu
+  hp, maxHp, guard, maxGuard,
+  combo,                    // počet zásahů v řadě
+  coins, day, minutes,      // minutes = čas dne, 0..1439
+  difficulty,               // 'normal' | 'easy' | null
+  returnsLeft,              // číslo, nebo Infinity
+  hasSave,
+  prompt,                   // { text, x, y, progress } když lze něco použít, jinak null; progress = držení 0..1
+  foes: [{ id, name, hp, maxHp, poise, maxPoise, staggered, x, y }] }
+```
+
+Příkazy pro menu: `game.newRun('normal'|'easy')`, `game.continueRun()`, `game.pause()`, `game.resume()`,
+`game.toMenu()`. Nastavení: `game.settings.shake` (0..1), `game.settings.hitstop` (0..1).
+
+Menu, které si bere klávesy, nastaví `input.captured = true`; hrdina pak vstup nedostává.
+Stisky čte přes `input.on((action, down) => {})`, akce jsou `left right up down jump light heavy guard dodge interact pause`.
+
+---
+
+## 3. Háčky pro zvuk
+
+```js
+bus.on('hit', e => {});
+bus.on('*', (e, name) => {});   // všechno
+```
+
+Každá událost má `x, y` (pozice ve světě, pro panorama); hlasitost odvozujte ze `strength` 0..1.
+
+| Událost | Další pole |
+|---|---|
+| `step` | `who, surface, foot` (0/1) |
+| `jump`, `land` | `who, surface, strength` |
+| `dodge` | `who, air` |
+| `swing` | `who, move, strength` – začátek fáze `active` |
+| `telegraph` | `who, move, kind` – nápřah nepřítele |
+| `charge.start`, `charge.full` | `who` |
+| `hit` | `who, target, move, damage, strength, critical, armored` |
+| `block`, `guardBreak`, `parry`, `perfectDodge` | `who, target, move` |
+| `stagger` | `who, cause` (`poise` / `parry` / `wall` / `air` / `bell`) |
+| `slam` | `who, surface, strength` |
+| `enemy.alert`, `enemy.died` | `who, kind`; u `died` i `by` (název úderu, nebo `bell`) |
+| `coins` | `amount` |
+| `enemy.phase` | `who, phase` |
+| `feint`, `post.shake` | `who` |
+| `throw`, `throw.land` | `who, kind` |
+| `throw.result` | `who, kind, result` |
+| `bell.fall` | `who, target` – utrhl se |
+| `bell.land` | `who, hit` – dopadl (`hit` = id zasaženého nebo `null`) |
+| `bounce` | `who, ledge, strength` |
+| `level.loaded` | `level` |
+| `zone.enter`, `zone.leave` | `zone` |
+| `player.died` | `returnsLeft` |
+| `player.knockedOut` | `by` |
+| `return.begin`, `return.end` | `day, returnsLeft` |
+| `run.wiped`, `run.started` | `difficulty` |
+| `day.started` | `day` |
+| `mode` | `mode, previous` |
+
+`game.timeScale` klesá při parádě, smrti a těsném úhybu, hodí se na ztlumení hudby.
+
+---
+
+## 4. Formát levelu
+
+Obyčejný objekt (JS modul nebo JSON). Příklad: `levels/arena.js`.
+
+```js
+{
+  id: 'arena', name: 'Cvičiště',
+  legend: {
+    '#': { solid: true, surface: 'dirt', sprite: 'dirt' },
+    '=': { oneway: true, surface: 'wood', sprite: 'plank' },  // zespodu lze proskočit, dolů+skok propadne
+    '|': { sprite: 'fence' },                                 // jen kulisa
+  },
+  rows: [ '....', '.==.', '####' ],     // '.' a mezera = prázdno, všechny řádky stejně dlouhé
+  entities: [
+    { type: 'player', x: 4, y: 14 },                          // dlaždice, na jejímž DNĚ stojí
+    { type: 'enemy', kind: 'brawler', id: 'rvac-1', x: 40, y: 14, zone: 'ring' },
+    { type: 'bed', x: 7, y: 14 },
+  ],
+  zones: [ { id: 'ring', x: 26, y: 0, w: 30, h: 17, lockCamera: true, closed: true } ],  // v dlaždicích
+  ledges: [ { id: 'bedna', x0: 160, x1: 185, y: 203, surface: 'wood', bounce: 0 } ],  // ve světových PIXELECH
+  background: 'training-ground',        // jméno pro grafiku
+  ambience: 'yard-day',                 // jméno pro zvuk
+}
+```
+
+- `solid` je pevná, `oneway` plošina shora. `surface` jde do zvuků kroků, `sprite` do `drawTile`.
+- Nepřítel se `zone` se probudí, až do ní hrdina vejde, a neopustí ji.
+- `lockCamera` drží kameru v zóně, dokud v ní žije nepřítel.
+- `ledges` jsou plošiny mimo mřížku, chovají se jako `oneway`. `bounce` (px/s) místo dopadu odrazí vzhůru.
+- `{ type: 'bell', x, y }` je zavěšený zvon, `y` je dlaždice, u jejíhož dna visí jeho spodek.
+- `closed` zavře zónu, dokud v ní běží souboj.
+- Neznámý typ entity projde jako `prop` do `drawProp`. `use: { text, event, hold }` z ní udělá věc k použití (E);
+  `hold` je doba držení v sekundách, bez něj stačí stisk. Použití pošle událost `event` s polem `prop`.
+- `drift: { speed, nearSpeed, from, to }` nechá věc plout a začínat znovu (strouha), `nearSpeed` platí u hrdiny.
+- `game.loadLevel(def, { wake })` vymění level a nechá rozehranou hru. `wake`: `true`, nebo id entity, u které hrdina začne.
+  Z `return.begin` platí hned (svět je v tu chvíli už ráno). Zavolané uprostřed kroku simulace platí na jeho konci,
+  hotovo hlásí `level.loaded`.
+- `wake: true` označí místo, kde se hrdina probudí po KO.
+- Boky levelu jsou zeď, pád pod spodek je smrt. Chyby ve formátu hlásí `parseLevel` hned při načtení.
+
+---
+
+## 5. Smrt, den a ukládání (`src/save.js`)
+
+```js
+run = { version, difficulty, returnsUsed, deaths, knowledge: [], keep: {}, today: {...}, dayStart: {...} }
+```
+
+- **`today`** je všechno, co se smrtí vrací na začátek dne: peníze, zdraví, příznaky, poražení nepřátelé.
+  Pravidla světa si sem přidávají vlastní klíče, stačí aby šly do JSON.
+- **`knowledge`** smrt přežije: vlohy, vzpomínky v dialozích (`learn(run, 'id')`).
+- **`keep`** smrt přežije také: přání a jeho věc, například `run.keep.wish = 'klic'`.
+- `startNextDay(run)` (spánek) udělá nový otisk `dayStart`.
+- `die(run)` vrací `{ outcome: 'returned' | 'wiped' }`. Normal: 3 návraty, čtvrtá smrt smaže uložení.
+- Smrt se zapíše **hned**, takže zavření okna ji neobejde.
+- Easy: bez omezení do 30 let hrdiny (rozhodl Lucas), dřívější smrti se nepočítají. Pak poslední 3 návraty a konec.
+  Hrdina začíná v 18, rok má 48 dní (`RULES`). `returnsLeft` je do té doby `Infinity`.
+
+### Prohra bez smrti a scény
+
+- Nepřítel s `defeat: 'knockout'` hrdinu jen srazí: probudí se s plným zdravím, návrat se nespotřebuje. Jinak je prohra smrt.
+- `const release = game.lockControl()` vezme hráči řízení a zastaví útoky (dialog po výhře). `release()` ho vrátí.
+
+## 6. Souboj: data
+
+`data/moves.js` jsou údery, `data/enemies.js` nepřátelé (zdraví, výdrž, seznam útoků s dosahem a váhou).
+Nový rváč nebo boss na stejném chování je nový záznam v datech. Pole jsou popsaná v komentáři na začátku souborů.
+
+
+## 7. Soupeři Ohrady, tělesa a vlastnosti hrdiny
+
+Zkušební ring je `levels/ohrada.js`: `ohrada('jira' | 'vrana' | 'zvon')`.
+
+- **`game.bodies`**: řepa (`repa`), vlna (`vlna`), zvon (`bell`). Pole `id, kind, x, y, w, h, vx, vy, state, t`;
+  `x, y` je střed spodní hrany. `drawBody` dostává interpolovaný pohled. Zvon má `state` `hanging / falling / fallen`, spadne jen jednou.
+- **`game.throwAt({ x, y, speed, damage, kind })`** hodí věc na hrdinu a právě jednou pošle `throw.result`:
+  `hit`, `blocked`, `parried`, `dodged` (prošel úskokem skrz), `missed` (jinak vedle).
+- **`game.heroMods`** se čte průběžně a přežije smrt i změnu levelu, takže ho po návratu musí nastavit pravidla hry:
+  `maxHp` 100, `damage` 1, `heavy` 1, `dodgeInvuln` 1 (násobky), `guardCut` 0.7 (podíl zastaveného poškození), `earlyTelegraph` 0 (s).
+  Zvýšení `maxHp` samo neléčí, zdraví je `game.player.hp`.
+- **Vzpomínka u Zvona:** `enemy.warning = { extra: 0.15, attacks: 3 }` prodlouží nápřah prvních útoků.
+- **Mince** za Jíru (6) a Vránu (10) přičítá jádro samo a pošle `coins`. Nepřičítejte je podruhé.
+- Kdo neumí skákat (Jíra, Zvon), srazí hrdinu z kůlu úderem do něj (`post.shake`).

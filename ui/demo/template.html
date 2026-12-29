@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Prototyp rozhraní</title>
+<meta name="claude:search" content="Interactive pixel-art prototype of a game interface: a main menu with hand-lettered titles on a lantern-lit stone wall, an opening choice of objects drifting in rippling gutter water, and a combat HUD made of torn cloth, a taut string, wrist rings and a fraying rope, plus spoken dialogue with choices, a training board, and a pause screen seen through closing eyelids. Played with arrow keys and Enter, mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:#1a0f1e;color:#beb6a1;font:16px/1.4 "Trebuchet MS","Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+canvas{display:block;width:min(100vw,calc((100vh - 112px)*16/9));aspect-ratio:16/9;image-rendering:pixelated;outline:0;touch-action:none;user-select:none}
+nav{min-height:112px;padding:6px 16px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:22px}
+nav div{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px;width:100%}nav div[hidden]{display:none}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;text-underline-offset:6px}
+button:hover{color:#fcf7e2}button[aria-current=true]{color:#fcf7e2;text-decoration:underline 2px #b4253b}button:focus-visible{outline:2px solid #dcab66;outline-offset:-4px;border-radius:9px}
+small{font-size:13px;color:#8d8685}
+</style></head><body>
+<canvas id="game" width="480" height="270" tabindex="0" aria-label="Prototyp herního rozhraní, ovládá se šipkami a Enterem"></canvas>
+<nav aria-label="Ovládání prototypu"><div><button data-go="menu">Hlavní menu</button><button data-go="wish">Úvodní volba</button><button data-go="talk">Rozhovor</button><button data-go="tutorial">Výcvik</button><button data-go="hud">Souboj</button><button data-go="pause">Pauza</button></div>
+<div data-for="talk" hidden><button data-act="memory">Znovu, po návratu ze smrti</button><button data-act="light">Světlo / tma</button></div>
+<div data-for="tutorial" hidden><button data-act="done">Splnit krok <small>J</small></button><button data-act="nudge">Pokazit krok <small>K</small></button><button data-act="light">Světlo / tma</button></div>
+<div data-for="hud" hidden><button data-act="strike">Udeřit <small>J</small></button><button data-act="hurt">Dostat ránu <small>K</small></button><button data-act="guard">Vykrýt ránu <small>I</small></button><button data-act="heal">Ošetřit se <small>L</small></button><button data-act="foe">Další soupeř <small>O</small></button><button data-act="die">Zemřít <small>P</small></button><button data-act="light">Světlo / tma</button></div></nav>
+<script type="module">/*BUNDLE*/</script></body></html>

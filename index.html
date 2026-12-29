@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beze jména</title>
+<meta name="claude:search" content="Hratelná pixelartová plošinovka v prohlížeči: tmavá fantasy, souboje pěstmi, rozhovory s volbami a návrat smrtí na ráno. První část s uličkou, cvičištěm, dvěma souboji a bossem. Ovládá se klávesnicí. 2D platformer, isekai, action game.">
+<style>
+  html, body { margin: 0; height: 100%; background: #120e16; overflow: hidden; }
+  #hra { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { display: block; image-rendering: pixelated; outline: none; touch-action: none; }
+</style>
+</head>
+<body>
+<div id="hra"><canvas tabindex="0" aria-label="Beze jména, plošinová hra. Ovládá se klávesnicí."></canvas></div>
+<script type="module">
+  import { start } from './game/main.js';
+  start(document.querySelector('canvas'));
+</script>
+</body>
+</html>

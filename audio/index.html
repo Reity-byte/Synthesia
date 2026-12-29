@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Zvuky Sedmibrodu</title>
+<meta name="claude:search" content="Poslechová stránka zvuků a hudby pro 2D plošinovku: deštivá ulička, cvičiště za plotem a boss se zvonem. Kliknutím do scény se mění hudba podle dění, pod ní se dá přehrát každý zvuk a označit, jestli sedí. Tmavá ilustrovaná stránka, soundboard, sound test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;600&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{--n:#1a0f1e;--n2:#2d1a2e;--n3:#45283d;--v1:#1a2a30;--v3:#3b645a;--v5:#93b79a;--w1:#3a2024;--w2:#5e3329;--w3:#8a4f31;--w4:#b87a42;--ink:#fcf7e2;--dim:#cbbfae;--gold:#f8b231;--red:#ea4a40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--n);color:var(--ink);font:18px/1.45 Grenze,Georgia,serif;color-scheme:dark;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch",Grenze,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:30px}h3{font-size:26px}
+p{margin:0;max-width:62ch}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header .in{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;padding-block:22px 16px}
+header p{color:var(--dim);flex:1 1 320px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left;padding:6px 0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+.scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.scene{display:flex;flex-direction:column;background:var(--bg)}
+.scene svg{display:block;width:100%;height:clamp(180px,27vw,340px)}
+.scene div{padding:14px clamp(12px,2vw,26px) 20px;flex:1}
+.scene button{width:100%;font-size:19px;line-height:1.2;color:var(--ink);transition:color .15s,transform .15s}
+.scene button:hover{color:var(--gold)}
+.scene button[aria-pressed=true]{color:var(--gold);transform:translateX(8px)}
+.mix{background:var(--n2)}
+.mix .in{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;padding-block:14px}
+.mix label{display:flex;gap:10px;align-items:center;flex:1 1 150px}
+.moments{display:flex;flex-wrap:wrap;gap:2px 26px;padding-block:20px 4px}
+.moments button,.act{text-decoration:underline;text-decoration-color:var(--w4);text-decoration-thickness:2px;text-underline-offset:5px}
+.moments button:hover,.act:hover{color:var(--gold)}
+input[type=range]{accent-color:var(--gold);flex:1;height:28px;width:90px}
+select,input[type=text],textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--n);border:0;border-bottom:2px solid var(--w4);padding:7px 6px;min-height:44px;border-radius:0}
+section{padding-block:26px 4px}
+ul{list-style:none;margin:10px 0 0;padding:0;columns:300px 3;column-gap:44px}
+#ucho ul{columns:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:6px 44px}
+li{break-inside:avoid;display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto auto;column-gap:4px;align-items:center;border-bottom:1px solid var(--n3)}
+li small{grid-column:1/-1;font-size:16px;line-height:1.3;color:var(--dim);padding-bottom:9px;margin-top:-4px}
+li input{grid-column:1/-1;margin-bottom:8px;width:100%}
+.play,.scene button{display:flex;align-items:center;gap:12px}
+.play{font-size:19px;line-height:1.2;width:100%}
+.play::before,.scene button::before{content:"";flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 8.5v15l12-7.5z' fill='%231a0f1e'/%3E%3C/svg%3E") center/100%;transition:transform .12s}
+.play:hover::before,.scene button:hover::before{transform:scale(1.14)}
+.play:active::before,.scene button:active::before{transform:scale(.9)}
+.play:hover{color:var(--gold)}
+.play.on::before,.scene button[aria-pressed=true]::before{background-color:var(--red)}
+#warn{background:#6f1831;padding:12px max(16px,3vw)}
+.play.on{color:var(--gold)}
+#ucho .play{font-weight:600;font-size:21px}
+.mark{width:44px;padding:0;display:grid;place-items:center;color:#8d8685}
+.mark svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mark:hover{color:var(--ink)}
+.ok[aria-pressed=true]{color:var(--v5)}.bad[aria-pressed=true]{color:var(--red)}
+footer{background:var(--w1);margin-top:34px}
+footer .in{padding-block:24px 34px;display:grid;gap:10px;justify-items:start}
+textarea{width:100%;min-height:130px}
+[hidden]{display:none!important}
+#load{color:var(--gold);flex:0 0 auto;font-size:19px}
+@media(max-width:640px){.scenes{grid-template-columns:1fr}.scene svg{height:170px}.scene div{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}}
+@media(prefers-reduced-motion:no-preference){.rain{animation:r .7s linear infinite}@keyframes r{to{transform:translate(-14px,48px)}}.swing{transform-origin:200px 22px}.ring .swing{animation:s 2.4s ease-out}@keyframes s{0%,100%{transform:none}15%{transform:rotate(9deg)}40%{transform:rotate(-6deg)}65%{transform:rotate(3deg)}}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Zvuky Sedmibrodu</h1>
+  <p>Zlaté tlačítko přehraje zvuk nebo spustí scénu. U každého zvuku pak označ, jestli sedí (fajfka), nebo se má předělat (křížek).</p>
+  <span id="load" role="status">Vyrábím zvuky…</span>
+</div></header>
+<p id="warn" role="alert" hidden></p>
+
+<main>
+<div class="scenes" id="scenes">
+  <article class="scene" style="--bg:#1a2a30">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Mokrá ulička v dešti, hrdina sedí v louži">
+      <defs><clipPath id="c1"><path d="M0 0h400v260H0z"/></clipPath></defs>
+      <path fill="#264541" d="M0 0h400v260H0z"/><path fill="#5f8c78" d="M165 0h92l22 205H140z"/><path fill="#93b79a" d="M188 0h44l12 205h-70z"/>
+      <path fill="#1a2a30" d="M0 0h172l-34 205-138 30zM252 0h148v235l-124-30z"/>
+      <path fill="#1a0f1e" d="M0 0h96L82 217 0 235zM322 0h78v235l-70-17z"/>
+      <path fill="#f8b231" d="M112 62l22-2-3 36-21 3z"/><path fill="#5e3329" d="M121 61l4 0-2 37-4 0zM106 100l30-4-1 7-29 4z"/>
+      <path fill="#3a2024" d="M276 70l26-3 3 42-25 0zM282 118l28 0 1 6-28 0z"/>
+      <path fill="none" stroke="#5b5462" stroke-width="2" d="M118 34q80 34 148-4"/><path fill="#8a5663" d="M160 46l22 5-3 34-20-4z"/><path fill="#beb6a1" d="M200 52l25-4 2 25-24 3z"/>
+      <path fill="#1a2a30" d="M0 235l138-30h138l124 30v25H0z"/><path fill="#35526c" d="M150 205h116l44 55H106z"/><path fill="#5e89a1" d="M176 205h52l16 55h-76z"/><path fill="#9ec8c4" d="M196 212h16l2 9h-20zM190 236h26l2 7h-31z"/>
+      <ellipse cx="86" cy="240" rx="56" ry="9" fill="#35526c"/>
+      <path fill="#1a0f1e" d="M62 240q-4-34 14-44 5-3 12 0 14 8 15 28l16 10v7z"/><circle cx="84" cy="188" r="10.5" fill="#e0a27c"/><path fill="#3a2024" d="M73 188q-1-13 11-13 12 1 11 11l-7-4-10 2z"/><path fill="#8d8685" d="M69 208l28-4 3 24-32 5z"/>
+      <path fill="#b87a42" d="M205 226l17-5 3 5-18 6z"/>
+      <g clip-path="url(#c1)"><path class="rain" stroke="#daedd7" stroke-width="1.4" opacity=".5" fill="none" d="M30-40l-7 24M96-20l-7 24M150-44l-7 24M210-16l-7 24M262-36l-7 24M330-12l-7 24M390-40l-7 24M60 8l-7 24M126 28l-7 24M186 4l-7 24M240 32l-7 24M300 12l-7 24M366 34l-7 24M36 56l-7 24M100 76l-7 24M156 52l-7 24M214 80l-7 24M270 60l-7 24M336 82l-7 24M396 56l-7 24M66 104l-7 24M130 124l-7 24M190 100l-7 24M246 128l-7 24M306 108l-7 24M372 130l-7 24M40 152l-7 24M106 172l-7 24M160 148l-7 24M220 176l-7 24M276 156l-7 24M340 178l-7 24M400 152l-7 24"/></g>
+    </svg><div data-scene="ulicka"></div></article>
+  <article class="scene" style="--bg:#3a2024">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ohrada z dřevěných kůlů, dva rváči proti sobě">
+      <path fill="#dcab66" d="M0 0h400v260H0z"/><circle cx="300" cy="62" r="30" fill="#ffe78e"/>
+      <path fill="#b87a42" d="M0 118l40-26 26 8 34-34 38 34 30-10 44 32 50-22 36 14 42-24 60 34v100H0z"/>
+      <path fill="#5e3329" d="M0 104l9-12 9 12v96H0zM22 112l10-15 9 14v90H22zM46 96l9-13 11 14v104H46zM70 108l10-12 9 12v94H70zM94 100l10-15 10 15v100H94zM119 110l9-12 10 12v92h-19zM143 98l10-14 10 14v104h-20zM168 108l9-13 10 14v92h-19zM192 101l10-14 10 14v100h-20zM217 111l9-13 10 13v90h-19zM241 97l10-13 10 13v104h-20zM266 107l9-12 10 13v92h-19zM290 100l10-15 10 15v100h-20zM315 110l9-13 10 13v92h-19zM339 98l10-13 10 13v104h-20zM364 107l9-13 10 14v92h-19zM388 100l9-13 9 13v100h-18z"/>
+      <path fill="#3a2024" d="M0 128h400v9H0zM0 172h400v9H0z"/><path fill="#8a4f31" d="M0 198h400v62H0z"/><path fill="#b87a42" d="M0 198h400v8H0zM60 232h70v4H60zM250 244h90v4h-90z"/>
+      <path fill="#3a2024" d="M36 130h8v90h-8zM18 146h44v7H18z"/><path fill="#f8b231" d="M26 142q14-9 28 0l5 48q-19 11-38 0z"/><circle cx="40" cy="128" r="12" fill="#f8b231"/><path fill="#5e3329" d="M24 160h32v4H24zM28 122h24v4H28z"/>
+      <ellipse cx="172" cy="233" rx="34" ry="5" fill="#5e3329"/><path fill="#1a0f1e" d="M150 233l8-34-3-32q12-13 26-5l25 1 1 9-24 4 1 22 9 35h-13l-9-28-9 28z"/><circle cx="173" cy="152" r="10" fill="#e0a27c"/><path fill="#3a2024" d="M163 151q0-12 11-11 9 1 9 8l-11-2z"/>
+      <ellipse cx="258" cy="235" rx="44" ry="6" fill="#5e3329"/><path fill="#6f1831" d="M228 236l4-40-5-34q26-18 53-2l5 36-2 40h-17l-7-29-10 29z"/><path fill="#b66c51" d="M229 164l-18 14 6 11 20-12zM280 162l15 22-10 8-13-20z"/><circle cx="253" cy="144" r="11" fill="#e0a27c"/><path fill="#7d4240" d="M242 142q3-12 13-10 9 2 9 10z"/>
+    </svg><div data-scene="ohrada"></div></article>
+  <article class="scene" style="--bg:#45283d">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Prasklý zvon na trámu za soumraku, Vavřinec Zvon vleče železné srdce">
+      <path fill="#a53a1e" d="M0 0h400v260H0z"/><path fill="#e1721f" d="M0 88h400v120H0z"/><ellipse cx="318" cy="190" rx="66" ry="60" fill="#f8b231"/>
+      <path fill="#6f1831" d="M0 150l40-12 50 14 60-22 60 20 70-16 60 18 60-12v80H0z"/>
+      <path fill="#1a0f1e" d="M0 10h400v14H0zM58 24h16v190H58zM334 24h16v190h-16z"/><path fill="#1a0f1e" d="M74 62l34-38h12L74 78zM334 62l-34-38h-12l46 54z"/>
+      <g class="swing"><path fill="#1a0f1e" d="M195 22h10v16h-10z"/><path fill="#b87a42" d="M178 40q22-14 44 0 8 34 26 58l-96 0q18-24 26-58z"/><path fill="#dcab66" d="M182 41q8-6 14-6-5 32-22 62l-20 1q20-24 28-57z"/><path fill="#8a4f31" d="M148 96h104v9H148z"/><path fill="none" stroke="#1a0f1e" stroke-width="3" d="M222 105l-7-18 8-12-6-17"/></g>
+      <path fill="#45283d" d="M0 206h400v54H0z"/><path fill="#1a0f1e" d="M118 246h196v4H118z"/>
+      <path fill="#1a0f1e" d="M78 248l6-70q2-38 30-44 32 4 36 40l12 74z"/><path fill="#2d1a2e" d="M96 150l22-14 6 112H88z"/><circle cx="116" cy="128" r="13" fill="#b66c51"/><path fill="#1a0f1e" d="M102 126q1-15 14-15 13 1 14 13zM106 132l20 0-2 13q-8 6-16 0z"/>
+      <path fill="none" stroke="#8d8685" stroke-width="4" stroke-dasharray="7 4" d="M146 196q40 46 100 42"/><path fill="#5b5462" d="M242 232l46-5q24-4 28 9-3 14-27 11l-47-7z"/><path fill="#8d8685" d="M246 233l42-4q17-3 23 3-20 1-64 5z"/>
+    </svg><div data-scene="zvon"></div></article>
+</div>
+
+<div class="mix"><div class="in">
+  <label for="v-music">Hudba <input id="v-music" type="range" min="0" max="1.4" step=".05" value=".8"></label>
+  <label for="v-sfx">Zvuky <input id="v-sfx" type="range" min="0" max="1.4" step=".05" value="1"></label>
+  <label for="v-amb">Okolí <input id="v-amb" type="range" min="0" max="1.4" step=".05" value="1"></label>
+  <label for="rain">Déšť <input id="rain" type="range" min="0" max="1" step=".05" value="1"></label>
+  <label for="crowd">Diváci <select id="crowd"><option value="">nikdo</option><option value="calm">klid</option><option value="hot">nadšení</option><option value="angry">naštvaní</option><option value="hush">ztichlí</option></select></label>
+</div></div>
+
+<div class="in">
+  <div class="moments" id="moments"></div>
+  <div id="list"></div>
+</div>
+</main>
+<footer><div class="in">
+  <h2>Hotovo?</h2>
+  <p id="sum"></p>
+  <button class="act" id="copy">Zkopírovat hodnocení</button>
+  <p id="said" role="status"></p>
+  <textarea id="out" hidden readonly aria-label="Hodnocení k ručnímu zkopírování"></textarea>
+</div></footer>
+
+<script>
+{ // speaks up when the page cannot load or play, so nobody clicks into silence
+  const warn = document.getElementById('warn');
+  window.say = (t) => { warn.textContent = t; warn.hidden = !t; };
+  setTimeout(() => { if (!window.audio) say('Zvuky se nenačetly. Zkus stránku obnovit, a když to nepomůže, napiš mi do vlákna tuhle větu.'); }, 7000);
+  addEventListener('error', (e) => { if (e.message) say(`Něco se pokazilo: ${e.message}`); });
+}
+</script>
+<script type="module">
+import { createAudio } from './src/index.js';
+import { GROUPS } from './catalog.js';
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'zvuky-sedmibrodu-1';
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage may be off */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch { /* keep going */ } summary(); };
+
+const audio = createAudio({ onProgress: (p) => { $('load').textContent = p < 1 ? `Vyrábím zvuky, ${Math.round(p * 100)} %` : 'Zvuky jsou připravené'; } });
+window.audio = audio; // handy in the console
+let drag = null, timers = [];
+const later = (s, f) => timers.push(setTimeout(f, s * 1000));
+const calm = () => { timers.forEach(clearTimeout); timers = []; drag?.stop(0.2); drag = null; audio.reset(); };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const act = (f) => async () => {
+  await Promise.race([audio.ctx.resume(), new Promise((r) => setTimeout(r, 700))]);
+  say(audio.ctx.state === 'running' ? '' : 'Prohlížeč teď zvuk nepouští. Klikni ještě jednou, nebo otevři stránku ve vlastním okně.');
+  f();
+};
+
+const crowd = (m) => { audio.setCrowd(m || null); $('crowd').value = m || ''; };
+const rain = (v) => { audio.setRain(v); $('rain').value = v; };
+const at = (place, track, level, r, c, time) => { calm(); audio.setPlace(place, 1); rain(r); crowd(c); audio.setTime(time); audio.music.play(track, { level }); };
+
+const SCENES = {
+  ulicka: [['Procházka v dešti', () => at('ulicka', 'ulicka', 0, 1, null, 0)], ['Volba ve strouze', () => at('ulicka', 'ulicka', 1, 0.8, null, 0.05)], ['Nebezpečí', () => at('ulicka', 'ulicka', 2, 1, null, 0.05)]],
+  ohrada: [['Procházka', () => at('ohrada', 'ohrada', 0, 0, 'calm', 0.35)], ['Tutorial', () => at('ohrada', 'ohrada', 1, 0.1, 'calm', 0.25)], ['Souboj s Jírou', () => at('ohrada', 'ohrada', 2, 0, 'hot', 0.45)], ['Souboj s Vránou', () => at('ohrada', 'ohrada', 3, 0, 'hot', 0.6)]],
+  zvon: [['Zvon přichází', () => { at('ohrada', 'zvon', 0, 0, 'hush', 0.8); drag = audio.loop('drag', { pan: -0.5 }); drag.set({ pan: 0.4 }, 5); for (let i = 0; i < 9; i++) later(0.4 + i * 1.1, () => audio.play('zvon.steps')); later(10, () => { drag?.stop(0.4); drag = null; }); }],
+    ['První fáze', () => at('ohrada', 'zvon', 1, 0, 'hush', 0.8)], ['Druhá fáze', () => { at('ohrada', 'zvon', 2, 0, 'hot', 0.85); audio.play('bell.cracked'); audio.play('zvon.wave', { delay: 0.1 }); }], ['Poslední čtvrtina', () => at('ohrada', 'zvon', 3, 0, 'hot', 0.9)]],
+};
+const pressed = (b) => document.querySelectorAll('.scene button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+for (const [id, list] of Object.entries(SCENES)) for (const [label, f] of list) {
+  const b = el('button', { type: 'button', textContent: label });
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = act(() => { f(); pressed(b); });
+  document.querySelector(`[data-scene=${id}]`).append(b);
+}
+
+const die = (left) => () => { calm(); pressed(null); audio.die(); later(1.6, () => audio.rewind({ returnsLeft: left })); later(5.6, () => { audio.wake(); $('rain').value = 1; $('crowd').value = ''; }); };
+const brawl = () => {
+  const seq = [[0, 'combat.swing.light'], [0.07, 'combat.hit.light'], [0.35, 'combat.swing.light'], [0.42, 'combat.hit.light'], [0.7, 'combat.swing.heavy'], [0.82, 'combat.hit.heavy'], [0.87, 'enemy.hurt'], [1.5, 'combat.windup'], [2.1, 'combat.swing.heavy'], [2.2, 'combat.parry'], [2.32, 'crowd.ooh'], [2.8, 'combat.swing.heavy'], [2.9, 'combat.hit.crit'], [3.7, 'move.dodge'], [4.1, 'combat.swing.light'], [4.17, 'combat.hit.light'], [4.4, 'combat.hit.light'], [4.75, 'combat.hit.heavy'], [4.95, 'combat.ko'], [5.3, 'crowd.cheer']];
+  seq.forEach(([t, n], i) => later(t, () => audio.play(n, { pan: i % 3 ? 0.2 : -0.1 })));
+};
+const MOMENTS = [['Zahrát rvačku', brawl], ['Vyhrát souboj', () => { audio.play('combat.ko'); audio.play('crowd.cheer', { delay: 0.3 }); audio.music.win(); }],
+  ['Umřít a vrátit se', die(2)], ['Umřít, když zbývá poslední návrat', die(0)], ['Umřít naposled', () => { calm(); pressed(null); audio.die(); later(1.6, () => audio.final()); }],
+  ['Skoro mrtvý', () => { audio.setHealth(audio.low ? 1 : 0.08); }], ['Ticho', () => { calm(); audio.music.stop(0.6); audio.setPlace(null, 0.6); crowd(null); pressed(null); }]];
+for (const [label, f] of MOMENTS) $('moments').append(el('button', { type: 'button', textContent: label, onclick: act(f) }));
+
+for (const bus of ['music', 'sfx', 'amb']) $(`v-${bus}`).oninput = (e) => { audio.setVolume(bus, +e.target.value); if (bus === 'sfx') audio.setVolume('ui', +e.target.value); };
+$('rain').oninput = (e) => audio.setRain(+e.target.value);
+$('crowd').onchange = (e) => audio.setCrowd(e.target.value || null);
+
+const listen = (name, btn) => act(() => {
+  let len = 0.3;
+  audio.prepare(name);
+  if (name.startsWith('step.') || name === 'zvon.steps') for (let i = 0; i < 6; i++) later(i * (name === 'zvon.steps' ? 0.75 : 0.29), () => audio.play(name, { pan: -0.3 + i * 0.12 }));
+  else if (name.startsWith('talk.') || name === 'ui.text') for (let i = 0; i < 12; i++) later(i * 0.075, () => audio.play(name));
+  else len = audio.play(name)?.duration ?? 0.3;
+  if (name.startsWith('bell')) { const s = document.querySelector('.scene:last-child'); s.classList.remove('ring'); void s.offsetWidth; s.classList.add('ring'); }
+  btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), Math.min(len, 4) * 1000);
+});
+const ICON = { ok: 'M4 12l5 6L20 5', bad: 'M5 5l14 14M19 5L5 19' };
+function row([name, label, why]) {
+  const play = el('button', { type: 'button', className: 'play', textContent: label });
+  play.onclick = listen(name, play);
+  const li = el('li', {}, play), note = el('input', { type: 'text', id: `n-${name}`, placeholder: 'Co je na něm špatně?', value: marks[name]?.note || '' });
+  note.setAttribute('aria-label', `Poznámka: ${label}`);
+  const buttons = Object.keys(ICON).map((v) => {
+    const b = el('button', { type: 'button', className: `mark ${v}`, title: v === 'ok' ? 'Sedí' : 'Předělat' });
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[v]}"/></svg>`;
+    b.setAttribute('aria-label', `${label}: ${v === 'ok' ? 'sedí' : 'předělat'}`);
+    b.onclick = () => { if (marks[name]?.v === v) delete marks[name]; else marks[name] = { v, note: note.value }; show(); save(); if (marks[name]?.v === 'bad') note.focus(); };
+    b.dataset.v = v; li.append(b); return b;
+  });
+  const show = () => { buttons.forEach((b) => b.setAttribute('aria-pressed', String(marks[name]?.v === b.dataset.v))); note.hidden = marks[name]?.v !== 'bad'; };
+  note.oninput = () => { if (marks[name]) { marks[name].note = note.value; save(); } };
+  if (why) li.append(el('small', { textContent: why }));
+  li.append(note); show();
+  return li;
+}
+for (const g of GROUPS) $('list').append(el('section', { id: g.id }, el('h2', { textContent: g.title }), el('ul', {}, ...g.items.map(row))));
+
+const all = GROUPS.flatMap((g) => g.items);
+function summary() {
+  const n = (v) => all.filter(([k]) => marks[k]?.v === v).length;
+  $('sum').textContent = `Z ${all.length} zvuků sedí ${n('ok')} a na předělání je ${n('bad')}. Hodnocení zkopíruj a vlož do vlákna.`;
+}
+summary();
+$('copy').onclick = async () => {
+  const pick = (v) => all.filter(([k]) => marks[k]?.v === v);
+  const text = ['Hodnocení zvuků', '', 'Předělat:', ...pick('bad').map(([k, l]) => `- ${l} (${k})${marks[k].note ? `: ${marks[k].note}` : ''}`), '', `Sedí: ${pick('ok').map(([, l]) => l).join(', ') || 'nic'}`].join('\n');
+  try { await navigator.clipboard.writeText(text); $('said').textContent = 'Zkopírováno.'; $('out').hidden = true; }
+  catch { $('out').hidden = false; $('out').value = text; $('out').select(); $('said').textContent = 'Kopírování nešlo, text je připravený níž.'; }
+};
+</script>
+</body>
+</html>

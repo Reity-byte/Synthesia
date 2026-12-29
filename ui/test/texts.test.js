@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { check, balance, Dialogue } from '../src/dialogue.js'; import { textPixels, measure } from '../src/font.js'; import { T } from '../src/strings.cs.js';
+const data = JSON.parse(readFileSync(new URL('../../design/prvni-cast.json', import.meta.url), 'utf8')), nodes = Object.entries(data.dialogy);
+test('podmínky', () => { const v = { navraty: 1, prani: 'klic', a: true };
+  for (const [e, r] of [['navraty>0', true], ['prani==klic', true], ['prani==gros', false], ['a&&b', false], ['a&&!b', true], ['b||a', true], ['grose>0', false], [undefined, true]]) assert.equal(check(e, v), r, e); });
+test('písmo umí všechny znaky v textech', () => { const all = new Set([...JSON.stringify([data.dialogy, data.tutorial, data.prani, data.vlohy_v_casti]).replace(/["{}_@=&<>*^]/g, ''), ...JSON.stringify(T, (k, x) => typeof x === 'function' ? undefined : x).replace(/["{}]/g, '')]), q = JSON.stringify(textPixels('?'));
+  const missing = [...all].filter(c => c.trim() && c !== '?' && !'\\;|'.includes(c) && JSON.stringify(textPixels(c)) === q); assert.deepEqual(missing, []); });
+test('repliky se vejdou do tří řádků, odpovědi na jeden', () => { for (const [id, n] of nodes) { for (const r of n.radky || []) assert.ok(balance(r.text, 214).length <= 3, id); for (const c of n.volby || []) assert.ok(measure(c.text) < 300, id); } });
+test('každý rozhovor se dá projít do konce', () => { for (const [id] of nodes) for (const pick of [0, 1, 2]) { let end = null; const d = new Dialogue((e, x) => { if (e === 'ui:talkEnd') end = x.go; }, { calm: true });
+  d.enter({ nodes: data.dialogy, start: id, vars: { navraty: 1, prani: 'klic', grose: 5 } }); for (let i = 0; i < 400 && !end; i++) { d.update(.3); if (d.choosing && i % 2) for (let j = 0; j < pick; j++) d.action('down'); d.action('confirm'); } assert.ok(end, id); } });
+test('výcvik se nepřeskočí sám', async () => { const { Board } = await import('../src/board.js'); const ev = []; const b = new Board(e => ev.push(e), { calm: true }), tut = { step: 0, steps: 5, keys: ['light'], task: 'x' };
+  for (let i = 0; i < 60; i++) b.update(1 / 60, tut, false); assert.deepEqual(ev, []); for (let i = 0; i < 70; i++) b.update(1 / 60, tut, true); assert.ok(ev.includes('ui:skipTutorial')); });

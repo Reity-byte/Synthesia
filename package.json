@@ -1,0 +1,12 @@
+{
+  "name": "synthesia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx http-server . -c-1",
+    "test": "node --test \"core/test/*.test.js\" \"audio/test/*.test.js\" \"ui/test/*.test.js\" \"test/*.test.js\"",
+    "build": "node tools/build.mjs",
+    "pull": "node tools/pull.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

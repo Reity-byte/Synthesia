@@ -1,0 +1,125 @@
+import { MOVES } from '../data/moves.js';
+import { lerp } from './physics.js';
+
+/*
+ * Things that are not characters: thrown vegetables, the ground wave, the hanging bell.
+ * A body that can hurt looks like an attacker to combat.js (team, facing, attack, hitbox).
+ */
+let nextId = 1;
+
+class Body {
+  constructor(game, kind, x, y, w, h) {
+    Object.assign(this, { game, kind, x, y, px: x, py: y, w, h, vx: 0, vy: 0, t: 0, state: 'flying', gone: false, attack: null });
+    this.id = `${kind}-${nextId++}`;
+  }
+  get facing() { return Math.sign(this.vx) || 1; }
+  get hitbox() {
+    return this.attack && { left: this.x - this.w / 2, right: this.x + this.w / 2, top: this.y - this.h, bottom: this.y };
+  }
+  arm(team, name, move, def) {
+    this.team = team; this.def = def;
+    this.attack = { name, move, phase: 'active', t: 0, power: 0, hit: new Set(), landed: false };
+  }
+  begin() { this.px = this.x; this.py = this.y; }
+  takePush() {}
+  staggerNow() {}
+  view(alpha) {
+    return { id: this.id, kind: this.kind, state: this.state, t: this.t, w: this.w, h: this.h, vx: this.vx, vy: this.vy,
+      facing: this.facing, x: lerp(this.px, this.x, alpha), y: lerp(this.py, this.y, alpha) };
+  }
+}
+
+/** Thrown at the hero. Reports once how it ended: 'throw.result' { result, kind }. */
+export class Thrown extends Body {
+  static gravity = 320;
+  constructor(game, { x, y, speed = 230, damage = 0, kind = 'repa' }) {
+    super(game, kind, x, y, 10, 10);
+    const p = game.player, dx = p.x - x, dy = p.y - 9 - y;
+    const time = Math.max(0.15, Math.abs(dx) / speed);
+    this.vx = dx / time || speed;
+    this.vy = dy / time - 0.5 * Thrown.gravity * time;
+    this.side = Math.sign(this.vx);
+    this.arm('foe', kind, { damage, guardDamage: 12, knock: [70, -30], stun: 0.2, hitstop: 0.05 }, { defeat: 'knockout' });
+    this.reported = false;
+  }
+  report(result) {
+    if (this.reported) return;
+    this.reported = true; this.attack = null;
+    this.game.bus.emit('throw.result', { who: this.id, kind: this.kind, result, x: this.x, y: this.y });
+  }
+  onResult(result) {                           // called by combat.js on contact
+    if (result === 'dodged') { this.dodged = true; return; }
+    this.report(result);
+    this.state = 'spent';
+    const back = result === 'parried' ? 1.4 : 0.3;
+    this.vx *= -back; this.vy = -90;
+  }
+  update(dt) {
+    this.t += dt;
+    this.vy += Thrown.gravity * dt;
+    this.x += this.vx * dt; this.y += this.vy * dt;
+    const passed = (this.x - this.game.player.x) * this.side > 26;
+    if (passed) this.report(this.dodged ? 'dodged' : 'missed');
+    const { level } = this.game;
+    if (this.vy > 0 && level.solidAt(this.x, this.y) || this.t > 5) {
+      this.report(this.dodged ? 'dodged' : 'missed');
+      this.gone = true;
+      this.game.bus.emit('throw.land', { who: this.id, kind: this.kind, x: this.x, y: this.y });
+    }
+  }
+}
+
+/** Runs along the floor from the enemy that made it. */
+export class Wave extends Body {
+  constructor(game, owner, dir) {
+    const move = MOVES[owner.attack.name];
+    super(game, 'vlna', owner.x + dir * 14, owner.y, 14, 15);
+    this.vx = dir * move.wave;
+    this.state = 'running';
+    this.arm(owner.team, owner.attack.name, { ...move, armor: undefined }, owner.def);
+    this.owner = owner.id;
+    this.zone = owner.zone;
+  }
+  update(dt) {
+    this.t += dt;
+    this.x += this.vx * dt;
+    const edge = this.x + this.facing * 7;
+    const outside = this.zone && (edge < this.zone.left || edge > this.zone.right);
+    if (outside || this.t > 4 || this.game.level.solidAt(edge, this.y - 8) || !this.game.level.solidAt(this.x, this.y + 4)) this.gone = true;
+  }
+}
+
+/** Hangs until a move with `ringsBell` is used under it, then falls once and stays on the ground. */
+export class Bell extends Body {
+  static reach = 36;
+  static damage = 40;
+  static stagger = 2.5;
+  constructor(game, entity) {
+    super(game, 'bell', entity.px, entity.py, 30, 28);
+    this.id = entity.id; this.state = 'hanging';
+  }
+  drop(by) {
+    if (this.state !== 'hanging' || Math.abs(by.x - this.x) > Bell.reach || by.y < this.y) return;
+    this.state = 'falling'; this.t = 0;
+    this.game.bus.emit('bell.fall', { who: this.id, target: by.id, x: this.x, y: this.y });
+  }
+  update(dt) {
+    this.t += dt;
+    if (this.state !== 'falling') return;
+    this.vy = Math.min(this.vy + 1100 * dt, 520);
+    this.y += this.vy * dt;
+    for (const e of this.game.enemies) {
+      if (e.dead || this.struck || Math.abs(e.x - this.x) > Bell.reach || this.y < e.y - e.h || this.y > e.y + 4) continue;
+      this.struck = e.id;
+      this.game.freeze(0.16); this.game.camera.shake(0.9);
+      e.hurtBy(Bell.damage, 'bell');
+      if (!e.dead) e.staggerNow('bell', Bell.stagger);
+    }
+    if (!this.game.level.solidAt(this.x, this.y)) return;
+    this.y = Math.floor(this.y / 16) * 16;
+    this.vy = 0; this.state = 'fallen'; this.t = 0;
+    this.game.camera.shake(0.4);
+    this.game.bus.emit('bell.land', { who: this.id, hit: this.struck ?? null, strength: 1, x: this.x, y: this.y });
+  }
+}
+

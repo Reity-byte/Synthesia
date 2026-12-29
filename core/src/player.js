@@ -1,0 +1,212 @@
+import { Actor, GRAVITY } from './actor.js';
+import { approach, clamp } from './physics.js';
+
+/** Movement and combat feel of the hero. Everything worth tuning is here. */
+export const FEEL = {
+  run: 138, accel: 1500, brake: 1900, turn: 2600, airAccel: 1050, airBrake: 500,
+  jump: 290, coyote: 0.10, jumpBuffer: 0.13, cutGravity: 2.3, fallGravity: 1.35, apexGravity: 0.55, apexSpeed: 42,
+  maxFall: 370, fastFall: 460,
+  dodgeSpeed: 300, dodgeTime: 0.25, dodgeInvuln: [0.02, 0.21], dodgeCooldown: 0.22,
+  attackBuffer: 0.22, comboMemory: 0.28, airHits: 3,
+  chargeTime: 0.65, chargeMin: 0.10,
+  parryWindow: 0.15, parryCooldown: 0.35, guardMax: 100, guardRegen: 32, guardRegenDelay: 0.9,
+  hurtInvuln: 0.6,
+};
+
+export class Player extends Actor {
+  constructor(game, x, y, hp) {
+    super(game, { id: 'hero', kind: 'hero', team: 'hero', x, y, w: 12, h: 26, hp: game.heroMods.maxHp, poise: 1 });
+    this.hp = hp ?? this.maxHp;
+    this.guard = this.maxGuard = FEEL.guardMax;
+    this.guardIdle = 0; this.sinceGuard = 9; this.parryT = 0;
+    this.coyote = 0; this.jumping = false; this.airDodge = true; this.airHits = 0; this.dodgeCd = 0;
+    this.comboNext = null; this.comboT = 0;
+    this.chargeLevel = 0; this.perfect = false;
+  }
+
+  update(dt, input) {
+    this.maxHp = this.game.heroMods.maxHp;
+    this.tickTimers(dt);
+    this.coyote = this.onGround ? FEEL.coyote : Math.max(0, this.coyote - dt);
+    this.dodgeCd = Math.max(0, this.dodgeCd - dt);
+    this.parryT = Math.max(0, this.parryT - dt);
+    this.sinceGuard += dt;
+    this.guardIdle += dt;
+    if (this.guardIdle > FEEL.guardRegenDelay) this.guard = Math.min(this.maxGuard, this.guard + FEEL.guardRegen * dt);
+    if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.comboNext = null;
+    if (this.onGround) { this.airDodge = true; this.airHits = 0; }
+    this[`_${this.state}`](dt, input);
+    this.setAnim(this.pickAnim(input), dt);
+  }
+
+  // --- states -----------------------------------------------------------
+
+  _free(dt, input) {
+    this.steer(dt, input.axis);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryGuard(input)) return this.fall(dt, input);
+    this.fall(dt, input);
+  }
+
+  _attack(dt, input) {
+    const a = this.attack, m = a.move;
+    const cancellable = a.phase === 'recovery' && a.t >= m.cancel;
+    // A dodge gets you out of anything except the blow itself; a jump only out of a blow that landed.
+    if (a.phase !== 'active' && !m.dive && this.tryDodge(input)) return this.fall(dt, input);
+    if (a.phase === 'recovery' && (a.landed || cancellable) && this.tryJump(input)) return this.fall(dt, input);
+    if (cancellable && (this.tryAttack(input, m.next) || this.tryGuard(input))) return this.fall(dt, input);
+
+    if (m.dive) {
+      if (a.phase === 'startup') { this.vx = approach(this.vx, 0, 900 * dt); this.vy = a.t < m.startup ? 0 : m.dive; }
+      else this.friction(1400, dt);
+    } else if (this.onGround) this.friction(a.phase === 'startup' ? 900 : 700, dt);
+    else this.steer(dt, input.axis, false);
+
+    const wasStartup = a.phase === 'startup';
+    if (!this.updateAttack(dt)) {
+      this.comboNext = m.next ?? null; this.comboT = FEEL.comboMemory;
+      this.setState('free');
+    } else if (m.dive && wasStartup && a.phase === 'active') this.emit('slam', { surface: this.surface, strength: 0.9 });
+    if (m.dive && a.phase === 'startup' && a.t >= m.startup) this.physics(dt, 0, m.dive);
+    else if (m.dive && a.phase === 'startup') this.physics(dt, 0);
+    else this.fall(dt, input);
+  }
+
+  _charge(dt, input) {
+    if (this.tryDodge(input)) return this.fall(dt, input);
+    const before = this.chargeLevel;
+    this.chargeLevel = clamp(this.stateT / FEEL.chargeTime, 0, 1);
+    if (before < 1 && this.chargeLevel === 1) this.emit('charge.full');
+    if (input.axis) this.facing = input.axis;
+    this.friction(1100, dt);
+    const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
+    if (letGo || this.stateT >= FEEL.chargeTime + 0.8) {
+      // A quick tap counts as no charge at all.
+      this.startAttack('heavy', clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
+      this.chargeLevel = 0;
+    }
+    this.fall(dt, input);
+  }
+
+  _dodge(dt, input) {
+    const k = this.stateT / FEEL.dodgeTime;
+    this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
+    if (this.stateT > 0.09) {
+      if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
+        this.endDodge(); this.startAttack('dashLight');
+        return this.fall(dt, input);
+      }
+      if (this.tryJump(input)) { this.dodgeCd = FEEL.dodgeCooldown; return this.fall(dt, input); }
+    }
+    if (k >= 1) this.endDodge();
+    if (this.airborneDodge) { this.vy = 0; this.physics(dt, 0); } else this.fall(dt, input);
+  }
+
+  _guard(dt, input) {
+    this.friction(1500, dt);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input)) return this.fall(dt, input);
+    if (input.axis && Math.abs(this.vx) < 20) this.facing = input.axis;
+    if (!input.held('guard') && this.stateT > 0.12) this.setState('free');
+    this.fall(dt, input);
+  }
+
+  _hurt(dt, input) {
+    this.friction(this.onGround ? 700 : 150, dt);
+    if (this.stateT >= this.stateLen) this.setState('free');
+    this.fall(dt, input);
+  }
+  _guardBreak(dt, input) { this._hurt(dt, input); }
+  _dead(dt) { this.friction(this.onGround ? 500 : 60, dt); this.physics(dt); }
+
+  // --- actions ----------------------------------------------------------
+
+  steer(dt, axis, turn = true) {
+    const target = axis * FEEL.run;
+    let rate;
+    if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
+    else if (!axis) rate = FEEL.brake;
+    else rate = this.vx * axis < 0 ? FEEL.turn : FEEL.accel;
+    this.vx = approach(this.vx, target, rate * dt);
+    if (axis && turn) this.facing = axis;
+  }
+
+  fall(dt, input) {
+    let g = GRAVITY, max = FEEL.maxFall;
+    if (this.vy >= 0) this.jumping = false;
+    if (Math.abs(this.vy) < FEEL.apexSpeed && input.held('jump')) g *= FEEL.apexGravity;
+    else if (this.jumping && !input.held('jump')) g *= FEEL.cutGravity;
+    else if (this.vy > 0) g *= FEEL.fallGravity;
+    if (input.held('down') && !this.onGround && this.vy > 0) { g *= 1.6; max = FEEL.fastFall; }
+    this.physics(dt, g, max);
+  }
+
+  tryJump(input) {
+    if (this.coyote <= 0 || !input.buffered('jump', FEEL.jumpBuffer)) return false;
+    input.consume('jump');
+    this.setState('free');
+    this.coyote = 0;
+    if (input.held('down') && this.onGround && this.onOneway) { this.dropT = 0.16; this.vy = 60; this.onGround = false; return true; }
+    this.vy = -FEEL.jump;
+    this.onGround = false; this.jumping = true; this.squash = 1.22;
+    this.emit('jump', { surface: this.surface, strength: 0.5 });
+    return true;
+  }
+
+  tryDodge(input) {
+    if (this.dodgeCd > 0 || (!this.onGround && !this.airDodge) || !input.consume('dodge', 0.18)) return false;
+    if (input.axis) this.facing = input.axis;
+    this.airborneDodge = !this.onGround;
+    if (this.airborneDodge) this.airDodge = false;
+    this.perfect = false; this.chargeLevel = 0;
+    this.setState('dodge', FEEL.dodgeTime);
+    this.emit('dodge', { air: this.airborneDodge });
+    return true;
+  }
+  endDodge() { this.dodgeCd = FEEL.dodgeCooldown; this.setState('free'); }
+  get dodging() {
+    return this.state === 'dodge' && this.stateT >= FEEL.dodgeInvuln[0] && this.stateT <= Math.min(FEEL.dodgeTime, FEEL.dodgeInvuln[1] * this.game.heroMods.dodgeInvuln);
+  }
+
+  tryAttack(input, next = this.comboNext) {
+    if (input.consume('heavy', FEEL.attackBuffer)) {
+      if (input.axis) this.facing = input.axis;
+      this.comboNext = null;
+      if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack('slam'); }
+      else { this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
+      return true;
+    }
+    if (!this.onGround && this.airHits >= FEEL.airHits) return false;
+    if (!input.consume('light', FEEL.attackBuffer)) return false;
+    if (!this.onGround) this.airHits++;
+    if (input.axis) this.facing = input.axis;
+    this.startAttack(this.onGround ? next ?? 'light1' : 'airLight');
+    this.comboNext = null;
+    return true;
+  }
+
+  tryGuard(input) {
+    if (!this.onGround || !input.held('guard')) return false;
+    // Tapping the button repeatedly must not give a permanent parry.
+    this.parryT = this.sinceGuard >= FEEL.parryCooldown ? FEEL.parryWindow : 0;
+    this.sinceGuard = 0;
+    this.setState('guard');
+    return true;
+  }
+
+  onBounce() {
+    this.jumping = false; this.airDodge = true; this.airHits = 0;
+    if (this.attack?.move.dive) this.setState('free');
+  }
+
+  onLand() { this.jumping = false; }
+
+  pickAnim(input) {
+    if (this.attack) return this.attack.name;
+    if (this.state === 'dodge') return this.airborneDodge ? 'airDodge' : 'dodge';
+    if (this.state === 'guard') return this.parryT > 0 ? 'parry' : 'guard';
+    if (this.state !== 'free') return this.state;
+    if (!this.onGround) return this.vy < 0 ? 'jump' : 'fall';
+    if (input.axis && this.vx * input.axis < -10) return 'skid';
+    if (Math.abs(this.vx) > 12) return 'run';
+    return this.squash < 0.93 ? 'land' : 'idle';
+  }
+}

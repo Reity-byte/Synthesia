@@ -1,0 +1,131 @@
+// Jeviště: ze stavu jádra a příběhu složí jeden snímek světa. Nic nerozhoduje, jen kreslí.
+import { C } from '../art/palette.js';
+import { moodAt } from '../art/scenes/sky.js';
+import { HeroArt, paintFoe } from './cast.js';
+import { Effects } from './effects.js';
+import { createAlley } from './scenes/alley.js';
+import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
+
+const TICK = 1 / 60;
+const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, zvon: 60, cvrcek: 32, dummy: 48 };
+const KVICALA = [130, 185];                              // hlava ve výklenku, souřadnice kresby
+const ELSEWHERE = { cvrcek: [YARD.cvrcek.x, 192] };      // kdo mluví, i když ve scéně zrovna nestojí
+const TALKING = { dura: 'point', cvrcek: 'whisper' };
+
+export class Stage {
+  constructor({ game, easel, screen }) {
+    Object.assign(this, { game, easel, screen, t: 0, late: 0, crowd: 'klid', sitting: false, speaker: null, tutorial: null });
+    this.hero = new HeroArt();
+    this.effects = new Effects(game.bus, easel);
+    this.scenes = { yard: createYard(easel), alley: createAlley(easel) };
+    const { bus } = game;
+    bus.on('swing', e => { if (e.who === 'hero' && this.inAlley) this.scene.punch(e.x, e.y - easel.drop, game.player.facing); });
+    bus.on('bounce', e => { if (this.inAlley && e.ledge.startsWith('plachta')) this.scene.bounce({ id: e.ledge }, e.strength); });
+    bus.on('enemy.phase', () => this.scenes.yard.ring());
+    bus.on('bell.land', e => { this.effects.spray(e.x, YARD.ground - 4, 26, C.W5, 3.4); game.camera.shake(.8); });
+    bus.on('planks.broken', e => this.effects.spray(e.x + 14, e.y - easel.drop, 26, C.W4, 3.2));
+    for (const name of ['level.loaded', 'run.started', 'return.begin']) bus.on(name, () => this.enter());
+    for (const name of ['run.started', 'return.begin']) bus.on(name, () => this.scenes.yard.clean());
+    this.enter();
+  }
+  get inAlley() { return this.game.level.id === 'ulicka'; }
+  get scene() { return this.inAlley ? this.scenes.alley : this.scenes.yard; }
+  get mood() { const m = moodAt(this.game.run?.today.minutes ?? 420); return this.inAlley ? m === 'noc' ? m : 'usvit' : m === 'usvit' ? 'dopoledne' : m; }
+
+  /** Po změně místa: nic se nedolétává z minulé scény. */
+  enter() {
+    this.easel.drop = this.inAlley ? 8 : 0; this.easel.ground = this.inAlley ? 216 : 224;
+    this.effects.clear(); this.effects.wet = this.inAlley;
+    const { player } = this.game; this.hero.reset(player.x, player.y - this.easel.drop);
+    this.inAlley ? this.scene.setMood(this.mood) : this.scene.setMood(this.mood, true);
+  }
+
+  heroView(alpha = 1) {
+    const v = this.game.player.view(alpha);
+    v.y -= this.easel.drop;
+    if (this.sitting) Object.assign(v, { anim: 'sit', t: this.t, phase: null });
+    return v;
+  }
+  npcView(p) {
+    let anim = p.anim ?? 'idle', progress = 0;
+    if (this.speaker === p.kind && anim !== 'sit' && anim !== 'walk') anim = TALKING[p.kind] ?? anim;
+    if (p.kind === 'dura' && this.throwing > 0) { anim = 'throw'; progress = 1 - this.throwing / .4; }
+    return { kind: p.kind, x: p.px, y: p.py - this.easel.drop, facing: p.facing || 1, anim, progress, phase: null, t: this.t, stride: p.stride ?? 0,
+      vx: 0, vy: 0, onGround: true, flash: 0, squash: 1, charge: 0, telegraph: null };
+  }
+
+  /** Běží i při zpomalení a zásahové pauze, aby déšť a prádlo nezamrzaly. */
+  update(dt) {
+    this.late = Math.min(this.late + dt, .1);
+    while (this.late >= TICK) { this.late -= TICK; this.#tick(); }
+  }
+  #tick() {
+    this.t += TICK;
+    const { game, scene } = this, v = this.heroView();
+    if (this.tutorial?.throwing > 0) { this.throwing = this.tutorial.throwing; this.tutorial.throwing = 0; }
+    if (this.throwing > 0) this.throwing -= TICK;
+    scene.setMood(this.mood);
+    if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
+    else {
+      scene.S.crowd = this.crowd; scene.S.bench = Boolean(this.tutorial);
+      const bell = game.bodies.find(b => b.kind === 'bell');
+      if (bell) scene.hang(bell.state === 'hanging' ? null : bell.y - YARD.bell.y - YARD.bell.h);
+      const zvon = this.#dragging(); if (zvon) scene.drag(zvon.x - zvon.facing * 40);
+      scene.step({ x: v.x });
+    }
+    if (game.hitstop <= 0) this.hero.tick(v, { wind: this.inAlley ? .012 : .02 });
+    this.effects.tick();
+  }
+  /** Zvon právě jde a vleče srdce. */
+  #dragging() {
+    const { game } = this, p = game.props.find(q => q.kind === 'zvon' && q.anim === 'walk');
+    if (p) return { x: p.px, facing: p.facing };
+    const e = game.enemies.find(q => q.kind === 'zvon' && !q.dead && q.onGround && q.anim === 'walk');
+    return e ? { x: e.x, facing: e.facing } : null;
+  }
+  get drag() { return this.inAlley ? null : this.#dragging(); }
+
+  draw(alpha, veil = 0) {
+    const { game, easel, scene } = this, cam = game.camera.view(alpha), right = Math.max(0, game.level.width - 480);
+    const x = Math.max(0, Math.min(right, cam.x)), y = Math.max(0, cam.y), ix = Math.floor(x), iy = Math.floor(y);
+    easel.cam = ix; this.top = iy - easel.drop;
+    scene.render(ix, () => this.#people(alpha), { zone: game.closedZone });
+    this.screen.world(easel.fin, this.top, x - ix, y - iy, veil);
+  }
+  #people(alpha) {
+    const { game, easel, effects } = this, ground = easel.ground, hero = this.heroView(alpha);
+    const foes = game.enemies.map(e => { const v = e.view(alpha); v.y -= easel.drop; v.planks = e.kind === 'dummy' ? this.tutorial?.planks ?? 0 : 0; return v; });
+    const people = game.props.filter(p => p.type === 'npc').map(p => this.npcView(p));
+    const dark = this.inAlley ? C.P2 : C.W1;
+    for (const v of [...people, ...foes, hero]) if (v.anim !== 'sit') easel.shadow(v.x, ground + 1, Math.max(4, (v.kind === 'zvon' ? 17 : 10) - (ground - v.y) / 9), dark);
+    for (const v of people) paintFoe(easel, v);
+    for (const v of foes) {
+      paintFoe(easel, v);
+      if (v.planks) this.#planks(v);
+      if (v.telegraph) effects.telegraph(easel, v, HEIGHT[v.kind] ?? 36);
+    }
+    this.hero.paint(easel, hero);
+    for (const b of game.bodies) {
+      const v = b.view(alpha);
+      if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'vlna') drawWave(easel, v, v.t);
+    }
+    effects.paint(easel);
+  }
+  /** Prkna přes Starostu: rozrazí je jen nabitý úder. */
+  #planks(v) {
+    const e = this.easel, x = e.wx(v.x), y = v.y;
+    for (const [dy, tilt] of [[-32, 1], [-20, -1]]) for (let i = -13; i <= 13; i++) for (let j = 0; j < 6; j++) e.put(x + i, y + dy + j + Math.round(i / 9) * tilt, j === 0 || j === 5 || Math.abs(i) === 13 ? C.P1 : j === 1 ? C.W5 : Math.abs(i) === 10 && j === 3 ? C.B3 : (i + j * 3) % 9 ? C.W4 : C.W3, 4);
+  }
+
+  /** Bod na obrazovce nad hlavou postavy. */
+  above(px, y) { return [Math.max(14, Math.min(466, Math.round(px - this.easel.cam))), Math.max(46, Math.round(y - (this.top ?? 0)))]; }
+  anchors(into) {
+    const { game } = this, hero = this.heroView();
+    into.hrdina = this.above(hero.x, hero.y - (this.sitting ? 26 : HEIGHT.hrdina));
+    if (this.inAlley) { into.kvicala = this.above(...KVICALA); into.okno = this.above(game.player.x + 40, 96); }
+    for (const [id, at] of Object.entries(ELSEWHERE)) into[id] = this.above(...at);
+    for (const p of [...game.props.filter(q => q.type === 'npc'), ...game.enemies]) into[p.kind] = this.above(p.px ?? p.x, (p.py ?? p.y) - this.easel.drop - (p.anim === 'sit' ? 32 : HEIGHT[p.kind] ?? 36));
+    into.dav = [240, 78];
+    return into;
+  }
+}

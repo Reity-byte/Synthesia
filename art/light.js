@@ -1,0 +1,75 @@
+// Světlo bez průhlednosti: každý pixel přeskočí na jinou barvu palety podle úrovně světla.
+// Úrovně: 0 stín, 1 okolní světlo, 2 teplé světlo, 3 žár u zdroje.
+import { RGB, C } from './palette.js';
+import { bayer } from './pix.js';
+
+const N = RGB.length;
+const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+function lab([r, g, b]) {
+  r = lin(r); g = lin(g); b = lin(b);
+  const l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b);
+  return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s];
+}
+const LAB = RGB.map(lab);
+const reserved = new Set(['F1', 'F2', 'F3', 'F4', 'R1', 'R2', 'R3', 'X1', 'X2'].map(k => C[k])); // samy svítí / nikdy nehasnou
+
+const HERO_ONLY = new Set(['R1', 'R2', 'R3', 'X1', 'X2'].map(k => C[k]));
+
+export function lut(mul, add = [0, 0, 0]) {
+  const t = new Uint8Array(N);
+  for (let i = 1; i < N; i++) {
+    if (reserved.has(i)) { t[i] = i; continue; }
+    const p = lab(RGB[i].map((v, k) => Math.max(0, Math.min(255, v * mul[k] + add[k]))));
+    let best = 1e9;
+    for (let j = 1; j < N; j++) {
+      if (reserved.has(j)) continue;
+      const q = LAB[j], d = 1.6 * (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+      if (d < best) { best = d; t[i] = j; }
+    }
+  }
+  return t;
+}
+
+const day = (m, a = [0, 0, 0], shade = .66) => ({ levels: [lut(m.map(v => v * shade), a), lut(m, a), lut(m.map((v, k) => v * [1.2, 1.06, .84][k]), [16, 8, 0]), lut(m.map((v, k) => v * [1.42, 1.2, .82][k]), [34, 20, 0])], far: lut(m, a) });
+export const MOODS = {
+  dopoledne: day([.94, 1, 1.04]), poledne: day([1.08, 1.07, 1.03], [4, 4, 4], .7), odpoledne: day([1.1, .97, .8], [8, 2, 0]), soumrak: { ...day([.78, .62, .7], [4, 0, 6]), levels: [lut([.5, .42, .54]), lut([.74, .6, .7], [4, 0, 6]), lut([1.08, .92, .74], [12, 4, 0]), lut([1.36, 1.14, .82], [28, 16, 0])] },
+  usvit: { levels: [lut([.62, .62, .74]), lut([1, 1, 1]), lut([1.2, 1.06, .84], [16, 8, 0]), lut([1.42, 1.2, .82], [34, 20, 0])], far: lut([1, 1, 1]) },
+  noc:   { levels: [lut([.38, .42, .56]), lut([.52, .6, .78]), lut([1.02, .9, .74], [10, 3, 0]), lut([1.32, 1.12, .82], [26, 14, 0])], far: lut([.34, .42, .62], [0, 2, 8]) },
+};
+// Postavy v šeru: o stupeň světlejší než svět, aby nezmizely proti plotu (nepovinné, jen kde existuje)
+MOODS.soumrak.actor = lut([.98, .86, .86], [6, 2, 4]); MOODS.noc.actor = lut([.74, .78, .92], [2, 4, 8]);
+export const WATER = lut([.66, .82, .92], [0, 10, 18]);
+
+// Úrovně světla pro obrazovku. lights: [{x,y,r}] v pixelech obrazovky, shade: [[x,y,w,h]]
+export function lightLevels(out, w, h, lights, shade) {
+  out.fill(1);
+  for (const [sx, sy, sw, sh] of shade)
+    for (let y = Math.max(0, sy); y < Math.min(h, sy + sh); y++) for (let x = Math.max(0, sx); x < Math.min(w, sx + sw); x++) out[y * w + x] = 0;
+  for (const l of lights) {
+    const r = l.r, T3 = [], T2 = [];
+    for (let b = 0; b < 16; b++) { const o = (bayer[b] - 7.5) * .005; T3[b] = ((.4 - o) * r) ** 2; T2[b] = ((.86 - o) * r) ** 2; }
+    for (let y = Math.max(0, l.y - r | 0); y < Math.min(h, l.y + r); y++) for (let x = Math.max(0, l.x - r | 0); x < Math.min(w, l.x + r); x++) {
+      const dy = (y - l.y) * 1.15, k = (x - l.x) ** 2 + dy * dy, b = (y & 3) * 4 + (x & 3), v = k < T3[b] ? 3 : k < T2[b] ? 2 : 0, i = y * w + x;
+      if (v > out[i]) out[i] = v;
+    }
+  }
+}
+
+// Pro jádro hry: nasvítí hotový obrázek z Canvas 2D (ImageData), nakreslený jen barvami palety.
+const KEY = new Uint8Array(32768);
+for (let i = 0; i < 32768; i++) { // cizí barvy (stíny a jiskry jádra) spadnou na nejbližší barvu palety
+  const p = lab([(i >> 10) * 8 + 4, (i >> 5 & 31) * 8 + 4, (i & 31) * 8 + 4]); let best = 1e9;
+  for (let j = 1; j < N; j++) { if (HERO_ONLY.has(j)) continue; const q = LAB[j], d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < best) { best = d; KEY[i] = j; } }
+}
+RGB.forEach(([r, g, b], i) => { if (i) KEY[(r >> 3) << 10 | (g >> 3) << 5 | b >> 3] = i; });
+const U32 = new Uint32Array(RGB.map(([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0));
+// skip: volitelná kopie pozadí (Uint32), které už je v konečných barvách a nemá se svítit znovu
+export function lightImageData(img, levels, mood, skip) {
+  const p = new Uint32Array(img.data.buffer), L = MOODS[mood].levels;
+  for (let i = 0; i < p.length; i++) {
+    if (skip && p[i] === skip[i]) continue;
+    const v = p[i], k = KEY[(v & 0xf8) << 7 | (v >> 11 & 31) << 5 | v >> 19 & 31];
+    if (v >>> 24 && k) p[i] = U32[L[levels[i]][k]];
+  }
+}
+export { U32 };

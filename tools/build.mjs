@@ -1,0 +1,29 @@
+// Složí celou hru do jednoho souboru dist/index.html, který jde otevřít dvojklikem.
+// Prohlížeče neotevřou moduly z disku ani cizí Worker, proto je všechno uvnitř stránky.
+import { build } from 'esbuild';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const at = path => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const WORKER = "new URL('./render.js', import.meta.url), { type: 'module' }";
+let replaced = false;
+const inlineWorker = { name: 'inline-worker', setup(b) {
+  b.onLoad({ filter: /audio[\\/]src[\\/]render\.js$/ }, ({ path }) => {
+    const code = readFileSync(path, 'utf8');
+    replaced = code.includes(WORKER);
+    return { contents: code.replace(WORKER, 'globalThis.renderWorkerUrl'), loader: 'js' };
+  });
+} };
+const options = { bundle: true, write: false, minify: true, charset: 'utf8', format: 'iife', target: 'es2022', loader: { '.json': 'json' }, logLevel: 'warning', define: { 'import.meta.url': '""' } };
+const pack = async (extra) => (await build({ ...options, ...extra })).outputFiles[0].text.replaceAll('</script', '<\\/script');
+
+const worker = await pack({ entryPoints: [at('audio/src/render.js')] });
+const game = await pack({ stdin: { contents: "import { start } from './game/main.js'; start(document.querySelector('canvas'));", resolveDir: at('') }, plugins: [inlineWorker] });
+if (!replaced) throw new Error('audio/src/render.js už nespouští Worker stejně, uprav tools/build.mjs');
+
+const html = readFileSync(at('index.html'), 'utf8').replace(/<script type="module">[\s\S]*?<\/script>/, () => `<script>
+globalThis.renderWorkerUrl = URL.createObjectURL(new Blob([${JSON.stringify(worker).replaceAll('</script', '<\\/script')}], { type: 'text/javascript' }));
+${game}</script>`);
+mkdirSync(at('dist'), { recursive: true });
+writeFileSync(at('dist/index.html'), html);
+console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} kB`);

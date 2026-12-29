@@ -1,0 +1,355 @@
+// One-shot sounds. Each entry renders `n` variants once at load time.
+//   gain   mix level            pitch  random pitch spread (fraction)
+//   bus    sfx | ui | amb       send   how much goes to the room reverb
+//   gap    shortest time in seconds between two plays, so stacked hits don't blur
+//   duck   how far the music dips (0..1) and for how long
+import { Sketch, midiHz, noteMidi, normalize, SR } from './dsp.js';
+import { cimbalNote } from './instruments.js';
+
+const seedOf = (name, v) => [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261 ^ (v * 7919));
+
+// ---------- building blocks ----------
+
+const wood = (s, t, f, amp, len = 1) => s.modes(t, [
+  [f, 1, 0.035 * len], [f * 2.41, 0.55, 0.022 * len], [f * 3.9, 0.3, 0.012 * len], [f * 5.3, 0.18, 0.007 * len],
+], amp);
+
+const water = (s, t, amp, big = 1) => {
+  s.noise(t, { a: 0.004, d: 0.05 * big, f: 2600, f2: 900, sweep: 0.06, q: 0.6, amp: amp * 0.8 });
+  for (let i = 0; i < 9 * big; i++) {
+    const f = s.rand(500, 1700);
+    const at = t + 0.01 + s.r() ** 1.6 * 0.22 * big;
+    s.thump(at, { f0: f * 0.7, f1: f * 1.5, sweep: 0.02, d: s.rand(0.008, 0.02), a: 0.002, amp: amp * s.rand(0.08, 0.3) });
+  }
+  return s;
+};
+
+const drip = (s, t, f, amp) => s
+  .thump(t, { f0: f, f1: f * 1.9, sweep: 0.03, d: 0.022, a: 0.0015, amp })
+  .thump(t + 0.028, { f0: f * 1.25, f1: f * 2.2, sweep: 0.025, d: 0.03, a: 0.002, amp: amp * 0.55 })
+  .noise(t, { d: 0.004, type: 'hp', f: 4000, amp: amp * 0.25 });
+
+/** A fist or club landing on a body. w = weight 0..1. */
+const flesh = (s, t, w) => {
+  const k = s.rand(0.9, 1.12);
+  s.noise(t, { a: 0.0003, d: 0.004, type: 'hp', f: 2600, amp: 0.5 });
+  s.noise(t, { d: 0.014 + 0.01 * w, f: 1500 * k, f2: 700, sweep: 0.02, q: 0.9, amp: 1.1 });
+  s.noise(t + 0.002, { d: 0.04 + 0.05 * w, type: 'lp', f: 900, f2: 220, sweep: 0.03, amp: 1.2 + w });
+  s.thump(t, { f0: (230 - 60 * w) * k, f1: 78 - 26 * w, sweep: 0.022 + 0.015 * w, d: 0.06 + 0.11 * w, amp: 1 + 0.5 * w });
+  s.noise(t + 0.045, { a: 0.02, d: 0.05, f: 1900, q: 0.5, amp: 0.07 }); // cloth settling
+  return s;
+};
+
+const chain = (s, t, n, spread, amp, base = 3100) => {
+  for (let i = 0; i < n; i++) {
+    const f = base * s.rand(0.75, 1.4);
+    s.modes(t + s.r() * spread, [[f, 1, 0.03], [f * 1.51, 0.6, 0.02], [f * 2.3, 0.4, 0.012]], amp * s.rand(0.3, 1));
+  }
+  return s;
+};
+
+const coin = (s, t, amp, f = 3300) => s.modes(t, [
+  [f, 1, 0.11], [f * 1.48, 0.7, 0.09], [f * 2.07, 0.5, 0.06], [f * 2.83, 0.35, 0.035],
+], amp * s.rand(0.8, 1)).noise(t, { d: 0.002, type: 'hp', f: 5000, amp: amp * 0.5 });
+
+const paper = (s, t, dur, amp, f = 3600) => {
+  s.swell(t, dur, { f: f * 0.6, peakF: f, q: 0.6, amp: amp * 0.7, peak: 0.35 });
+  for (let i = 0; i < dur * 120; i++) {
+    s.noise(t + s.r() * dur, { a: 0.0003, d: s.rand(0.0008, 0.004), type: 'hp', f: s.rand(1500, 5000), amp: amp * s.r() ** 3 * 0.9 });
+  }
+  return s;
+};
+
+const pluck = (s, t, note, amp, soft = 0.6) => s.add(t, cimbalNote(typeof note === 'string' ? noteMidi(note) : note, { soft, seconds: 2.4 }), amp);
+
+const heartbeat = (s, t, amp) => s
+  .thump(t, { f0: 92, f1: 46, sweep: 0.04, d: 0.075, a: 0.006, amp })
+  .noise(t, { a: 0.004, d: 0.03, type: 'lp', f: 260, amp: amp * 0.5 })
+  .thump(t + 0.21, { f0: 78, f1: 42, sweep: 0.04, d: 0.06, a: 0.006, amp: amp * 0.65 });
+
+const crowdShout = (s, t, amp, n = 9) => {
+  for (let i = 0; i < n; i++) {
+    const f = s.rand(105, 185), at = t + s.r() ** 1.5 * 0.06, z = s.rand(0.92, 1.1);
+    s.noise(at, { a: 0.02, d: 0.03, f: 1500 * z, q: 0.8, amp: amp * 0.12 });
+    s.voice(at + 0.03, s.rand(0.24, 0.36), { f0: f * 1.12, f1: f * 0.9, from: 'e', to: 'i', breath: 0.3, amp: amp * s.rand(0.5, 1) / Math.sqrt(n), size: z, rough: 0.06, rel: 0.14 });
+  }
+  return s;
+};
+
+// ---------- footsteps: heel + sole, coloured by the ground ----------
+
+const STEP = {
+  stone: (s, t, k) => { s.noise(t, { d: 0.006, f: 2400, q: 1, amp: 0.7 * k }); s.modes(t, [[620, 1, 0.012], [1370, 0.5, 0.008]], 0.35 * k); s.thump(t, { f0: 170, f1: 90, sweep: 0.01, d: 0.028, amp: 0.55 * k }); },
+  wetstone: (s, t, k) => { STEP.stone(s, t, k * 0.85); s.noise(t + 0.004, { a: 0.004, d: 0.028, f: 4200, f2: 2100, q: 0.6, amp: 0.45 * k }); s.thump(t + 0.02, { f0: 700, f1: 1500, sweep: 0.02, d: 0.01, a: 0.002, amp: 0.09 * k }); },
+  puddle: (s, t, k) => { s.thump(t, { f0: 150, f1: 80, sweep: 0.012, d: 0.03, amp: 0.4 * k }); water(s, t, 0.8 * k, 1); },
+  dirt: (s, t, k) => { s.thump(t, { f0: 130, f1: 68, sweep: 0.014, d: 0.04, amp: 0.7 * k }); s.noise(t, { a: 0.002, d: 0.022, type: 'lp', f: 1300, f2: 500, amp: 0.8 * k }); for (let i = 0; i < 7; i++) s.noise(t + s.r() * 0.07, { a: 0.0004, d: 0.003, f: s.rand(2200, 5200), q: 1.5, amp: 0.22 * k * s.r() }); },
+  wood: (s, t, k) => { wood(s, t, 235 * s.rand(0.94, 1.07), 0.75 * k, 1.3); s.thump(t, { f0: 150, f1: 95, sweep: 0.012, d: 0.05, amp: 0.6 * k }); s.noise(t, { d: 0.007, f: 1600, amp: 0.4 * k }); },
+  straw: (s, t, k) => { s.thump(t, { f0: 110, f1: 65, sweep: 0.014, d: 0.03, amp: 0.4 * k }); for (let i = 0; i < 26; i++) s.noise(t + s.r() ** 1.4 * 0.13, { a: 0.0004, d: s.rand(0.001, 0.005), type: 'hp', f: s.rand(1800, 4500), amp: 0.32 * k * s.r() }); },
+};
+export const SURFACES = Object.keys(STEP);
+
+// ---------- the bell ----------
+
+/**
+ * The town bell, tuned to D. Its partials D, F, A and the wrong one, G#, are also the notes of the
+ * hero's motif and of every tune in the game, so all music grows out of this one object.
+ */
+const bell = (s, t, amp, { note = 'D4', len = 1, cracked = false } = {}) => {
+  const f = midiHz(noteMidi(note));
+  const k = cracked ? 0.42 * len : len;
+  const parts = [[0.5, 0.55, 2.6], [1, 1, 2], [1.189, 0.6, 1.5], [1.414, cracked ? 0.8 : 0.16, 0.9], [1.498, 0.35, 1.2], [2.003, 0.55, 0.9], [2.52, 0.25, 0.5], [3.01, 0.22, 0.35], [4.17, 0.16, 0.18], [5.43, 0.1, 0.1]];
+  const list = [];
+  for (const [r, a, d] of parts) { list.push([f * r, a, d * k]); list.push([f * r * (cracked ? 1.013 : 1.0016), a * 0.7, d * k * 0.9]); }
+  s.modes(t, list, amp * 0.5, 0.0012);
+  s.noise(t, { d: 0.008, f: 2300, amp: amp * 0.5 });
+  if (cracked) for (let i = 0; i < 34; i++) s.noise(t + i / 73 + s.r() * 0.003, { a: 0.0004, d: 0.004, f: s.rand(1300, 3400), q: 1.5, amp: amp * 0.4 * Math.exp(-i / 11) }); // edges of the crack rattling
+  return s;
+};
+
+const iron = (s, t, amp, f = 310, len = 1) => s.modes(t, [
+  [f, 1, 0.16 * len], [f * 1.72, 0.7, 0.12 * len], [f * 2.66, 0.55, 0.08 * len], [f * 4.13, 0.4, 0.05 * len], [f * 6.2, 0.25, 0.025 * len],
+], amp).noise(t, { d: 0.004, type: 'hp', f: 2600, amp: amp * 0.5 });
+
+// ---------- return by death ----------
+
+export const HERO_MOTIF = ['A3', 'D4', 'E4', 'F4', 'G#4', 'A4', 'D4'];
+export const REWIND_SECONDS = 4;
+
+/**
+ * The day played backwards. The motif is composed forwards and reversed, so time seems to speed up
+ * towards the waking. It is loudest at its END: a shorter rewind simply starts later in the file.
+ * Fewer returns left = more notes torn out of the motif.
+ */
+function rewindSound(left) {
+  const len = REWIND_SECONDS;
+  const lost = left >= 2 ? [] : left === 1 ? [4] : [1, 4, 6];
+  return [0, 1].map((ch) => {
+    const s = new Sketch(len, 77 + ch * 5);
+    let t = 0.05 + ch * 0.011;
+    HERO_MOTIF.forEach((n, i) => {
+      if (!lost.includes(i)) { pluck(s, t, n, 0.8, 0.25); pluck(s, t + 0.012, noteMidi(n) - 12, 0.4, 0.5); }
+      t += 0.19 + i * 0.06;
+    });
+    bell(s, 0, 0.5, { len: 0.7 });
+    s.swell(0, len, { f: 260, peakF: 5200, q: 0.8, amp: 0.4, peak: 0.02, sharp: 1.4 });
+    s.thump(0, { f0: 420, f1: 34, sweep: 0.9, d: 0.8, amp: 0.5 });
+    for (let i = 0, at = 0.04; at < len - 0.2; i++, at += 0.07 + i * 0.011) drip(s, at, s.rand(700, 1900), 0.16); // rain falling upwards
+    for (let i = 0; i < 4; i++) crowdShout(s, 0.5 + i * 0.7, 0.1 / (i + 1), 5); // the crowd, inside out
+    if (left <= 0) s.modes(0.1, [[midiHz(noteMidi('G#4')) * 0.985, 0.4, 0.9], [midiHz(noteMidi('A2')) * 1.02, 0.5, 1.4]], 0.7);
+    s.done(0.92, 0.25);
+    return s.b.reverse();
+  });
+}
+
+/** Waking in the puddle: air rushing in, a ring on the wrist cracking, then the morning bell. */
+function wakeSound() {
+  return [0, 1].map((ch) => {
+    const s = new Sketch(6.5, 500 + ch);
+    s.swell(0, 0.55, { f: 900, peakF: 2300, q: 1.6, amp: 0.6, peak: 0.72, sharp: 1.3 });
+    s.swell(0, 0.55, { f: 1800, peakF: 3900, q: 1.8, amp: 0.32, peak: 0.75, sharp: 1.3 });
+    s.swell(0.85, 0.7, { f: 700, peakF: 1100, q: 1.1, amp: 0.16, peak: 0.25 });
+    heartbeat(s, 0.5, 0.55); heartbeat(s, 1.15, 0.38); heartbeat(s, 1.9, 0.22);
+    drip(s, 0.16, 620, 0.35);
+    s.modes(0.62, [[2350, 0.6, 0.05], [3720, 0.5, 0.035], [5900, 0.3, 0.02]], 0.3).noise(0.62, { d: 0.003, type: 'hp', f: 3500, amp: 0.4 }); // the ring
+    bell(s, 1.25 + ch * 0.006, 0.36);
+    return s.done(0.9, 0.6);
+  });
+}
+
+/** The last death. The motif plays forwards for once, sinks, and stops before its final note. No bell. */
+function finalSound() {
+  return [0, 1].map((ch) => {
+    const s = new Sketch(9.5, 900 + ch);
+    let t = 0.6;
+    HERO_MOTIF.slice(0, 6).forEach((n, i) => {
+      pluck(s, t + ch * 0.009, noteMidi(n) - 12 - i * 0.11, 0.6 - i * 0.05, 0.3 + i * 0.1);
+      t += 0.52 + i * 0.14;
+    });
+    [0.2, 1.3, 2.6, 4.2].forEach((at, i) => heartbeat(s, at, 0.6 - i * 0.1));
+    s.modes(0.5, [[midiHz(38), 0.35, 2.4], [midiHz(38) * 1.503, 0.12, 2]], 0.8, 0.6);
+    s.swell(5.4, 2.2, { f: 420, peakF: 700, q: 0.9, amp: 0.2, peak: 0.2 }); // breath leaving
+    drip(s, 8.1, 540, 0.3);
+    return s.done(0.85, 0.5);
+  });
+}
+
+// ---------- the catalogue ----------
+
+const def = (seconds, draw, o = {}) => ({ n: 4, gain: 0.7, pitch: 0.05, bus: 'sfx', send: 0.18, gap: 0.03, ...o, seconds, draw });
+
+export const SFX = {
+  // Movement
+  'move.jump': def(0.35, (s) => { s.swell(0, 0.2, { f: 500, peakF: 1300, amp: 0.7, peak: 0.3 }); s.noise(0, { d: 0.02, f: 900, amp: 0.4 }); s.thump(0, { f0: 120, f1: 80, d: 0.03, amp: 0.4 }); }, { gain: 0.32, n: 3 }),
+  'move.dodge': def(0.45, (s) => { s.swell(0, 0.28, { f: 400, peakF: 1900, q: 0.9, amp: 1, peak: 0.28 }); s.noise(0.02, { a: 0.03, d: 0.07, type: 'lp', f: 1500, f2: 500, amp: 0.5 }); }, { gain: 0.42, n: 3 }),
+  'move.slide': def(0.6, (s) => { s.noise(0, { a: 0.03, hold: 0.22, d: 0.08, f: 1700, f2: 800, sweep: 0.25, q: 0.5, amp: 0.8 }); for (let i = 0; i < 25; i++) s.noise(s.r() * 0.4, { d: 0.003, f: s.rand(2000, 5000), amp: 0.35 * s.r() }); }, { gain: 0.35, n: 2 }),
+
+  // Combat: swings
+  'combat.swing.light': def(0.3, (s) => s.swell(0, 0.17, { f: 600, peakF: 2300 * s.rand(0.9, 1.1), q: 1.4, amp: 1, peak: 0.55, sharp: 2.4 }), { gain: 0.38, pitch: 0.08 }),
+  'combat.swing.heavy': def(0.5, (s) => { s.swell(0, 0.34, { f: 220, peakF: 1100, q: 1.3, amp: 1, peak: 0.66, sharp: 2.6 }); s.swell(0.03, 0.3, { f: 120, peakF: 330, q: 1.5, amp: 0.9, peak: 0.68 }); }, { gain: 0.5 }),
+  // Combat: contact
+  'combat.hit.light': def(0.4, (s) => { flesh(s, 0, 0.15); s.drive(1.8); }, { gain: 0.62, n: 6, duck: [0.12, 0.05] }),
+  'combat.hit.heavy': def(0.75, (s) => { flesh(s, 0, 1); s.modes(0.001, [[410, 0.5, 0.02], [960, 0.35, 0.011]], 0.8); s.thump(0.004, { f0: 95, f1: 40, sweep: 0.05, d: 0.16, amp: 0.8 }); s.drive(2.6); }, { gain: 0.85, n: 5, duck: [0.35, 0.12] }),
+  'combat.hit.crit': def(1.1, (s) => {
+    flesh(s, 0.045, 1); s.swell(0, 0.05, { f: 900, peakF: 3000, amp: 0.4, peak: 0.95, sharp: 1 }); // a breath of air, then the blow
+    for (let i = 0; i < 5; i++) s.noise(0.047 + i * s.rand(0.004, 0.009), { a: 0.0002, d: 0.003, f: s.rand(1700, 3400), q: 2, amp: 1.1 }); // crack
+    s.thump(0.045, { f0: 180, f1: 36, sweep: 0.07, d: 0.24, amp: 1.5 }); s.drive(3.2);
+  }, { gain: 1, n: 3, send: 0.35, duck: [0.6, 0.25] }),
+  'combat.block': def(0.45, (s) => { wood(s, 0, 330 * s.rand(0.92, 1.08), 0.8, 1.2); s.noise(0, { d: 0.02, f: 900, q: 0.8, amp: 1 }); s.thump(0, { f0: 190, f1: 95, sweep: 0.015, d: 0.05, amp: 0.8 }); s.drive(1.7); }, { gain: 0.62, duck: [0.12, 0.05] }),
+  'combat.parry': def(1.3, (s) => {
+    wood(s, 0, 720, 0.9, 0.9); s.noise(0, { d: 0.005, type: 'hp', f: 3000, amp: 0.8 });
+    s.modes(0.002, [[1174.7, 0.5, 0.3], [1760, 0.4, 0.24], [2637, 0.2, 0.15], [3951, 0.12, 0.08]], 0.6, 0.002); s.thump(0, { f0: 260, f1: 120, d: 0.04, amp: 0.7 });
+  }, { gain: 0.7, n: 3, pitch: 0.01, send: 0.4, duck: [0.45, 0.2] }),
+  'combat.guardbreak': def(0.9, (s) => { flesh(s, 0, 0.7); for (let i = 0; i < 6; i++) wood(s, i * 0.018 + s.r() * 0.02, s.rand(260, 900), 0.6, 0.8); s.noise(0, { d: 0.1, f: 1400, f2: 500, amp: 0.7 }); s.drive(2.2); }, { gain: 0.85, n: 2, duck: [0.4, 0.2] }),
+  'combat.dummy': def(0.6, (s) => { wood(s, 0, 185 * s.rand(0.95, 1.06), 1, 1.8); s.noise(0, { d: 0.03, type: 'lp', f: 1400, amp: 0.8 }); STEP.straw(s, 0.005, 0.8); s.thump(0, { f0: 170, f1: 80, d: 0.07, amp: 0.8 }); s.drive(1.6); }, { gain: 0.68, n: 4 }),
+  'combat.fence': def(1.1, (s) => { flesh(s, 0, 0.6); for (let i = 0; i < 9; i++) wood(s, s.r() ** 2 * 0.28, s.rand(150, 520), s.rand(0.2, 0.7), 1.8); for (let i = 0; i < 4; i++) wood(s, 0.3 + i * 0.07, s.rand(300, 480), 0.12, 1); s.drive(1.8); }, { gain: 0.85, n: 3, duck: [0.3, 0.15] }),
+  'combat.ko': def(1.2, (s) => { flesh(s, 0, 1); s.noise(0.2, { a: 0.01, d: 0.09, type: 'lp', f: 1100, f2: 300, amp: 1.1 }); s.thump(0.22, { f0: 110, f1: 45, sweep: 0.04, d: 0.12, amp: 1.2 }); s.thump(0.36, { f0: 90, f1: 50, d: 0.06, amp: 0.45 }); STEP.dirt(s, 0.37, 0.4); s.noise(0.25, { a: 0.05, d: 0.18, f: 2300, q: 0.4, amp: 0.13 }); s.drive(2); }, { gain: 0.9, n: 3, duck: [0.35, 0.3] }),
+  'combat.windup': def(0.8, (s) => { s.swell(0, 0.62, { f: 200, peakF: 620, q: 1.5, amp: 0.7, peak: 0.85, sharp: 1.4 }); for (let i = 0; i < 10; i++) s.modes(0.1 + i * 0.045, [[420 + i * 26, 0.2, 0.012], [1100 + i * 50, 0.12, 0.008]], 0.35); }, { gain: 0.5, n: 2 }),
+  'combat.slam': def(1.5, (s) => { s.thump(0, { f0: 150, f1: 32, sweep: 0.07, d: 0.3, amp: 1.6 }); s.noise(0, { d: 0.1, type: 'lp', f: 1600, f2: 200, sweep: 0.06, amp: 1.3 }); for (let i = 0; i < 40; i++) s.noise(0.05 + s.r() ** 1.5 * 0.7, { a: 0.0004, d: 0.004, f: s.rand(900, 4200), q: 1.2, amp: 0.35 * s.r() }); s.drive(2.6); }, { gain: 1, n: 2, send: 0.35, duck: [0.55, 0.3] }),
+
+  // People. Breath first, voice only where it is needed.
+  'hero.hurt': def(0.6, (s) => { flesh(s, 0, 0.55); s.noise(0.03, { a: 0.015, d: 0.07, f: 1150, q: 1.6, amp: 0.7 }); s.noise(0.03, { a: 0.015, d: 0.06, f: 2500, q: 2.2, amp: 0.35 }); s.drive(1.8); }, { gain: 0.78, duck: [0.4, 0.2] }),
+  'hero.effort': def(0.35, (s) => { s.noise(0, { a: 0.012, d: 0.05, f: 1300, q: 1.5, amp: 0.8 }); s.noise(0, { a: 0.012, d: 0.04, f: 2800, q: 2, amp: 0.5 }); }, { gain: 0.2 }),
+  'enemy.hurt': def(0.45, (s) => { const f = s.rand(95, 125); s.noise(0, { a: 0.01, d: 0.04, f: 1200, q: 1, amp: 0.2 }); s.voice(0.01, s.rand(0.16, 0.24), { f0: f * 1.25, f1: f * 0.8, from: 'uh', to: 'o', breath: 0.35, rough: 0.09, rel: 0.1 }); }, { gain: 0.36, n: 5, pitch: 0.1 }),
+  'enemy.attack': def(0.5, (s) => { const f = s.rand(105, 135); s.voice(0, 0.26, { f0: f, f1: f * 1.3, from: 'uh', to: 'a', breath: 0.4, rough: 0.1, rel: 0.12, a: 0.05 }); }, { gain: 0.34, pitch: 0.1 }),
+  'enemy.fall': def(0.8, (s) => { const f = s.rand(105, 125); s.voice(0, 0.5, { f0: f * 1.2, f1: f * 0.6, from: 'a', to: 'u', breath: 0.5, rough: 0.12, rel: 0.3 }); }, { gain: 0.38, n: 3 }),
+  'boss.roar': def(1.6, (s) => { for (const [k, z] of [[1, 0.86], [1.5, 0.9], [0.5, 0.84]]) s.voice(0, 1.15, { f0: 92 * k, f1: 68 * k, from: 'a', to: 'o', breath: 0.7, rough: 0.16, a: 0.08, rel: 0.45, size: z }); s.swell(0, 1.2, { f: 500, peakF: 1300, q: 0.7, amp: 0.4, peak: 0.25 }); s.drive(2.4); }, { gain: 0.8, n: 1, send: 0.4, duck: [0.5, 0.8] }),
+  'crowd.hey': def(0.9, (s) => crowdShout(s, 0, 1, 11), { gain: 0.5, n: 3, send: 0.35 }),
+  'crowd.stomp': def(0.6, (s) => { for (let i = 0; i < 10; i++) STEP.wood(s, s.r() * 0.035, s.rand(0.2, 0.5)); s.thump(0.01, { f0: 100, f1: 48, d: 0.13, amp: 1.4 }); s.drive(1.6); }, { gain: 0.6, n: 3 }),
+
+  // World
+  'world.coin.gain': def(1, (s) => { [0, 0.055, 0.13].forEach((t, i) => coin(s, t + s.r() * 0.015, 0.6 - i * 0.1, 3100 * s.rand(0.9, 1.25))); s.noise(0, { d: 0.02, f: 900, amp: 0.15 }); }, { gain: 0.34 }),
+  'world.coin.spend': def(0.9, (s) => { coin(s, 0, 0.6, 2500); wood(s, 0.002, 300, 0.4); [0.09, 0.15, 0.19, 0.22, 0.24].forEach((t, i) => coin(s, t, 0.25 - i * 0.04, 2500)); }, { gain: 0.36, n: 3 }),
+  'world.pickup': def(0.4, (s) => { paper(s, 0, 0.12, 0.7, 1800); s.thump(0.05, { f0: 200, f1: 130, d: 0.03, amp: 0.4 }); }, { gain: 0.4, n: 3 }),
+  'world.gate.open': def(1.6, (s) => { for (let i = 0, t = 0.05; i < 34; i++, t += s.rand(0.018, 0.04)) s.modes(t, [[380 + i * 9 + s.rand(-20, 20), 0.5, 0.02], [910 + i * 14, 0.4, 0.012]], 0.35 * (0.4 + Math.sin((i / 34) * Math.PI))); wood(s, 1.2, 150, 0.9, 2); s.thump(1.2, { f0: 120, f1: 60, d: 0.08, amp: 0.7 }); }, { gain: 0.6, n: 2 }),
+  'world.gate.shut': def(1, (s) => { wood(s, 0, 130, 1, 2.4); wood(s, 0.03, 210, 0.5, 1.6); s.thump(0, { f0: 130, f1: 48, d: 0.14, amp: 1.2 }); chain(s, 0.05, 9, 0.25, 0.12); s.drive(1.8); }, { gain: 0.8, n: 1, send: 0.35 }),
+
+  'world.beet.throw': def(0.4, (s) => s.swell(0, 0.24, { f: 400, peakF: 1100, q: 1.5, amp: 1, peak: 0.4 }), { gain: 0.32, n: 2 }),
+  'world.beet.splat': def(0.5, (s) => { s.thump(0, { f0: 210, f1: 90, sweep: 0.012, d: 0.045, amp: 0.9 }); s.noise(0, { d: 0.018, type: 'lp', f: 2300, amp: 1 }); water(s, 0.006, 0.35, 0.6); }, { gain: 0.5, n: 4 }),
+  'world.trough': def(1.8, (s) => { water(s, 0, 0.8, 1.6); water(s, 0.4, 0.6, 1.3); water(s, 0.85, 0.4, 1); for (let i = 0; i < 6; i++) drip(s, 1.05 + s.r() * 0.6, s.rand(600, 1300), 0.2); }, { gain: 0.5, n: 2 }),
+  'world.bucket': def(1.3, (s) => { water(s, 0.05, 1, 2.4); s.thump(0.05, { f0: 170, f1: 70, d: 0.06, amp: 0.9 }); s.noise(0.05, { a: 0.02, d: 0.13, f: 1700, q: 0.4, amp: 0.8 }); }, { gain: 0.6, n: 2 }),
+  'world.item.float': def(0.8, (s) => { water(s, 0, 0.4, 0.8); wood(s, 0.02, 520, 0.12); }, { gain: 0.26, n: 4 }),
+
+  // Interface: made of paper, wood, wax and wet stone, not beeps
+  'ui.move': def(0.12, (s) => { wood(s, 0, 980 * s.rand(0.96, 1.05), 0.6, 0.5); s.noise(0, { d: 0.003, f: 3200, amp: 0.35 }); }, { bus: 'ui', send: 0.05, gain: 0.24, n: 5, pitch: 0.03, gap: 0.02 }),
+  'ui.confirm': def(1, (s) => { wood(s, 0, 420, 0.8, 1); s.thump(0, { f0: 190, f1: 120, d: 0.03, amp: 0.5 }); pluck(s, 0.012, 'D5', 0.3, 0.8); pluck(s, 0.012, 'A4', 0.2, 0.8); }, { bus: 'ui', send: 0.15, gain: 0.42, n: 2, pitch: 0 }),
+  'ui.back': def(0.4, (s) => { wood(s, 0, 300, 0.7, 0.9); paper(s, 0.01, 0.1, 0.25); }, { bus: 'ui', send: 0.08, gain: 0.32, n: 2 }),
+  'ui.open': def(0.8, (s) => { paper(s, 0, 0.42, 0.8); s.thump(0.36, { f0: 150, f1: 90, d: 0.04, amp: 0.35 }); }, { bus: 'ui', send: 0.08, gain: 0.4, n: 2 }),
+  'ui.close': def(0.6, (s) => { paper(s, 0, 0.24, 0.7, 3000); s.thump(0.2, { f0: 170, f1: 80, d: 0.05, amp: 0.6 }); }, { bus: 'ui', send: 0.08, gain: 0.4, n: 2 }),
+  'ui.page': def(0.45, (s) => paper(s, 0, 0.28, 0.8, 4200), { bus: 'ui', send: 0.06, gain: 0.32, n: 4 }),
+  'ui.deny': def(0.35, (s) => { s.thump(0, { f0: 130, f1: 82, sweep: 0.02, d: 0.05, amp: 1 }); s.thump(0.09, { f0: 118, f1: 74, sweep: 0.02, d: 0.05, amp: 0.8 }); s.noise(0, { d: 0.015, type: 'lp', f: 700, amp: 0.6 }); s.noise(0.09, { d: 0.015, type: 'lp', f: 700, amp: 0.5 }); s.drive(1.6); }, { bus: 'ui', send: 0.05, gain: 0.4, n: 1, pitch: 0 }),
+  'ui.text': def(0.06, (s) => s.noise(0, { a: 0.002, d: 0.007, f: s.rand(2300, 3400), q: 1.6, amp: 1 }), { bus: 'ui', send: 0, gain: 0.09, n: 6, pitch: 0.1, gap: 0.035 }),
+  'ui.seal': def(1.1, (s) => { s.noise(0, { a: 0.02, d: 0.09, type: 'lp', f: 700, amp: 0.7 }); s.thump(0.02, { f0: 120, f1: 60, d: 0.09, amp: 1 }); wood(s, 0.02, 200, 0.4); paper(s, 0.22, 0.2, 0.25); s.drive(1.4); }, { bus: 'ui', send: 0.12, gain: 0.5, n: 1, pitch: 0 }),
+  // The choice in the alley: a hand over a puddle, then the drop that starts everything
+  'fate.hover': def(1.3, (s) => { drip(s, 0, s.rand(560, 900), 0.6); pluck(s, 0.03, ['A3', 'D4', 'E4', 'F4'][Math.floor(s.r() * 4)], 0.22, 0.95); }, { bus: 'ui', send: 0.45, gain: 0.42, n: 4, pitch: 0 }),
+  'fate.choose': def(4, (s) => { drip(s, 0, 460, 0.7); water(s, 0.02, 0.25, 1); HERO_MOTIF.slice(0, 4).forEach((n, i) => pluck(s, 0.22 + i * 0.17, n, 0.5, 0.5)); pluck(s, 0.92, 'A4', 0.6, 0.4); pluck(s, 0.93, 'D3', 0.6, 0.6); s.modes(0.9, [[73.4, 0.5, 0.9], [110, 0.25, 0.7]], 0.7, 0.05); }, { bus: 'ui', send: 0.5, gain: 0.62, n: 1, pitch: 0, duck: [0.6, 1.8] }),
+
+  // What the hand closes on. Played together with fate.choose.
+  'wish.jilec': def(1, (s) => { iron(s, 0, 0.6, 980, 1.6); s.noise(0, { a: 0.02, d: 0.07, f: 4200, q: 1.5, amp: 0.25 }); }, { bus: 'ui', gain: 0.32, n: 1, pitch: 0, send: 0.3 }),
+  'wish.klic': def(0.8, (s) => { chain(s, 0, 4, 0.12, 0.6, 2500); iron(s, 0, 0.3, 1650); }, { bus: 'ui', gain: 0.3, n: 1, pitch: 0, send: 0.3 }),
+  'wish.hrebik': def(1.2, (s) => { iron(s, 0, 0.5, 1240, 0.8); iron(s, 0.42, 0.5, 1310, 0.8); wood(s, 0.42, 240, 0.5); }, { bus: 'ui', gain: 0.34, n: 1, pitch: 0, send: 0.3 }),
+  'wish.gros': def(1, (s) => { coin(s, 0, 0.7, 2900); coin(s, 0.16, 0.3, 2900); }, { bus: 'ui', gain: 0.32, n: 1, pitch: 0, send: 0.3 }),
+  'wish.kostka': def(0.9, (s) => { for (const [t, a] of [[0, 0.9], [0.11, 0.6], [0.19, 0.5], [0.24, 0.35], [0.27, 0.2]]) wood(s, t, s.rand(1150, 1500), a, 0.6); }, { bus: 'ui', gain: 0.34, n: 1, pitch: 0, send: 0.2 }),
+  'wish.strep': def(3, (s) => bell(s, 0, 0.8, { note: 'D6', cracked: true, len: 1.4 }), { bus: 'ui', gain: 0.3, n: 1, pitch: 0, send: 0.5 }),
+
+  // Speech ticks: every character talks in their own material, no fake mumbling
+  'talk.hrdina': def(0.2, (s) => pluck(s, 0, 'D4', 1, 0.95).b.forEach((v, i, b) => { b[i] = v * Math.exp(-i / SR / 0.03); }), { bus: 'ui', send: 0.03, gain: 0.2, n: 2, pitch: 0.08, gap: 0.05 }),
+  'talk.kvicala': def(0.12, (s) => drip(s, 0, s.rand(520, 800), 1), { bus: 'ui', send: 0.12, gain: 0.17, n: 5, pitch: 0.15, gap: 0.05 }),
+  'talk.dura': def(0.12, (s) => wood(s, 0, 340 * s.rand(0.95, 1.05), 1, 0.7), { bus: 'ui', send: 0.03, gain: 0.22, n: 4, pitch: 0.06, gap: 0.05 }),
+  'talk.jira': def(0.2, (s) => { s.thump(0, { f0: 170, f1: 120, sweep: 0.01, d: 0.03, amp: 1 }); s.noise(0, { d: 0.008, type: 'lp', f: 900, amp: 0.5 }); }, { bus: 'ui', send: 0.03, gain: 0.3, n: 3, pitch: 0.06, gap: 0.05 }),
+  'talk.vrana': def(0.08, (s) => wood(s, 0, 1450 * s.rand(0.93, 1.08), 1, 0.4), { bus: 'ui', send: 0.03, gain: 0.18, n: 5, pitch: 0.08, gap: 0.04 }),
+  'talk.cvrcek': def(0.08, (s) => s.noise(0, { a: 0.004, d: 0.012, f: s.rand(3600, 5200), q: 2.5, amp: 1 }), { bus: 'ui', send: 0.03, gain: 0.13, n: 6, pitch: 0.1, gap: 0.04 }),
+  'talk.zvon': def(0.4, (s) => { iron(s, 0, 0.5, 147, 0.5); s.thump(0, { f0: 110, f1: 73, d: 0.05, amp: 0.7 }); }, { bus: 'ui', send: 0.15, gain: 0.26, n: 3, pitch: 0.03, gap: 0.07 }),
+  'talk.dav': def(0.3, (s) => crowdShout(s, 0, 1, 4), { bus: 'ui', send: 0.2, gain: 0.14, n: 3, pitch: 0.1, gap: 0.09 }),
+
+  // Growth
+  'hero.hint': def(3, (s) => { [['A4', 0], ['G#4', 0.22], ['A4', 0.4]].forEach(([n, t]) => pluck(s, t, n, 0.5, 0.9)); heartbeat(s, 0, 0.35); }, { bus: 'ui', send: 0.6, gain: 0.42, n: 1, pitch: 0, duck: [0.4, 1.2] }),
+  'hero.levelup': def(3.4, (s) => { ['D4', 'A4', 'D5', 'E5', 'G#5', 'A5'].forEach((n, i) => pluck(s, i * 0.075, n, 0.4 + i * 0.05, 0.3)); pluck(s, 0.46, 'D3', 0.6, 0.4); s.thump(0.45, { f0: 120, f1: 55, d: 0.2, amp: 0.7 }); s.noise(0.45, { d: 0.05, type: 'lp', f: 900, amp: 0.4 }); s.swell(0, 0.5, { f: 500, peakF: 2400, amp: 0.12, peak: 0.95 }); }, { bus: 'ui', send: 0.4, gain: 0.62, n: 1, pitch: 0, duck: [0.45, 1.2] }),
+  'hero.blessing': def(6, (s) => {
+    s.modes(0, [[146.8, 0.5, 1.6], [220, 0.4, 1.7], [293.7, 0.3, 1.5], [440, 0.22, 1.4], [831, 0.1, 1], [1174.7, 0.08, 0.9]], 0.5, 0.9);
+    [['A5', 0.5], ['G#5', 0.95], ['F5', 1.35], ['A5', 1.8], ['D6', 2.4]].forEach(([n, t]) => { pluck(s, t, n, 0.32, 0.55); pluck(s, t + 0.14, n, 0.1, 0.8); });
+    s.swell(0, 2.4, { f: 2600, peakF: 5200, q: 2, amp: 0.06, peak: 0.6 });
+  }, { bus: 'ui', send: 0.7, gain: 0.55, n: 1, pitch: 0, duck: [0.7, 3] }),
+
+  // Death
+  'death.fall': def(3.2, (s) => { flesh(s, 0, 1); s.thump(0, { f0: 130, f1: 30, sweep: 0.16, d: 0.4, amp: 1.3 }); STEP.dirt(s, 0.36, 0.8); s.thump(0.36, { f0: 100, f1: 46, d: 0.1, amp: 0.9 }); s.drive(1.8); heartbeat(s, 0.95, 0.5); heartbeat(s, 1.7, 0.38); heartbeat(s, 2.6, 0.22); }, { gain: 0.95, n: 1, pitch: 0, bus: 'ui', send: 0.3 }),
+  'hero.heartbeat': def(0.8, (s) => heartbeat(s, 0, 1), { gain: 0.5, n: 1, pitch: 0.02, bus: 'ui', send: 0 }),
+  'return.rewind.2': { n: 1, gain: 0.85, pitch: 0, bus: 'ui', send: 0.1, gap: 1, stereo: () => rewindSound(2) },
+  'return.rewind.1': { n: 1, gain: 0.85, pitch: 0, bus: 'ui', send: 0.1, gap: 1, stereo: () => rewindSound(1) },
+  'return.rewind.0': { n: 1, gain: 0.85, pitch: 0, bus: 'ui', send: 0.1, gap: 1, stereo: () => rewindSound(0) },
+  'return.wake': { n: 1, gain: 0.8, pitch: 0, bus: 'ui', send: 0.35, gap: 1, stereo: wakeSound },
+  'death.final': { n: 1, gain: 0.8, pitch: 0, bus: 'ui', send: 0.5, gap: 1, stereo: finalSound },
+  'ko.wake': def(2, (s) => { water(s, 0, 1, 2.2); water(s, 0.12, 0.5, 1.5); s.swell(0.35, 0.4, { f: 900, peakF: 2100, q: 1.6, amp: 0.4, peak: 0.7 }); for (let i = 0; i < 7; i++) drip(s, 0.7 + s.r() * 1.1, s.rand(500, 1300), 0.2); }, { gain: 0.6, n: 1, send: 0.2 }),
+
+  // The bells
+  'bell.morning': def(9, (s) => bell(s, 0, 1), { gain: 0.55, n: 1, pitch: 0, bus: 'ui', send: 0.6, duck: [0.4, 1.5] }),
+  'bell.cracked': def(3.5, (s) => { bell(s, 0, 1, { note: 'D3', cracked: true, len: 1.3 }); iron(s, 0, 0.35, 240); s.thump(0, { f0: 120, f1: 50, d: 0.14, amp: 0.8 }); s.drive(1.7); }, { gain: 0.8, n: 1, pitch: 0, send: 0.4, duck: [0.6, 0.6] }),
+  'bell.fall': def(3.5, (s) => { for (let i = 0; i < 5; i++) iron(s, i * 0.05, 0.3, 700 + i * 60, 0.4); s.swell(0.1, 0.4, { f: 200, peakF: 700, amp: 0.4, peak: 0.95 }); bell(s, 0.5, 1.2, { note: 'D3', cracked: true }); s.thump(0.5, { f0: 170, f1: 30, sweep: 0.08, d: 0.35, amp: 1.8 }); s.noise(0.5, { d: 0.12, type: 'lp', f: 1700, f2: 200, amp: 1.2 }); bell(s, 0.86, 0.4, { note: 'E3', cracked: true, len: 0.6 }); s.drive(2.4); }, { gain: 1, n: 1, pitch: 0, send: 0.4, duck: [0.8, 1] }),
+
+  // Vavřinec Zvon and the iron clapper he fights with
+  'zvon.lift': def(0.9, (s) => { chain(s, 0, 16, 0.5, 0.35, 1900); s.swell(0.05, 0.62, { f: 150, peakF: 480, q: 1.4, amp: 0.8, peak: 0.9 }); iron(s, 0.02, 0.2, 260); }, { gain: 0.55, n: 2 }),
+  'zvon.slam': def(1.8, (s) => { s.thump(0, { f0: 160, f1: 30, sweep: 0.07, d: 0.32, amp: 1.7 }); s.noise(0, { d: 0.09, type: 'lp', f: 1700, f2: 200, amp: 1.2 }); iron(s, 0.004, 0.55, 205, 1.6); chain(s, 0.06, 12, 0.35, 0.16, 1900); for (let i = 0; i < 26; i++) s.noise(0.06 + s.r() ** 1.5 * 0.6, { a: 0.0004, d: 0.004, f: s.rand(900, 4000), q: 1.2, amp: 0.3 * s.r() }); s.drive(2.6); }, { gain: 1, n: 2, send: 0.35, duck: [0.6, 0.35] }),
+  'zvon.pull': def(0.9, (s) => { s.noise(0, { a: 0.18, d: 0.07, type: 'lp', f: 900, f2: 500, amp: 0.9 }); chain(s, 0.05, 14, 0.4, 0.25, 1900); s.thump(0.24, { f0: 90, f1: 150, d: 0.05, amp: 0.7 }); iron(s, 0.27, 0.3, 230, 1.4); }, { gain: 0.6, n: 2 }),
+  'zvon.sweep': def(0.8, (s) => { s.swell(0, 0.5, { f: 130, peakF: 760, q: 1.2, amp: 1, peak: 0.6 }); s.swell(0, 0.5, { f: 300, peakF: 1900, q: 1.4, amp: 0.4, peak: 0.62 }); chain(s, 0.1, 14, 0.35, 0.2, 2100); }, { gain: 0.62, n: 3 }),
+  'zvon.chain': def(1.1, (s) => { for (const t of [0, 0.35]) { s.swell(t, 0.36, { f: 260, peakF: 1300, q: 1.6, amp: 0.9, peak: 0.5 }); chain(s, t + 0.08, 14, 0.22, 0.3, 2300); } }, { gain: 0.6, n: 2 }),
+  'zvon.wave': def(1.9, (s) => { s.noise(0, { a: 0.05, hold: 0.9, d: 0.2, type: 'lp', f: 420, f2: 210, sweep: 0.8, amp: 1.2 }); for (let i = 0; i < 80; i++) s.noise(0.03 + s.r() * 1.3, { a: 0.0005, d: 0.005, f: s.rand(700, 3000), q: 1.3, amp: 0.3 * s.r() }); s.modes(0, [[73.4, 0.6, 0.5], [104, 0.5, 0.45]], 0.9, 0.05); }, { gain: 0.6, n: 1, pitch: 0 }),
+  'zvon.steps': def(0.7, (s) => { s.thump(0, { f0: 100, f1: 42, sweep: 0.03, d: 0.11, amp: 1.3 }); STEP.dirt(s, 0, 0.9); chain(s, 0.02, 4, 0.12, 0.12, 1900); }, { gain: 0.5, n: 4 }),
+
+  // Vrána's dive: one variant, no pitch spread, never ducked. The player learns it by ear.
+  'vrana.whistle': def(0.55, (s) => {
+    const b = s.b; let ph = 0;
+    for (let i = 0; i < 0.36 * SR; i++) { // two rising calls, the second one higher
+      const t = i / SR, second = t >= 0.15, u = second ? (t - 0.15) / 0.21 : t / 0.12;
+      if (!second && u > 1) continue;
+      const f = second ? 1760 + 900 * u ** 1.4 : 1480 + 280 * u;
+      ph += (Math.PI * 2 * f) / SR;
+      const e = Math.sin(Math.PI * Math.min(1, u)) ** 0.5;
+      b[i] += (Math.sin(ph) + 0.12 * Math.sin(2 * ph) + (s.r() * 2 - 1) * 0.09) * e;
+    }
+  }, { gain: 0.42, n: 1, pitch: 0, send: 0.2, fixed: true }),
+  'vrana.flap': def(0.6, (s) => { for (let i = 0; i < 5; i++) s.noise(i * 0.055 + s.r() * 0.01, { a: 0.008, d: 0.018, f: s.rand(500, 900), q: 0.7, amp: 0.8 }); s.swell(0.05, 0.4, { f: 500, peakF: 1700, amp: 0.7, peak: 0.6 }); }, { gain: 0.45, n: 3 }),
+
+  // Crowd reactions
+  'crowd.ooh': def(1.5, (s) => { for (let i = 0; i < 13; i++) { const f = s.rand(105, 260); s.voice(s.r() * 0.1, s.rand(0.6, 1), { f0: f, f1: f * s.rand(1.12, 1.3), from: 'o', to: i % 3 ? 'o' : 'u', breath: 0.25, rough: 0.03, a: 0.07, rel: 0.35, amp: s.rand(0.5, 1), size: s.rand(0.92, 1.15) }); } }, { gain: 0.42, n: 3, send: 0.4 }),
+  'crowd.cheer': def(2.6, (s) => { for (let i = 0; i < 24; i++) { const f = s.rand(130, 330); s.voice(s.r() ** 1.5 * 0.9, s.rand(0.4, 1.2), { f0: f, f1: f * s.rand(0.85, 1.25), from: i % 2 ? 'a' : 'e', to: i % 3 ? 'a' : 'i', breath: 0.45, rough: 0.05, a: 0.06, rel: 0.4, amp: s.rand(0.4, 1), size: s.rand(0.9, 1.15) }); } s.noise(0, { a: 0.3, hold: 0.7, d: 0.35, f: 1500, q: 0.4, amp: 0.8 }); }, { gain: 0.5, n: 2, send: 0.4 }),
+  'crowd.clap': def(2.4, (s) => { for (let i = 0; i < 90; i++) { const t = s.r() * 1.9; s.noise(t, { a: 0.0004, d: s.rand(0.005, 0.012), f: s.rand(900, 2300), q: 1.4, amp: s.rand(0.3, 1) * Math.sin((t / 2.1) * Math.PI) }); } }, { gain: 0.42, n: 2, send: 0.35 }),
+  'crowd.boo': def(2.2, (s) => { for (let i = 0; i < 13; i++) { const f = s.rand(95, 180); s.voice(s.r() * 0.35, s.rand(1, 1.6), { f0: f, f1: f * 0.82, from: 'u', breath: 0.25, rough: 0.05, a: 0.12, rel: 0.4, amp: s.rand(0.5, 1), size: s.rand(0.9, 1.1) }); } }, { gain: 0.4, n: 2, send: 0.35 }),
+
+  // Small sounds the ambience scatters around
+  'amb.drip': def(0.25, (s) => drip(s, 0, s.rand(480, 1500), 0.8), { bus: 'amb', send: 0.6, gain: 0.2, n: 8, pitch: 0.2 }),
+  'amb.gutter': def(0.7, (s) => { for (let i = 0; i < 7; i++) drip(s, i * 0.07 + s.r() * 0.04, s.rand(350, 900), s.rand(0.2, 0.7)); }, { bus: 'amb', send: 0.5, gain: 0.16, n: 4, pitch: 0.12 }),
+  'amb.shutter': def(0.9, (s) => { wood(s, 0, 260, 0.7, 1.4); wood(s, 0.13, 240, 0.45, 1.4); wood(s, 0.42, 250, 0.2, 1.4); s.filter('lp', 1400); }, { bus: 'amb', send: 0.8, gain: 0.16, n: 3, pitch: 0.12 }),
+  'amb.bell': def(6, (s) => { bell(s, 0, 1, { note: 'D4' }); s.filter('lp', 700); }, { bus: 'amb', send: 0.9, gain: 0.11, n: 1, pitch: 0 }),
+  'amb.thunder': def(6, (s) => { for (let i = 0; i < 7; i++) s.noise(i * s.rand(0.15, 0.4), { a: 0.25, d: s.rand(0.4, 0.9), type: 'lp', f: s.rand(110, 260), amp: s.rand(0.4, 1) }); }, { bus: 'amb', send: 0.4, gain: 0.3, n: 2, pitch: 0.1 }),
+  'amb.bird': def(1.1, (s) => {
+    const base = s.rand(2600, 3900), k = 2 + Math.floor(s.r() * 5);
+    for (let i = 0; i < k; i++) { const f = base * s.rand(0.85, 1.2); s.thump(i * s.rand(0.09, 0.15), { f0: f * s.rand(0.8, 1.35), f1: f, sweep: s.rand(0.01, 0.04), d: s.rand(0.012, 0.03), a: 0.008, amp: s.rand(0.4, 1) }); }
+  }, { bus: 'amb', send: 0.5, gain: 0.07, n: 8, pitch: 0.08 }),
+  'amb.crow': def(1.4, (s) => { const k = 2 + Math.floor(s.r() * 2); for (let i = 0; i < k; i++) s.voice(i * 0.38, 0.24, { f0: 420, f1: 350, from: 'a', to: 'uh', breath: 0.8, rough: 0.28, size: 1.35, a: 0.03, rel: 0.09 }); s.filter('hp', 600); }, { bus: 'amb', send: 0.8, gain: 0.07, n: 3, pitch: 0.06 }),
+  'amb.sparring': def(1.8, (s) => { for (let i = 0, t = 0; i < 3 + Math.floor(s.r() * 4); i++, t += s.rand(0.16, 0.42)) { wood(s, t, s.rand(420, 700), s.rand(0.4, 0.9), 0.9); s.noise(t, { d: 0.01, f: 1200, amp: 0.2 }); } s.filter('lp', 2400); }, { bus: 'amb', send: 0.7, gain: 0.13, n: 6 }),
+  'amb.anvil': def(2.2, (s) => { [0, 0.55, 0.72].forEach((t, i) => s.modes(t, [[1840, 0.8, 0.22], [2710, 0.5, 0.16], [4420, 0.3, 0.07]], i === 1 ? 0.35 : 0.8)); s.filter('lp', 3000); }, { bus: 'amb', send: 0.8, gain: 0.045, n: 2, pitch: 0.01 }),
+  'amb.rope': def(1.2, (s) => { for (let i = 0, t = 0; i < 22; i++, t += s.rand(0.02, 0.05)) s.modes(t, [[270 + 60 * Math.sin(i / 5), 0.5, 0.018], [690 + 90 * Math.sin(i / 5), 0.3, 0.01]], s.rand(0.1, 0.4)); }, { bus: 'amb', send: 0.4, gain: 0.1, n: 4, pitch: 0.1 }),
+  'amb.cricket': def(1.2, (s) => { const f = s.rand(4100, 4700); for (let i = 0; i < 12; i++) if (i % 4 !== 3) s.thump(i * 0.055, { f0: f, f1: f, d: 0.011, a: 0.006, amp: 0.7 }); }, { bus: 'amb', send: 0.4, gain: 0.035, n: 4, pitch: 0.05 }),
+  'amb.dog': def(1, (s) => { for (const t of [0, 0.32]) s.voice(t, 0.12, { f0: 330, f1: 240, from: 'a', to: 'o', breath: 0.5, rough: 0.14, a: 0.01, rel: 0.05 }); s.filter('lp', 900); }, { bus: 'amb', send: 0.9, gain: 0.07, n: 2, pitch: 0.12 }),
+  'amb.quarrel': def(2.2, (s) => { for (let i = 0, t = 0; i < 6; i++, t += s.rand(0.17, 0.4)) { const hi = i % 5 > 2; const f = hi ? 235 : 125; s.voice(t, s.rand(0.12, 0.3), { f0: f * s.rand(0.95, 1.2), f1: f * s.rand(0.8, 1.05), from: ['a', 'e', 'o', 'uh'][Math.floor(s.r() * 4)], to: ['a', 'e', 'i'][Math.floor(s.r() * 3)], breath: 0.2, rough: 0.05, amp: s.rand(0.6, 1), size: hi ? 1.14 : 1 }); } s.filter('lp', 520).filter('lp', 700); }, { bus: 'amb', send: 0.5, gain: 0.13, n: 4, pitch: 0.05 }),
+  'amb.crowd': def(1.6, (s) => { for (let i = 0; i < 7; i++) { const f = s.rand(95, 190); s.voice(s.r() * 0.8, s.rand(0.2, 0.6), { f0: f, f1: f * s.rand(0.8, 1.25), from: ['uh', 'o', 'a', 'e'][Math.floor(s.r() * 4)], to: ['uh', 'o', 'a'][Math.floor(s.r() * 3)], breath: 0.3, rough: 0.05, amp: s.rand(0.3, 1), size: s.rand(0.9, 1.1) }); } s.filter('lp', 1500); }, { bus: 'amb', send: 0.6, gain: 0.14, n: 5, pitch: 0.08 }),
+};
+
+for (const surface of SURFACES) {
+  const wet = surface === 'puddle' || surface === 'straw';
+  SFX[`step.${surface}`] = def(wet ? 0.45 : 0.28, (s) => { STEP[surface](s, 0, s.rand(0.8, 1)); STEP[surface](s, 0.045 + s.r() * 0.012, 0.32); }, { gain: 0.3, n: 6, pitch: 0.07, gap: 0.08, send: 0.14 });
+  SFX[`land.${surface}`] = def(wet ? 0.9 : 0.55, (s) => {
+    STEP[surface](s, 0, 1.2); STEP[surface](s, 0.022, 1);
+    if (surface === 'puddle') water(s, 0.01, 0.9, 2);
+    s.thump(0, { f0: 125, f1: 50, sweep: 0.025, d: 0.08, amp: 1 }); s.noise(0.02, { a: 0.01, d: 0.05, f: 1500, q: 0.4, amp: 0.14 });
+  }, { gain: 0.5, n: 3, gap: 0.08, send: 0.18 });
+}
+
+/** Renders one variant as [mono] or [left, right]. */
+export function renderSfx(name, variant) {
+  const d = SFX[name];
+  if (d.stereo) return d.stereo();
+  const s = new Sketch(d.seconds, seedOf(name, variant));
+  d.draw(s);
+  return [s.done()];
+}
+export { normalize, SR };

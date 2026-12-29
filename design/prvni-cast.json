@@ -1,0 +1,1081 @@
+{
+ "verze": 1,
+ "jazyk": "cs",
+ "poznamka": "Zdroj pravdy pro texty a výchozí čísla první části. Čísla jsou k ladění; pocit z pohybu a souboje vlastní jádro.",
+ "obtiznost": {
+  "normal": {
+   "navraty": 3,
+   "po_vycerpani": "smazat uložení"
+  },
+  "easy": {
+   "navraty": null,
+   "do_veku": 30,
+   "potom_navraty": 3,
+   "stav": "rozhodl Lucas 2026-12-29"
+  }
+ },
+ "hrdina": {
+  "vek": 18,
+  "prezdivka": "Mokrej",
+  "hp": 100,
+  "poznamka": "Bez výdrže za útoky a úskoky. Kryt má vlastní zásobu (guard) podle jádra. Přesné časy a zásoby určuje core/data/moves.js.",
+  "hp_za_uroven": 10,
+  "poskozeni_za_uroven": 0.04,
+  "lehky": {
+   "poskozeni": [
+    8,
+    8,
+    14
+   ],
+   "rada_trva_s": 1.0
+  },
+  "tezky": {
+   "poskozeni": 24,
+   "nabiti_s": 0.5,
+   "prolomi_kryt": true
+  },
+  "uskok": {
+   "trva_s": 0.3,
+   "nezranitelnost_s": 0.2
+  },
+  "kryt": {
+   "snizeni": 0.7,
+   "presny_kryt_s": 0.12,
+   "presny_kryt_omraci_s": 0.8
+  }
+ },
+ "xp": {
+  "vzorec": "round(40 * uroven^1.6)",
+  "tutorial": 10,
+  "tutorial_preskocen": 10,
+  "jira": 40,
+  "vrana": 70,
+  "vrana_dohoda": 0,
+  "zvon": 120
+ },
+ "grose": {
+  "start": 0,
+  "jira": 6,
+  "vrana": 10,
+  "dohoda": 20,
+  "zvon_okraden": 60,
+  "dluh_ohrady": 300,
+  "sazka_max": 10,
+  "sazka_kurz": "vklad zpět + 2x vklad"
+ },
+ "ko": {
+  "kde": [
+   "jira",
+   "vrana"
+  ],
+  "nasledek": "probuzení u koryta, plné HP, posun denní doby, opakovat hned"
+ },
+ "prani": [
+  {
+   "id": "jilec",
+   "vec": "Zlomený jílec",
+   "myslenka": "Chci, aby si mě pamatovali.",
+   "endgame": "Sláva",
+   "cil": "Stát se jménem, které zná každé město. Finále: souboj o titul, který nejde koupit."
+  },
+  {
+   "id": "klic",
+   "vec": "Klíč bez zámku",
+   "myslenka": "Chci místo, které je moje.",
+   "endgame": "Panství",
+   "cil": "Vlastnit čtvrť a lidi, kteří v ní chtějí žít. Finále: obrana vlastního domova."
+  },
+  {
+   "id": "hrebik",
+   "vec": "Ručně kovaný hřebík",
+   "myslenka": "Chci po sobě něco nechat.",
+   "endgame": "Dílo",
+   "cil": "Vyrobit věc, která přežije svého tvůrce. Finále: kování díla a boj o to, kdo ho dostane."
+  },
+  {
+   "id": "gros",
+   "vec": "Ohlazený groš",
+   "myslenka": "Už nikdy nechci prosit.",
+   "endgame": "Bohatství",
+   "cil": "Držet tolik majetku, že město závisí na tobě. Finále: krach, který buď ustojíš, nebo způsobíš."
+  },
+  {
+   "id": "kostka",
+   "vec": "Cinknutá kostka",
+   "myslenka": "Chci vyhrávat, i když se nehraje fér.",
+   "endgame": "Podsvětí",
+   "cil": "Ovládnout Podbrodí. Finále: poslední partie s Domem Sedmi, kde se sází lidé."
+  },
+  {
+   "id": "strep",
+   "vec": "Střep zvonu",
+   "myslenka": "Chci vědět, kdo jsem byl.",
+   "endgame": "Pravda",
+   "cil": "Zjistit, odkud hrdina přišel a kdo platí za jeho návraty. Finále: ráno, kdy zvon nezazvoní."
+  }
+ ],
+ "vlohy_v_casti": [
+  {
+   "id": "tvrda_kost",
+   "nazev": "Tvrdá kost",
+   "efekt": "kryt snižuje poškození o 80 % místo 70 %",
+   "napoveda": "Ta rána měla bolet víc."
+  },
+  {
+   "id": "rychla_krev",
+   "nazev": "Rychlá krev",
+   "efekt": "nezranitelnost v úskoku trvá o 30 % déle",
+   "napoveda": "Nohy se hnuly dřív než hlava."
+  },
+  {
+   "id": "tezka_ruka",
+   "nazev": "Těžká ruka",
+   "efekt": "těžký útok +25 %",
+   "napoveda": "Pěst zní, jako by byla z něčeho jiného."
+  },
+  {
+   "id": "cteni_tela",
+   "nazev": "Čtení těla",
+   "efekt": "telegrafy nepřátel zazáří o 0.1 s dřív",
+   "napoveda": "Viděl jsem to, než se to stalo."
+  }
+ ],
+ "nepratele": {
+  "jira": {
+   "jmeno": "Jíra Špalek",
+   "hp": 140,
+   "rychlost": "pomalý",
+   "uci": "počkat a trestat",
+   "konec": "KO",
+   "utoky": [
+    {
+     "id": "lopata",
+     "nazev": "Lopata",
+     "telegraf_s": 0.65,
+     "aktivni_s": 0.12,
+     "zotaveni_s": 0.7,
+     "poskozeni": 14,
+     "dosah_px": 34,
+     "obrana": "úskok, kryt",
+     "poznamka": "Široký hák. Rameno klesne na začátku telegrafu."
+    },
+    {
+     "id": "beran",
+     "nazev": "Beran",
+     "telegraf_s": 0.8,
+     "aktivni_s": 0.6,
+     "zotaveni_s": 1.1,
+     "poskozeni": 20,
+     "dosah_px": 140,
+     "obrana": "skok, úskok skrz",
+     "poznamka": "Rozběh hlavou napřed. Když mine, narazí do plotu: 1.5 s omráčen."
+    },
+    {
+     "id": "objeti",
+     "nazev": "Objetí",
+     "telegraf_s": 0.55,
+     "aktivni_s": 0.15,
+     "zotaveni_s": 0.8,
+     "poskozeni": 10,
+     "dosah_px": 22,
+     "obrana": "úskok",
+     "poznamka": "Nejde krýt. Trestá stání na místě s krytem."
+    }
+   ]
+  },
+  "vrana": {
+   "jmeno": "Vrána",
+   "hp": 170,
+   "rychlost": "rychlá",
+   "uci": "skok, vzduch, přesný kryt",
+   "konec": "KO",
+   "utoky": [
+    {
+     "id": "klovnuti",
+     "nazev": "Klovnutí",
+     "telegraf_s": 0.38,
+     "aktivni_s": 0.08,
+     "zotaveni_s": 0.35,
+     "poskozeni": 8,
+     "dosah_px": 30,
+     "obrana": "kryt",
+     "poznamka": "Dvě rány po sobě, druhá 0.25 s po první."
+    },
+    {
+     "id": "slet",
+     "nazev": "Slet",
+     "telegraf_s": 0.6,
+     "aktivni_s": 0.25,
+     "zotaveni_s": 0.8,
+     "poskozeni": 14,
+     "dosah_px": 120,
+     "obrana": "úskok, zásah ve vzduchu",
+     "poznamka": "Hvízdne, vyskočí na kůl a slétne. Zásah ve vzduchu ji shodí: 1.6 s na zemi."
+    },
+    {
+     "id": "finta",
+     "nazev": "Finta",
+     "telegraf_s": 0.4,
+     "aktivni_s": 0.1,
+     "zotaveni_s": 0.5,
+     "poskozeni": 10,
+     "dosah_px": 34,
+     "obrana": "čekat",
+     "poznamka": "Od 50 % HP. Naznačí Klovnutí, odskočí a udeří o 0.3 s později."
+    }
+   ]
+  },
+  "zvon": {
+   "jmeno": "Vavřinec Zvon",
+   "hp": 420,
+   "rychlost": "střední",
+   "uci": "vše dohromady",
+   "konec": "SMRT",
+   "faze2_pod": 0.5,
+   "utoky": [
+    {
+     "id": "srdce",
+     "nazev": "Srdce shora",
+     "telegraf_s": 0.7,
+     "aktivni_s": 0.12,
+     "zotaveni_s": 1.3,
+     "poskozeni": 26,
+     "dosah_px": 40,
+     "obrana": "úskok",
+     "poznamka": "Srdce uvízne v zemi: hlavní okno pro útok. Pod prasklým zvonem ho strhne na sebe: 2.5 s omráčen, 1x za fázi."
+    },
+    {
+     "id": "rozmach",
+     "nazev": "Rozmach",
+     "telegraf_s": 0.55,
+     "aktivni_s": 0.2,
+     "zotaveni_s": 0.7,
+     "poskozeni": 20,
+     "dosah_px": 56,
+     "obrana": "skok, kryt",
+     "poznamka": "Nízký švih přes celou šířku před sebou."
+    },
+    {
+     "id": "kopanec",
+     "nazev": "Kopanec",
+     "telegraf_s": 0.4,
+     "aktivni_s": 0.08,
+     "zotaveni_s": 0.45,
+     "poskozeni": 12,
+     "dosah_px": 24,
+     "obrana": "úskok, kryt",
+     "poznamka": "Trestá nalepení na bosse, odhodí o 48 px."
+    },
+    {
+     "id": "uder_na_zvon",
+     "nazev": "Úder na zvon",
+     "telegraf_s": 0.9,
+     "aktivni_s": 1.2,
+     "zotaveni_s": 0.9,
+     "poskozeni": 18,
+     "dosah_px": 480,
+     "obrana": "skok",
+     "poznamka": "Jen fáze 2. Udeří do zvonu, vlna běží po zemi oběma směry (260 px/s)."
+    },
+    {
+     "id": "retez",
+     "nazev": "Řetěz",
+     "telegraf_s": 0.6,
+     "aktivni_s": 0.7,
+     "zotaveni_s": 1.0,
+     "poskozeni": 16,
+     "dosah_px": 88,
+     "obrana": "úskok skrz",
+     "poznamka": "Jen fáze 2. Točí srdcem na řetězu 2 otáčky a jde vpřed."
+    }
+   ]
+  }
+ },
+ "tutorial": [
+  {
+   "krok": 1,
+   "uci": "pohyb a skok",
+   "ukol": "Přeskoč lavici s ležícími a vylez na kůl.",
+   "pobidka": "Přes ně, ne po nich!",
+   "pochvala": "Vidíš, nohy fungujou."
+  },
+  {
+   "krok": 2,
+   "uci": "lehký útok",
+   "ukol": "Zasaž Starostu celou řadou tří úderů.",
+   "pobidka": "Tři rány. Napočítat do tří umíš?",
+   "pochvala": "To cítil až v rozpočtu."
+  },
+  {
+   "krok": 3,
+   "uci": "úskok",
+   "ukol": "Důra hodí 3 řepy, úskokem projdi aspoň skrz 2.",
+   "pobidka": "Skrz ni, ne od ní!",
+   "pochvala": "Večeře zachráněna."
+  },
+  {
+   "krok": 4,
+   "uci": "kryt",
+   "ukol": "Vykryj 2 řepy. Kryt na poslední chvíli řepu odrazí.",
+   "pobidka": "Ruce nahoru, řepa letí.",
+   "pochvala": "Tu poslední jsi jí vrátil. Hezký."
+  },
+  {
+   "krok": 5,
+   "uci": "těžký útok",
+   "ukol": "Podrž útok a prolom Starostovi štít z prken.",
+   "pobidka": "Podrž. Podrž! …A pusť.",
+   "pochvala": "Nový prkna platíš ty."
+  }
+ ],
+ "dialogy": {
+  "ulicka.probuzeni": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Dýcháš. Škoda, ty boty by mi seděly."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "…Kde to jsem?"
+    },
+    {
+     "kdo": "kvicala",
+     "text": "V louži. V Sedmibrodě. V tomhle pořadí."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "A kdo jsi ty?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nevím.",
+     "do": "ulicka.nevim"
+    },
+    {
+     "text": "Po tom ti nic není.",
+     "do": "ulicka.hrdy"
+    },
+    {
+     "text": "(mlčet)",
+     "do": "ulicka.mlci"
+    }
+   ]
+  },
+  "ulicka.nevim": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "To říká půlka města. Ta druhá lže."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "Budeš Mokrej. Nějak ti říkat musím."
+    }
+   ],
+   "do": "ulicka.strouha"
+  },
+  "ulicka.hrdy": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Hele, mokrej a hrdej. To první ti vydrží dýl."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "Takže Mokrej."
+    }
+   ],
+   "do": "ulicka.strouha"
+  },
+  "ulicka.mlci": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Mokrej a němej. Beru to první, je to kratší."
+    }
+   ],
+   "do": "ulicka.strouha"
+  },
+  "ulicka.strouha": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Když leje, strouha nosí věci z horního města. Co chytíš, je tvoje."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "Tak co, Mokrej? Co bys chtěl, kdybys moh chtít cokoli?"
+    }
+   ],
+   "do": "@volba_prani"
+  },
+  "ulicka.chytil.jilec": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Jílec bez čepele. Půlku práce máš. Tu lehčí."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.chytil.klic": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Klíč. Teď k němu najít dveře. A dům. A souseda, co nekrade."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.chytil.hrebik": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Hřebík? Celý město drží na hřebících a nikdo neví, kdo je koval."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.chytil.gros": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Groš. Takhle začal každej boháč, co znám. Neznám žádnýho."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.chytil.kostka": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Ta kostka je cinknutá. Vidíš? Už ti to jde."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.chytil.strep": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Střep zvonu. S tím opatrně. Ráno občas zvoní, i když nefouká."
+    }
+   ],
+   "do": "ulicka.smer"
+  },
+  "ulicka.smer": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Hlad? Za rohem je Ohrada. Dávaj tam groše za to, že tě zmlátěj."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "Když zmlátíš ty je, dávaj víc."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Proč mi pomáháš?",
+     "do": "ulicka.proc"
+    },
+    {
+     "text": "Jdu tam.",
+     "do": "@odchod_do_ohrady"
+    }
+   ]
+  },
+  "ulicka.proc": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "Protože jestli to nepřežiješ, chci ty boty."
+    }
+   ],
+   "do": "@odchod_do_ohrady"
+  },
+  "ulicka.navrat": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Stejný déšť. Stejná louže."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "Dýcháš. Škoda, ty boty by mi…"
+    }
+   ],
+   "volby": [
+    {
+     "text": "…seděly. Já vím.",
+     "do": "ulicka.navrat_vim"
+    },
+    {
+     "text": "Umřel jsem.",
+     "do": "ulicka.navrat_umrel"
+    },
+    {
+     "text": "(jít rovnou)",
+     "do": "@odchod_do_ohrady"
+    }
+   ]
+  },
+  "ulicka.navrat_vim": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "…Já to řekla nahlas?"
+    }
+   ],
+   "do": "@odchod_do_ohrady"
+  },
+  "ulicka.navrat_umrel": {
+   "radky": [
+    {
+     "kdo": "kvicala",
+     "text": "To se ti zdálo. Mrtví tolik nekapou."
+    },
+    {
+     "kdo": "kvicala",
+     "text": "A co to máš v ruce? To tu včera neplavalo."
+    }
+   ],
+   "do": "@odchod_do_ohrady"
+  },
+  "brana.dura": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Pro žebráky zavřeno. Pro blázny otevřeno. Co jsi?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Blázen.",
+     "do": "brana.blazen"
+    },
+    {
+     "text": "Potřebuju groše.",
+     "do": "brana.grose"
+    },
+    {
+     "text": "[Vzpomínka] Důro, tohle už známe.",
+     "do": "brana.vzpominka",
+     "kdyz": "navraty>0"
+    }
+   ]
+  },
+  "brana.blazen": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Aspoň upřímnej. Pojď."
+    }
+   ],
+   "do": "brana.vec"
+  },
+  "brana.grose": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Šest za první zápas. Deset za druhej. Lavice zdarma."
+    }
+   ],
+   "do": "brana.vec"
+  },
+  "brana.vec": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "S tím jílcem na mě nemávej, ještě se zraníš.",
+     "kdyz": "prani==jilec"
+    },
+    {
+     "kdo": "dura",
+     "text": "Klíč na krku? Tady se nezamyká. Není co.",
+     "kdyz": "prani==klic"
+    },
+    {
+     "kdo": "dura",
+     "text": "Hezkej hřebík. Kdo ho koval, měl trpělivost. Ty ji máš?",
+     "kdyz": "prani==hrebik"
+    },
+    {
+     "kdo": "dura",
+     "text": "Jeden groš? Schovej ho. Tady se krade i míň.",
+     "kdyz": "prani==gros"
+    },
+    {
+     "kdo": "dura",
+     "text": "Kostka. Další, co přišel vyhrát. Lavice je tamhle.",
+     "kdyz": "prani==kostka"
+    },
+    {
+     "kdo": "dura",
+     "text": "Kde jsi vzal ten střep? …Ne. Radši nechci vědět.",
+     "kdyz": "prani==strep"
+    }
+   ],
+   "do": "brana.umis"
+  },
+  "brana.umis": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Umíš se rvát, nebo ti to mám ukázat?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@tutorial"
+    },
+    {
+     "text": "Umím.",
+     "do": "brana.preskocit",
+     "nastav": "tutorial=preskocen"
+    }
+   ]
+  },
+  "brana.preskocit": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "To říkali všichni na tý lavici."
+    }
+   ],
+   "do": "@souboj_jira"
+  },
+  "brana.vzpominka": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Neznám tě. A jméno jsem ti neřekla."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Vím, jak se bijou. Můžu to zkrátit."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pustíš mě na Jíru.",
+     "do": "brana.zkratka_jira"
+    },
+    {
+     "text": "Chci rovnou Zvona.",
+     "do": "brana.zkratka_zvon",
+     "kdyz": "jira_porazen&&vrana_vyresena"
+    },
+    {
+     "text": "Ukaž mi to znova.",
+     "do": "@tutorial"
+    }
+   ]
+  },
+  "brana.zkratka_jira": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "I jeho jméno znáš. Fajn, to mě zajímá."
+    }
+   ],
+   "do": "@souboj_jira"
+  },
+  "brana.zkratka_zvon": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Bez dvou výher k němu nikdo nesmí."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Jíra klesá v rameni. Vrána si před skokem hvízdne."
+    },
+    {
+     "kdo": "dura",
+     "text": "…Vrata zavřu za tebou."
+    }
+   ],
+   "do": "@predscena_zvon"
+  },
+  "tut.start": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Tohle je Starosta. Mlátíme ho od voleb."
+    }
+   ],
+   "do": "@tut_1"
+  },
+  "tut.konec": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Neumřel jsi. Na dopoledne slušný."
+    },
+    {
+     "kdo": "dura",
+     "text": "Jíro! Vstávej, máš práci."
+    }
+   ],
+   "do": "@souboj_jira"
+  },
+  "jira.pred": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Já jsem Jíra. Promiň předem."
+    },
+    {
+     "kdo": "dura",
+     "text": "Do dechu! Kdo leží, prohrál. Kdo kouše, platí."
+    }
+   ],
+   "do": "@boj"
+  },
+  "jira.vyhra": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Dobrý. Vážně dobrý. Můžu si lehnout?"
+    },
+    {
+     "kdo": "dura",
+     "text": "Šest grošů. Koryto je tamhle, umyj si obličej."
+    }
+   ],
+   "do": "@odmena_jira"
+  },
+  "jira.ko": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Nespi! …Teda spi. Promiň."
+    },
+    {
+     "kdo": "dura",
+     "text": "Dýchá. Polejte ho a znova."
+    }
+   ],
+   "do": "@koryto"
+  },
+  "cvrcek.nabidka": {
+   "radky": [
+    {
+     "kdo": "cvrcek",
+     "text": "Pst. Mokrej. Všichni teď sázej na tebe."
+    },
+    {
+     "kdo": "cvrcek",
+     "text": "Lehni si Vráně a máš dvacet grošů. Nikdo se nic nedozví."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dobře. Lehnu si.",
+     "do": "cvrcek.ano",
+     "nastav": "dohoda=true"
+    },
+    {
+     "text": "Vsadím na sebe.",
+     "do": "cvrcek.sazka",
+     "kdyz": "grose>0",
+     "nastav": "sazka=min(grose,10)"
+    },
+    {
+     "text": "Zmiz.",
+     "do": "cvrcek.ne"
+    }
+   ]
+  },
+  "cvrcek.ano": {
+   "radky": [
+    {
+     "kdo": "cvrcek",
+     "text": "Hlavně ať to vypadá. Aspoň třikrát ji trefit."
+    }
+   ],
+   "do": "@souboj_vrana"
+  },
+  "cvrcek.sazka": {
+   "radky": [
+    {
+     "kdo": "cvrcek",
+     "text": "Na sebe? To dělaj jen blbci a vítězové. Dva za jeden."
+    }
+   ],
+   "do": "@souboj_vrana"
+  },
+  "cvrcek.ne": {
+   "radky": [
+    {
+     "kdo": "cvrcek",
+     "text": "Čestnej. Ty umíraj mladý."
+    }
+   ],
+   "do": "@souboj_vrana"
+  },
+  "vrana.pred": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Na Jíru stačí počkat. Na mě čekat nestihneš."
+    }
+   ],
+   "do": "@boj"
+  },
+  "vrana.vyhra": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Au. Kde ses tohle naučil?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Nevím."
+    },
+    {
+     "kdo": "vrana",
+     "text": "To je nejhorší odpověď, co jsem slyšela. Protože ti ji věřím."
+    },
+    {
+     "kdo": "dura",
+     "text": "Deset. A radši běž, než přijde on."
+    }
+   ],
+   "do": "@odmena_vrana"
+  },
+  "vrana.ko": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Vstávej, Mokrej. Ještě jsem se nezahřála."
+    }
+   ],
+   "do": "@koryto"
+  },
+  "vrana.lehl": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Ty jsi upad. Já tě netrefila."
+    },
+    {
+     "kdo": "cvrcek",
+     "text": "Dvacet, jak jsme řekli. Neznáme se."
+    }
+   ],
+   "do": "@odmena_dohoda"
+  },
+  "vrana.podraz": {
+   "radky": [
+    {
+     "kdo": "cvrcek",
+     "text": "My měli dohodu!"
+    },
+    {
+     "kdo": "vrana",
+     "text": "Měl jsi ležet. Jsem ráda, že neležíš."
+    }
+   ],
+   "do": "@odmena_vrana"
+  },
+  "zvon.pred": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Dva moji za jeden den. Víš, co mě to stojí?",
+     "kdyz": "!dohoda_splnena"
+    },
+    {
+     "kdo": "zvon",
+     "text": "V mojí ohradě se podvádí jenom se mnou.",
+     "kdyz": "dohoda_splnena"
+    },
+    {
+     "kdo": "dura",
+     "text": "Vavřinci, je to kluk z louže. Nech ho jít."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Oni bijou do dechu. Já biju, dokud to zvoní."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Vrata jsou ještě otevřený. Naposled."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zavři je.",
+     "do": "zvon.boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "zvon.pockej"
+    },
+    {
+     "text": "[Vzpomínka] Už jsi mě jednou zabil.",
+     "do": "zvon.vzpominka",
+     "kdyz": "zabil_zvon>0"
+    }
+   ]
+  },
+  "zvon.vzpominka": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "…Co jsi to řek?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Napřáhneš se doprava. A srdce ti uvízne v zemi."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Zavři ty vrata, Důro. Hned."
+    }
+   ],
+   "do": "@boss",
+   "efekt": "první 3 útoky bosse mají telegraf +0.15 s"
+  },
+  "zvon.boj": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Tak poslouchej."
+    }
+   ],
+   "do": "@boss"
+  },
+  "zvon.pockej": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Slunce zapadá. Já počkám, ono ne."
+    }
+   ],
+   "do": "@volny_pohyb"
+  },
+  "zvon.faze2": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Slyšíš to? To jsi ty."
+    }
+   ],
+   "do": "@boss"
+  },
+  "zvon.porazka": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Nebil jsem se s tebou. Bil jsem se s dluhem."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Tři sta grošů Domu Sedmi. Kdo v Ohradě padne, ten platí."
+    },
+    {
+     "kdo": "dav",
+     "text": "Mokrej! Mokrej! Mokrej!"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vstaň. Zejtra otvíráš.",
+     "do": "zvon.usetrit",
+     "nastav": "zvon_osud=spojenec"
+    },
+    {
+     "text": "Ohrada je teď moje.",
+     "do": "zvon.prevzit",
+     "nastav": "zvon_osud=vyhnan"
+    },
+    {
+     "text": "Kde máš peníze?",
+     "do": "zvon.okrast",
+     "nastav": "zvon_osud=okraden"
+    }
+   ]
+  },
+  "zvon.usetrit": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Ty nejsi odsud. Tady se ruka nepodává."
+    }
+   ],
+   "do": "zvon.hacek"
+  },
+  "zvon.prevzit": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "I s dluhem? Tak ber. Klíč je v botě."
+    },
+    {
+     "kdo": "dura",
+     "text": "Takže pane majiteli. Teče nám střecha."
+    }
+   ],
+   "do": "zvon.hacek"
+  },
+  "zvon.okrast": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Pod korytem. Šedesát. Na splátku to nestačilo."
+    },
+    {
+     "kdo": "dura",
+     "text": "A já ti držela vrata."
+    }
+   ],
+   "do": "zvon.hacek"
+  },
+  "zvon.hacek": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Počkej. Ráno, než zazvoní. Taky ho slyšíš dřív, že jo?"
+    }
+   ],
+   "do": "@konec_casti"
+  },
+  "smrt.prvni": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Umřel jsem."
+    },
+    {
+     "kdo": "mysl",
+     "text": "…Umřel jsem?"
+    }
+   ],
+   "do": "@navrat"
+  },
+  "smrt.dalsi": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Znova."
+    }
+   ],
+   "do": "@navrat"
+  },
+  "smrt.posledni": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Zvon nezvoní."
+    }
+   ],
+   "do": "@smazani"
+  }
+ }
+}

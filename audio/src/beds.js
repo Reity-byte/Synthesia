@@ -1,0 +1,59 @@
+// Seamless loops: weather, crowd, and the clapper dragged over the ground.
+import { Sketch, SR, Svf, loopNoise, normalize, rng } from './dsp.js';
+
+/** Slow random curve around 1, periodic over the loop. */
+function drift(seconds, depth, seed) {
+  const r = rng(seed);
+  const waves = [1, 2, 3, 5, 7].map((k) => [k, r() * 6.283, depth / Math.sqrt(k)]);
+  return (t) => { let v = 1; for (const [k, p, a] of waves) v += a * Math.sin((6.283185 * k * t) / seconds + p); return Math.max(0, v); };
+}
+
+function bed(seconds, seed, layers, extra) {
+  return [0, 1].map((ch) => {
+    const s = new Sketch(seconds + 1, seed + ch * 101);
+    for (const { type, f, q = 0.6, amp, depth = 0, fDepth = 0 } of layers) {
+      const flt = new Svf(), g = drift(seconds + 1, depth, seed + f), w = drift(seconds + 1, fDepth, seed + f + 1);
+      let k = 1;
+      for (let i = 0; i < s.b.length; i++) {
+        if ((i & 63) === 0) { k = g(i / SR); flt.set(f * (fDepth ? w(i / SR) : 1), q); }
+        s.b[i] += flt.run(s.r() * 2 - 1, type) * amp * k;
+      }
+    }
+    extra?.(s, seconds + 1);
+    return normalize(loopNoise(s.b, 1), 0.7);
+  });
+}
+
+const drops = (perSecond, lo, hi, amp) => (s, len) => {
+  for (let i = 0; i < perSecond * len; i++) {
+    const f = s.rand(lo, hi);
+    s.thump(s.r() * (len - 0.1), { f0: f * 0.8, f1: f * 1.5, sweep: 0.012, d: s.rand(0.003, 0.012), a: 0.001, amp: amp * s.r() ** 2 });
+  }
+};
+
+const babble = (count, lo, hi, vowels, amp) => (s, len) => {
+  for (let i = 0; i < count; i++) {
+    const f = s.rand(lo, hi), d = s.rand(0.15, 0.7), v = () => vowels[Math.floor(s.r() * vowels.length)];
+    s.voice(s.r() * (len - d - 0.05), d, { f0: f, f1: f * s.rand(0.8, 1.25), from: v(), to: v(), breath: 0.3, rough: 0.05, amp: amp * s.rand(0.2, 1), size: s.rand(0.88, 1.15) });
+  }
+};
+
+export const BEDS = {
+  rain: { gain: 0.21, render: () => bed(9, 1, [
+    { type: 'bp', f: 5200, q: 0.4, amp: 0.55, depth: 0.12 }, { type: 'bp', f: 1300, q: 0.4, amp: 0.4, depth: 0.15 }, { type: 'lp', f: 240, amp: 0.35, depth: 0.2 },
+  ], drops(150, 900, 4200, 0.5)) },
+  stream: { gain: 0.16, render: () => bed(7, 2, [{ type: 'bp', f: 620, q: 0.8, amp: 0.4, depth: 0.25, fDepth: 0.15 }], drops(70, 350, 1500, 0.8)) },
+  wind: { gain: 0.16, render: () => bed(11, 3, [
+    { type: 'bp', f: 340, q: 1.1, amp: 0.8, depth: 0.5, fDepth: 0.22 }, { type: 'bp', f: 2400, q: 0.5, amp: 0.13, depth: 0.7 },
+  ]) },
+  crowdCalm: { gain: 0.15, render: () => bed(8, 4, [{ type: 'bp', f: 500, q: 0.6, amp: 0.25, depth: 0.2 }], babble(80, 95, 220, ['uh', 'o', 'a', 'e'], 0.5)) },
+  crowdHot: { gain: 0.26, render: () => bed(8, 5, [{ type: 'bp', f: 1100, q: 0.5, amp: 0.6, depth: 0.3 }], babble(130, 130, 330, ['a', 'e', 'a', 'o'], 0.6)) },
+  crowdAngry: { gain: 0.24, render: () => bed(8, 6, [{ type: 'bp', f: 420, q: 0.6, amp: 0.5, depth: 0.3 }], babble(110, 85, 170, ['u', 'o', 'u', 'uh'], 0.7)) },
+  hush: { gain: 0.05, render: () => bed(6, 7, [{ type: 'lp', f: 300, amp: 0.5, depth: 0.2 }]) },
+  drag: { gain: 0.5, render: () => bed(4, 8, [
+    { type: 'lp', f: 420, amp: 0.9, depth: 0.35 }, { type: 'bp', f: 1500, q: 0.8, amp: 0.22, depth: 0.5 },
+  ], (s, len) => { // iron catching on stones
+    for (let i = 0; i < 46; i++) { const f = 205 * s.rand(0.98, 1.02); s.modes(s.r() * (len - 0.5), [[f, 0.8, 0.09], [f * 1.72, 0.6, 0.07], [f * 2.66, 0.5, 0.05], [f * 4.13, 0.3, 0.03]], s.r() ** 2 * 0.75); }
+    for (let i = 0; i < 160; i++) s.noise(s.r() * (len - 0.1), { a: 0.0005, d: 0.004, f: s.rand(900, 3600), q: 1.4, amp: 0.6 * s.r() ** 2 });
+  }) },
+};

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Cvičiště za plotem</title>
+<meta name="claude:search" content="Hratelná šedá zkouška pohybu a souboje pro 2D plošinovku. Hráč běhá, skáče, uhýbá, kryje a bije se s rváčem, Jírou Špalkem, Vránou a bossem Vavřincem Zvonem; po smrti se vrací na začátek dne. Místo grafiky jednoduché tvary na papírovém pozadí. Greybox combat prototype, platformer brawler.">
+<meta name="viewport" content="width=device-width">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #2b2a33; color: #d9d2c3;
+    font: 15px/1.5 "Trebuchet MS", system-ui, sans-serif; }
+  main { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; outline: none; touch-action: none; }
+  footer { padding: 10px 16px 12px; display: flex; flex-wrap: wrap; gap: 2px 20px; justify-content: center; }
+  b { color: #f0c778; font-weight: 600; }
+</style>
+</head>
+<body>
+<main><canvas id="game" tabindex="0" aria-label="Hra: šedá aréna"></canvas></main>
+<footer>
+  <span><b>A D</b> nebo šipky: běh</span>
+  <span><b>mezerník</b>: skok</span>
+  <span><b>Shift</b>: úskok</span>
+  <span><b>J</b>: rychlý úder</span>
+  <span><b>K</b>: těžký úder, podržet nabíjí</span>
+  <span><b>L</b>: kryt, těsně před ránou odrazí</span>
+  <span><b>E</b>: použít</span>
+  <span><b>Esc</b>: pauza</span>
+  <span>ve hře <b>1</b> rváč, <b>2</b> Jíra, <b>3</b> Vrána, <b>4</b> Zvon</span>
+  <span><b>H</b>: zásahové oblasti</span>
+</footer>
+<script type="module">
+  import arena from './levels/arena.js';
+  import { ohrada } from './levels/ohrada.js';
+  import { startGame } from './src/main.js';
+
+  const canvas = document.getElementById('game');
+  const app = startGame({ canvas, level: arena });
+  const { game, renderer } = app;
+  canvas.focus();
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+
+  // Stand-in for the real menu.
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (e.code === 'KeyH') renderer.debug = !renderer.debug;
+    if (game.mode === 'menu') {
+      if (e.code === 'Digit1' || e.code === 'Numpad1') game.newRun('normal');
+      else if (e.code === 'Digit2' || e.code === 'Numpad2') game.newRun('easy');
+      else if (e.code === 'Enter') game.continueRun();
+    } else if (game.mode === 'play' && /^(Digit|Numpad)[1-4]$/.test(e.code)) {
+      const kind = [null, 'jira', 'vrana', 'zvon'][e.code.at(-1) - 1], def = kind ? ohrada(kind) : arena;
+      game.run.today.defeated = [];            // always a fresh opponent here
+      game.loadLevel(def);
+      game.player.hp = game.player.maxHp;
+    } else if (game.mode === 'wiped' && e.code === 'Enter') game.setMode('menu');
+  });
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.app = app;   // for tests and tuning
+</script>
+</body>
+</html>

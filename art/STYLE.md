@@ -1,0 +1,60 @@
+# Vizuální směr
+
+Stav: návrh, čeká na Lucasovu reakci na ukázku `index.html` (Mokrá ulička).
+
+## Pravidla
+1. **Jen 40 barev z `palette.js`.** Žádná průhlednost, přechody, rozmazání ani zářivé efekty.
+2. **Světlo je skok po paletě** (`light.js`): 0 stín, 1 okolí, 2 teplé, 3 žár. Oheň, rumělka a cizí zelená nikdy netmavnou.
+3. **R1-R3 (rumělka) smí jen hrdina.** Červená nit na zápěstí. UI ji smí použít jen pro věci patřící hrdinovi (např. zdraví).
+4. **X1-X2 (cizí zelená) smí jen magie, požehnání a návrat po smrti.**
+5. **Nic není v pravém úhlu.** Detail ve shlucích, asi polovina plochy zůstává klidná.
+6. **Obrys P1 mají jen postavy a předměty, se kterými se dá něco dělat.** Budovy a pozadí obrys nemají.
+7. **Póza se mění 12x za sekundu, svět kolem 60x.** Krok se odvozuje z ujeté dráhy, nohy nekloužou.
+8. **Úder je tvar, ne záblesk:** nápřah, jeden natažený snímek šmouhy, dotažení.
+9. **Každých zhruba 100 px něco reaguje na hráče** (zvíře, okno, látka, voda, lucerna).
+
+## Postavy (chodidla = počátek, kouká doprava, výška hrdiny 32-34 px)
+Hrdina: velké tmavé vlasy se světlým pramenem, hadr z pytloviny, dobré boty, které k němu nejdou, červená nit.
+Jíra: čtverec s malou hlavou, obvázané pěsti. Vrána: dřep na kůlu, dlouhé končetiny, černé cáry. Kvíčala: hromada hadrů, oči a ruka.
+Zvon: plášť ve tvaru zvonu, kožešinový límec, bronzový lem; srdce zvonu na řetězu. Důra: kabát přes široká ramena, drdol, chybí jí dva prsty.
+Cvrček: čepice větší než hlava, cvrnká mincí. Starosta: slaměný panák v cylindru.
+
+### Kreslení podle stavu z jádra
+- `drawFoe(kind, view)` z `foes.js`, `drawHeroView(view)` z `heroview.js`. Obě vrací `{ buf, ox, oy }`, chodidla na (ox, oy), kouká doprava.
+  Buffer se znovu používá: hned ho `blit`ni, neschovávej si ho. Hrdina navíc vrací `wrist` (vůči chodidlům) pro červenou nit.
+- `kind`: jira (= brawler), vrana, vranaKul (dřep na kůlu), zvon, dura, cvrcek, kvicala, starosta (= dummy)
+- Společné anim: idle walk run hurt stagger dead; jira a vrana navíc jump fall.
+- Útoky (phase + progress): jira `lopata beran objeti jab cross` | vrana `klovnuti klovnuti2 slet finta` (klovnuti2 = druhá rána) |
+  zvon `srdce rozmach kopanec uder_na_zvon retez`, bez fáze `roar` (přechod do fáze 2). `stagger` u Zvona je klek, `dead` porážka vkleče.
+- dura: sit idle point throw (progress) | cvrcek: idle whisper, `look` -1/1 vynutí pohled. Šmouhu srdce si Zvon kreslí sám.
+- `whiten(d)` udělá bílé bliknutí po zásahu.
+
+## Ohrada: `scenes/yard.js`
+`YARD` má všechny polohy (země 224, šířka 960, kruh 240-720). Pořadí: `drawSky`, žebra a střechy, `buildYardBack`, `drawBell(p, cam, kyv, pád)`,
+`drawCrowd(p, cam, t, 'klid'|'napeti'|'jasot'|'nuda', x hrdiny)`, Cvrček za plotem, `buildYardFence`, `buildYardGround`, `drawTorch` (jen soumrak a noc), postavy.
+`back.windows` kresli přes `drawWindow`. Denní doby: `moodAt(minuty)` z `scenes/sky.js`. Nejsou to kolize, ty patří do levelu.
+Postavy, které bojují, dej do vlastní vrstvy a na úrovních světla 0-1 použij `MOODS[mood].actor`, když existuje; za šera by jinak splynuly s plotem.
+
+## Věci ze strouhy: `items.js`
+`itemPix(id)`, 16x16, id = přání: jilec klic hrebik gros kostka strep.
+
+## Domy: stavebnice `houses.js`
+Každá budova vzniká předpisem přes `buildHouse({...})`, nekreslí se zvlášť. Vzory jsou v `PRESETS`, náhodné domy dělá `randomHouse(seed)`.
+- Pole 40 px, přízemí 80 px, patro 64 px, dveře 24x46 px. Pole: `okno`, `dvere`, `kram`, `prazdno`.
+- `style`: hrazdeny, omitka, kamen, prkna | `wall`: ruze, medenka, slama, kost, modra | `stone`: medena, svestka, kost
+- `roof`: podélná, nebo `stit` | `roofKind`: medenka, palena, bridlice, doskova | dál komín, vikýře, okap, břečťan, vývěska, náklon `lean`
+- Vrací obrázek a seznam oken. Okna kreslí `drawWindow` každý snímek, protože reagují na hrdinu.
+- Světlo jde zleva shora, pod každým okapem a patrem je stín, dole vlhkost a kamenný sokl.
+
+## Látky: `cloth.js`
+Visí na kolíčcích vlastní vahou, vlní se odshora dolů a nikdy se neotáčejí jako deska. Pohne jimi vítr, nebo tělo, které se jich dotkne.
+
+## Soubory
+- `palette.js`, `palette.json` paleta | `pix.js` kreslicí buffer | `light.js` světlo | `rig.js` postavy (`drawHero(POSES.run(faze))`)
+- `scenes/` ukázka; pohyb v ní je jen pro předvedení, do hry patří `core/`
+
+## Napojení na jádro
+Světlo patří do `renderer.postWorld = (ctx, frame) => {}` (viz `core/README.md`): svět je v tu chvíli nakreslený 1:1.
+Plátno má 481x271, proto rozměr vždy z `ctx.canvas`, ne napevno. `frame.camera` je celé číslo.
+Uvnitř: `getImageData`, `lightLevels(levels, w, h, svetla, stiny)`, `lightImageData(img, levels, mood)`, `putImageData`.
+Svět musí být nakreslený jen barvami palety a bez interpolace.

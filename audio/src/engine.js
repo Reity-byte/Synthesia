@@ -1,0 +1,383 @@
+// The mixer: buses, room reverb, ducking, loops, ambience and one-shot playback.
+import { SR, roomImpulse, rng } from './dsp.js';
+import { SFX } from './sfx.js';
+import { INSTRUMENTS } from './instruments.js';
+import { BEDS } from './beds.js';
+import { Music, TRACKS } from './music.js';
+import { RenderPool, jobsFor, renderJob } from './render.js';
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const LOOKAHEAD = 0.18;
+
+/** A convolver accepts only buffers at the device's own rate (often 48 kHz). Keeps the energy at 1. */
+function toRate(b, rate) {
+  if (rate === SR) return b;
+  const out = new Float32Array(Math.floor((b.length * rate) / SR)), step = SR / rate;
+  let energy = 0;
+  for (let i = 0; i < out.length; i++) {
+    const x = i * step, k = Math.floor(x), f = x - k;
+    out[i] = b[k] * (1 - f) + (b[k + 1] ?? 0) * f;
+    energy += out[i] ** 2;
+  }
+  const g = 1 / Math.sqrt(energy);
+  for (let i = 0; i < out.length; i++) out[i] *= g;
+  return out;
+}
+
+const ROOMS = {
+  // narrow wet walls: close, hard echoes and a grey tail
+  alley: { wet: 0.5, ir: { seconds: 1.9, decay: 0.42, bright: 5200, dark: 1500, tail: 0.5, seed: 3, taps: [[0.011, 0.9, -0.8], [0.017, 0.8, 0.8], [0.029, 0.6, -0.5], [0.041, 0.5, 0.6], [0.067, 0.3, -0.3]] } },
+  // open yard: almost dry, with a slap from the fence
+  yard: { wet: 0.34, ir: { seconds: 1.3, decay: 0.24, bright: 3800, dark: 1100, tail: 0.32, seed: 8, taps: [[0.034, 0.8, -0.9], [0.047, 0.7, 0.9], [0.081, 0.35, -0.4], [0.098, 0.3, 0.5]] } },
+  // nowhere: the moment between dying and waking
+  void: { wet: 0.8, ir: { seconds: 4.5, decay: 1.5, bright: 2400, dark: 500, tail: 1, seed: 13, predelay: 0.04 } },
+};
+
+// Which loops and which scattered sounds make up a place. `k` reads the live state: rain, time of day, crowd.
+const PLACES = {
+  ulicka: {
+    room: 'alley',
+    beds: { rain: (s) => s.rain, stream: (s) => 0.35 + s.rain * 0.65, wind: () => 0.25 },
+    scatter: [
+      ['amb.drip', 0.25, 1.1, (s) => 0.35 + s.rain * 0.65], ['amb.gutter', 3, 8, (s) => s.rain], ['amb.shutter', 14, 32, () => 1],
+      ['amb.quarrel', 9, 24, (s) => (s.time < 0.75 ? 1 : 0.6)], ['amb.thunder', 28, 70, (s) => (s.rain > 0.75 ? 1 : 0)], ['amb.dog', 24, 60, () => 1],
+    ],
+  },
+  ohrada: {
+    room: 'yard',
+    beds: { rain: (s) => s.rain * 0.7, wind: (s) => 1 - s.rain * 0.6 },
+    scatter: [
+      ['amb.bird', 1.6, 6, (s) => (s.rain < 0.3 && s.time < 0.72 ? 1 - s.rain : 0)], ['amb.crow', 14, 34, (s) => (s.time > 0.45 ? 1 : 0.4)],
+      ['amb.sparring', 5, 14, (s) => (s.time < 0.7 && s.crowd === 'calm' ? 1 : 0)], ['amb.anvil', 12, 30, (s) => (s.time < 0.65 ? 1 : 0)],
+      ['amb.rope', 6, 16, () => 1], ['amb.drip', 1, 4, (s) => s.rain], ['amb.cricket', 0.8, 2.6, (s) => (s.time > 0.72 && s.rain < 0.2 ? 1 : 0)], ['amb.dog', 30, 80, (s) => (s.time > 0.7 ? 1 : 0.4)],
+    ],
+  },
+};
+const CROWD_BED = { calm: 'crowdCalm', hot: 'crowdHot', angry: 'crowdAngry', hush: 'hush' };
+
+export class AudioEngine {
+  constructor({ context, workers = true, seed = 7 } = {}) {
+    this.ctx = context || new (globalThis.AudioContext || globalThis.webkitAudioContext)({ latencyHint: 'interactive' });
+    this.r = rng(seed);
+    this.samples = new Map(); this.zones = new Map(); this.lastVariant = new Map(); this.lastTime = new Map();
+    this.voices = new Set(); this.beds = new Map(); this.warned = new Set();
+    this.volumes = { master: 0.9, sfx: 1, music: 0.8, amb: 1, ui: 1 };
+    this.listener = { x: 0, halfWidth: 240 };
+    this.world = { place: null, rain: 0, time: 0.2, crowd: null };
+    this.scatterAt = new Map(); this.low = 0; this.nextBeat = 0; this.muffled = 0;
+    this.pool = new RenderPool(workers);
+    this.#graph();
+    this.music = new Music(this);
+  }
+
+  #graph() {
+    const { ctx } = this;
+    const gain = (v = 1) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+    const lowpass = () => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 20000; f.Q.value = 0.4; return f; };
+    const n = (this.nodes = {});
+    n.master = gain(this.volumes.master);
+    n.limiter = ctx.createDynamicsCompressor();
+    Object.entries({ threshold: -7, knee: 4, ratio: 18, attack: 0.002, release: 0.11 }).forEach(([k, v]) => { n.limiter[k].value = v; });
+    n.trim = gain(0.95); // gives back the make-up gain that DynamicsCompressor adds by itself
+    n.master.connect(n.limiter).connect(n.trim).connect(ctx.destination);
+
+    n.worldFilter = lowpass(); n.worldFilter.connect(n.master);
+    n.sfx = gain(); n.sfx.connect(n.worldFilter);
+    n.amb = gain(); n.ambFade = gain(); n.amb.connect(n.ambFade).connect(n.worldFilter);
+    n.ui = gain(); n.ui.connect(n.master);
+    n.musicIn = gain(); n.duck = gain(); n.musicFilter = lowpass(); n.music = gain(this.volumes.music);
+    n.musicIn.connect(n.duck).connect(n.musicFilter).connect(n.music).connect(n.master);
+
+    n.roomIn = gain(); n.musicSend = gain(); n.musicSendVol = gain(this.volumes.music);
+    n.musicSend.connect(n.musicSendVol).connect(n.roomIn);
+    this.rooms = {};
+    for (const [id, { ir, wet }] of Object.entries(ROOMS)) {
+      const conv = ctx.createConvolver(), out = gain(0), input = gain(0);
+      const chans = roomImpulse(ir).map((c) => toRate(c, ctx.sampleRate)), buf = ctx.createBuffer(2, chans[0].length, ctx.sampleRate);
+      chans.forEach((c, i) => buf.copyToChannel(c, i));
+      conv.normalize = false; conv.buffer = buf;
+      n.roomIn.connect(input).connect(conv).connect(out).connect(n.master);
+      this.rooms[id] = { input, out, wet };
+    }
+    this.setRoom('alley', 0.001);
+  }
+
+  // ---------- loading ----------
+
+  /** Everything needed for the given tracks and places first, then the rest. */
+  async load({ tracks = Object.keys(TRACKS), onProgress } = {}) {
+    const inst = [...new Set(tracks.flatMap((t) => [...TRACKS[t].lanes.map((l) => l.inst), ...Object.keys(TRACKS[t].win || {})]))];
+    const jobs = jobsFor({ sfx: Object.keys(SFX), beds: Object.keys(BEDS), instruments: inst })
+      .filter((j) => !this.samples.has(`${j.kind}:${j.name}:${j.key}`));
+    let done = 0;
+    await this.pool.run(jobs, (job, out) => { this.#store(job, out); onProgress?.(++done / jobs.length, job); });
+    this.ready = true;
+  }
+
+  #store({ kind, name, key }, { channels, loop, tune }) {
+    const buf = this.ctx.createBuffer(channels.length, channels[0].length, SR);
+    channels.forEach((c, i) => buf.copyToChannel(c, i));
+    this.samples.set(`${kind}:${name}:${key}`, { buf, loop, tune: tune || 1 });
+    if (kind === 'inst') { if (!this.zones.has(name)) this.zones.set(name, []); this.zones.get(name).push(key); }
+    if (kind === 'bed') this.#refreshPlace();
+  }
+
+  /** Renders one sound right now if the background has not got to it yet. */
+  prepare(name) {
+    const job = { kind: 'sfx', name, key: 0 };
+    for (let v = 0; v < SFX[name].n; v++) if (this.samples.has(`sfx:${name}:${v}`)) return;
+    this.#store(job, renderJob(job));
+  }
+
+  /** Browsers stay silent until the first key or click. Call once at startup. */
+  unlockOn(target = globalThis) {
+    const go = () => { this.ctx.resume(); };
+    for (const e of ['pointerdown', 'keydown', 'touchend']) target.addEventListener(e, go, { passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.ctx.suspend() : this.ctx.resume()));
+    this.timer = setInterval(() => this.tick(), 40);
+    return this;
+  }
+
+  // ---------- one-shots ----------
+
+  /**
+   * Plays a named sound. Options: x (world position) or pan, gain, pitch, strength 0..1, delay,
+   * from (seconds into the sample). Unknown names warn once and never throw.
+   */
+  play(name, o = {}) {
+    const d = SFX[name], { ctx } = this;
+    if (!d) { if (!this.warned.has(name)) { this.warned.add(name); console.warn(`[audio] unknown sound "${name}"`); } return null; }
+    if (ctx.state === 'suspended' && !ctx.startRendering) return null; // never pile up sounds before the first click
+    const t = ctx.currentTime + (o.delay || 0);
+    if (t - (this.lastTime.get(name) ?? -9) < d.gap) return null;
+    let v = Math.floor(this.r() * d.n);
+    if (d.n > 1 && v === this.lastVariant.get(name)) v = (v + 1) % d.n;
+    const s = this.samples.get(`sfx:${name}:${v}`) || this.samples.get(`sfx:${name}:0`);
+    if (!s) return null;
+    this.lastVariant.set(name, v); this.lastTime.set(name, t);
+    if (this.voices.size > 44) { const old = this.voices.values().next().value; old.stop(0.02); }
+
+    const strength = o.strength ?? 1;
+    const level = d.gain * (o.gain ?? 1) * (0.35 + 0.65 * strength) * (d.fixed ? 1 : 0.92 + this.r() * 0.16);
+    const rate = (o.pitch ?? 1) * (1 + (this.r() * 2 - 1) * d.pitch) * (1 + (1 - strength) * 0.06);
+    const [pan, far] = this.#place(o);
+    const h = this.#voice(s.buf, { t, rate, level: level * far, pan, bus: this.nodes[d.bus], send: d.send, from: o.from });
+    if (d.duck) this.duck(d.duck[0] * strength, d.duck[1]);
+    return h;
+  }
+
+  #place(o) {
+    if (o.pan !== undefined) return [o.pan, 1];
+    if (o.x === undefined) return [0, 1];
+    const d = (o.x - this.listener.x) / this.listener.halfWidth;
+    return [clamp(d * 0.75, -0.85, 0.85), 1 / (1 + Math.max(0, Math.abs(d) - 0.8) * 1.6)];
+  }
+
+  #voice(buf, { t, rate = 1, level, pan = 0, bus, send = 0, loop = false, from = 0, fade = 0 }) {
+    const { ctx } = this;
+    const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), s = ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; src.loop = loop;
+    g.gain.value = fade ? 0 : level;
+    if (fade) g.gain.setTargetAtTime(level, t, fade / 3);
+    p.pan.value = pan; s.gain.value = send;
+    src.connect(g).connect(p).connect(bus); p.connect(s).connect(this.nodes.roomIn);
+    src.start(t, from);
+    const h = {
+      duration: (buf.duration - from) / rate,
+      set: ({ gain, pan: x, pitch }, tc = 0.06) => {
+        const now = ctx.currentTime;
+        if (gain !== undefined) g.gain.setTargetAtTime(gain * level, now, tc);
+        if (x !== undefined) p.pan.setTargetAtTime(x, now, tc);
+        if (pitch !== undefined) src.playbackRate.setTargetAtTime(pitch * rate, now, tc);
+      },
+      stop: (f = 0.1) => { const now = ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, f / 4 + 0.002); try { src.stop(now + f * 1.5 + 0.02); } catch { /* already over */ } this.voices.delete(h); },
+    };
+    if (!loop) this.voices.add(h);
+    src.onended = () => { this.voices.delete(h); g.disconnect(); p.disconnect(); s.disconnect(); };
+    return h;
+  }
+
+  /** Starts a loop (for example 'drag') and returns { set({gain, pan, pitch}), stop(fade) }. */
+  loop(name, { gain = 1, x, pan, fade = 0.15, bus = 'sfx', send = 0.12 } = {}) {
+    const s = this.samples.get(`bed:${name}:0`);
+    if (!s) return { set() {}, stop() {} };
+    const [p, far] = this.#place({ x, pan });
+    return this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[name].gain * gain * far, pan: p, bus: this.nodes[bus], send, loop: true, fade });
+  }
+
+  // ---------- notes for the music ----------
+
+  note(inst, midi, t, len, vel, out) {
+    const d = INSTRUMENTS[inst], zones = this.zones.get(inst);
+    if (!zones) return;
+    const drum = midi == null;
+    const key = drum ? Math.floor(this.r() * d.hits) : zones.reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a));
+    const s = this.samples.get(`inst:${inst}:${key}`);
+    if (!s) return;
+    const { ctx } = this, src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = s.buf;
+    const rate = (drum ? 1 : 2 ** ((midi - key) / 12) * s.tune) * (1 + (this.r() - 0.5) * 2 * (d.vary || 0));
+    src.playbackRate.value = rate;
+    g.gain.value = vel ** 1.3;
+    src.connect(g).connect(out);
+    src.start(t);
+    if (s.loop) {
+      [src.loopStart, src.loopEnd] = s.loop; src.loop = true;
+      const end = t + len, rel = d.release || 0.05;
+      g.gain.setValueAtTime(vel ** 1.3, end); g.gain.setTargetAtTime(0, end, rel / 3);
+      src.stop(end + rel * 2);
+      if (d.vibrato && len > 0.3) {
+        const lfo = ctx.createOscillator(), a = ctx.createGain();
+        lfo.frequency.value = d.vibrato[0] * (0.95 + this.r() * 0.1);
+        a.gain.setValueAtTime(0, t); a.gain.setValueAtTime(0, t + 0.18); a.gain.linearRampToValueAtTime(d.vibrato[1] * rate, t + 0.5);
+        lfo.connect(a).connect(src.playbackRate); lfo.start(t); lfo.stop(end + rel * 2);
+      }
+    }
+    src.onended = () => g.disconnect();
+  }
+
+  // ---------- the world ----------
+
+  setRoom(id, fade = 0.6) {
+    if (this.room === id || !this.rooms[id]) return;
+    this.room = id;
+    const t = this.ctx.currentTime;
+    for (const [k, r] of Object.entries(this.rooms)) {
+      r.input.gain.setTargetAtTime(k === id ? 1 : 0, t, fade / 4);
+      r.out.gain.setTargetAtTime(k === id ? r.wet : 0, t, k === id ? fade / 4 : fade);
+    }
+  }
+
+  /** 'ulicka' | 'ohrada' | null. Fades between places. */
+  setPlace(place, fade = 1.5) {
+    this.world.place = place;
+    if (PLACES[place]) this.setRoom(PLACES[place].room, fade);
+    this.scatterAt.clear();
+    this.#refreshPlace(fade);
+  }
+  /** 0 dry .. 1 downpour */
+  setRain(v) { this.world.rain = clamp(v, 0, 1); this.#refreshPlace(2); }
+  /** 0 morning .. 1 night; changes which creatures are heard */
+  setTime(v) { this.world.time = clamp(v, 0, 1); }
+  /** 'calm' | 'hot' | 'angry' | 'hush' | null */
+  setCrowd(mood) { if (mood === this.world.crowd) return; this.world.crowd = mood; this.#refreshPlace(0.7); }
+
+  #refreshPlace(fade = 1.5) {
+    const place = PLACES[this.world.place], want = new Map();
+    if (place) for (const [bed, k] of Object.entries(place.beds)) want.set(bed, k(this.world));
+    if (this.world.crowd) want.set(CROWD_BED[this.world.crowd], 1);
+    for (const [bed, h] of this.beds) if (!want.get(bed)) { h.stop(fade); this.beds.delete(bed); }
+    for (const [bed, k] of want) {
+      if (k <= 0) continue;
+      if (this.beds.has(bed)) this.beds.get(bed).set({ gain: k }, fade / 3);
+      else if (this.samples.has(`bed:${bed}:0`)) {
+        const s = this.samples.get(`bed:${bed}:0`);
+        const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[bed].gain, bus: this.nodes.amb, send: 0.05, loop: true, fade, from: this.r() * 3 });
+        h.set({ gain: k }, fade / 3); this.beds.set(bed, h);
+      }
+    }
+  }
+
+  #scatter() {
+    const place = PLACES[this.world.place], t = this.ctx.currentTime;
+    if (!place) return;
+    for (const [name, lo, hi, k] of place.scatter) {
+      const due = this.scatterAt.get(name), wait = lo + this.r() * (hi - lo);
+      if (due === undefined) { this.scatterAt.set(name, t + this.r() * wait); continue; }
+      if (t < due) continue;
+      const g = k(this.world);
+      this.scatterAt.set(name, t + wait / Math.max(0.3, g));
+      if (g > 0) this.play(name, { pan: this.r() * 1.7 - 0.85, gain: (0.4 + this.r() * 0.6) * g });
+    }
+  }
+
+  // ---------- state of the hero ----------
+
+  /** Music steps aside for `hold` seconds. */
+  duck(amount, hold = 0.1) {
+    const g = this.nodes.duck.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(1 - clamp(amount, 0, 1) * 0.85, t, 0.012);
+    g.setTargetAtTime(1, t + 0.05 + hold, 0.16);
+  }
+
+  /** 0 clear .. 1 heard from under water. World and music only; interface stays clear. */
+  setMuffle(v, time = 0.4) {
+    if (v === this.muffled) return;
+    this.muffled = v;
+    const f = 20000 * (260 / 20000) ** clamp(v, 0, 1), t = this.ctx.currentTime;
+    for (const n of [this.nodes.worldFilter, this.nodes.musicFilter]) { n.frequency.cancelScheduledValues(t); n.frequency.setTargetAtTime(f, t, time / 3); }
+  }
+
+  /** Share of health left, 0..1. Below 0.3 the heart is heard and the world closes in. */
+  setHealth(v) { this.low = v > 0 && v < 0.3 ? 1 - v / 0.3 : 0; if (!this.dying) this.setMuffle(this.low * 0.28, 0.8); }
+
+  setVolume(bus, v) {
+    this.volumes[bus] = v = clamp(v, 0, 1.5);
+    const t = this.ctx.currentTime;
+    this.nodes[bus].gain.setTargetAtTime(v, t, 0.03);
+    if (bus === 'music') this.nodes.musicSendVol.gain.setTargetAtTime(v, t, 0.03);
+  }
+
+  // ---------- return by death ----------
+
+  /** The blow, then everything drowns. Lasts as long as the core's dying state. */
+  die() {
+    this.dying = true; this.low = 0;
+    this.play('death.fall');
+    this.setMuffle(1, 0.9);
+    this.setRoom('void', 0.8);
+    this.music.stop(1.4);
+    this.nodes.ambFade.gain.setTargetAtTime(0.25, this.ctx.currentTime, 0.4);
+    this.play('bell.morning', { delay: 0.75, gain: 0.75 });
+  }
+
+  /** The day runs backwards for `seconds` (at most 4) and cuts off exactly at the end. */
+  rewind({ returnsLeft = 2, seconds = 4 } = {}) {
+    const t = this.ctx.currentTime, len = clamp(seconds, 0.3, 4);
+    this.nodes.ambFade.gain.setTargetAtTime(0, t, 0.1);
+    this.rewinding = this.play(`return.rewind.${clamp(Number.isFinite(returnsLeft) ? returnsLeft : 2, 0, 2)}`, { from: 4 - len });
+    return this.rewinding;
+  }
+
+  /** Air, a ring cracking, the morning bell. Also call it when the player skips the rewind. */
+  wake({ place = 'ulicka', rain = 1, track = 'ulicka' } = {}) {
+    const t = this.ctx.currentTime;
+    this.rewinding?.stop(0.02); this.rewinding = null; this.dying = false;
+    this.setMuffle(0, 0.05); this.low = 0;
+    this.world.rain = rain; this.world.time = 0; this.world.crowd = null;
+    this.setPlace(place, 0.3);
+    this.nodes.ambFade.gain.cancelScheduledValues(t);
+    this.nodes.ambFade.gain.setValueAtTime(0, t);
+    this.nodes.ambFade.gain.setTargetAtTime(1, t + 0.55, 0.9); // the rain comes back a breath later
+    this.play('return.wake');
+    if (track) this.music.play(track, { delay: 5.2 });
+  }
+
+  /** Last death on Normal: the motif stops before its final note and only rain is left, then nothing. */
+  final() {
+    const t = this.ctx.currentTime;
+    this.music.stop(0.5); this.setRoom('void'); this.play('death.final');
+    this.nodes.ambFade.gain.cancelScheduledValues(t);
+    this.nodes.ambFade.gain.setTargetAtTime(0.5, t, 0.5);
+    this.nodes.ambFade.gain.setTargetAtTime(0, t + 7.5, 1.2);
+  }
+
+  /** New game or menu: clears whatever death left behind. */
+  reset() {
+    const t = this.ctx.currentTime;
+    this.dying = false; this.low = 0; this.setMuffle(0, 0.1);
+    this.nodes.ambFade.gain.cancelScheduledValues(t);
+    this.nodes.ambFade.gain.setTargetAtTime(1, t, 0.3);
+  }
+
+  tick() {
+    if (this.ctx.state === 'suspended' && !this.ctx.startRendering) return;
+    this.music.tick(this.ctx.currentTime + LOOKAHEAD);
+    if (!this.dying) this.#scatter();
+    if (this.low > 0 && this.ctx.currentTime >= this.nextBeat) {
+      this.nextBeat = this.ctx.currentTime + 1.05 - this.low * 0.4;
+      this.play('hero.heartbeat', { gain: 0.45 + this.low * 0.55 });
+    }
+  }
+}

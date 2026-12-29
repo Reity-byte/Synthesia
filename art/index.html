@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mokrá ulička</title>
+<meta name="claude:search" content="Hratelná ukázka pixel artu pro 2D isekai plošinovku. Ovládáš žebráka v pytlovině s červenou nití v deštivé uličce: běh, skok, úder, kaluže s odrazy, kočka, holubi, prádlo a sousedé v oknech. Pod scénou jsou pravidla stylu, stavebnice domů s náhodnou ulicí a paleta 40 barev.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1a0f1e;color:#e9e0c2;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+#stage{position:relative;background:#1a0f1e;display:grid;justify-items:center}
+#c{display:block;width:100%;max-width:calc(86vh*16/9);image-rendering:pixelated;touch-action:none;outline-offset:-3px}
+#c:focus-visible{outline:2px solid #beb6a1}
+#pad{display:none;width:100%;grid-template-columns:repeat(4,1fr);gap:2px}
+@media(pointer:coarse){#pad{display:grid}}
+button{font:700 16px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;color:#e9e0c2;background:#45283d;border:0;border-bottom:3px solid #2d1a2e;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:hover{background:#633a4c}button[aria-pressed=true]{background:#e9e0c2;color:#1a0f1e}button:focus-visible{outline:2px solid #ffe78e;outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 56px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1,h2{font-family:"Grenze Gotisch",serif;font-weight:600;line-height:1.05;margin:0}h1{font-size:44px;margin-right:auto}h2{font-size:32px;margin:44px 0 14px}
+p{max-width:66ch;margin:10px 0}kbd{font:700 15px "Alegreya Sans",sans-serif;background:#2d1a2e;padding:2px 8px}
+#kit{background:#daedd7;color:#1a0f1e;padding-top:26px}#kit h2{margin:0 auto 0 0}.in{max-width:1180px;margin-inline:auto;padding-inline:16px}#street{display:flex;align-items:flex-end;overflow-x:auto;padding:0 12px;background:linear-gradient(#0000 calc(100% - 46px),#264541 0)}figure{margin:0;flex:none;text-align:center}figure canvas{display:block;image-rendering:pixelated}figcaption{color:#e9e0c2;height:46px;padding-top:10px}
+#pal{display:grid;gap:3px}#pal div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;align-items:center;gap:12px}#pal i{display:flex;height:30px}#pal b{flex:1;max-width:120px}
+ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px 40px;list-style:none;padding:0;margin:0}li strong{display:block;font-size:19px}
+</style></head><body>
+<div id="stage"><canvas id="c" width="480" height="270" tabindex="0" aria-label="Hratelná scéna: hrdina v mokré uličce"></canvas>
+<div id="pad"><button data-k="left">Vlevo</button><button data-k="right">Vpravo</button><button data-k="jump">Skok</button><button data-k="hit">Úder</button></div></div>
+<main>
+<div class="row"><h1>Mokrá ulička</h1><button id="usvit" aria-pressed="true">Svítání</button><button id="noc" aria-pressed="false">Noc</button><button id="rain" aria-pressed="true">Déšť</button></div>
+<p><kbd>A</kbd> <kbd>D</kbd> nebo šipky běh, s <kbd>Shift</kbd> chůze, <kbd>mezerník</kbd> skok, <kbd>J</kbd> nebo <kbd>X</kbd> úder. Zkus skočit na plachtu, rozběhnout se na holuby, postát u pece, okounět pod oknem a praštit do kůlu před plotem.</p>
+<h2>Podle čeho se to pozná</h2>
+<ul>
+<li><strong>Barva přeskočí, nikdy se nerozpije</strong>Světlo lucerny nic neprosvětluje průhledností. Každý pixel přejde na jinou barvu ze stejné čtyřicítky, takže i noc vypadá ručně namíchaná.</li>
+<li><strong>Rumělka patří jen hrdinovi</strong>Červená nit na zápěstí je jediné, co mu zůstalo. V celém světě jinou takovou červenou neuvidíš, takže ho najdeš i ve rvačce.</li>
+<li><strong>Zelená, která sem nepatří</strong>Jedovatý odstín je schovaný pro magii, požehnání a návrat po smrti. Až se objeví poprvé, má to praštit do očí.</li>
+<li><strong>Křivé město v žebrech</strong>Žádná zeď nestojí rovně a detail je ve shlucích. Za střechami trčí žebra něčeho obrovského, v čem lidé postavili město.</li>
+<li><strong>Ulice si tě všímá</strong>Kaluže zrcadlí a čeří se, kočka tě sleduje, sousedé vykukují. Když pod oknem stojíš moc dlouho, okenice zabouchnou.</li>
+<li><strong>Světlý pramen ve vlasech</strong>Návrh: s každým návratem po smrti se rozšíří. Je vidět z dálky a doplní tři kroužky na zápěstí, bez ikon srdíček.</li>
+</ul>
+</main>
+<section id="kit"><div class="row in"><h2>Stavebnice domů</h2><button id="rnd">Postav náhodnou ulici</button><button id="pre" aria-pressed="true">Základní sada</button></div><p class="in">Každý dům je krátký předpis: kolik má polí, z čeho jsou zdi, kde jsou okna a jaká je střecha. Z těch samých dílů vznikne celé město.</p><div id="street" tabindex="0" aria-label="Ukázka domů"></div></section>
+<main>
+<h2>Paleta, 40 barev</h2><div id="pal"></div>
+</main>
+<script type="module">
+import { RAMPS } from './palette.js';
+import { PRESETS, buildHouse, randomHouse, drawWindow } from './houses.js';
+import { U32 } from './light.js';
+import { createScene } from './scenes/alley.js';
+const $ = i => document.getElementById(i), sc = createScene($('c')), S = sc.S; window.__sc = sc;
+const NAMES = { stin: 'Švestkový stín', medenka: 'Měděnka', drevo: 'Dřevo', plet: 'Pleť', kost: 'Kost a plátno', ohen: 'Oheň', rumelka: 'Rumělka, jen hrdina', voda: 'Voda a déšť', usvit: 'Úsvit', cizi: 'Cizí zelená, jen magie' };
+$('pal').innerHTML = Object.entries(RAMPS).map(([k, v]) => `<div><span>${NAMES[k]}</span><i>${v.map(c => `<b style="background:${c}" title="${c}"></b>`).join('')}</i></div>`).join('');
+function street(list) {
+  $('street').replaceChildren(...list.map(([name, spec]) => {
+    const b = buildHouse(spec), c = document.createElement('canvas'), f = document.createElement('figure'), t = document.createElement('figcaption');
+    b.windows.forEach((w, i) => drawWindow(b.pix, w.x, w.y, { ...w, lit: i % 3 !== 1, peek: i % 5 === 3 ? 1 : 0, look: 1 }));
+    c.width = b.w; c.height = b.h; c.style.width = b.w * 2 + 'px'; const x = c.getContext('2d'), im = x.createImageData(b.w, b.h), o = new Uint32Array(im.data.buffer);
+    b.pix.d.forEach((v, i) => { if (v) o[i] = U32[v]; }); x.putImageData(im, 0, 0); t.textContent = name; f.append(c, t); return f;
+  }));
+  $('street').scrollLeft = 0;
+}
+let seed = Date.now() % 9000; street(Object.entries(PRESETS));
+$('rnd').onclick = () => { street(Array.from({ length: 7 }, () => { const s = randomHouse(++seed); return ['Dům č. ' + (seed % 900 + 1), s]; })); $('pre').setAttribute('aria-pressed', false); };
+$('pre').onclick = () => { street(Object.entries(PRESETS)); $('pre').setAttribute('aria-pressed', true); };
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down', KeyJ: 'hit', KeyX: 'hit', ShiftLeft: 'walk', ShiftRight: 'walk' };
+addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.target.id === 'street' || (e.target.tagName === 'BUTTON' && e.code === 'Space')) return; S.keys[k] = true; e.preventDefault(); });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) S.keys[k] = false; });
+addEventListener('blur', () => { S.keys = {}; });
+for (const b of document.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.addEventListener('pointerdown', e => { S.keys[k] = true; e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { S.keys[k] = false; }); b.addEventListener('contextmenu', e => e.preventDefault()); }
+$('c').addEventListener('pointerdown', () => $('c').focus());
+const mood = m => { sc.setMood(m); for (const i of ['usvit', 'noc']) $(i).setAttribute('aria-pressed', i === m); $('c').focus({ preventScroll: true }); };
+$('usvit').onclick = () => mood('usvit'); $('noc').onclick = () => mood('noc');
+$('rain').onclick = () => { S.rain ^= 1; $('rain').setAttribute('aria-pressed', !!S.rain); $('c').focus({ preventScroll: true }); };
+let last = performance.now(), acc = 0;
+function loop(now) { acc = Math.min(.1, acc + (now - last) / 1000); last = now; let did = 0; while (acc >= 1 / 60) { sc.step(); acc -= 1 / 60; did = 1; } if (did && !window.__pause) sc.render(); requestAnimationFrame(loop); }
+sc.step(); sc.render(); requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,198 @@
+// Spojí jádro, grafiku, rozhraní, zvuk a příběh do jedné hry. Žádná pravidla tu nejsou.
+import { C } from '../art/palette.js';
+import { STEP } from '../core/src/game.js';
+import { World } from './world.js';
+import { Input, bindDevices } from '../core/src/input.js';
+import { browserStorage } from '../core/src/save.js';
+import { createUI } from '../ui/src/index.js';
+import { SETTINGS } from '../ui/src/inner.js';
+import { drawText, measure } from '../ui/src/font.js';
+import { drawBrush } from '../ui/src/brush.js';
+import { PAL } from '../ui/src/palette.js';
+import { createAudio, bindGame, uiSound } from '../audio/src/index.js';
+import { Easel, Screen } from './easel.js';
+import { alley } from './levels.js';
+import { Overlay } from './overlay.js';
+import { Stage } from './stage.js';
+import { Story } from './story.js';
+import { whoState } from './growth.js';
+
+const MAX_FRAME = .05, SETTINGS_KEY = 'isekai.settings';
+const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm', KeyE: 'confirm', Escape: 'back', KeyP: 'back', Backspace: 'back' };
+const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
+const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
+const VOLUME = { music: .8, sfx: 1, amb: 1 };
+
+export function start(canvas) {
+  const storage = browserStorage(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let saved = {}; try { saved = JSON.parse(storage.getItem(SETTINGS_KEY)) ?? {}; } catch { /* poškozené nastavení: platí výchozí */ }
+  const game = new World({ level: alley(), storage, seed: Date.now() | 0 });
+  const input = new Input(), devices = bindDevices(input, canvas);
+  const screen = new Screen(canvas), stage = new Stage({ game, easel: new Easel(), screen }), overlay = new Overlay();
+  // Zvuk nesmí nikdy zastavit hru: když selže, hraje se potichu.
+  let audio = null, speaker = null;
+  const quietly = fn => { if (audio) try { return fn(audio); } catch (err) { if (!quietly.told) console.error('[zvuk]', err); quietly.told = true; } return null; };
+  try { audio = createAudio(); bindGame(audio, { bus: game.bus, game, rewindSeconds: 3.4 }); } catch (err) { console.error('[zvuk] hra poběží potichu', err); audio = null; }
+  const sound = (name, options) => quietly(a => a.play(name, options));
+  const ui = createUI({ calm, settings: saved, emit });
+  const story = new Story({ game, ui, sound,
+    music: { level: n => quietly(a => a.music.setLevel(n, 'bar')), boss: () => quietly(a => { a.music.play('zvon', { level: 0 }); a.setCrowd('hush'); }) },
+    hooks: {
+      fade: fn => overlay.fade(fn), bucket: () => stage.scenes.alley.bucket(), anchors: into => stage.anchors(into),
+      crowd: mood => { if (stage.crowd === mood) return; stage.crowd = mood; quietly(a => a.setCrowd(game.enemies.some(e => e.kind === 'zvon') && mood !== 'jasot' ? 'hush' : CROWD[mood])); },
+      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }),
+      end: data => overlay.end(data),
+    } });
+
+  // --- události rozhraní ----------------------------------------------------
+
+  function setting(key, value) {
+    if (VOLUME[key]) quietly(a => a.setVolume(key, VOLUME[key] * value / SETTINGS[key]));
+    if (key === 'shake') game.settings.shake = value * (ui.settings.calm ? .2 : 1);
+    if (key === 'calm') setting('shake', ui.settings.shake);
+  }
+  function place() {                                     // zvuk místa; při smrti si ho řídí napojení zvuku samo
+    const yard = !stage.inAlley, stageName = game.run?.today.flags.stage;
+    stage.crowd = 'klid';
+    quietly(a => {
+      a.setPlace(yard ? 'ohrada' : 'ulicka'); a.setRain(yard ? 0 : stageName ? .7 : 1); a.setCrowd(yard ? 'calm' : null);
+      a.music.play(yard ? 'ohrada' : 'ulicka', { level: stageName === 'tutorial' ? 1 : 0 });
+    });
+  }
+  function toMenu() {
+    if (game.mode === 'play' || game.mode === 'paused') game.toMenu(); else game.setMode('menu');
+    overlay.clear(); ui.show('menu');
+  }
+  function emit(event, data) {
+    quietly(a => uiSound(a, event, data));
+    switch (event) {
+      case 'ui:newGame': overlay.clear(); return story.begin(data.difficulty);
+      case 'ui:continue': overlay.clear(); story.resume(); return place();
+      case 'ui:wish': return story.wished(data.id);
+      case 'ui:talkEnd': return story.go(data.go);
+      case 'ui:choice': return story.chose(data);
+      case 'ui:effect': story.warned = true; return;
+      case 'ui:skipTutorial': return story.skipTutorial();
+      case 'ui:say': speaker = data.who; if (speaker !== 'mysl') sound(`talk.${data.who}`); return;
+      case 'ui:pause': return pause();
+      case 'ui:resume': return game.resume();
+      case 'ui:quit': return toMenu();
+      case 'ui:settings': return ui.show('pause', { page: 'settings' });
+      case 'ui:setting': setting(data.key, data.value); try { storage.setItem(SETTINGS_KEY, JSON.stringify(ui.settings)); } catch { /* bez uložení */ } return;
+      case 'ui:spend': return spend(data.stat);
+      case 'ui:returned': return story.returned();
+      case 'ui:gameOver': game.loadLevel(alley()); return toMenu();
+    }
+  }
+  function spend(stat) {
+    const { today } = game.run;
+    if (!(today.points > 0)) return;
+    today.points--; (today.stats ??= {})[stat] = (today.stats[stat] ?? 1) + 1;
+    story.applyMods(); game.save();
+  }
+  function pause() {
+    if (game.mode !== 'play' || overlay.busy) return;
+    game.pause(); ui.show('pause');
+  }
+
+  // --- ovládání --------------------------------------------------------------
+
+  const state = { }, held = new Set();
+  let padPolling = false, pointer = null;
+  const act = action => {
+    if (overlay.ending) { if (action === 'confirm' && overlay.ready) toMenu(); return; }
+    if (ui.screen !== 'hud' || action === 'back') ui.action(action, state);
+  };
+  // Zachytává se dřív než v jádru: klávesa patří tomu, co bylo na obrazovce při stisku.
+  addEventListener('keydown', e => {
+    const action = UI_KEYS[e.code];
+    if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (action === 'confirm' && (ui.screen !== 'hud' || e.code === 'Enter')) held.add(e.code);
+    if (!e.repeat || action !== 'confirm' && action !== 'back') act(action);
+  }, true);
+  addEventListener('keyup', e => held.delete(e.code), true);
+  input.on((action, down) => { if (!padPolling || !UI_PAD[action]) return; if (UI_PAD[action] === 'confirm') down && ui.screen !== 'hud' ? held.add('pad') : held.delete('pad'); if (down) act(UI_PAD[action]); });
+  const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 270 / r.height]; };
+  canvas.addEventListener('pointermove', e => { pointer = ui.screen === 'hud' ? null : ui.hover(...at(e), state); canvas.style.cursor = ui.screen === 'hud' && !overlay.ending ? 'none' : pointer ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointerdown', e => {
+    canvas.focus();
+    if (overlay.ending) return act('confirm');
+    if (ui.screen === 'hud' || e.button) return;
+    const p = at(e);
+    if (!ui.hover(...p, state) && ui.screen !== 'returning') return;
+    const action = ui.press(...p, state);
+    if (action === 'confirm') held.add('mouse');
+    act(action);
+  }, true);
+  addEventListener('pointerup', () => held.delete('mouse'));
+  addEventListener('blur', () => { held.clear(); if (ui.screen === 'hud' || ui.screen === 'talk') pause(); });
+  addEventListener('pagehide', () => game.save());
+  game.bus.on('mode', () => input.clearBuffer());
+  game.bus.on('level.loaded', () => { if (game.mode === 'play') place(); });
+  for (const key of Object.keys(VOLUME)) setting(key, ui.settings[key]);
+  setting('shake', ui.settings.shake);
+
+  const fit = () => { const box = canvas.parentElement.getBoundingClientRect(); if (box.width && box.height) screen.resize(box.width, box.height, devicePixelRatio); };
+  new ResizeObserver(fit).observe(canvas.parentElement); fit();
+
+  // --- snímek ----------------------------------------------------------------
+
+  function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
+    const hud = game.hud();
+    Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
+    stage.sitting = story.sitting; stage.tutorial = story.tutorial;
+    stage.speaker = ui.screen === 'talk' ? speaker : null;
+    if (story.anchors) stage.anchors(story.anchors);
+    const b = story.barkState;
+    if (b) { const [x, y] = stage.anchors({})[b.who] ?? [240, 110]; state.bark = { who: b.who, text: b.text, x, y }; }
+  }
+  let drag = null;
+  const noises = () => quietly(a => {
+    const d = game.mode === 'play' ? stage.drag : null;
+    if (d && !drag) drag = a.loop('drag', { x: d.x });
+    if (d) drag.set({ pan: Math.max(-.85, Math.min(.85, (d.x - game.player.x) / 320)) });
+    if (!d && drag) { drag.stop(); drag = null; }
+    a.setTime(Math.max(0, Math.min(1, ((game.run?.today.minutes ?? 420) - 420) / 855)));
+  });
+  game.bus.on('bell.fall', () => sound('bell.fall'));
+  game.bus.on('swing', e => { if (e.move === 'uder_na_zvon') sound('zvon.wave', { x: e.x, delay: .1 }); });
+  game.bus.on('throw', e => { if (e.kind === 'repa') sound('world.beet.throw', { x: e.x }); });
+  game.bus.on('throw.land', e => { sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
+
+  let last = performance.now(), pending = 0;
+  function tick(dt) {
+    padPolling = true; devices.pollGamepad(); padPolling = false;
+    input.captured = ui.screen !== 'hud' || overlay.busy;
+    pending += game.advanceClock(dt);
+    while (pending >= STEP) { pending -= STEP; game.step(input); }
+    story.update(dt); overlay.update(dt, ui.screen === 'hud');
+    if (game.mode !== 'paused') stage.update(dt);
+    refresh();
+    ui.update(dt, state, { confirm: held.size > 0 });
+    noises();
+  }
+  function draw() {
+    const covered = ui.screen === 'menu' || ui.screen === 'wish' || ui.under === 'menu';
+    if (!covered) stage.draw(pending / STEP, overlay.veil);
+    screen.overlay(ctx => {
+      if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); }
+      overlay.draw(ctx);
+    });
+  }
+  function prompt(ctx, { text, x, y }) {
+    const px = Math.round(x - stage.easel.cam), py = Math.round(y - stage.easel.drop - stage.top - 14 + Math.sin(stage.t * 3)), w = measure('E') + 8 + measure(text), left = Math.max(12, Math.min(468 - w, px - w / 2 | 0));
+    drawBrush(ctx, left - 10, py - 4, w + 30, 15, PAL.ink, { seed: 3 });
+    drawText(ctx, 'E', left, py, PAL.cloth.at(-1)); drawText(ctx, text, left + measure('E') + 8, py, PAL.text[3]);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(Math.max(0, (now - last) / 1000), MAX_FRAME);
+    last = now;
+    tick(dt); draw();
+  }
+  refresh();
+  requestAnimationFrame(frame);
+  if (location.hash === '#ladit') globalThis.hra = { game, ui, story, stage, overlay, input, audio, tick, state };
+}

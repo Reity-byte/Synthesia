@@ -1,0 +1,40 @@
+# Synthesia
+
+Plošinovka v čistém JavaScriptu o žebrákovi bez paměti, který se po smrti vrací na ráno téhož dne. „Beze jména“ je zatím jen pracovní název ve hře.
+
+Hotová je první část: mokrá ulička s volbou přání, Ohrada s výcvikem (jde přeskočit), souboje s Jírou a Vránou a boss Zvon.
+
+## Spuštění
+
+```
+npm start                    # místní server, pak otevři vypsanou adresu
+npm install && npm run build # jeden soubor dist/index.html, jde otevřít dvojklikem
+npm test
+```
+
+## Ovládání
+
+| Co | Klávesy |
+|---|---|
+| pohyb, skok | A D nebo šipky, mezerník |
+| rychlý, těžký úder | J, K (podržením se nabije), nebo myš |
+| kryt, úhyb | L, Shift |
+| promluvit, použít | E |
+| pauza | Esc |
+
+Funguje i gamepad.
+
+## Co kde je
+
+| Složka | Obsah |
+|---|---|
+| `core/` | pohyb, souboj, smrt a návrat, ukládání |
+| `art/` | postavy, domy, světlo, paleta |
+| `ui/` | menu, rozhovory, ukazatele, pauza |
+| `audio/` | zvuky a hudba, všechno počítané |
+| `design/` | příběh, texty a čísla první části |
+| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa |
+
+Prvních pět složek jsou kopie ze sdílené složky projektu. Neupravují se tady, nové verze stáhne `npm run pull` (nebo `node tools/pull.mjs art ui`).
+
+`index.html#ladit` zpřístupní v konzoli objekt `hra`.

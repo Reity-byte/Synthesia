@@ -1,0 +1,259 @@
+import { ENEMIES } from '../data/enemies.js';
+import { Actor, GRAVITY } from './actor.js';
+import { approach, lerp } from './physics.js';
+
+/** Data-driven brawler: closes in, keeps its distance with footwork, telegraphs, strikes, backs off. */
+export class Enemy extends Actor {
+  constructor(game, entity) {
+    const def = ENEMIES[entity.kind];
+    if (!def) throw new Error(`Unknown enemy "${entity.kind}"`);
+    super(game, { id: entity.id, kind: entity.kind, team: 'foe', x: entity.px, y: entity.py,
+      w: def.w, h: def.h, hp: def.hp, poise: def.poise });
+    this.def = def;
+    this.zone = entity.zone ? game.level.zone(entity.zone) : null;
+    this.home = this.x; this.floor = this.y;
+    this.phase = 1; this.streak = 0; this.queued = null;
+    this.warning = null;                       // { extra, attacks }: longer wind-ups for the first few attacks
+    this.awake = false; this.facing = -1;
+    this.think = 0; this.pressure = 0; this.sinceHurt = 9; this.hopCd = 0; this.strafe = 0;
+    this.cooldowns = new Map();
+  }
+
+  update(dt) {
+    this.tickTimers(dt);
+    this.sinceHurt += dt;
+    this.hopCd = Math.max(0, this.hopCd - dt);
+    for (const [k, v] of this.cooldowns) this.cooldowns.set(k, v - dt);
+    if (this.sinceHurt > 1.4) { this.pressure = 0; this.poise = Math.min(this.maxPoise, this.poise + this.def.poiseRegen * dt); }
+    const { enrage } = this.def;
+    this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
+    this[`_${this.state}`](dt);
+    if (this.zone && !this.dead) {
+      const half = this.w / 2, x = Math.max(this.zone.left + half, Math.min(this.zone.right - half, this.x));
+      if (x !== this.x) { this.hitWall = Math.sign(this.x - x); this.x = x; this.vx = 0; }
+    }
+    this.setAnim(this.pickAnim(), dt);
+  }
+
+  get target() {
+    const p = this.game.player;
+    if (this.def.passive || p.dead || this.game.locked) return null;
+    if (this.zone) {
+      // Once awake it still answers someone poking at it from just outside the zone.
+      const reach = this.awake ? 60 : 0;
+      return p.x > this.zone.left - reach && p.x < this.zone.right + reach ? p : null;
+    }
+    return Math.abs(p.x - this.x) < 220 ? p : null;
+  }
+
+  _free(dt) {
+    const p = this.target;
+    if (!p) {
+      this.awake = false;
+      const back = this.def.passive ? 0 : this.home - this.x;
+      this.go(dt, Math.abs(back) > 6 ? Math.sign(back) * this.def.walk : 0);
+      if (Math.abs(back) > 6) this.facing = Math.sign(back);
+      return this.physics(dt);
+    }
+    if (!this.awake) {
+      this.awake = true; this.think = 0.7;
+      this.emit('enemy.alert', { kind: this.kind });
+    }
+    const dx = p.x - this.x, dir = Math.sign(dx) || this.facing;
+    const gap = Math.abs(dx) - (this.w + p.w) / 2, rise = this.y - p.y;
+    this.facing = dir;
+    this.think -= dt * this.rate;
+
+    if (this.queued && this.onGround) { const name = this.queued; this.queued = null; this.strike(name); return this.physics(dt); }
+    if (this.def.hops) this.hopAround(p);
+    if (this.def.perch && this.think <= 0 && this.onGround && p.onGround && rise > 26 && Math.abs(dx) < 34) {
+      this.strike(this.def.perch);             // knocks a hero sitting on a post back down
+      return this.physics(dt);
+    }
+    if (this.def.jump && this.onGround && this.hopCd <= 0 && p.onGround && Math.abs(rise) > 24 && Math.abs(dx) < 70) this.hop(rise, dx);
+    else if (this.think <= 0 && this.onGround && this.game.mayAttack(this) && this.chooseAttack(gap, rise)) {
+      return this.physics(dt);
+    }
+    // Footwork: approach fast from afar, then drift around the preferred distance instead of standing still.
+    let speed;
+    if (!this.onGround) speed = this.vx / this.rate;
+    else if (this.perched && this.def.hops) speed = 0;
+    else if (this.think <= 0 || gap > this.def.spacing + 45) speed = dir * this.def.run;
+    else if (gap < this.def.spacing - 14) speed = -dir * this.def.walk;
+    else speed = dir * this.strafe * this.def.walk * 0.55;
+    this.go(dt, speed * this.rate);
+    this.physics(dt);
+  }
+
+  hurtBy(damage, by) {
+    this.flash = 1; this.sinceHurt = 0;
+    if (this.def.passive) return;
+    this.hp = Math.max(0, this.hp - damage);
+    if (this.hp <= 0) { this.setState('dead'); this.game.enemyDied(this, by); return; }
+    const next = this.def.phases?.[this.phase - 1];
+    if (!next || this.hp > this.maxHp * next.below) return;
+    this.phase++;
+    this.queued = next.opener ?? null;
+    this.emit('enemy.phase', { phase: this.phase });
+  }
+  get pace() { return this.def.phases?.[this.phase - 2]?.pause ?? 1; }
+
+  /** Ballistic jump that lands on x, y after the given time. */
+  leap(x, y, time) {
+    this.vx = (x - this.x) / time;
+    this.vy = (y - 5 - this.y) / time - 0.5 * GRAVITY * time;   // a little high, so it comes down onto the edge
+    if (this.vy >= 0) this.dropT = 0.15;       // straight down through the post
+    this.onGround = false; this.squash = 1.2;
+    this.facing = Math.sign(x - this.x) || this.facing;
+    this.emit('jump', { surface: this.surface, strength: 0.6 });
+  }
+  get perched() { return this.onGround && this.y < this.floor - 20; }
+  posts() {
+    const z = this.zone;
+    return this.game.level.posts.filter(l => l.y < this.floor && l.y > this.floor - 90 && (!z || l.x > z.left && l.x < z.right));
+  }
+  /** Out of a beating: up onto a post on the far side, or a long hop back. */
+  escape() {
+    const p = this.game.player;
+    const far = this.posts().filter(l => Math.abs(l.x - p.x) > 90 && Math.abs(l.x - this.x) < 230);
+    const l = far[Math.floor(this.game.random() * far.length)];
+    this.setState('free'); this.think = 0.35; this.hopCd = 0.9;
+    this.leap(l ? l.x : this.x - this.facing * 90, l ? l.y : this.floor, 0.46);
+  }
+  /** Moves around on the posts: away from a hero that is close, down again when it wants to strike. */
+  hopAround(p) {
+    if (this.hopCd > 0 || !this.onGround) return;
+    const close = Math.abs(p.x - this.x) < 62;
+    if (this.perched && this.think <= 0) {
+      this.leap(p.x - Math.sign(p.x - this.x || 1) * 34, this.floor, 0.42);
+      this.hopCd = 1.2;
+      return;
+    }
+    if (!close && !this.perched && this.game.random() < 0.6) { this.hopCd = 0.7; return; }
+    const options = this.posts().filter(l => { const d = Math.abs(l.x - this.x); return d > 12 && d < 190 && Math.abs(l.x - p.x) > 70; });
+    this.hopCd = 1 + this.game.random();
+    if (options.length) { const l = options[Math.floor(this.game.random() * options.length)]; this.leap(l.x, l.y, 0.46); }
+  }
+
+  hop(rise, dx) {
+    this.hopCd = 1.3;
+    if (rise > 0) { this.vy = -this.def.jump; this.vx = dx * 1.4; this.onGround = false; this.squash = 1.2; this.emit('jump', { surface: this.surface, strength: 0.8 }); }
+    else if (this.onOneway) { this.dropT = 0.2; this.onGround = false; this.vy = 60; }
+  }
+
+  chooseAttack(gap, rise) {
+    const options = this.def.attacks.filter(a =>
+      (a.anyHeight || Math.abs(rise) <= 26) && !(this.hp > this.maxHp * (a.below ?? 1)) && !(a.phase > this.phase) &&
+      gap >= a.range[0] && gap <= a.range[1] && !(this.cooldowns.get(a.move) > 0));
+    let roll = this.game.random() * options.reduce((sum, a) => sum + a.weight, 0);
+    const pick = options.find(a => (roll -= a.weight) < 0);
+    if (!pick) return false;
+    this.cooldowns.set(pick.move, pick.cooldown);
+    this.strike(pick.move);
+    return true;
+  }
+
+  strike(name) {
+    this.startAttack(name);
+    const a = this.attack;
+    a.extra = this.game.heroMods.earlyTelegraph;
+    if (this.warning?.attacks > 0) { this.warning.attacks--; a.extra += this.warning.extra; }
+    if (a.move.swoop) {
+      const near = this.posts().sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
+      const reachable = near && Math.abs(near.x - this.x) < 150;
+      if (reachable && Math.abs(near.x - this.x) > 6) this.leap(near.x, near.y, 0.4);
+      else if (!this.perched) this.leap(this.x, this.y - 40, 0.35);
+    }
+    this.emit('telegraph', { move: name, kind: this.attack.move.telegraph ?? 'normal' });
+  }
+
+  _attack(dt) {
+    const a = this.attack, m = a.move, p = this.game.player;
+    const feinted = m.feint && a.phase === 'startup' && a.t >= m.feint + a.extra;
+    if (feinted && !a.feinted) { a.feinted = true; this.vx = -this.facing * 140; this.emit('feint', { move: a.name }); }
+    if (feinted) this.friction(500, dt);
+    else if (m.swoop) {
+      if (a.phase === 'startup' && this.onGround) { this.vx = 0; this.facing = Math.sign(p.x - this.x) || this.facing; }
+      else if (a.phase === 'active' && this.onGround) a.t = m.active;
+      else if (a.phase === 'recovery') this.friction(620, dt);
+    } else if (a.phase === 'startup') {
+      // Tracks the hero early in the wind-up, then commits: that is what makes a dodge work.
+      if (this.windup < 0.6 && a.hits === 1 && p.x !== this.x) this.facing = Math.sign(p.x - this.x);
+      this.vx = approach(this.vx, -this.facing * 14, 700 * dt);
+    } else if (m.run && a.phase === 'active') {
+      this.vx = this.facing * m.run;
+      if (a.landed && !m.keepGoing) a.t = m.active;
+    } else this.friction(620, dt);
+
+    const wasRecovery = a.phase === 'recovery', wasStartup = a.phase === 'startup';
+    if (!this.updateAttack(dt)) this.rest();
+    else if (!wasRecovery && a.phase === 'recovery' && m.chain && p.hp > 0 && this.hp <= this.maxHp * (m.chainBelow ?? 1) && this.game.random() < m.chainChance) this.strike(m.chain);
+    else if (wasStartup && a.phase === 'active') this.release(m, p);
+    this.physics(dt, m.swoop && a.phase === 'active' ? 0 : GRAVITY);
+    const atEdge = this.zone && (this.x - this.w / 2 <= this.zone.left + 1 && this.vx < 0 || this.x + this.w / 2 >= this.zone.right - 1 && this.vx > 0);
+    if (this.attack?.move.run && !this.attack.move.keepGoing && this.attack.phase === 'active' && (this.hitWall || atEdge)) this.staggerNow('wall', this.attack.move.wallStagger);
+  }
+
+  /** The moment a blow comes out. */
+  release(m, p) {
+    if (m.swoop) {
+      const dx = p.x - this.x, dy = Math.min(p.y, this.floor) - this.y, time = Math.max(0.16, Math.hypot(dx, dy) / m.swoop);
+      this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(120, dy / time);
+      this.dropT = 0.2; this.onGround = false;
+    }
+    if (m.wave) this.game.makeWaves(this);
+    if (m.ringsBell) for (const b of this.game.bodies) if (b.kind === 'bell') b.drop(this);
+    const perched = p.onGround && p.onOneway && this.y - p.y > 26 && Math.abs(p.x - this.x) < 44;
+    if (perched && this.attack.name === this.def.perch) {
+      p.dropT = 0.2; p.vy = 60; p.onGround = false;
+      this.emit('post.shake', { strength: 0.8 });
+    }
+  }
+
+  rest() {
+    const [min, max] = this.def.think;
+    this.think = lerp(min, max, this.game.random()) * this.pace;
+    // Some answer with a second blow at once, but never a third.
+    if (this.def.burst && this.streak === 0 && this.game.random() < this.def.burst) { this.streak = 1; this.think = 0.12; }
+    else this.streak = 0;
+    this.strafe = this.game.random() < 0.5 ? -1 : 1;
+    this.setState('free');
+  }
+
+  _hurt(dt) {
+    this.friction(this.onGround ? 520 : 60, dt);
+    this.physics(dt);
+    if (this.stateT < this.stateLen) return;
+    const { patience, counter } = this.def;
+    if (patience && this.pressure >= patience && this.target && this.game.mayAttack(this)) {
+      this.pressure = 0;
+      this.facing = Math.sign(this.game.player.x - this.x) || this.facing;
+      if (counter === 'escape') this.escape(); else this.strike(counter);
+    } else { this.setState('free'); this.think = Math.min(this.think, 0.25); }
+  }
+
+  _stagger(dt) {
+    this.friction(this.onGround ? 420 : 60, dt);
+    this.physics(dt);
+    if (this.stateT >= this.stateLen) { this.poise = this.maxPoise; this.pressure = 0; this.rest(); }
+  }
+
+  _dead(dt) { this.friction(this.onGround ? 380 : 40, dt); this.physics(dt); }
+
+  staggerNow(cause, length = this.def.stagger) {
+    this.poise = 0;
+    if (cause === 'wall') this.vx = -this.facing * 90;
+    this.setState('stagger', length);
+    this.emit('stagger', { cause });
+  }
+
+  go(dt, speed) { this.vx = approach(this.vx, speed, 700 * dt); }
+
+  pickAnim() {
+    if (this.attack) return this.attack.name;
+    if (this.state !== 'free') return this.state;
+    if (!this.onGround) return this.vy < 0 ? 'jump' : 'fall';
+    if (Math.abs(this.vx) > 80) return 'run';
+    return Math.abs(this.vx) > 8 ? 'walk' : 'idle';
+  }
+}
