@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { LOOK, DEFAULT, asLook, randomLook, wear, current } from '../art/look.js';
+import { LOOK, DEFAULT, asLook, randomLook, wear, current, inForm } from '../art/look.js';
 import { POSES, drawHero } from '../art/rig.js';
 import { T } from '../ui/src/strings.cs.js';
 import { measure } from '../ui/src/font.js';
+import { balance } from '../ui/src/dialogue.js';
+import { nickname } from '../game/growth.js';
+import data from '../design/prvni-cast.json' with { type: 'json' };
 import { remark } from '../game/remarks.js';
 
 const every = Object.entries(LOOK).flatMap(([k, list]) => list.map(v => ({ ...DEFAULT, [k]: v })));
@@ -31,3 +34,12 @@ test('poškozený nebo chybějící vzhled spadne na výchozí', () => {
   const l = { ...DEFAULT, hair: 'cop' }; wear(l); assert.equal(current().hair, 'cop'); wear(undefined); assert.deepEqual(current(), DEFAULT);
 });
 test('diváci si všímají jen toho, co je jiné', () => { assert.equal(remark(DEFAULT), null); assert.equal(remark(undefined), null); assert.ok(remark({ ...DEFAULT, face: 'paska' })); });
+test('oba tvary oslovení: nic nezůstane v závorkách a vejde se', () => {
+  const texts = JSON.stringify([data.dialogy, data.tutorial, data.vlohy_v_casti]).match(/"(?:[^"\\]|\\.)*"/g).map(s => JSON.parse(s)).concat(T.wish.ask, T.death.first, T.wish.list.map(w => w.line));
+  for (const form of ['on', 'ona']) for (const s of texts) assert.ok(!/[{|}]/.test(inForm(s, form)), s);
+  for (const form of ['on', 'ona']) { wear({ ...DEFAULT, form });
+    for (const n of Object.values(data.dialogy)) { for (const r of n.radky ?? []) assert.ok(balance(r.text, 214).length <= 3, r.text); for (const c of n.volby ?? []) assert.ok(measure(inForm(c.text)) < 300, c.text); } }
+  wear(undefined);
+  assert.equal(inForm('Umřel{|a} jsem.', 'ona'), 'Umřela jsem.'); assert.equal(inForm('Umřel{|a} jsem.'), 'Umřel jsem.');
+  assert.equal(nickname({ today: { flags: {} }, keep: { look: { form: 'ona' } } }), 'Mokrá'); assert.equal(nickname({ today: { flags: {} }, keep: {} }), 'Mokrej');
+});

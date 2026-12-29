@@ -109,7 +109,7 @@
   {
    "id": "strep",
    "vec": "Střep zvonu",
-   "myslenka": "Chci vědět, kdo jsem byl.",
+   "myslenka": "Chci vědět, kdo jsem byl{|a}.",
    "endgame": "Pravda",
    "cil": "Zjistit, odkud hrdina přišel a kdo platí za jeho návraty. Finále: ráno, kdy zvon nezazvoní."
   }
@@ -137,7 +137,7 @@
    "id": "cteni_tela",
    "nazev": "Čtení těla",
    "efekt": "telegrafy nepřátel zazáří o 0.1 s dřív",
-   "napoveda": "Viděl jsem to, než se to stalo."
+   "napoveda": "Viděl{|a} jsem to, než se to stalo."
   }
  ],
  "nepratele": {
@@ -318,7 +318,7 @@
    "uci": "kryt",
    "ukol": "Vykryj 2 řepy. Kryt na poslední chvíli řepu odrazí.",
    "pobidka": "Ruce nahoru, řepa letí.",
-   "pochvala": "Tu poslední jsi jí vrátil. Hezký."
+   "pochvala": "Tu poslední jsi jí vrátil{|a}. Hezký."
   },
   {
    "krok": 5,
@@ -371,7 +371,7 @@
     },
     {
      "kdo": "kvicala",
-     "text": "Budeš Mokrej. Nějak ti říkat musím."
+     "text": "Budeš {Mokrej|Mokrá}. Nějak ti říkat musím."
     }
    ],
    "do": "ulicka.strouha"
@@ -380,11 +380,11 @@
    "radky": [
     {
      "kdo": "kvicala",
-     "text": "Hele, mokrej a hrdej. To první ti vydrží dýl."
+     "text": "Hele, {mokrej a hrdej|mokrá a hrdá}. To první ti vydrží dýl."
     },
     {
      "kdo": "kvicala",
-     "text": "Takže Mokrej."
+     "text": "Takže {Mokrej|Mokrá}."
     }
    ],
    "do": "ulicka.strouha"
@@ -393,7 +393,7 @@
    "radky": [
     {
      "kdo": "kvicala",
-     "text": "Mokrej a němej. Beru to první, je to kratší."
+     "text": "{Mokrej a němej|Mokrá a němá}. Beru to první, je to kratší."
     }
    ],
    "do": "ulicka.strouha"
@@ -406,7 +406,7 @@
     },
     {
      "kdo": "kvicala",
-     "text": "Tak co, Mokrej? Co bys chtěl, kdybys moh chtít cokoli?"
+     "text": "Tak co, {Mokrej|Mokrá}? Co bys chtěl{|a}, kdybys {moh|mohla} chtít cokoli?"
     }
    ],
    "do": "@volba_prani"
@@ -513,7 +513,7 @@
      "do": "ulicka.navrat_vim"
     },
     {
-     "text": "Umřel jsem.",
+     "text": "Umřel{|a} jsem.",
      "do": "ulicka.navrat_umrel"
     },
     {
@@ -571,7 +571,7 @@
    "radky": [
     {
      "kdo": "dura",
-     "text": "Aspoň upřímnej. Pojď."
+     "text": "Aspoň {upřímnej|upřímná}. Pojď."
     }
    ],
    "do": "brana.vec"
@@ -609,12 +609,12 @@
     },
     {
      "kdo": "dura",
-     "text": "Kostka. Další, co přišel vyhrát. Lavice je tamhle.",
+     "text": "Kostka. Další, co přiš{el|la} vyhrát. Lavice je tamhle.",
      "kdyz": "prani==kostka"
     },
     {
      "kdo": "dura",
-     "text": "Kde jsi vzal ten střep? …Ne. Radši nechci vědět.",
+     "text": "Kde jsi vzal{|a} ten střep? …Ne. Radši nechci vědět.",
      "kdyz": "prani==strep"
     }
    ],
@@ -714,7 +714,7 @@
    "radky": [
     {
      "kdo": "dura",
-     "text": "Neumřel jsi. Na dopoledne slušný."
+     "text": "Neumřel{|a} jsi. Na dopoledne slušný."
     },
     {
      "kdo": "dura",
@@ -766,7 +766,7 @@
    "radky": [
     {
      "kdo": "cvrcek",
-     "text": "Pst. Mokrej. Všichni teď sázej na tebe."
+     "text": "Pst. {Mokrej|Mokrá}. Všichni teď sázej na tebe."
     },
     {
      "kdo": "cvrcek",
@@ -813,7 +813,7 @@
    "radky": [
     {
      "kdo": "cvrcek",
-     "text": "Čestnej. Ty umíraj mladý."
+     "text": "{Čestnej|Čestná}. Ty umíraj mladý."
     }
    ],
    "do": "@souboj_vrana"
@@ -831,7 +831,7 @@
    "radky": [
     {
      "kdo": "vrana",
-     "text": "Au. Kde ses tohle naučil?"
+     "text": "Au. Kde ses tohle naučil{|a}?"
     },
     {
      "kdo": "hrdina",
@@ -852,7 +852,7 @@
    "radky": [
     {
      "kdo": "vrana",
-     "text": "Vstávej, Mokrej. Ještě jsem se nezahřála."
+     "text": "Vstávej, {Mokrej|Mokrá}. Ještě jsem se nezahřála."
     }
    ],
    "do": "@koryto"
@@ -861,7 +861,7 @@
    "radky": [
     {
      "kdo": "vrana",
-     "text": "Ty jsi upad. Já tě netrefila."
+     "text": "Ty jsi upad{|la}. Já tě netrefila."
     },
     {
      "kdo": "cvrcek",
@@ -878,7 +878,7 @@
     },
     {
      "kdo": "vrana",
-     "text": "Měl jsi ležet. Jsem ráda, že neležíš."
+     "text": "Měl{|a} jsi ležet. Jsem ráda, že neležíš."
     }
    ],
    "do": "@odmena_vrana"
@@ -897,7 +897,7 @@
     },
     {
      "kdo": "dura",
-     "text": "Vavřinci, je to kluk z louže. Nech ho jít."
+     "text": "Vavřinci, je to {kluk|holka} z louže. Nech {ho|ji} jít."
     },
     {
      "kdo": "zvon",
@@ -928,7 +928,7 @@
    "radky": [
     {
      "kdo": "zvon",
-     "text": "…Co jsi to řek?"
+     "text": "…Co jsi to řek{|la}?"
     },
     {
      "kdo": "hrdina",
@@ -981,7 +981,7 @@
     },
     {
      "kdo": "dav",
-     "text": "Mokrej! Mokrej! Mokrej!"
+     "text": "{Mokrej! Mokrej! Mokrej!|Mokrá! Mokrá! Mokrá!}"
     }
    ],
    "volby": [
@@ -1019,7 +1019,7 @@
     },
     {
      "kdo": "dura",
-     "text": "Takže pane majiteli. Teče nám střecha."
+     "text": "Takže {pane majiteli|paní majitelko}. Teče nám střecha."
     }
    ],
    "do": "zvon.hacek"
@@ -1050,11 +1050,11 @@
    "radky": [
     {
      "kdo": "mysl",
-     "text": "Umřel jsem."
+     "text": "Umřel{|a} jsem."
     },
     {
      "kdo": "mysl",
-     "text": "…Umřel jsem?"
+     "text": "…Umřel{|a} jsem?"
     }
    ],
    "do": "@navrat"

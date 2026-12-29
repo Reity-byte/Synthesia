@@ -378,7 +378,7 @@ export class Story {
     if (stage === 'mesto') return;
     if (this.tutorial && p.x > 350) return this.skipTutorial();
     if (stage === 'koryto') {
-      this.#once('pst', p.x < 420 && !this.flags.cvrcek, () => { this.bark('cvrcek', 'Pst. Mokrej. Pojď sem.', 3); });
+      this.#once('pst', p.x < 420 && !this.flags.cvrcek, () => { this.bark('cvrcek', 'Pst. {Mokrej|Mokrá}. Pojď sem.', 3); });
       this.#once('nabidka', Math.abs(p.x - YARD.cvrcek.x) < 26 && !this.flags.cvrcek && this.seen.has('pst'), () => this.#offer());
     }
     if (stage === 'vrana' && !this.flags.armed && Math.abs(p.x - HOME.vrana) < 130) return this.talk('vrana.pred');

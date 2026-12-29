@@ -67,6 +67,10 @@ Hra posílá do `gifts` jméno a účinek, až když je hrdina zná (`stage` 0 n
 | `ui:say {who}` | `audio.play('talk.' + who)` |
 | `ui:move ui:confirm ui:back ui:drop` | jen zvuky |
 
+## Oslovení hrdiny
+Hráč volí v editoru „on“, nebo „ona“ (`look.form`). Kde se text liší, piš `{mužský|ženský}`: `Umřel{|a} jsem.`, `{Mokrej|Mokrá}`.
+Rozhovory, `state.bark`, `wrap` a prkno výcviku to vyřeší samy. Text kreslený přímo přes `drawText` proveď `inForm(text)` z `../art/look.js`.
+
 ## Soubory
 `src/palette.js` role barev nad `../art/palette.js` | `src/strings.cs.js` všechny texty | `src/font.js` vlastní písmo s češtinou, velké nápisy plochým perem |
 `src/visions.js` zástupné kresby šesti věcí | `demo/` falešný stav, dvorek a ovládání, do hry nepatří | `demo/build.mjs` složí `prototyp.html`

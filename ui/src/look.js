@@ -12,7 +12,7 @@ import { drawHero, POSES, blend, OX, OY } from '../../art/rig.js';
 import { LOOK, HAIR_COLOR, SKIN, EYES, CLOTH, asLook, randomLook, DEFAULT } from '../../art/look.js';
 const ROWS = Object.keys(T.look.rows), ACTIONS = ['done', 'random', 'reset'];
 const CX = 134, CY = 136, RX = 116, RY = 100, K = 4, FEET = 212;     // kaluž a kde má odraz chodidla
-const X0 = 322, X1 = 464, TOP = 48, GAP = 20;                        // šňůrky
+const X0 = 322, X1 = 464, TOP = 44, GAP = 18;                        // šňůrky
 const DYE = { // tři tóny střapce: stín, barva, světlo
   hairColor: id => HAIR_COLOR[id], skin: id => SKIN[id], cloth: id => CLOTH[id].slice(0, 3), eyes: id => id === 'tmave' ? [1, 2, 4] : Array(3).fill(EYES[id]),
 };
@@ -52,7 +52,7 @@ export class Look {
   set(key, value, dir = 1) {
     if (this.look[key] === value) return; this.look = { ...this.look, [key]: value };
     if (!this.opts.calm) this.strings[ROWS.indexOf(key)].hit(KNOT(key, LOOK[key].indexOf(value)) - X0, dir * 70, 7);
-    this.drop(CX + (hash(this.t * 60) - .5) * 40, key === 'cloth' || key === 'build' ? 165 : 105, 3); this.act = { t: 0, kind: key === 'height' || key === 'build' ? 'ready' : key === 'cloth' ? 'turn' : 'look' }; this.emit('ui:drop');
+    this.drop(CX + (hash(this.t * 60) - .5) * 40, key === 'cloth' || key === 'build' ? 165 : 105, 3); this.act = { t: 0, kind: key === 'height' || key === 'build' ? 'ready' : key === 'cloth' ? 'turn' : key === 'form' ? 'nod' : 'look' }; this.emit('ui:drop');
   }
   action(a) {
     if (this.done) return; const n = ROWS.length, i = this.sel, key = ROWS[i];
@@ -65,7 +65,7 @@ export class Look {
     if (a !== 'confirm' || this.t < .4) return;
     if (i < n) return this.pick(n);
     if (i === n) { this.done = .001; this.act = { t: 0, kind: 'nod' }; return this.emit('ui:confirm'); }
-    this.look = i === n + 1 ? randomLook() : { ...DEFAULT }; this.act = { t: 0, kind: 'look' }; this.emit('ui:drop');
+    this.look = i === n + 1 ? { ...randomLook(), form: this.look.form } : { ...DEFAULT }; this.act = { t: 0, kind: 'look' }; this.emit('ui:drop');
     for (let j = 0; j < 5; j++) this.drop(CX + (Math.random() - .5) * 90, 80 + Math.random() * 110, 9, 5); if (!this.opts.calm) this.strings.forEach(s => s.hit(20 + Math.random() * 100, 60, 7));
   }
   box(i) { const n = ROWS.length; if (i < n) return [X0 - 62, TOP + i * GAP - 8, X1 - X0 + 66, GAP]; const w = measure(T.look[ACTIONS[i - n]], ACT[i - n].k), x = this.ax(i - n); return [x - 6, ACT[i - n].y - 5, w + 12, i === n ? 24 : 16]; }
