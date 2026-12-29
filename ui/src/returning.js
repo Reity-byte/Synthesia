@@ -5,11 +5,12 @@ import { Lettering } from './lettering.js';
 import { drawRing } from './ring.js';
 import { drawText } from './font.js';
 import { T } from './strings.cs.js';
+import { inForm } from '../../art/look.js';
 export class Returning {
   constructor(emit, opts) { this.emit = emit; this.opts = opts; this.rain = new Rain(150); }
   /** returnsLeft = kolik návratů zbývá PO této smrti (Infinity na lehkou), over = konec hry, first = první smrt */
   enter({ returnsLeft = 2, over = false, first = false } = {}) { Object.assign(this, { left: over ? 0 : returnsLeft, over, t: 0, sent: false, easy: !Number.isFinite(returnsLeft) });
-    this.lines = over ? T.death.over : first ? T.death.first : T.death.again; this.a = Lettering.text(this.lines[0], W / 2, 160, 3, 'center'); }
+    this.lines = (over ? T.death.over : first ? T.death.first : T.death.again).map(s => inForm(s)); this.a = Lettering.text(this.lines[0], W / 2, 160, 3, 'center'); }
   action(a) { if (a === 'confirm' && this.t > 1.4) this.t = Math.max(this.t, 4.2); }
   update(dt) { this.t += dt; if (!this.opts.calm) this.rain.update(dt, this.over ? 1 : this.t < .5 ? 1 : this.t < 1.1 ? 0 : -1.5);
     if (this.t > 5 && !this.sent) { this.sent = true; this.emit(this.over ? 'ui:gameOver' : 'ui:returned'); } }
