@@ -156,7 +156,7 @@ export class Story {
   // --- Ohrada --------------------------------------------------------------
 
   #yardDef() {
-    if (this.flags.stage === 'mesto') return yard({ town: true, rest: [SIDE.jira, SIDE.vrana, ...this.flags.zvon_osud === 'spojenec' ? [['zvon', HOME.zvon, -1, 'idle']] : []] });
+    if (this.flags.stage === 'mesto') return yard({ town: true, rest: [...this.run.today.minutes < 1020 ? [SIDE.jira, SIDE.vrana] : [], ...this.flags.zvon_osud === 'spojenec' ? [['zvon', HOME.zvon, -1, 'idle']] : []] });
     const { stage, armed } = this.flags;
     const foe = { tutorial: 'jira', jira: 'jira', koryto: 'vrana', vrana: 'vrana', zvon: 'zvon' }[stage] ?? null;
     return yard({ foe, armed: Boolean(armed) && armed === foe, tutorial: stage === 'tutorial', cvrcek: ['koryto', 'vrana'].includes(stage) && !this.flags.cvrcek,

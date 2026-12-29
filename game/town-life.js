@@ -23,7 +23,7 @@ export class TownLife {
 
   vars() {
     const { today } = this.story.run, f = today.flags;
-    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids };
+    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids, povest: f.povest, runda: f.runda, stary: f.stary };
   }
   talkOf(id) { return `mesto.${id}`; }
   board() { return `mesto.vyveska.${(this.story.run.today.day + 1) % 3}`; }

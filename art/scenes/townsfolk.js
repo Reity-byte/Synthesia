@@ -93,6 +93,20 @@ const NAMED = {
     p.poly([[X - 6, sh], [X + 5, sh], [X + 7, Y - 12], [X - 8, Y - 12]], B1); p.line(X - 6, sh + 1, X - 7, Y - 13, B2); p.line(X + 5, sh + 1, X + 6, Y - 13, P3); head(p, X + 1, sh - 6 + nod, 4.8, FACE, 1, { blink: true, mouth: v.talking ? 'open' : '' }); p.rect(X - 4, sh - 8 + nod, 11, 3, P4); p.poly([[X - 5, sh - 8 + nod], [X - 3, sh - 13 + nod], [X + 4, sh - 13 + nod], [X + 6, sh - 9 + nod]], B4); p.poly([[X - 3, sh - 3 + nod], [X + 6, sh - 3 + nod], [X + 4, sh + 6], [X, sh + 4]], B4); p.line(X + 5, sh - 2 + nod, X + 4, sh + 5, B2);
     p.poly([[X - 4, sh + 9], [X + 9, sh + 6], [X + 13, sh + 10], [X + 10, sh + 14], [X - 3, sh + 15]], W4); p.line(X - 4, sh + 9, X + 9, sh + 6, S4); p.line(X - 3, sh + 15, X + 10, sh + 14, W2); p.rect(X + 2, sh + 9, 4, 3, W1); const a = v.t * 7, cx = X + 14, cy = sh + 10; p.line(cx, cy, cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, B2); arm(p, X + 5, sh + 3, cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, [P3, B1], FACE, 2); arm(p, X - 5, sh + 3, X + Math.round(Math.sin(v.t * 5)), sh + 9, [B1, B2], FACE, -2);
   },
+  // Žejdlík: hostinský, dlouhý jak týden, utěrka přes rameno, pořád leští jeden džbánek
+  zejdlik(p, v) {
+    const { x, sh, hip } = frame(p, v, { leg: 17, torso: 16, w: 5.5, coat: [W1, W2, W4], legs: [P2, P3], lean: 1 }), g = Math.sin(v.t * 6) * 1.6;
+    p.poly([[x - 4, sh + 5], [x + 5, sh + 5], [X + 6, Y - 6], [X - 5, Y - 6]], B3); p.line(X + 6, Y - 6, x + 5, sh + 5, B2); p.rect(x - 6, sh, 4, 11, B4); p.rect(x - 6, sh + 3, 4, 1, A2); p.rect(x - 6, sh + 8, 4, 1, A2); p.rect(x - 1, sh - 4, 3, 5, S2);
+    head(p, x + 1, sh - 9, 4.6, FACE, 1, face(v)); p.rect(x - 1, sh - 7, 7, 2, W4); p.rect(x + 3, sh - 6, 4, 2, W3); p.px(x + 7, sh - 5, W4); p.rect(x - 5, sh - 12, 3, 5, W3); p.line(x - 2, sh - 14, x + 4, sh - 14, S4);
+    p.rect(x + 9, sh + 7, 6, 8, B2); p.rect(x + 9, sh + 7, 2, 8, B4); p.rect(x + 15, sh + 9, 2, 4, B1); arm(p, x - 5, sh + 4, x + 8, sh + 12, [W1, W2], FACE, 2); arm(p, x + 5, sh + 4, x + 12 + g, sh + 9 + g * .5, [W2, W4], FACE, 3); p.rect(x + 11 + g, sh + 10, 4, 3, B4);
+  },
+  // Brblal: kulatý, zarostlý, ruce vyprávějí víc než pusa. Sedí.
+  brblal(p, v) {
+    const asleep = v.anim === 'sleep', { x, sh } = frame(p, { ...v, anim: 'sit' }, { leg: 9, torso: 12, w: 8, coat: [P3, P4, P5], legs: [W1, W2] }), T = v.t * 2.3, a = asleep ? 0 : Math.sin(T), b = asleep ? 0 : Math.sin(T * 1.7 + 1), d = asleep ? 4 : 0;
+    p.poly([[x - 3, sh], [x + 5, sh], [x + 3, sh + 10]], W5); p.disc(x + d * .5, sh - 6 + d, 6, W3); head(p, x + 1 + d, sh - 7 + d, 4.8, FACE, 1, asleep ? { blink: true } : face(v, { mouth: Math.floor(v.t * 7) % 3 ? 'open' : '' })); p.poly([[x - 4 + d, sh - 5 + d], [x - 1 + d, sh - 3 + d], [x + 6 + d, sh - 3 + d], [x + 5 + d, sh + 3 + d], [x + d, sh + 4 + d]], W3); p.line(x + d, sh + d, x + 4 + d, sh + 1 + d, W4); if (!asleep && Math.floor(v.t * 7) % 3) p.rect(x + 3, sh - 3, 2, 2, P2); p.poly([[x - 6 + d, sh - 8 + d], [x - 2 + d, sh - 15 + d], [x + 7 + d, sh - 10 + d]], V3); p.line(x - 2 + d, sh - 15 + d, x + 6 + d, sh - 11 + d, V5);
+    if (asleep) { arm(p, x + 5, sh + 4, x + 13, sh + 9, [P4, P5], FACE, 2); return; }
+    arm(p, x - 6, sh + 4, x - 11 + a * 2, sh - 3 - b * 6, [P3, P4], FACE, -2); arm(p, x + 6, sh + 4, x + 13 + b * 2, sh - 2 + a * 7, [P4, P5], FACE, 2);
+  },
 };
 /** Postavy s obrysem, které kreslí paintFolk místo paintFoe. */
 export const FOLK_KINDS = new Set(Object.keys(NAMED));

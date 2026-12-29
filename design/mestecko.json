@@ -366,7 +366,7 @@
    "radky": [
     {
      "kdo": "okno",
-     "text": "Vevnitř je plno! Kdo má žízeň, má i lavici venku!"
+     "text": "Ještě zametám! Vrať se před polednem."
     }
    ],
    "do": "@konec"
@@ -684,6 +684,123 @@
   }
  },
  "slyset": [
+  {
+   "id": "runda-den",
+   "x": 1450,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Dík za tu rundu! Hlava dík neříká.",
+     "s": 2.4
+    }
+   ],
+   "kdyz": "cas==den&&runda",
+   "kde": {
+    "zena": [
+     1470,
+     186
+    ]
+   }
+  },
+  {
+   "id": "stary-najed",
+   "x": 590,
+   "radky": [
+    {
+     "kdo": "deda",
+     "text": "To je {ten|ta} s tou kaší! S máslem!",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cas==den&&stary==najed",
+   "kde": {
+    "deda": [
+     600,
+     190
+    ]
+   }
+  },
+  {
+   "id": "povest-smich",
+   "x": 860,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Zakopl! Já se směju ještě teď.",
+     "s": 2.2
+    },
+    {
+     "kdo": "deda",
+     "text": "Mně je ho líto. Trochu. Ne moc.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "cas==den&&povest==smich",
+   "kde": {
+    "zena": [
+     834,
+     186
+    ],
+    "deda": [
+     892,
+     188
+    ]
+   }
+  },
+  {
+   "id": "povest-pravda",
+   "x": 860,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Prej to bylo těsný a {on|ona} to normálně přizná.",
+     "s": 2.4
+    },
+    {
+     "kdo": "deda",
+     "text": "Tak to asi vážně {vyhrál|vyhrála}.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "cas==den&&povest==pravda",
+   "kde": {
+    "zena": [
+     834,
+     186
+    ],
+    "deda": [
+     892,
+     188
+    ]
+   }
+  },
+  {
+   "id": "povest-obr",
+   "x": 860,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Prej plival oheň. Zvon.",
+     "s": 2
+    },
+    {
+     "kdo": "deda",
+     "text": "Vždyť jsem ho znal. Neuměl plivat ani normálně.",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cas==den&&povest==obr",
+   "kde": {
+    "zena": [
+     834,
+     186
+    ],
+    "deda": [
+     892,
+     188
+    ]
+   }
+  },
   {
    "id": "husy",
    "x": 250,
