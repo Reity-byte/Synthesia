@@ -100,12 +100,19 @@ export class Enemy extends Actor {
 
   /** Ballistic jump that lands on x, y after the given time. */
   leap(x, y, time) {
+    const rise = this.y - (y - 5);             // aims a little high, so it comes down onto the edge
+    // A quick leap needs stronger gravity: the top is at 70 % of the way, so it is always falling when it lands.
+    this.leapGravity = Math.max(GRAVITY, rise / (0.2 * time * time));
     this.vx = (x - this.x) / time;
-    this.vy = (y - 5 - this.y) / time - 0.5 * GRAVITY * time;   // a little high, so it comes down onto the edge
+    this.vy = -rise / time - 0.5 * this.leapGravity * time;
     if (this.vy >= 0) this.dropT = 0.15;       // straight down through the post
     this.onGround = false; this.squash = 1.2;
     this.facing = Math.sign(x - this.x) || this.facing;
     this.emit('jump', { surface: this.surface, strength: 0.6 });
+  }
+  physics(dt, gravity = this.leapGravity ?? GRAVITY) {
+    super.physics(dt, gravity);
+    if (this.onGround || !['free', 'attack'].includes(this.state)) this.leapGravity = null;
   }
   get perched() { return this.onGround && this.y < this.floor - 20; }
   posts() {
@@ -158,13 +165,15 @@ export class Enemy extends Actor {
     const a = this.attack;
     a.extra = this.game.heroMods.earlyTelegraph;
     if (this.warning?.attacks > 0) { this.warning.attacks--; a.extra += this.warning.extra; }
-    if (a.move.swoop) {
-      const near = this.posts().sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
-      const reachable = near && Math.abs(near.x - this.x) < 150;
-      if (reachable && Math.abs(near.x - this.x) > 6) this.leap(near.x, near.y, 0.4);
-      else if (!this.perched) this.leap(this.x, this.y - 40, 0.35);
-    }
     this.emit('telegraph', { move: name, kind: this.attack.move.telegraph ?? 'normal' });
+  }
+
+  /** Up onto the nearest post, or straight up where there is none. Stays put when already on one. */
+  leapToPost(time) {
+    if (this.perched) return;
+    const near = this.posts().sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
+    if (near && Math.abs(near.x - this.x) < 150) this.leap(near.x, near.y, time);
+    else this.leap(this.x, this.y - 40, time);
   }
 
   _attack(dt) {
@@ -173,6 +182,7 @@ export class Enemy extends Actor {
     if (feinted && !a.feinted) { a.feinted = true; this.vx = -this.facing * 140; this.emit('feint', { move: a.name }); }
     if (feinted) this.friction(500, dt);
     else if (m.swoop) {
+      if (a.phase === 'startup' && !a.leapt && a.t >= m.leapAt + a.extra) { a.leapt = true; this.leapToPost(m.leapTime / this.rate); }
       if (a.phase === 'startup' && this.onGround) { this.vx = 0; this.facing = Math.sign(p.x - this.x) || this.facing; }
       else if (a.phase === 'active' && this.onGround) a.t = m.active;
       else if (a.phase === 'recovery') this.friction(620, dt);
@@ -189,7 +199,7 @@ export class Enemy extends Actor {
     if (!this.updateAttack(dt)) this.rest();
     else if (!wasRecovery && a.phase === 'recovery' && m.chain && p.hp > 0 && this.hp <= this.maxHp * (m.chainBelow ?? 1) && this.game.random() < m.chainChance) this.strike(m.chain);
     else if (wasStartup && a.phase === 'active') this.release(m, p);
-    this.physics(dt, m.swoop && a.phase === 'active' ? 0 : GRAVITY);
+    this.physics(dt, m.swoop && a.phase === 'active' ? 0 : undefined);
     const atEdge = this.zone && (this.x - this.w / 2 <= this.zone.left + 1 && this.vx < 0 || this.x + this.w / 2 >= this.zone.right - 1 && this.vx > 0);
     if (this.attack?.move.run && !this.attack.move.keepGoing && this.attack.phase === 'active' && (this.hitWall || atEdge)) this.staggerNow('wall', this.attack.move.wallStagger);
   }
@@ -250,7 +260,7 @@ export class Enemy extends Actor {
   go(dt, speed) { this.vx = approach(this.vx, speed, 700 * dt); }
 
   pickAnim() {
-    if (this.attack) return this.attack.name;
+    if (this.attack) return this.attack.hits > 1 ? this.attack.name + this.attack.hits : this.attack.name;
     if (this.state !== 'free') return this.state;
     if (!this.onGround) return this.vy < 0 ? 'jump' : 'fall';
     if (Math.abs(this.vx) > 80) return 'run';

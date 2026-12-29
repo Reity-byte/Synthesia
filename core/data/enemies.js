@@ -39,7 +39,7 @@ export const ENEMIES = {
     hops: true, airFall: 1.6,
     attacks: [
       { move: 'klovnuti', range: [0, 36], weight: 5, cooldown: 0 },
-      { move: 'slet', range: [30, 190], weight: 4, cooldown: 3.2, anyHeight: true },
+      { move: 'slet', range: [30, 190], weight: 4, cooldown: 4.5, anyHeight: true },
       { move: 'finta', range: [0, 48], weight: 4, cooldown: 2.5, below: 0.5 },
     ],
   },

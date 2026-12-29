@@ -76,7 +76,7 @@ která tak jede dál plynule. `frame.camera` je v tomhle režimu celočíselná.
 - **Hrdina, souboj:** `light1 light2 light3 dashLight airLight charge heavy slam guard parry`
 - **Hrdina, ostatní:** `hurt guardBreak dead`
 - **Jíra, Vrána, Zvon** (`jira vrana zvon`): společné `idle walk run jump fall hurt stagger dead` a útoky pod id z návrhu:
-  `lopata beran objeti` / `klovnuti slet finta` / `srdce rozmach kopanec uder_na_zvon retez`
+  `lopata beran objeti` / `klovnuti klovnuti2 slet finta` (`klovnuti2` je druhá rána s vlastní `phase` a `progress`) / `srdce rozmach kopanec uder_na_zvon retez`
 - **Rváč:** `idle walk run jump fall jab cross haymaker charge hurt stagger dead`
 
 Animace útoku musí sedět na `phase` + `progress`, ne na vlastní časovač. Délky fází jsou v `data/moves.js`

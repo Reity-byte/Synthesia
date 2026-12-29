@@ -317,18 +317,25 @@ test('jira: a missed charge into the fence stuns for 1.5 s, the hug ignores a gu
 
 test('vrana: pecks twice, swoops from a post, falls when hit in the air, feint fools an early guard', () => {
   const peck = ring('vrana', 345);
-  peck.input.press('guard'); peck.p.facing = 1; peck.p.parryT = 0; peck.e.strike('klovnuti'); peck.sim(1);
+  peck.input.press('guard'); peck.p.facing = 1; peck.p.parryT = 0; peck.e.strike('klovnuti');
+  const second = [];
+  peck.sim(1.1, () => { if (peck.e.anim === 'klovnuti2') second.push(peck.e.view(1)); });
+  assert.ok(second[0].phase === 'startup' && second[0].progress < 0.2, `starts at ${second[0].progress}`);
   assert.equal(peck.saw('block').length, 2);
 
   const swoop = ring('vrana', 470, 400);
   let highest = 999;
   swoop.e.strike('slet');
-  swoop.sim(1.3, () => { highest = Math.min(highest, swoop.e.y); });
+  swoop.sim(0.27);
+  assert.equal(swoop.e.onGround, true);         // whistles on the ground first
+  swoop.sim(0.4);
+  assert.equal(swoop.e.perched, true);          // then sits on the post before the dive
+  swoop.sim(0.9, () => { highest = Math.min(highest, swoop.e.y); });
   assert.ok(highest <= 11 * 16, `highest ${highest}`);
   assert.equal(swoop.saw('hit')[0]?.move, 'slet');
 
   const shot = ring('vrana', 470, 400);
-  shot.e.strike('slet'); shot.sim(0.2);
+  shot.e.strike('slet'); shot.sim(0.42);
   assert.equal(shot.e.onGround, false);
   shot.p.x = shot.e.x - 14; shot.p.y = shot.e.y + 2; shot.p.facing = 1; shot.p.startAttack('airLight'); shot.sim(0.2);
   assert.equal(shot.saw('stagger')[0]?.cause, 'air');

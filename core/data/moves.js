@@ -12,9 +12,10 @@
  *   armor            hits do not interrupt the attacker until its poise breaks; true = all along,
  *                    0..1 = from that share of the wind-up (before it, a quick punch still stops it)
  *   run              keeps moving at this speed during active (stops on a wall or a hit unless keepGoing)
- *   hits, again      several blows in one attack; `again` = wind-up of each next one
+ *   hits, again      several blows in one attack; `again` = wind-up of each next one;
+ *                    the n-th is shown as anim name + n (klovnuti2)
  *   feint            share of the startup (s) that is a bluff: hop back, then the real blow
- *   swoop            leaps onto the nearest post during startup, dives at the hero at this speed
+ *   swoop            leaps onto the nearest post at leapAt (takes leapTime), dives at the hero at this speed
  *   wave             sends a ground wave both ways at this speed (the blow itself has no box)
  *   ringsBell        brings down a hanging bell above      wallStagger   after running into a wall
  */
@@ -44,7 +45,7 @@ export const MOVES = {
   charge:    { startup: 0.62, active: 0.85, recovery: 0.50, box: { x: -2, y: -28, w: 16, h: 27 },
                damage: 18, run: 265, knock: [260, -170], stun: 0.42, hitstop: 0.10, armor: true, unblockable: true, telegraph: 'unblockable' },
 
-  // --- Ohrada: ids, wind-ups, damage and recovery come from design/prvni-cast.json ---
+  // --- Ohrada: ids, damage and most times come from design/prvni-cast.json, some wind-ups from art/foes.js ---
   // Jíra Špalek
   lopata:    { startup: 0.65, active: 0.12, recovery: 0.70, box: { x: 4, y: -34, w: 34, h: 26 },
                damage: 14, guardDamage: 28, lunge: 150, knock: [210, -90], stun: 0.32, hitstop: 0.09, armor: 0.5,
@@ -55,11 +56,11 @@ export const MOVES = {
   objeti:    { startup: 0.55, active: 0.15, recovery: 0.80, box: { x: 0, y: -30, w: 26, h: 28 },
                damage: 10, lunge: 90, knock: [150, -110], stun: 0.45, hitstop: 0.08, armor: 0.6, unblockable: true, telegraph: 'unblockable' },
   // Vrána
-  klovnuti:  { startup: 0.38, active: 0.08, recovery: 0.35, hits: 2, again: 0.25, box: { x: 4, y: -24, w: 26, h: 12 },
+  klovnuti:  { startup: 0.45, active: 0.08, recovery: 0.35, hits: 2, again: 0.25, box: { x: 4, y: -24, w: 26, h: 12 },
                damage: 8, guardDamage: 14, lunge: 170, knock: [80, -20], stun: 0.2, hitstop: 0.05, armor: 0.7 },
-  slet:      { startup: 0.60, active: 0.60, recovery: 0.80, swoop: 380, box: { x: -6, y: -20, w: 24, h: 24 },
+  slet:      { startup: 0.80, active: 0.60, recovery: 0.80, swoop: 380, leapAt: 0.30, leapTime: 0.30, box: { x: -6, y: -20, w: 24, h: 24 },
                damage: 14, guardDamage: 30, knock: [200, -90], stun: 0.34, hitstop: 0.09, telegraph: 'heavy' },
-  finta:     { startup: 0.70, feint: 0.40, active: 0.10, recovery: 0.50, box: { x: 4, y: -24, w: 30, h: 13 },
+  finta:     { startup: 0.70, feint: 0.40, active: 0.10, recovery: 0.50, box: { x: 4, y: -12, w: 30, h: 11 },
                damage: 10, guardDamage: 22, lunge: 340, knock: [160, -50], stun: 0.28, hitstop: 0.07, armor: 0.75 },
   // Vavřinec Zvon
   srdce:     { startup: 0.70, active: 0.12, recovery: 1.30, box: { x: 6, y: -44, w: 40, h: 44 },
@@ -67,10 +68,10 @@ export const MOVES = {
                telegraph: 'unblockable', ringsBell: true },
   rozmach:   { startup: 0.55, active: 0.20, recovery: 0.70, box: { x: 2, y: -15, w: 56, h: 13 },
                damage: 20, guardDamage: 36, lunge: 80, knock: [210, -110], stun: 0.36, hitstop: 0.10, armor: 0.4 },
-  kopanec:   { startup: 0.40, active: 0.08, recovery: 0.45, box: { x: 4, y: -24, w: 24, h: 18 },
+  kopanec:   { startup: 0.48, active: 0.08, recovery: 0.45, box: { x: 4, y: -24, w: 24, h: 18 },
                damage: 12, guardDamage: 20, lunge: 60, knock: [230, -70], stun: 0.28, hitstop: 0.07, armor: 0.4 },
   uder_na_zvon: { startup: 0.90, active: 0.15, recovery: 0.90, wave: 260, box: { x: 0, y: 0, w: 0, h: 0 },
-               damage: 18, knock: [130, -190], stun: 0.36, hitstop: 0.09, armor: true, unblockable: true, telegraph: 'heavy' },
+               damage: 18, knock: [130, -190], stun: 0.36, hitstop: 0.09, armor: true, unblockable: true, telegraph: 'unblockable' },
   retez:     { startup: 0.60, active: 0.70, recovery: 1.00, run: 105, keepGoing: true, box: { x: -46, y: -30, w: 92, h: 24 },
                damage: 16, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
 };

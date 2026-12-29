@@ -63,7 +63,7 @@ export class Actor {
     a.t = Math.max(0, a.t - length);
     if (a.phase === 'active' && a.hits < (a.move.hits ?? 1)) {
       // Another blow of the same attack: a short new wind-up.
-      a.hits++; a.hit.clear(); a.phase = 'startup'; a.extra = 0; a.t = a.move.startup - a.move.again;
+      a.hits++; a.hit.clear(); a.phase = 'startup'; a.t = 0; a.extra = a.move.again - a.move.startup;
       return true;
     }
     const next = PHASES[PHASES.indexOf(a.phase) + 1];
