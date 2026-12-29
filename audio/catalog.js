@@ -26,6 +26,11 @@ export const GROUPS = [
     ['land.stone', 'Dopad na kámen'], ['land.wetstone', 'Dopad na mokrý kámen'], ['land.puddle', 'Dopad do louže'], ['land.dirt', 'Dopad na hlínu'], ['land.wood', 'Dopad na prkna'], ['land.straw', 'Dopad do slámy'],
     ['move.jump', 'Odraz'], ['move.dodge', 'Úskok'], ['move.slide', 'Smyk'],
   ] },
+  { id: 'prace', title: 'Kovárna a kostky', items: [
+    ['work.tap', 'Mistr ťukne'], ['work.tap.heavy', 'Mistr ukáže těžké místo'], ['work.hammer', 'Úder do železa'], ['work.hammer.heavy', 'Těžký úder'], ['work.hammer.dull', 'Špatná síla'], ['work.hammer.bad', 'Úder mimo takt'],
+    ['work.bellows', 'Měch'], ['work.burn', 'Železo se pálí'], ['work.quench', 'Do vody'], ['dice.shake', 'Třesení pohárkem'], ['dice.throw', 'Hod'], ['dice.knock', 'Kostka se odráží'], ['dice.coin', 'Groš na sukno'], ['dice.table', 'Drcnutí do stolu'], ['dice.lose', 'Dům bere'],
+    ['talk.kovar', 'Mluví Hromek'], ['talk.licha', 'Mluví Lichá'],
+  ] },
   { id: 'smrt', title: 'Smrt a návrat', items: [
     ['death.fall', 'Poslední rána'], ['return.rewind.1', 'Pozpátku, zbývá 1 návrat'], ['return.rewind.0', 'Pozpátku, nezbývá nic'], ['death.final', 'Konec hry, zvon nezvoní'],
     ['ko.wake', 'Probuzení u koryta'], ['hero.heartbeat', 'Srdce při málo zdraví'],

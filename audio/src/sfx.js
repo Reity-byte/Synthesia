@@ -52,6 +52,11 @@ const coin = (s, t, amp, f = 3300) => s.modes(t, [
   [f, 1, 0.11], [f * 1.48, 0.7, 0.09], [f * 2.07, 0.5, 0.06], [f * 2.83, 0.35, 0.035],
 ], amp * s.rand(0.8, 1)).noise(t, { d: 0.002, type: 'hp', f: 5000, amp: amp * 0.5 });
 
+/** Hammer on an anvil: bright, inharmonic, with a clear pitch. len = how long it rings. */
+const ring = (s, t, f, amp, len = 0.2) => s.modes(t, [
+  [f, 1, len], [f * 1.506, 0.5, len * 0.7], [f * 2.41, 0.4, len * 0.45], [f * 3.87, 0.22, len * 0.2],
+], amp).noise(t, { d: 0.003, type: 'hp', f: 4200, amp: amp * 0.7 });
+
 const paper = (s, t, dur, amp, f = 3600) => {
   s.swell(t, dur, { f: f * 0.6, peakF: f, q: 0.6, amp: amp * 0.7, peak: 0.35 });
   for (let i = 0; i < dur * 120; i++) {
@@ -215,6 +220,25 @@ export const SFX = {
   'boss.roar': def(1.6, (s) => { for (const [k, z] of [[1, 0.86], [1.5, 0.9], [0.5, 0.84]]) s.voice(0, 1.15, { f0: 92 * k, f1: 68 * k, from: 'a', to: 'o', breath: 0.7, rough: 0.16, a: 0.08, rel: 0.45, size: z }); s.swell(0, 1.2, { f: 500, peakF: 1300, q: 0.7, amp: 0.4, peak: 0.25 }); s.drive(2.4); }, { gain: 0.8, n: 1, send: 0.4, duck: [0.5, 0.8] }),
   'crowd.hey': def(0.9, (s) => crowdShout(s, 0, 1, 11), { gain: 0.5, n: 3, send: 0.35 }),
   'crowd.stomp': def(0.6, (s) => { for (let i = 0; i < 10; i++) STEP.wood(s, s.r() * 0.035, s.rand(0.2, 0.5)); s.thump(0.01, { f0: 100, f1: 48, d: 0.13, amp: 1.4 }); s.drive(1.6); }, { gain: 0.6, n: 3 }),
+
+  // Work and dice. `ring` = iron on iron; the master's tap sits a fifth above the hero's hammer, so the pair makes a tune.
+  'work.tap': def(0.6, (s) => { ring(s, 0, 2640, 0.55, 0.13); }, { gain: 0.3, n: 3, pitch: 0.004, send: 0.3 }),
+  'work.tap.heavy': def(0.7, (s) => { ring(s, 0, 1320, 0.7, 0.2); ring(s, 0.07, 1320, 0.35, 0.1); }, { gain: 0.34, n: 2, pitch: 0.004, send: 0.3 }),
+  'work.hammer': def(0.9, (s) => { ring(s, 0, 1760, 0.8, 0.2); s.thump(0, { f0: 240, f1: 90, sweep: 0.02, d: 0.07, amp: 0.9 }); }, { gain: 0.42, n: 3, pitch: 0.006, send: 0.35 }),
+  'work.hammer.heavy': def(1.3, (s) => { ring(s, 0, 880, 1, 0.34); ring(s, 0.004, 1760, 0.4, 0.2); s.thump(0, { f0: 190, f1: 48, sweep: 0.03, d: 0.17, amp: 1.5 }); s.drive(1.5); }, { gain: 0.55, n: 3, pitch: 0.006, send: 0.4, duck: [0.2, 0.2] }),
+  'work.hammer.dull': def(0.4, (s) => { ring(s, 0, 930, 0.5, 0.04); s.thump(0, { f0: 210, f1: 80, d: 0.08, amp: 1.1 }); }, { gain: 0.42, n: 3, pitch: 0.03 }),
+  'work.hammer.bad': def(0.5, (s) => { ring(s, 0, 1990, 0.5, 0.05); ring(s, 0.05, 2210, 0.35, 0.04); s.noise(0, { d: 0.03, f: 3200, amp: 0.4 }); }, { gain: 0.36, n: 3, pitch: 0.05 }),
+  'work.bellows': def(1, (s) => { s.swell(0, 0.75, { f: 260, peakF: 900, q: 0.5, amp: 0.9, peak: 0.6 }); wood(s, 0.02, 190, 0.3); wood(s, 0.7, 160, 0.3); }, { gain: 0.4, n: 2 }),
+  'work.burn': def(0.8, (s) => { for (let i = 0; i < 26; i++) s.noise(s.r() * 0.6, { a: 0.0004, d: s.rand(0.002, 0.01), type: 'hp', f: s.rand(2500, 6000), amp: s.rand(0.2, 0.9) }); s.swell(0, 0.7, { f: 1800, peakF: 3600, q: 0.6, amp: 0.4, peak: 0.3 }); }, { gain: 0.34, n: 2 }),
+  'work.quench': def(1.6, (s) => { water(s, 0, 0.7, 1.2); s.swell(0.03, 1.4, { f: 5200, peakF: 3800, q: 0.4, amp: 1, peak: 0.08 }); for (let i = 0; i < 20; i++) drip(s, 0.15 + s.r() * 0.9, s.rand(300, 800), 0.08); }, { gain: 0.45, n: 2 }),
+  'dice.shake': def(0.16, (s) => { for (let i = 0; i < 4; i++) wood(s, s.r() * 0.08, s.rand(900, 1500), s.rand(0.4, 0.9), 0.5); }, { gain: 0.3, n: 5, pitch: 0.06 }),
+  'dice.throw': def(0.4, (s) => { s.swell(0, 0.12, { f: 700, peakF: 1600, q: 0.6, amp: 0.4, peak: 0.6 }); for (let i = 0; i < 5; i++) wood(s, 0.05 + i * 0.03 + s.r() * 0.02, s.rand(900, 1400), 0.7, 0.6); }, { gain: 0.36, n: 3 }),
+  'dice.knock': def(0.25, (s) => { wood(s, 0, s.rand(700, 900), 0.9, 0.8); wood(s, s.rand(0.02, 0.05), s.rand(950, 1300), 0.6, 0.6); s.thump(0, { f0: 170, f1: 110, d: 0.03, amp: 0.5 }); }, { gain: 0.36, n: 4, pitch: 0.05 }),
+  'dice.coin': def(0.4, (s) => { coin(s, 0, 0.5, 3000); wood(s, 0.002, 420, 0.25); }, { gain: 0.24, n: 3 }),
+  'dice.table': def(0.5, (s) => { wood(s, 0, 120, 1, 2); s.thump(0, { f0: 130, f1: 60, d: 0.09, amp: 1.2 }); for (let i = 0; i < 6; i++) coin(s, 0.03 + s.r() * 0.1, 0.18, 2700); }, { gain: 0.5, n: 2 }),
+  'dice.lose': def(0.7, (s) => { for (let i = 0; i < 6; i++) coin(s, i * 0.055 + s.r() * 0.02, 0.35 - i * 0.03, 2300); s.swell(0, 0.35, { f: 500, peakF: 1100, q: 0.5, amp: 0.4, peak: 0.5 }); }, { gain: 0.3, n: 2 }),
+  'talk.kovar': def(0.16, (s) => { ring(s, 0, 520 * s.rand(0.96, 1.05), 0.6, 0.025); s.thump(0, { f0: 140, f1: 100, d: 0.03, amp: 0.7 }); }, { bus: 'ui', send: 0.04, gain: 0.22, n: 4, pitch: 0.05, gap: 0.05 }),
+  'talk.licha': def(0.1, (s) => { wood(s, 0, 980 * s.rand(0.94, 1.06), 0.8, 0.5); wood(s, 0.018, 1240, 0.4, 0.4); }, { bus: 'ui', send: 0.05, gain: 0.2, n: 4, pitch: 0.07, gap: 0.05 }),
 
   // World
   'world.coin.gain': def(1, (s) => { [0, 0.055, 0.13].forEach((t, i) => coin(s, t + s.r() * 0.015, 0.6 - i * 0.1, 3100 * s.rand(0.9, 1.25))); s.noise(0, { d: 0.02, f: 900, amp: 0.15 }); }, { gain: 0.34 }),

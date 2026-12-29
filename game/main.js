@@ -1,5 +1,6 @@
 // Spojí jádro, grafiku, rozhraní, zvuk a příběh do jedné hry. Žádná pravidla tu nejsou.
 import { C } from '../art/palette.js';
+import { wear } from '../art/look.js';
 import { Game, STEP } from '../core/src/game.js';
 import { Input, bindDevices } from '../core/src/input.js';
 import { browserStorage } from '../core/src/save.js';
@@ -20,7 +21,7 @@ import { Story } from './story.js';
 import { whoState } from './growth.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
 
-const MAX_FRAME = .05, SETTINGS_KEY = 'isekai.settings';
+const MAX_FRAME = .05, SETTINGS_KEY = 'isekai.settings', LOOK_KEY = 'isekai.look';
 const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm', KeyE: 'confirm', Escape: 'back', KeyP: 'back', Backspace: 'back' };
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
@@ -87,7 +88,9 @@ export function start(canvas) {
   function emit(event, data) {
     quietly(a => uiSound(a, event, data));
     switch (event) {
-      case 'ui:newGame': overlay.clear(); return story.begin(data.difficulty);
+      case 'ui:newGame': { let look; try { look = JSON.parse(storage.getItem(LOOK_KEY)); } catch { /* začne se od výchozí podoby */ } return ui.show('look', { difficulty: data.difficulty, look }); }
+      case 'ui:look': try { storage.setItem(LOOK_KEY, JSON.stringify(data.look)); } catch { /* bez uložení */ } overlay.clear(); return story.begin(data.difficulty, data.look);
+      case 'ui:lookBack': return ui.show('menu');
       case 'ui:continue': overlay.clear(); story.resume(); return place();
       case 'ui:wish': return story.wished(data.id);
       case 'ui:talkEnd': return story.activity?.talkEnd ? story.activity.talkEnd(data.go) : story.go(data.go);
@@ -162,6 +165,7 @@ export function start(canvas) {
 
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
+    wear(game.run?.keep.look);
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
     stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
     stage.effects.force = Math.min(1, game.settings.shake);
@@ -205,7 +209,7 @@ export function start(canvas) {
     noises(); townClock();
   }
   function draw() {
-    const covered = ui.screen === 'menu' || ui.screen === 'wish' || ui.under === 'menu';
+    const covered = ui.screen === 'menu' || ui.screen === 'look' || ui.screen === 'wish' || ui.under === 'menu';
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }

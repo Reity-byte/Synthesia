@@ -9,6 +9,7 @@ import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
 import { TownLife, fill } from './town-life.js';
 import * as work from './work/index.js';
 import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
+import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
@@ -55,9 +56,10 @@ export class Story {
 
   // --- začátek, pokračování ------------------------------------------------
 
-  begin(difficulty) {
+  begin(difficulty, look) {
     this.#clear(); this.game.loadLevel(alley());
     this.game.newRun(difficulty);
+    if (look) this.run.keep.look = look;
     rollGift(this.run); this.game.save();
     this.applyMods(); this.#wake();
   }
@@ -197,6 +199,8 @@ export class Story {
     game.enemies.push(enemy); game.actors = [game.player, ...game.enemies];
     this.sound('world.gate.shut'); this.hooks.crowd(foe === 'zvon' ? 'napeti' : 'jasot');
     game.save();
+    const said = foe === 'jira' && !this.run.deaths && remark(this.run.keep.look);
+    if (said) this.later(1.6, () => { if (!this.barkState) this.bark('dav', said, 2.6); });
   }
   #enterRing() {
     if (!this.playing) return;
