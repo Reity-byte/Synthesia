@@ -2,17 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../design/prvni-cast.json' with { type: 'json' };
-import { STEP } from '../core/src/game.js';
+import { Game, STEP } from '../core/src/game.js';
 import { Input } from '../core/src/input.js';
 import { memoryStorage } from '../core/src/save.js';
 import { check } from '../ui/src/dialogue.js';
 import { alley } from '../game/levels.js';
 import { Story } from '../game/story.js';
-import { World } from '../game/world.js';
 import { heroMods, xpFor } from '../game/growth.js';
 
 function play({ storage = memoryStorage(), picks = {} } = {}) {
-  const game = new World({ level: alley(), storage, seed: 5 }), input = new Input(), said = [], log = [];
+  const game = new Game({ level: alley(), storage, seed: 5 }), input = new Input(), said = [], log = [];
   let story, talk = null;
   const ui = { screen: 'menu', show(name, info) { this.screen = name; log.push(name); talk = name === 'talk' ? info : null; } };
   const hooks = { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp: level => log.push(`level ${level}`), end: end => log.push(end) };

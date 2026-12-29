@@ -261,17 +261,17 @@ export class Game {
     if (x !== p.x) { p.x = x; p.vx = 0; }
   }
 
-  /** Bodies push each other apart gently. A dodge passes through. */
+  /** Bodies push each other apart gently. A dodge passes through, and a practice dummy never blocks the way. */
   separate() {
     const p = this.player;
     if (p.dead || p.state === 'dodge') return;
     for (const e of this.enemies) {
-      if (e.dead || Math.abs(e.y - p.y) > 22) continue;
+      if (e.dead || e.def.passive || Math.abs(e.y - p.y) > 22) continue;
       const dx = p.x - e.x, depth = (p.w + e.w) / 2 - Math.abs(dx);
       if (depth <= 0) continue;
       const side = Math.sign(dx) || -p.facing, push = Math.min(depth, 1.6);
-      p.nudge(side * push * (e.def.passive ? 1 : 0.6));
-      if (!e.def.passive) e.nudge(-side * push * 0.4);
+      p.nudge(side * push * 0.6);
+      e.nudge(-side * push * 0.4);
     }
   }
 

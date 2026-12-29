@@ -380,6 +380,17 @@ test('bell: srdce under it brings it down once and stuns for 2.5 s; elsewhere it
   assert.equal(w.saw('bell.fall').length, 1);
 });
 
+test('bodies: a dummy does not block the way, a beaten fighter stays in the ring', () => {
+  const d = world([{ type: 'enemy', kind: 'dummy', id: 'd', x: 13, y: 13 }]);
+  d.input.press('right'); d.sim(1);
+  assert.ok(d.game.player.x > 290, `stopped at ${d.game.player.x}`);
+  const w = ring('jira', 610, 590);
+  w.p.facing = 1; w.e.hp = 1; w.tap('light');
+  let far = 0; w.sim(1.5, () => { far = Math.max(far, w.e.x); });
+  assert.equal(w.e.dead, true);
+  assert.ok(far <= 39 * 16 - 10, `flew to ${far}`);
+});
+
 test('posts: a hero camping on one is shaken down by those who cannot jump', () => {
   for (const kind of ['jira', 'zvon']) {
     const w = ring(kind, 330, 280);

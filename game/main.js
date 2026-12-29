@@ -1,7 +1,6 @@
 // Spojí jádro, grafiku, rozhraní, zvuk a příběh do jedné hry. Žádná pravidla tu nejsou.
 import { C } from '../art/palette.js';
-import { STEP } from '../core/src/game.js';
-import { World } from './world.js';
+import { Game, STEP } from '../core/src/game.js';
 import { Input, bindDevices } from '../core/src/input.js';
 import { browserStorage } from '../core/src/save.js';
 import { createUI } from '../ui/src/index.js';
@@ -27,7 +26,7 @@ const VOLUME = { music: .8, sfx: 1, amb: 1 };
 export function start(canvas) {
   const storage = browserStorage(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let saved = {}; try { saved = JSON.parse(storage.getItem(SETTINGS_KEY)) ?? {}; } catch { /* poškozené nastavení: platí výchozí */ }
-  const game = new World({ level: alley(), storage, seed: Date.now() | 0 });
+  const game = new Game({ level: alley(), storage, seed: Date.now() | 0 });
   const input = new Input(), devices = bindDevices(input, canvas);
   const screen = new Screen(canvas), stage = new Stage({ game, easel: new Easel(), screen }), overlay = new Overlay();
   // Zvuk nesmí nikdy zastavit hru: když selže, hraje se potichu.

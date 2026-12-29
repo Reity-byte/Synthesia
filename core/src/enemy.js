@@ -28,7 +28,7 @@ export class Enemy extends Actor {
     const { enrage } = this.def;
     this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
     this[`_${this.state}`](dt);
-    if (this.zone && !this.dead) {
+    if (this.zone) {                           // also when beaten: nobody flies out through the ropes
       const half = this.w / 2, x = Math.max(this.zone.left + half, Math.min(this.zone.right - half, this.x));
       if (x !== this.x) { this.hitWall = Math.sign(this.x - x); this.x = x; this.vx = 0; }
     }
