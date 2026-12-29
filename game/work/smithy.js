@@ -33,7 +33,7 @@ export class Smithy extends Place {
     if (this.today.prace?.den !== this.today.day) this.today.prace = { ...this.today.prace, den: this.today.day, dnes: 0 };
     this.work.dobrych ??= 0;
     const { flags } = this, caught = flags.kudla === 'hotovo' && this.today.day > flags.kudla_den;
-    this.later(.7, () => { if (caught) this.talk('kovar.kudla'); else if (!flags.hromek) { flags.hromek = true; if (this.open) this.walk(AT.master - 42, () => this.talk('kovar.poprve')); else this.talk('kovar.zavreno'); } });
+    this.later(.7, () => { if (caught) this.talk('kovar.kudla'); else if (flags.balicek === 'hromek' && !flags.upis) this.walk(AT.master - 42, () => this.talk('kovar.upis')); else if (!flags.hromek) { flags.hromek = true; if (this.open) this.walk(AT.master - 42, () => this.talk('kovar.poprve')); else this.talk('kovar.zavreno'); } });
   }
   get work() { return this.today.prace; }
   get open() { const { minutes } = this.today; return minutes >= RULES.otevreno[0] && minutes < RULES.otevreno[1]; }
@@ -42,6 +42,7 @@ export class Smithy extends Place {
 
   // --- kam dojde řeč ---
   go(id) {
+    if (id === '@upis') { this.flags.upis = true; return this.save(); }
     if (id.startsWith('@kovat_')) return this.start(id.slice(7));
     if (this.flags.kudla === 'priznal' && !this.flags.vdova) { this.flags.vdova = true; this.pay(-RULES.pokuta_za_kudlu); this.save(); }
   }
@@ -91,7 +92,7 @@ export class Smithy extends Place {
     this.later(.55, () => { this.sound('work.quench'); for (let i = 0; i < 46; i++) this.add(AT.water + this.rnd(-7, 7), G - 26, this.rnd(-14, 14), this.rnd(-60, -20), i % 3 ? A4 : A3, this.rnd(.6, 1.5), -20); });
     this.later(1.3, () => { this.show = { id, grade: grade.id, t: 0, title: Lettering.text(NAMES[grade.id], VW / 2, 44, 3, 'center') }; this.piece = null; if (!secret) this.say('kovar', this.one(grade.slova), 2.8); });
     this.later(3.1, () => {
-      const { work, flags } = this; let coins = payFor(piece.spec, grade);
+      const { work, flags } = this; let coins = payFor(piece.spec, grade); if (coins && flags.upis) coins++;
       this.spend(RULES.minut_za_kus);
       if (secret) { flags.kudla = coins ? 'hotovo' : 'smejd'; flags.kudla_den = this.today.day; this.gone = false; this.pay(coins); this.talk(coins ? 'cvrcek.kudla.hotovo' : 'cvrcek.kudla.smejd'); }
       else {

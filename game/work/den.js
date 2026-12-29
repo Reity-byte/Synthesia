@@ -20,7 +20,7 @@ export class Den extends Place {
     this.field = 'pod'; this.stake = 0; this.state = 'bet'; this.st = 0; this.shaken = 0; this.dice = null; this.pushed = false; this.jolt = 0; this.look = { to: 0, at: 0, left: 1.5 }; this.grab = 0; this.mark = null;
     this.table = this.today.kostky?.den === this.today.day ? this.today.kostky : (this.today.kostky = { den: this.today.day, hodu: 0, banka: RULES.banka, podezreni: 0, zavreno: false });
     this.memory = new Memory(this.run);
-    this.later(.6, () => { if (this.table.zavreno) this.talk('licha.zavreno'); else if (!this.flags.licha) { this.flags.licha = true; this.talk('licha.poprve'); } else this.ready(); });
+    this.later(.6, () => { const later = this.today.day > (this.flags.balicek_den ?? Infinity), { pochuzka } = this.flags; if (this.table.zavreno) this.talk('licha.zavreno'); else if (later && pochuzka === 'okradl') this.talk('licha.okradl'); else if (later && pochuzka === 'hromek') this.talk('licha.ztratil'); else if (!this.flags.licha) { this.flags.licha = true; this.talk('licha.poprve'); } else this.ready(); });
   }
   heads() { return { licha: [378, 92], hrdina: [380, 196], mysl: [380, 196] }; }
   get limit() { return maxStake(this.field, this.today.coins, this.table.banka, RULES.sazka_max); }
@@ -76,8 +76,13 @@ export class Den extends Place {
       case '@pujcit': flags.dluh_domu = { castka: RULES.vratit, splatno: today.day + 1 }; this.pay(RULES.pujcka); break;
       case '@splatit': this.pay(-this.debt); delete flags.dluh_domu; this.save(); return this.talk('licha.splaceno');
       case '@pokuta': { const due = Math.max(5, this.stake * 3), paid = -this.pay(-due); if (paid < due) flags.dluh_domu = { castka: (flags.dluh_domu?.castka ?? 0) + due - paid, splatno: flags.dluh_domu?.splatno ?? today.day + 1 }; flags.pristizen = (flags.pristizen ?? 0) + 1; return this.shut(); }
-      case '@laskavost': flags.laskavost_domu = (flags.laskavost_domu ?? 0) + 1; return this.shut();
+      case '@laskavost': if (flags.pochuzka === 'hromek') flags.pochuzka = 'vyrovnano'; flags.laskavost_domu = (flags.laskavost_domu ?? 0) + 1; return this.shut();
       case '@ukecal': table.podezreni = Math.max(table.podezreni, .5); break;
+      case '@balicek': flags.balicek = 'nese'; flags.pochuzka = 'nese'; return this.leave();
+      case '@vratil': this.pay(-TEXTS.pochuzka.uvnitr); flags.pochuzka = 'vyrovnano'; break;
+      case '@nadluh': flags.dluh_domu = { castka: (flags.dluh_domu?.castka ?? 0) + TEXTS.pochuzka.uvnitr * 2, splatno: flags.dluh_domu?.splatno ?? today.day + 3 }; flags.pochuzka = 'vyrovnano'; break;
+      case '@zatajil': flags.laskavost_domu = (flags.laskavost_domu ?? 0) + 1; flags.pochuzka = 'vyrovnano'; break;
+      case '@statecny': flags.pochuzka = 'vyrovnano'; flags.dum_nepritel = true; return this.shut();
       case '@vyhozen': return this.shut();
       case '@odejit': return this.leave();
     }
