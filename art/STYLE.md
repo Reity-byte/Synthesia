@@ -58,3 +58,12 @@ Světlo patří do `renderer.postWorld = (ctx, frame) => {}` (viz `core/README.m
 Plátno má 481x271, proto rozměr vždy z `ctx.canvas`, ne napevno. `frame.camera` je celé číslo.
 Uvnitř: `getImageData`, `lightLevels(levels, w, h, svetla, stiny)`, `lightImageData(img, levels, mood)`, `putImageData`.
 Svět musí být nakreslený jen barvami palety a bez interpolace.
+
+## Čitelnost útoků (2026-12-29, po připomínce Lucase)
+Útok se musí poznat z nápřahu, bez popisku. Každý má: protipohyb, velkou siluetu, jakou nemá žádný jiný, výdrž, záblesk na tom, čím udeří, stopu a dotažení.
+- Pózy jsou v tabulkách `JT`, `VT`, `ZT` ve `foes.js`: `s` nápřah, `a` úder, `r` zotavení, klíč `[kdy 0..1, póza, náběh]`.
+- Záblesk: bílý = dá se krýt, oranžový = krýt nejde (`UNBLOCKABLE`: objeti, srdce, uder_na_zvon). Musí souhlasit s daty jádra.
+- `view.fx = false` vypne záblesk, prach a noty, když je kreslí někdo jiný.
+- Buffery Jíry a Vrány jsou větší (140x96, 150x110). Vždy kreslete přes `ox, oy`, nikdy s pevným výřezem.
+- Pózy počítají s: klovnuti startup 0.45, druhá rána jako anim `klovnuti2`; finta 0.70 s podvodem do 0.40 a NÍZKÝM zásahem; slet 0.80, odskok na kůl od 38 % nápřahu; kopanec 0.48.
+- Vrána má modrošedý plášť (A1, A2), aby nesplývala s plotem.

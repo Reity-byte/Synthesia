@@ -1,4 +1,4 @@
-// Prach, střepy světla a znamení nad hlavou. Jen barvy palety, tvar místo záře.
+// Prach a střepy světla. Znamení před úderem kreslí art/foes.js. Jen barvy palety, tvar místo záře.
 import { C } from '../art/palette.js';
 const { P1, B2, B3, B4, B5, W3, W4, W5, F1, F2, F3, F4, A3, V4 } = C;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -39,14 +39,5 @@ export class Effects {
       for (let i = 0; i < n; i++) { const a = s.a + i / n * 6.283, q = i % 2 ? .6 : 1; easel.seg(x + Math.cos(a) * r * k, s.y + Math.sin(a) * r * k, x + Math.cos(a) * r * q, s.y + Math.sin(a) * r * q, s.c); }
       if (k < .4) easel.disc(x, s.y, Math.max(1, s.r * .35 | 0), s.c);
     }
-  }
-  /** Druh útoku poznáš podle tvaru, ne jen podle barvy. */
-  telegraph(easel, v, height) {
-    const { kind, progress } = v.telegraph, x = easel.wx(v.x), y = v.y - height - 12, dot = (i, j, c) => { easel.box(x + i - 1, y + j - 1, 3, 3, P1); this.late.push([x + i, y + j, c]); };
-    this.late = [];
-    if (kind === 'unblockable') { for (let i = -6; i <= 6; i++) { dot(i, 5, F2); dot(i / 2 - 3, 5 - (i + 6) * .9, F2); dot(3 - i / 2, 5 - (i + 6) * .9, F2); } for (let j = -1; j < 2; j++) dot(0, j, F4); }
-    else if (kind === 'heavy') { const r = 8 - progress * 6; for (let i = 0; i < 20; i++) dot(Math.cos(i / 20 * 6.283) * r, Math.sin(i / 20 * 6.283) * r, F3); dot(0, 0, F4); }
-    else for (let i = 0; i < 4; i++) { const r = 6 - progress * 4; dot([r, -r, 0, 0][i], [0, 0, r, -r][i], B5); }
-    for (const [a, b, c] of this.late) easel.put(a, b, c);
   }
 }

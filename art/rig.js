@@ -4,7 +4,7 @@ import { C } from './palette.js';
 import { Pix } from './pix.js';
 
 export const OX = 32, OY = 56;
-const { P1, P2, P3, P4, V1, V2, V3, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, R2, R3 } = C;
+const { P1, P2, P3, P4, V1, V2, V3, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, R2, R3 } = C;
 export const TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k;
 
 export function ik(x0, y0, x1, y1, a, b, dir) { // kloub mezi dvěma body
@@ -155,10 +155,10 @@ export function drawKvicala(p, t, look) {
 export function drawVrana(p, t, look, air) {
   p.clear();
   const x = 20, y = air ? 17 : 19, f = i => Math.sin(t * 4 - i) * (air ? 3 : 1.4);
-  for (let i = 0; i < 4; i++) p.poly([[x - 3, y - 7 + i * 2], [x - 3, y - 2 + i * 2], [x - 13 - i % 2 * 3, y + 3 + i * 3 + f(i)]], i % 2 ? P2 : P3); // cáry
-  p.poly([[x - 5, y - 8], [x + 3, y - 9], [x + 4, y + 1], [x - 4, y + 2]], P2); p.line(x - 3, y - 8, x + 2, y - 8, P4);
+  for (let i = 0; i < 4; i++) p.poly([[x - 3, y - 7 + i * 2], [x - 3, y - 2 + i * 2], [x - 13 - i % 2 * 3, y + 3 + i * 3 + f(i)]], i % 2 ? A1 : P3); // cáry
+  p.poly([[x - 5, y - 8], [x + 3, y - 9], [x + 4, y + 1], [x - 4, y + 2]], A1); p.line(x - 4, y - 8, x + 3, y - 8, A2, 2);
   if (air) { p.limb(x, y, x + 6, y + 6, 1.6, 1.2, P3); p.limb(x + 6, y + 6, x + 2, y + 12, 1.2, 1, S2); p.limb(x - 2, y, x - 8, y + 9, 1.6, 1, P3); }
-  else { p.limb(x - 1, y, x + 8, y - 4, 1.8, 1.4, P3); p.limb(x + 8, y - 4, x + 1, y + 6, 1.3, 1, S2); p.limb(x - 2, y, x + 4, y - 3, 1.6, 1.2, P2); p.limb(x + 4, y - 3, x - 1, y + 6, 1.2, 1, S1); p.rect(x - 3, y + 6, 7, 2, W2); }
+  else { p.limb(x - 1, y, x + 8, y - 4, 1.8, 1.4, A1); p.limb(x + 8, y - 4, x + 1, y + 6, 1.3, 1, S2); p.limb(x - 2, y, x + 4, y - 3, 1.6, 1.2, P2); p.limb(x + 4, y - 3, x - 1, y + 6, 1.2, 1, S1); p.rect(x - 3, y + 6, 7, 2, W2); }
   p.limb(x + 1, y - 6, x + 9, y, 1.2, 1, S2); p.limb(x + 9, y, x + 6, y + 9, 1, .9, S3); p.rect(x + 7, y - 1, 3, 3, B2); // obvázaný loket
   const hx = x - 1 + (look > 0 ? 1 : 0), hy = y - 17;
   p.stamp(['..kkkk.k', '.kkkKkk.', 'kkkkkkkk', 'kkkSSSk.', '.kkeSe..', '..sSSS..', '...ss...'], hx - 2, hy + 1, { k: P1, K: P4, S: S3, s: S2, e: P1 });

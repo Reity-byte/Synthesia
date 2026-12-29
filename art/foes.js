@@ -27,8 +27,8 @@ function trail(p, posAt, v, r0, span = .55, linger = .22) {
   let a, b, fade = 0; if (v.phase === 'active') { b = v.progress; a = Math.max(0, b - span); } else if (v.phase === 'recovery' && v.progress < linger) { fade = v.progress / linger; b = 1; a = Math.max(0, 1 - span) + fade * span; } else return;
   const tip = posAt(v); let last = null; for (let i = 0; i <= 18; i++) { const c = posAt({ ...v, phase: 'active', progress: a + (b - a) * i / 18 }); if (Math.hypot(c[0] - tip[0], c[1] - tip[1]) < r0 + 2) break; const w = r0 * (i / 18) * (1 - fade * .7); if (last) p.limb(...last, ...c, w, w, i < 6 ? B3 : i < 12 ? B4 : B5); last = c; }
 }
-// Znamení těsně před úderem: hvězda na tom, čím udeří. Bílá = dá se krýt, oranžová = krýt nejde, uhni nebo skoč.
-export const UNBLOCKABLE = new Set(['beran', 'objeti', 'slet', 'srdce', 'uder_na_zvon', 'retez', 'charge']);
+// Znamení těsně před úderem: hvězda na tom, čím udeří. Bílá = dá se krýt, oranžová = krýt nejde, uhni nebo skoč. Drží se dat jádra (unblockable a vlna).
+export const UNBLOCKABLE = new Set(['objeti', 'srdce', 'uder_na_zvon', 'charge']);
 function glint(p, x, y, v, from = .74) {
   if (v.phase !== 'startup' || v.progress < from || v.fx === false) return; const k = (v.progress - from) / (1 - from), n = Math.round((k < .45 ? k / .45 : 1 - (k - .45) * .7) * 11), hot = UNBLOCKABLE.has(v.anim); x = Math.round(x); y = Math.round(y);
   for (let i = -n; i <= n; i++) { const w = Math.abs(i) < n * .35 ? 1 : 0; for (let j = -w; j <= w; j++) { p.px(x + i, y + j, hot ? F2 : B4); p.px(x + j, y + i, hot ? F2 : B4); } } for (let i = -n >> 1; i <= n >> 1; i++) { p.px(x + i, y, hot ? F4 : B5); p.px(x, y + i, hot ? F4 : B5); } p.rect(x - 1, y - 1, 3, 3, B5);
@@ -118,10 +118,10 @@ const VT = {
     a: [[.45, K({ x: 8, hy: -10, lean: 10, hf: [23, 1], hb: [-7, 2], f: [19, 0], b: [-13, 0], beak: 1, fly: 6 }), 'lin'], [1, K({ x: 9, hy: -10, lean: 10, hf: [22, 1], hb: [-7, 2], f: [19, 0], b: [-13, 0], beak: 1, fly: 6 })]], r: [[.2, K({ x: 7, hy: -11, lean: 7, hf: [16, 0], f: [16, 0], b: [-11, 0] })]] },
   klovnuti2: { s: [[1, K({ x: 6, hy: -13, lean: 1, hb: [-9, -11], hf: [13, 5], f: [16, 0], b: [-10, 0], beak: 2 }), 'snap']], a: [[.45, K({ x: 12, hy: -9, lean: 11, hb: [23, 4], hf: [-7, 3], f: [22, 0], b: [-13, 0], beak: 2, fly: 7 }), 'lin'], [1, K({ x: 12, hy: -9, lean: 11, hb: [22, 4], hf: [-7, 3], f: [22, 0], b: [-13, 0], beak: 2, fly: 7 })]], r: [[.3, K({ x: 9, hy: -10, lean: 7, hb: [14, 3], f: [17, 0], b: [-11, 0] })]] },
   finta: { // začne jako Klovnutí, odskočí s pláštěm nahoru, přikrčí se a podkopne nohy
-    s: [[.12, K({ x: 2, hy: -14, lean: 5, hf: [12, 2], hb: [8, 4] })], [.24, crane, 'snap'], [.42, crane], [.56, K({ x: -14, hy: -22, lean: -4, hf: [11, -10], hb: [-12, -9], f: [5, -9], b: [-6, -11], wing: .8 }), 'snap'], [.7, K({ x: -17, hy: -5, lean: 5, hf: [8, 11], hb: [-9, 5], f: [9, 0], b: [-8, 0], hd: [1, 1] }), 'in'], [1, K({ x: -18, hy: -4, lean: 6, hf: [8, 11], hb: [-11, 3], f: [9, 0], b: [-8, 0], hd: [1, 1] })]],
+    s: [[.12, K({ x: 2, hy: -14, lean: 5, hf: [12, 2], hb: [8, 4] })], [.24, crane, 'snap'], [.57, crane], [.71, K({ x: -7, hy: -22, lean: -4, hf: [11, -10], hb: [-12, -9], f: [5, -9], b: [-6, -11], wing: .8 }), 'snap'], [.8, K({ x: -8, hy: -5, lean: 5, hf: [8, 11], hb: [-9, 5], f: [9, 0], b: [-8, 0], hd: [1, 1] }), 'in'], [1, K({ x: -9, hy: -4, lean: 6, hf: [8, 11], hb: [-11, 3], f: [9, 0], b: [-8, 0], hd: [1, 1] })]],
     a: [[.5, K({ x: 0, hy: -6, lean: -8, f: [30, -2], b: [-3, 0], hf: [-8, 8], hb: [-12, -3], fly: 3 }), 'lin'], [1, K({ x: 2, hy: -6, lean: -8, f: [31, -4], b: [-3, 0], hf: [-8, 8], hb: [-12, -4], fly: 5 })]], r: [[.35, K({ x: 2, hy: -6, lean: -6, f: [28, -2], b: [-3, 0], hf: [-8, 8], hb: [-10, 0] })]] },
   slet: { // hvízdne na prsty, vzlétne a roztáhne plášť jako křídla
-    s: [[.1, K({ hy: -12, lean: 1, hf: [6, -5], hb: [-6, 7] }), 'snap'], [.36, K({ hy: -12, lean: -1, hf: [6, -5], hb: [-6, 7], hd: [0, -1] })], [.48, K({ hy: -5, lean: 5, hf: [-7, 6], hb: [-10, 3], hd: [1, 1] }), 'in'], [.62, K({ hy: -20, lean: 1, wing: 1, hf: [13, -10], hb: [-13, -10], f: [3, -5], b: [-3, -3] }), 'snap'], [1, K({ hy: -20, lean: 2, wing: 1, hf: [14, -12], hb: [-14, -12], f: [6, -8], b: [0, -7] })]],
+    s: [[.1, K({ hy: -12, lean: 1, hf: [6, -5], hb: [-6, 7] }), 'snap'], [.28, K({ hy: -12, lean: -1, hf: [6, -5], hb: [-6, 7], hd: [0, -1] })], [.38, K({ hy: -5, lean: 5, hf: [-7, 6], hb: [-10, 3], hd: [1, 1] }), 'in'], [.56, K({ hy: -20, lean: 1, wing: 1, hf: [13, -10], hb: [-13, -10], f: [3, -5], b: [-3, -3] }), 'snap'], [1, K({ hy: -20, lean: 2, wing: 1, hf: [14, -12], hb: [-14, -12], f: [6, -8], b: [0, -7] })]],
     a: [[.25, K({ x: 2, hy: -20, lean: -8, f: [21, -5], b: [17, -10], hf: [-11, -10], hb: [-15, -5], fly: 11, up: 12, wing: .25 }), 'snap'], [1, K({ x: 2, hy: -20, lean: -8, f: [22, -4], b: [18, -9], hf: [-11, -10], hb: [-15, -5], fly: 12, up: 13, wing: .25 })]], r: [[.18, K({ hy: -5, lean: 8, f: [13, 0], b: [-11, 0], hf: [9, 12], hb: [-10, -2], fly: 4 }), 'snap'], [.6, K({ hy: -6, lean: 6, f: [12, 0], b: [-10, 0], hf: [8, 11], hb: [-8, 4] })]] },
 };
 function vranaPose(v) {
@@ -143,23 +143,23 @@ function drawVranaFight(v) {
   const q = vranaPose(v), p = vb, an = { jab: 'klovnuti', cross: 'klovnuti2', haymaker: 'finta', charge: 'slet' }[v.anim] || v.anim; p.clear();
   const hx = VX + q.x, hy = VY + q.hy, sx = hx + q.lean, sy = hy - 10, wob = i => Math.sin(v.t * 9 - i * 1.3) * 1.6;
   if (q.wing > .3) for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { // křídla z cárů
-    const f = Math.sin(v.t * 13) * 2.5, L = (30 - i * 3) * q.wing, a0 = -.75 + i * .42, tip = [sx + d * Math.cos(a0) * L, sy + 2 + Math.sin(a0) * L + f * (1 - i * .2)]; p.poly([[sx, sy - 2], [sx + d * 3, sy + 4 + i * 2], tip], i & 1 ? P2 : P3); p.line(sx, sy, ...tip, i ? P2 : P4);
+    const f = Math.sin(v.t * 13) * 2.5, L = (30 - i * 3) * q.wing, a0 = -.75 + i * .42, tip = [sx + d * Math.cos(a0) * L, sy + 2 + Math.sin(a0) * L + f * (1 - i * .2)]; p.poly([[sx, sy - 2], [sx + d * 3, sy + 4 + i * 2], tip], i & 1 ? P3 : A1); p.line(sx, sy, ...tip, i & 1 ? P4 : A2);
   }
-  for (let i = 0; i < 5; i++) { const ay = sy + 1 + i * 2; p.poly([[sx - 2, ay - 2], [sx - 1, ay + 4], [sx - 9 - q.fly - (i & 1) * 3, ay + 11 - q.fly * .9 - q.up + wob(i)]], i & 1 ? P3 : P2); }
+  for (let i = 0; i < 5; i++) { const ay = sy + 1 + i * 2; p.poly([[sx - 2, ay - 2], [sx - 1, ay + 4], [sx - 9 - q.fly - (i & 1) * 3, ay + 11 - q.fly * .9 - q.up + wob(i)]], i & 1 ? A1 : P3); }
   const limb = (x0, y0, x1, y1, a, d, c1, c2, r = 1.5) => { const k = ik(x0, y0, x1, y1, a, a, d); p.limb(x0, y0, ...k, r, r - .3, c1); p.limb(...k, x1, y1, r - .3, r - .5, c2); return k; };
-  const arm = (h, o, c, d, bk) => { const X = sx + h[0], Y = sy + 1 + h[1], k = limb(sx + o, sy + 1, X, Y, 8, -1, P3, c); p.disc(...k, 1.8, d); if (bk) { const dir = v.phase === 'startup' && h[1] < -4 ? [6, 3] : [7, 0]; p.limb(X, Y, X + dir[0], Y + dir[1], 2.6, .7, W5); p.line(X, Y + 1, X + dir[0], Y + dir[1], W3); p.disc(X, Y, 2.3, B3); } else p.limb(X, Y, X + 2, Y - .5, 1.2, .8, c); };
+  const arm = (h, o, c, d, bk) => { const X = sx + h[0], Y = sy + 1 + h[1], k = limb(sx + o, sy + 1, X, Y, 8, -1, A1, c); p.disc(...k, 1.8, d); if (bk) { const dir = v.phase === 'startup' && h[1] < -4 ? [6, 3] : [7, 0]; p.limb(X, Y, X + dir[0], Y + dir[1], 2.6, .7, W5); p.line(X, Y + 1, X + dir[0], Y + dir[1], W3); p.disc(X, Y, 2.3, B3); } else p.limb(X, Y, X + 2, Y - .5, 1.2, .8, c); };
   arm(q.hb, -1, S1, B1, q.beak > 1.5);
-  const leg = (f, o, c, d) => { const X = VX + f[0], Y = VY + f[1] - 1; limb(hx + o, hy, X, Y, 7.6, 1, c, d, 1.9); p.rect(Math.round(X) - 1, Math.round(Y), 4, 1, d); p.line(X - 1, Y - 3, X + 1, Y - 3, B2); };
-  leg(q.b, -1, P2, S1); leg(q.f, 1, P3, S2);
-  p.poly([[sx - 4, sy - 1], [sx + 3, sy - 1], [sx + 4, sy + 3], [hx + 3, hy + 1], [hx - 3, hy + 1]], P2); p.line(sx - 2, sy, sx + 2, sy, P4); p.line(hx - 3, hy - 1, hx + 3, hy - 1, W3); p.line(sx + 2, sy + 3, hx + 1, hy - 3, P3);
+  const leg = (f, o, c, d) => { const X = VX + f[0], Y = VY + f[1] - 1; limb(hx + o, hy, X, Y, 7.6, 1, c, d, 2.1); p.rect(Math.round(X) - 1, Math.round(Y), 4, 1, d); p.line(X - 1, Y - 3, X + 1, Y - 3, B2); };
+  leg(q.b, -1, P2, S1); leg(q.f, 1, A1, S3);
+  p.poly([[sx - 4, sy - 1], [sx + 3, sy - 1], [sx + 4, sy + 3], [hx + 3, hy + 1], [hx - 3, hy + 1]], A1); p.line(sx - 4, sy - 1, sx + 3, sy - 1, A2, 2); p.line(hx - 3, hy - 1, hx + 3, hy - 1, W3); p.line(sx + 3, sy + 2, hx + 2, hy - 3, A2); p.line(sx - 3, sy + 2, hx - 3, hy - 3, P3);
   p.stamp(VHEAD, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, { k: P1, K: P4, S: S3, s: S2, e: P1 });
   arm(q.hf, 1, S3, B3, q.beak > .5 && q.beak < 1.5); p.outline(P1);
   const limbAt = (u, o) => { const z = vranaPose(u), X = VX + z.x + z.lean; return o[0] === 'h' ? [X + z[o][0] + 6, VY + z.hy - 9 + z[o][1]] : [VX + z[o][0] + 2, VY + z[o][1] - 2]; };
   const by = { klovnuti: 'hf', klovnuti2: 'hb', finta: 'f', slet: 'f' }[an];
   if (by && an !== 'slet') trail(p, u => limbAt(u, by), v, by === 'f' ? 4.5 : 3.4);
   if (an === 'slet' && v.phase === 'active') for (let i = 0; i < 5; i++) p.line(sx - 6 - i * 3, sy - 6 - i * 4, sx - 20 - i * 3, sy - 17 - i * 4, i & 1 ? B4 : B5);
-  if (an === 'slet' && v.phase === 'startup' && v.progress > .06 && v.progress < .42 && v.fx !== false) for (const o of [0, 1]) { const k = (v.progress - .06) / .36 * 1.4 - o * .35; if (k > 0 && k < 1) { const X = Math.round(sx + 12 + k * 12 + o * 3), Y = Math.round(sy - 10 - k * 13); p.rect(X, Y, 3, 2, B5); p.rect(X + 2, Y - 6, 1, 7, B5); p.rect(X + 3, Y - 6, 2, 2, B5); } } // hvízdnutí je vidět
-  if (by && an !== 'klovnuti2') { const g = limbAt(v, by); glint(p, ...g, v, an === 'finta' ? .82 : .74); }
+  if (an === 'slet' && v.phase === 'startup' && v.progress > .04 && v.progress < .36 && v.fx !== false) for (const o of [0, 1]) { const k = (v.progress - .04) / .32 * 1.4 - o * .35; if (k > 0 && k < 1) { const X = Math.round(sx + 12 + k * 12 + o * 3), Y = Math.round(sy - 10 - k * 13); p.rect(X, Y, 3, 2, B5); p.rect(X + 2, Y - 6, 1, 7, B5); p.rect(X + 3, Y - 6, 2, 2, B5); } } // hvízdnutí je vidět
+  if (by && an !== 'klovnuti2') { const g = limbAt(v, by); glint(p, ...g, v, an === 'finta' ? .85 : .74); }
   return { buf: p, ox: VX, oy: VY };
 }
 

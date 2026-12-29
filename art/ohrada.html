@@ -1,29 +1,30 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ohrada</title>
-<meta name="claude:search" content="Živá ukázka pixel artu pro 2D isekai plošinovku: dřevěná ohrada s kruhem, prasklým zvonem a diváky ve čtyřech denních světlech. Vybíráš soupeře (Jíra, Vrána, boss Zvon) a jeho útok, hrdina na něj předvede správnou obranu. Pod scénou jsou ostatní postavy a šest věcí ze strouhy.">
+<meta name="claude:search" content="Živá ukázka pixel artu pro 2D isekai plošinovku: dřevěná ohrada s kruhem, prasklým zvonem a diváky ve čtyřech denních světlech. Vybíráš soupeře (Jíra, Vrána, boss Zvon) a jeho útok, hrdina na něj předvede správnou obranu. Útoky jsou i vedle sebe a jde hádat, který přijde. Pod scénou jsou ostatní postavy a šest věcí ze strouhy.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#1a0f1e;color:#e9e0c2;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
-#c{display:block;width:100%;max-width:calc(80vh*16/9);margin:0 auto;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
+#c{display:block;width:100%;max-width:calc(58vh*16/9);margin:0 auto;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
 main{max-width:1180px;margin:0 auto;padding:16px 16px 0}
 h1,h2{font-family:"Grenze Gotisch",serif;font-weight:600;line-height:1.05;margin:0}h1{font-size:44px;margin-right:auto}h2{font-size:32px;margin:44px 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.row>span{flex:0 0 78px;color:#beb6a1}
+#set{display:flex;flex-wrap:wrap;gap:0 28px}.row>span{flex-basis:62px}#note{margin-bottom:0}
+#atks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}#atks button{padding:0 0 8px;overflow:hidden}#atks canvas{display:block;width:100%;background:#93b79a;image-rendering:pixelated;margin-bottom:6px}#atks.quiz canvas{display:none}#atks.quiz button{padding:8px}
 button{font:700 16px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;color:#e9e0c2;background:#45283d;border:0;border-bottom:3px solid #2d1a2e;cursor:pointer}
 button:hover{background:#633a4c}button[aria-pressed=true]{background:#e9e0c2;color:#1a0f1e}button:focus-visible{outline:2px solid #ffe78e;outline-offset:2px}
-p{max-width:68ch;margin:12px 0}#note{min-height:52px}
+p{max-width:68ch;margin:12px 0}#note{min-height:26px}
 #folk{background:#93b79a;color:#1a0f1e;margin-top:36px;padding:22px max(16px,calc(50vw - 574px)) 30px}#folk h2{margin-top:26px}#folk h2:first-child{margin-top:0}
 #cast,#items{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-end}figure{margin:0}figure canvas{display:block;image-rendering:pixelated;margin:0 auto}figcaption{text-align:center;margin-top:6px}
 #items figure{width:150px}
 </style></head><body>
 <canvas id="c" width="480" height="270" role="img" aria-label="Kruh v Ohradě: soupeř předvádí útok, hrdina obranu"></canvas>
 <main>
-<div class="row"><h1>Ohrada</h1><button id="pause" aria-pressed="false">Zastavit</button><button id="slow" aria-pressed="false">Zpomalit</button></div>
-<div class="row" id="moods"><span>Světlo</span></div>
-<div class="row" id="foes"><span>Soupeř</span></div>
-<div class="row" id="atks"><span>Útok</span></div>
-<p id="note"></p>
+<div class="row"><h1>Ohrada</h1><button id="pause" aria-pressed="false">Zastavit</button><button id="slow" aria-pressed="false">Zpomalit</button><button id="quiz" aria-pressed="false">Hádat útoky</button></div>
+<div id="set"><div class="row" id="foes"><span>Soupeř</span></div><div class="row" id="moods"><span>Světlo</span></div></div>
+<p id="note" aria-live="polite"></p>
+<div id="atks"></div>
 </main>
 <section id="folk"><h2>Kdo tu ještě je</h2><div id="cast"></div>
 <h2>Šest věcí ze strouhy</h2><p>Jednu z nich hrdina na začátku chytí a tím si zvolí konec hry.</p><div id="items"></div>
@@ -41,22 +42,22 @@ import { YARD, buildYardBack, buildYardFence, buildYardGround, drawBell, drawTor
 const $ = i => document.getElementById(i), VW = 480, VH = 270, G = YARD.ground;
 // délky fází jsou z design/prvni-cast.json; obrana: co hrdina předvede
 const MOVES = {
-  jira: { jmeno: 'Jíra Špalek', a: {
-    lopata: ['Lopata', .65, .12, .7, 34, 'dodge', 'Rameno klesne a hák přijde zdola. Uhni skrz, nebo kryj.'],
-    beran: ['Beran', .8, .6, 1.1, 130, 'jump', 'Hrabe nohou a sklopí hlavu. Přeskoč ho a on skončí v plotě.'],
-    objeti: ['Objetí', .55, .15, .8, 30, 'back', 'Rozpřáhne ruce. Nejde krýt, musíš od něj.'] } },
-  vrana: { jmeno: 'Vrána', a: {
-    klovnuti: ['Klovnutí', .38, .08, .35, 34, 'guard', 'Dvě rychlé rány prsty. Drž kryt.'],
-    slet: ['Slet', .6, .25, .8, 110, 'dodge', 'Hvízdne na prsty a letí nohama napřed. Projdi pod ní.'],
-    finta: ['Finta', .4, .1, .5, 44, 'guard', 'Vypadá jako Klovnutí, ale odskočí a udeří nízko o chvíli později.'] } },
-  zvon: { jmeno: 'Vavřinec Zvon', a: {
-    srdce: ['Srdce shora', .7, .12, 1.3, 52, 'dodge', 'Srdce zvonu uvízne v zemi. Než ho vyškube, je tvoje chvíle.'],
-    rozmach: ['Rozmach', .55, .2, .7, 60, 'jump', 'Nízký švih přes celou šířku. Přeskoč ho.'],
-    kopanec: ['Kopanec', .4, .08, .45, 34, 'guard', 'Přijde, když se na něj moc lepíš.'],
-    uder_na_zvon: ['Úder na zvon', .9, 1.2, .9, 0, 'jump', 'Udeří do prasklého zvonu a po zemi běží vlna.'],
-    retez: ['Řetěz', .6, .7, 1, 86, 'dodge', 'Točí srdcem kolem sebe. Projdi skrz a buď u něj blíž než řetěz.'] } },
+  jira: { jmeno: 'Jíra Špalek', crop: [6, 4, 128, 84], a: {
+    lopata: ['Lopata', .65, .12, .7, 34, 'dodge', 'Pěst táhne po zemi za sebou, pak vyletí zdola. Uhni skrz, nebo kryj.'],
+    beran: ['Beran', .8, .6, 1.1, 130, 'jump', 'Sklopí hlavu, hrabe nohou a z nosu mu jde pára. Přeskoč ho a skončí v plotě.'],
+    objeti: ['Objetí', .55, .15, .8, 30, 'back', 'Vypne se a rozevře náruč. Nejde krýt, musíš od něj.'] } },
+  vrana: { jmeno: 'Vrána', crop: [12, 10, 128, 84], a: {
+    klovnuti: ['Klovnutí', .45, .08, .35, 34, 'guard', 'Ruka složená v zobák vysoko nad hlavou. Dvě rychlé rány, drž kryt.'],
+    slet: ['Slet', .8, .25, .8, 110, 'dodge', 'Hvízdne, vyletí a roztáhne plášť jako křídla. Projdi pod ní.'],
+    finta: ['Finta', .7, .1, .5, 44, 'guard', 'Začne jako Klovnutí, ale odskočí, přikrčí se a podkopne ti nohy. Počkej s krytem.'] } },
+  zvon: { jmeno: 'Vavřinec Zvon', crop: [54, 4, 200, 138], a: {
+    srdce: ['Srdce shora', .7, .12, 1.3, 52, 'dodge', 'Srdce drží oběma rukama nad hlavou. Uhni. Uvízne mu v zemi a je tvoje chvíle.'],
+    rozmach: ['Rozmach', .55, .2, .7, 60, 'jump', 'Skrčí se a srdce mu za zády jiskří o zem. Nízký švih, přeskoč ho.'],
+    kopanec: ['Kopanec', .48, .08, .45, 34, 'guard', 'Zvedne koleno a ukáže podrážku. Kryj, nebo ustup.'],
+    uder_na_zvon: ['Úder na zvon', .9, 1.2, .9, 0, 'jump', 'Točí srdcem vedle sebe jako kolem. Udeří do zvonu a po zemi běží vlna, přeskoč ji.'],
+    retez: ['Řetěz', .6, .7, 1, 86, 'dodge', 'Točí srdcem nad hlavou. Projdi skrz a buď u něj blíž než řetěz.'] } },
 };
-const S = { mood: 'soumrak', from: 'soumrak', fade: 1, foe: 'zvon', atk: 'srdce', t: 0, u: 0, cam: 240, drag: 0, bell: { a: 0, v: 0 }, shake: 0, dust: [], groove: new Set(), stop: 0, pause: matchMedia('(prefers-reduced-motion: reduce)').matches, slow: 0 };
+const S = { mood: 'soumrak', from: 'soumrak', fade: 1, foe: 'zvon', atk: 'srdce', t: 0, u: 0, cam: 240, drag: 0, bell: { a: 0, v: 0 }, shake: 0, dust: [], groove: new Set(), stop: 0, quiz: null, score: [0, 0], pause: matchMedia('(prefers-reduced-motion: reduce)').matches, slow: 0 };
 const fb = new Pix(VW, VH), depth = new Uint8Array(VW * VH), lvl = new Uint8Array(VW * VH), ctx = $('c').getContext('2d'), img = ctx.createImageData(VW, VH), px = new Uint32Array(img.data.buffer);
 const back = buildYardBack(), fence = buildYardFence(), ground = buildYardGround(), ribs = buildRibs(), rA = buildRoofs(900, 3, 196, 42, [C.P4, C.P5, C.D1]), rB = buildRoofs(1000, 9, 206, 50, [C.P3, C.P4, C.F3]);
 const put = (d, x, y, flip, layer = 1) => d.buf.blit(fb, Math.round(x) - (flip ? d.buf.w - 1 - d.ox : d.ox), Math.round(y) - d.oy + 1, flip, layer, depth); // vrstva 4 = bojující postavy
@@ -70,30 +71,31 @@ function timeline() { // jeden cyklus: klid, nápřah, úder, zotavení
 }
 let prev = '', hitDone = 0;
 function step(dt) {
-  S.t += dt; if (S.fade < 1) S.fade = Math.min(1, S.fade + dt * 1.4); if (S.stop > 0) { S.stop -= dt; return; } S.u += dt; S.shake *= .86;
+  S.t += dt; if (S.fade < 1) S.fade = Math.min(1, S.fade + dt * 1.4); if (S.stop > 0) { S.stop -= dt; return; } S.u += dt; if (S.quiz && !S.quiz.done) S.u = Math.min(S.u, .7 + MOVES[S.foe].a[S.atk][1] * .97); S.shake *= .86;
   const m = timeline(), key = m[0] + m[1], mv = MOVES[S.foe].a[S.atk], fx = foeX(m);
   if (key !== prev) {
     if (m[1] === 'active') { hitDone = 0; if (S.atk === 'uder_na_zvon') { S.bell.v = .22; S.wave = 0; S.shake = 4; S.stop = .09; } }
     if (m[1] === 'recovery' && S.atk === 'beran') { S.bell.v += .02; S.shake = 3; puff(fx + 16, 10); }
     prev = key;
   }
-  if (m[1] === 'active' && !hitDone && (S.atk === 'srdce' ? m[2] > .35 : false)) { hitDone = 1; S.shake = 5; S.stop = .1; puff(fx + 44, 22); }
+  if (m[1] === 'active' && !hitDone && (S.atk === 'srdce' ? m[2] > .5 : false)) { hitDone = 1; S.shake = 5; S.stop = .1; puff(fx + 44, 22); }
   if (S.foe === 'zvon' && m[0] !== 'uder_na_zvon' && m[1] === 'active' && S.atk !== 'kopanec' && S.atk !== 'retez') for (let i = 0; i < 3; i++) S.groove.add(Math.round(fx + 30 + Math.random() * 20));
   if (S.wave != null) { S.wave += 260 * dt; if (S.wave > 300) S.wave = null; else if (Math.random() > .4) puff(480 + S.wave * (Math.random() > .5 ? 1 : -1), 1); }
   S.bell.v += -S.bell.a * 14 * dt; S.bell.v *= 1 - 1.3 * dt; S.bell.a += S.bell.v * dt * 6;
   for (const d of S.dust) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.l -= dt; } S.dust = S.dust.filter(d => d.l > 0 && d.y < G + 3);
-  if (m[4] && m[3] > (mv[2] + mv[3]) + .5) S.u = 0;
+  if (m[4] && m[3] > (mv[2] + mv[3]) + .5) { S.u = 0; if (S.quiz) ask(); }
   if (!S.drag) S.cam += (240 - S.cam) * .02;
 }
 const puff = (x, n) => { for (let i = 0; i < n; i++) S.dust.push({ x: x + Math.random() * 10 - 5, y: G - 1, vx: Math.random() * 110 - 55, vy: -Math.random() * 90 - 10, l: .5 + Math.random() * .3, c: [C.W4, C.W5, C.W3][i % 3] }); };
 function foeX(m) { // kam ho útok donese
-  const d = MOVES[S.foe].a[S.atk][4], far = S.atk === 'beran' ? 118 : S.atk === 'slet' ? 96 : S.atk === 'retez' ? 26 : 0, e = m[1] === 'active' ? m[2] : m[1] === 'recovery' || m[4] ? 1 : 0;
-  return (S.atk === 'uder_na_zvon' ? 468 : 480 + 34 - d) + far * e - (S.atk === 'retez' ? 6 : 0);
+  const d = MOVES[S.foe].a[S.atk][4], far = S.atk === 'beran' ? 118 : S.atk === 'slet' ? 96 : S.atk === 'retez' ? 26 : 0, hop = S.atk === 'finta' ? -20 * (m[1] === 'startup' ? Math.min(1, Math.max(0, (m[2] - .57) / .15)) : m[1] === 'active' ? 1 - m[2] : 0) : 0, e = m[1] === 'active' ? m[2] : m[1] === 'recovery' || m[4] ? 1 : 0;
+  return (S.atk === 'uder_na_zvon' ? 468 : 480 + 34 - d) + far * e + hop - (S.atk === 'retez' ? 6 : 0);
 }
 function heroView(m) {
   const mv = MOVES[S.foe].a[S.atk], def = mv[5], x0 = S.atk === 'uder_na_zvon' ? 560 : 514 + (S.atk === 'slet' ? 14 : 0) + (S.foe === 'zvon' && S.atk === 'retez' ? 8 : 0), t = m[3];
-  let v = { anim: 'idle', t: S.t, progress: 0, x: x0, y: G, face: -1 }; if (m[0] === 'idle' && !m[4]) return v;
-  if (def === 'guard') { const late = S.atk === 'finta' ? .02 : -.1; if (t > late - .12 && t < mv[2] + .3) v.anim = t > 0 && t < .12 ? 'parry' : 'guard'; }
+  let v = { anim: 'idle', t: S.t, progress: 0, x: x0, y: G, face: -1 }; if (m[0] === 'idle' && !m[4] || S.quiz && !S.quiz.done) return v; // při hádání hrdina nenapovídá
+ 
+  if (def === 'guard') { const late = -.1; if (t > late - .12 && t < mv[2] + .3) v.anim = t > 0 && t < .12 ? 'parry' : 'guard'; }
   else if (def === 'jump') { const s = S.atk === 'uder_na_zvon' ? .02 : S.atk === 'beran' ? .06 : -.2, k = (t - s) / .66; if (k > 0 && k < 1) { v.y = G - Math.sin(k * Math.PI) * (S.atk === 'beran' ? 66 : 50); v.anim = k < .5 ? 'jump' : 'fall'; if (S.atk === 'beran') v.x -= k * 26; } else if (k >= 1 && k < 1.12) { v.anim = 'land'; if (S.atk === 'beran') v.x -= 26; } else if (k >= 1 && S.atk === 'beran') { v.x -= 26; v.face = 1; } }
   else if (def === 'dodge') { const s = S.atk === 'retez' ? .02 : S.atk === 'slet' ? -.02 : -.09, k = (t - s) / .3, past = S.foe === 'zvon' && S.atk === 'srdce' ? 92 : S.atk === 'retez' ? 74 : S.atk === 'slet' ? 80 : 62; if (k > 0) { v.x -= past * Math.min(1, k); if (k < 1) { v.anim = 'dodge'; v.progress = k; } else { v.face = 1; if (S.atk === 'srdce' || S.atk === 'lopata') combo(v, t - s - .42); } } }
   else if (def === 'back') { const k = (t + .16) / .3; if (k > 0) { v.x += 46 * Math.min(1, k); if (k < 1) { v.anim = 'dodge'; v.face = 1; v.progress = k; } } }
@@ -117,7 +119,7 @@ function render() {
   put(drawFoe('dura', { anim: 'sit', t }), wx(YARD.dura.x), G); put(drawFoe('starosta', { anim: 'idle', t }), wx(YARD.starosta.x), G);
   if (S.foe !== 'vrana') put(drawFoe('vranaKul', { t, look: 1 }), wx(YARD.posts[0].tile * 16 + 8), G - 32);
   const shadow = (x, y, w) => { const k = Math.max(.35, 1 - (G - y) / 110); for (let i = -w * k; i <= w * k; i++) for (let j = 0; j < 3; j++) if (Math.abs(i) < w * k - j * 2) fb.px(wx(x) + i, G + 1 + j, C.P1); };
-  const fx = foeX(m), fy = S.atk === 'slet' && m[1] === 'active' ? G - 34 * (1 - m[2]) : G; shadow(fx, fy, S.foe === 'zvon' ? 24 : S.foe === 'jira' ? 14 : 10); shadow(h.x, h.y, 10);
+  const up = S.atk !== 'slet' ? 0 : m[1] === 'startup' && m[2] > .38 ? Math.sin(Math.min(1, (m[2] - .38) / .3) * Math.PI / 2) : m[1] === 'active' ? 1 - m[2] : 0, fx = foeX(m), fy = G - 38 * up; shadow(fx, fy, S.foe === 'zvon' ? 24 : S.foe === 'jira' ? 14 : 10); shadow(h.x, h.y, 10);
   if (S.wave != null) for (const s of [-1, 1]) { const x = wx(480 + S.wave * s); for (let i = -9; i <= 9; i++) { const hh = Math.max(0, 13 - Math.abs(i) * 1.5 + Math.sin(t * 40 + i) * 2); for (let j = 0; j < hh; j++) { const X = Math.round(x + i - j * .3 * s), Y = G - j; fb.px(X, Y, j > hh - 3 ? C.B5 : j > hh * .5 ? C.W5 : C.W4); if (X >= 0 && X < VW) depth[Y * VW + X] = 1; } } }
   let foe = drawFoe(S.foe, { anim: m[0], phase: m[1], progress: m[2], t, stride: 0 }); if (h.hits) foe = whiten(foe); put(foe, wx(fx), fy, false, 4);
   const hd = drawHeroView(h); put(hd, wx(h.x), h.y, h.face < 0, 4); const wr = [h.x + hd.wrist[0] * h.face, h.y + hd.wrist[1]]; for (let i = 0; i < 9; i++) { const X = Math.round(wx(wr[0]) - h.face * i * (h.anim === 'idle' ? .15 : .9)), Y = Math.min(G + 1, Math.round(wr[1] + i * (h.anim === 'idle' ? 1.2 : .5))); fb.px(X, Y, C.R3); }
@@ -126,20 +128,35 @@ function render() {
   lightLevels(lvl, VW, VH, L.filter(l => l.x > -90 && l.x < VW + 90), []);
   const A = MOODS[S.from], B = MOODS[mood];
   for (let i = 0; i < px.length; i++) { const M = S.fade < 1 && (bayer[(i / VW & 3) * 4 + (i % VW & 3)] + .5) / 16 > S.fade ? A : B, d = depth[i], c = fb.d[i]; px[i] = U32[d === 3 ? c : d === 2 ? M.far[c] : d === 4 && lvl[i] < 2 && M.actor ? M.actor[c] : M.levels[lvl[i]][c]]; }
-  ctx.putImageData(img, 0, 0);
+  ctx.putImageData(img, 0, 0); drawCards();
 }
 // ovládání
 const NM = { dopoledne: 'Dopoledne', poledne: 'Poledne', odpoledne: 'Odpoledne', soumrak: 'Soumrak' };
-const group = (box, list, cur, pick) => { box.querySelectorAll('button').forEach(b => b.remove()); for (const [id, name] of list) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', id === cur); b.onclick = () => { box.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); pick(id); if (S.pause) render(); }; box.append(b); } };
-const setAtk = id => { S.atk = id; S.u = 0; S.wave = null; prev = ''; $('note').textContent = MOVES[S.foe].jmeno + ', ' + MOVES[S.foe].a[id][0] + '. ' + MOVES[S.foe].a[id][6]; };
-const setFoe = id => { S.foe = id; const a = Object.entries(MOVES[id].a).map(([k, v]) => [k, v[0]]); group($('atks'), a, a[0][0], setAtk); setAtk(a[0][0]); };
+const CARDS = [], group = (box, list, cur, pick) => { box.querySelectorAll('button').forEach(b => b.remove()); for (const [id, name] of list) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', id === cur); b.onclick = () => { box.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); pick(id); if (S.pause) render(); }; box.append(b); } };
+const setAtk = id => { if (S.quiz) { answer(id); return; } S.atk = id; S.u = 0; S.wave = null; prev = ''; $('note').textContent = MOVES[S.foe].jmeno + ', ' + MOVES[S.foe].a[id][0] + '. ' + MOVES[S.foe].a[id][6]; };
+const setFoe = id => { S.foe = id; const a = Object.entries(MOVES[id].a).map(([k, v]) => [k, v[0]]); group($('atks'), a, a[0][0], setAtk); $('note').textContent = '';
+  const [, , w, h] = MOVES[id].crop; CARDS.length = 0; $('atks').querySelectorAll('button').forEach((b, i) => { const c = document.createElement('canvas'); c.width = w; c.height = h; b.prepend(c); CARDS.push([a[i][0], c.getContext('2d')]); }); if (S.quiz) ask(); else setAtk(a[0][0]); };
+// karty: všechny útoky soupeře vedle sebe, začínají nápřah ve stejnou chvíli
+let odd = false; // karty stačí 30x za vteřinu
+function drawCards() {
+  if (S.quiz || (odd = !odd) && !S.pause) return; const [x, y, w, h] = MOVES[S.foe].crop;
+  for (const [id, g] of CARDS) { const [, a, b, c] = MOVES[S.foe].a[id], B = Math.min(b, .7); let k = S.t % 3.4 - .4, v = ['idle', null, 0];
+    if (k >= 0) { if (k < a) v = [id, 'startup', k / a]; else if ((k -= a) < B) v = [id, 'active', k / B]; else if ((k -= B) < c) v = [id, 'recovery', k / c]; }
+    const d = drawFoe(S.foe, { anim: v[0], phase: v[1], progress: v[2], t: S.t, stride: 0 }).buf, im = g.createImageData(w, h), o = new Uint32Array(im.data.buffer);
+    const lift = id !== 'slet' ? 0 : v[1] === 'startup' && v[2] > .38 ? Math.min(1, (v[2] - .38) / .3) : v[1] === 'active' ? 1 - v[2] : 0, up = Math.round(lift * 8);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = d.get(x + i, y + j + up); if (q) o[j * w + i] = U32[q]; } g.putImageData(im, 0, 0); }
+}
+// hádání: scéna se zastaví těsně před úderem
+function ask() { const ids = Object.keys(MOVES[S.foe].a).filter(i => i !== S.atk); S.atk = ids[Math.random() * ids.length | 0]; S.u = 0; S.wave = null; prev = ''; S.quiz = { done: 0 }; $('atks').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', false)); if (!$('note').textContent) $('note').textContent = 'Co přijde? Vyber útok dole.'; }
+function answer(id) { if (S.quiz.done) return; const m = MOVES[S.foe].a[S.atk], ok = id === S.atk; S.quiz.done = 1; S.u -= .25; S.score[1]++; S.score[0] += ok; $('note').textContent = (ok ? 'Ano, ' : 'Ne, tohle je ') + m[0] + '. ' + m[6] + ' Máš ' + S.score[0] + ' z ' + S.score[1] + '.'; }
 group($('moods'), Object.entries(NM), S.mood, id => { S.from = S.mood; S.mood = id; S.fade = S.pause ? 1 : 0; });
 group($('foes'), Object.entries(MOVES).map(([k, v]) => [k, v.jmeno]), S.foe, setFoe); setFoe('zvon');
 const tog = (id, k) => { $(id).setAttribute('aria-pressed', !!S[k]); $(id).onclick = () => { S[k] = !S[k]; $(id).setAttribute('aria-pressed', !!S[k]); }; }; tog('pause', 'pause'); tog('slow', 'slow');
+$('quiz').onclick = () => { S.quiz = S.quiz ? null : { done: 0 }; S.score = [0, 0]; $('quiz').setAttribute('aria-pressed', !!S.quiz); $('atks').classList.toggle('quiz', !!S.quiz); if (S.quiz) { S.pause = 0; $('pause').setAttribute('aria-pressed', false); } setFoe(S.foe); };
 let dx = 0; $('c').addEventListener('pointerdown', e => { S.drag = 1; dx = e.clientX; $('c').setPointerCapture(e.pointerId); }); $('c').addEventListener('pointermove', e => { if (S.drag) { S.cam = Math.max(0, Math.min(YARD.w - VW, S.cam - (e.clientX - dx) * VW / $('c').clientWidth)); dx = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) $('c').addEventListener(n, () => { S.drag = 0; });
 // galerie
 const fig = (box, d, s, name, crop) => { const [x, y, w, h] = crop, c = document.createElement('canvas'), f = document.createElement('figure'), q = document.createElement('figcaption'); c.width = w; c.height = h; c.style.width = w * s + 'px'; const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint32Array(im.data.buffer); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = d.buf.get(x + i, y + j); if (v) o[j * w + i] = U32[v]; } g.putImageData(im, 0, 0); q.textContent = name; f.append(c, q); if (box) box.append(f); return f; };
-const CAST = [['dura', { anim: 'point' }, 'Důra, vrátná', [10, 8, 52, 52]], ['cvrcek', { anim: 'whisper' }, 'Cvrček, sázkař', [6, 4, 30, 42]], ['kvicala', { look: -1 }, 'Kvíčala', [0, 0, 36, 34]], ['starosta', { anim: 'idle' }, 'Starosta', [6, 0, 38, 50]], ['jira', { anim: 'idle' }, 'Jíra Špalek', [28, 22, 50, 44]], ['vrana', { anim: 'idle' }, 'Vrána', [26, 28, 44, 40]], ['zvon', { anim: 'roar' }, 'Vavřinec Zvon', [104, 60, 92, 80]]];
+const CAST = [['dura', { anim: 'point' }, 'Důra, vrátná', [10, 8, 52, 52]], ['cvrcek', { anim: 'whisper' }, 'Cvrček, sázkař', [6, 4, 30, 42]], ['kvicala', { look: -1 }, 'Kvíčala', [0, 0, 36, 34]], ['starosta', { anim: 'idle' }, 'Starosta', [6, 0, 38, 50]], ['jira', { anim: 'idle' }, 'Jíra Špalek', [42, 44, 50, 44]], ['vrana', { anim: 'idle' }, 'Vrána', [52, 52, 44, 40]], ['zvon', { anim: 'roar' }, 'Vavřinec Zvon', [104, 60, 92, 80]]];
 for (const [k, v, n, crop] of CAST) fig($('cast'), drawFoe(k, { t: 1.2, progress: 0, stride: 0, ...v }), 3, n, crop);
 for (const [id, n] of [['jilec', 'Zlomený jílec: sláva'], ['klic', 'Klíč bez zámku: panství'], ['hrebik', 'Kovaný hřebík: dílo'], ['gros', 'Ohlazený groš: bohatství'], ['kostka', 'Cinknutá kostka: podsvětí'], ['strep', 'Střep zvonu: pravda']]) fig($('items'), { buf: itemPix(id) }, 5, n, [0, 0, 16, 16]);
 let last = performance.now(), acc = 0; window.__o = { S, step, render, setFoe, setAtk };

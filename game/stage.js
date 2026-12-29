@@ -102,7 +102,6 @@ export class Stage {
     for (const v of foes) {
       paintFoe(easel, v);
       if (v.planks) this.#planks(v);
-      if (v.telegraph) effects.telegraph(easel, v, HEIGHT[v.kind] ?? 36);
     }
     this.hero.paint(easel, hero);
     for (const b of game.bodies) {
