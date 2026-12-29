@@ -53,6 +53,6 @@ export const GROUPS = [
   ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
-    ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],
+    ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.anvil.near', 'Kovadlina zblízka'], ['amb.goose', 'Husa'], ['world.chime', 'Zvonky u zámečníka'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],
   ] },
 ];

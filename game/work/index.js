@@ -10,3 +10,5 @@ export function openPlace(id, ctx) {
   if (id === 'krcma') return carrying(ctx.game.run) && new Errand(ctx);     // jinak je krčma obyčejná krčma
   const Kind = PLACES[id]; return Kind ? new Kind(ctx) : false;
 }
+/** Umí to místo teď něco? Když ne, příběh nezhasíná a odpoví někdo z místních. */
+export const isOpen = (id, ctx) => id === 'krcma' ? Boolean(carrying(ctx?.game.run)) : id in PLACES;

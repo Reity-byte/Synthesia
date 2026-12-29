@@ -165,7 +165,7 @@ export function shop(p, x, yb, wall) { // výkladní pult se zbožím, 34 px
 }
 const ICON = {
   chleb: ['..wwwww..', '.wyywyyw.', 'wyywyywyw', 'wwwwwwwww', '.ooooooo.'], kovadlina: ['bbbbbbbbb', '.llllllbb', '...bbb...', '...bbb...', '..bbbbb..'],
-  dzban: ['.lllll...', '.wwwwwoo.', '.wywww.o.', '.wywwwoo.', '.wwwww...'], bota: ['...ww....', '...ww....', '...www...', '..wwwwww.', '..ooooooo'], klic: ['.yyy.....', 'y...yyyyy', 'y...y.y.y', '.yyy.....'],
+  dzban: ['.lllll...', '.wwwwwoo.', '.wywww.o.', '.wywwwoo.', '.wwwww...'], bota: ['...ww....', '...ww....', '...www...', '..wwwwww.', '..ooooooo'], klic: ['.yyy.....', 'y...yyyyy', 'y...y.y.y', '.yyy.....'], luzko: ['w........', 'wll......', 'wllyyyyyw', 'wyyyyyyyw', 'w.......w'],
 };
 export function sign(p, x, y, icon, dir = 1) {
   p.rect(dir > 0 ? x : x - 22, y, 22, 2, B1); p.rect(dir > 0 ? x : x - 22, y, 22, 1, B2); p.line(x, y + 8, x + 8 * dir, y + 1, B1);
