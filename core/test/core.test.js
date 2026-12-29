@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import arena from '../levels/arena.js';
+import { ENEMIES } from '../data/enemies.js';
 import { ohrada } from '../levels/ohrada.js';
 import { Game, STEP } from '../src/game.js';
 import { Input } from '../src/input.js';
@@ -378,6 +379,35 @@ test('bell: srdce under it brings it down once and stuns for 2.5 s; elsewhere it
   assert.equal(w.e.hp, 380);
   w.sim(2.5); w.e.x = 384; w.e.strike('srdce'); w.sim(1.5);
   assert.equal(w.saw('bell.fall').length, 1);
+});
+
+test('dummy: its stagger runs out and it can be hit and staggered again', () => {
+  const w = world([{ type: 'enemy', kind: 'dummy', id: 'd', x: 11, y: 13 }]);
+  const d = w.game.enemies[0];
+  for (let round = 1; round <= 2; round++) {
+    for (let i = 0; i < 40 && d.state !== 'stagger'; i++) { w.tap('light'); w.sim(0.1); }
+    assert.equal(w.saw('stagger').length, round);
+    w.sim(3);
+    assert.equal(d.state, 'free');
+    assert.equal(d.poise, d.maxPoise);
+  }
+});
+
+test('soak: random input against every enemy never throws or loses a position', () => {
+  for (const kind of [...Object.keys(ENEMIES)]) for (let seed = 1; seed <= 4; seed++) {
+    const w = world([], { seed });
+    w.game.loadLevel(ohrada(kind));
+    w.game.player.x = 350;
+    let r = seed * 7919;
+    const roll = n => (r = (r * 48271) % 2147483647) % n;
+    w.sim(40, () => {
+      const action = ['left', 'right', 'down', 'jump', 'light', 'light', 'heavy', 'guard', 'dodge'][roll(9)];
+      if (roll(3)) w.input.press(action); else w.input.release(action);
+      if (roll(400) === 0) w.game.throwAt({ x: 200, y: 180 });
+      for (const a of w.game.actors) assert.ok(Number.isFinite(a.x + a.y + a.hp + a.poise), `${kind} seed ${seed}`);
+      if (w.game.mode === 'wiped') w.game.newRun('easy');
+    });
+  }
 });
 
 test('bodies: a dummy does not block the way, a beaten fighter stays in the ring', () => {

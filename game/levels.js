@@ -1,10 +1,6 @@
 // Místa první části. Tvar je z core/README.md, část 4; polohy sedí na kresbu v art/scenes.
-import { ENEMIES } from '../core/data/enemies.js';
 import { LEDGES } from './scenes/alley.js';
 import { YARD, BENCH } from './scenes/yard.js';
-
-// Panák nemá v jádru dobu na rozmyšlenou a po rozhození by zastavil celou hru. Smazat, až to jádro opraví.
-ENEMIES.dummy.think ??= [1, 1];
 
 const LEGEND = {
   '#': { solid: true, surface: 'stone' }, 'd': { solid: true, surface: 'dirt' },
