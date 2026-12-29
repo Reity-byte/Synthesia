@@ -25,7 +25,7 @@ export const FOLK = [
 ];
 /** Horní cesta: hranice dřeva, prkna na střechách, větev lípy, lešení. Plachty vymrští. */
 export const CATWALKS = [[186, 268, 118], [318, 494, 76], [744, 1012, 76], [1064, 1180, 116], [1790, 2010, 76]];
-const beams = [[290, 324, 190], [270, 294, 144], [540, 584, 162], [588, 648, 122], [698, 744, 118], [728, 744, 170], [1206, 1316, 152], [1572, 1592, 192], [1622, 1738, 151], [1766, 1794, 112], [2014, 2040, 116]];
+const beams = [[290, 324, 190], [270, 294, 144], [540, 584, 162], [588, 648, 122], [698, 744, 118], [728, 744, 182], [1206, 1316, 152], [1572, 1592, 192], [1622, 1738, 151], [1766, 1794, 112], [2014, 2040, 116]];
 export const TOWN_LEDGES = [
   ...CATWALKS.map(([x0, x1, y], i) => ({ id: `lavka-${i}`, x0, x1, y, surface: 'wood' })), ...beams.map(([x0, x1, y], i) => ({ id: `tram-${i}`, x0, x1, y, surface: i === 3 ? 'straw' : 'wood' })),
   ...TOWN.awnings.map(a => ({ id: a.id, x0: a.x, x1: a.x + a.w, y: a.y, surface: 'straw', bounce: 285 })),
@@ -68,7 +68,7 @@ export function buildTown() {
   for (const [x, s] of TOWN_HOUSES) { const b = buildHouse(s), y = G - b.h; b.pix.blit(p, x - PAD, y); for (const w of b.windows) p.windows.push({ ...w, x: w.x + x - PAD, y: w.y + y }); }
   // lešení u hrázděného domu
   for (const x of [702, 738]) { p.rect(x, 104, 4, G - 104, W3); p.rect(x, 104, 1, G - 104, W5); p.rect(x + 3, 104, 1, G - 104, W1); } p.line(704, 170, 740, 122, W2, 2);
-  for (const [a, b, y] of [[698, 744, 118], [728, 744, 170]]) { p.rect(a, y, b - a, 1, W5); p.rect(a, y + 1, b - a, 3, W4); p.rect(a, y + 4, b - a, 1, P1); } p.rect(706, 108, 9, 10, W3); p.rect(706, 108, 9, 2, B4); p.rect(705, 111, 11, 1, B1);
+  for (const [a, b, y] of [[698, 744, 118], [728, 744, 182]]) { p.rect(a, y, b - a, 1, W5); p.rect(a, y + 1, b - a, 3, W4); p.rect(a, y + 4, b - a, 1, P1); } p.rect(706, 108, 9, 10, W3); p.rect(706, 108, 9, 2, B4); p.rect(705, 111, 11, 1, B1);
   // hranice dřeva
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4 - (j & 1 ? 1 : 0); i++) { const x = 295 + i * 8.6 + (j & 1) * 4.3, y = G - 5 - j * 8; p.disc(x, y, 4.6, W2); p.disc(x, y, 3.4, W5); p.disc(x, y, 2, W4); p.px(x, y, W2); } p.rect(289, 189, 36, 2, W4); p.rect(289, 189, 36, 1, W5); p.rect(289, 191, 36, 1, P1);
   forge(p); boat(p, r); gate(p);
