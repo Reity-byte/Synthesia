@@ -2,6 +2,7 @@
 // Buffer 64x64, chodidla na (32, 56), postava kouká doprava.
 import { C } from './palette.js';
 import { Pix } from './pix.js';
+import { HAIR, HAIR_COLOR, SKIN, EYES, CLOTH, bodyOf, current, drawFace, drawTail, headOf } from './look.js';
 
 export const OX = 32, OY = 56;
 const { P1, P2, P3, P4, V1, V2, V3, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, R2, R3 } = C;
@@ -55,62 +56,50 @@ export const POSES = {
   recover: () => pose({ hy: -9, hx: 2, lean: 3, f: [8, 0], b: [-6, 0], hf: [8, 3], hb: [3, 4], hd: [2, 1], hem: -2, out: 1 }),
 };
 
-const HEAD = [
-  '.....H..hh.....',
-  '..h.hHHhhhh.h..',
-  '..hhHHwwhhhhh..',
-  '.hhHHwwhhhhhhh.',
-  'hhhHhwwhhhhhhh.',
-  '.hhhhwhhhhshhh.',
-  'hhhhhwhhhSshsh.',
-  '.hhhhhhsSSsSSh.',
-  '.hhhhsSeSSSeS..',
-  '..hhssSeSSSeS..',
-  '...hhsSSSSSSs..',
-  '....hssSSSs....',
-  '......sss......'];
-const HM = { h: P3, H: P4, w: B4, s: S2, S: S3, e: P1, k: P1 };
-
 let buf; const heroBuf = new Pix(64, 64), foeBuf = new Pix(64, 64);
 // Vrací buffer a místo zápěstí, kde je uvázaná červená nit.
-export function drawHero(q, { blink = false, smear = 0, hurt = false } = {}) {
+export function drawHero(q, { blink = false, smear = 0, hurt = false, look = current() } = {}) {
   buf = heroBuf; buf.clear();
-  const hx = OX + q.hx, hy = OY + q.hy, sx = hx + q.lean, sy = hy - 9; // ramena
+  const SK = SKIN[look.skin], [s1, s2, s3] = SK, HC = HAIR_COLOR[look.hairColor], [c0, c1, c2, c3, c4] = CLOTH[look.cloth], body = bodyOf(look), { wide: bw, thick } = body;
+  const hx = OX + q.hx, hy = OY + q.hy + body.leg * q.hy / 11, sx = hx + q.lean, sy = hy - 9 - body.torso; // ramena
   const leg = (f, off, skin, cloth, boot) => {
-    const x = OX + f[0], y = OY + f[1] - 1, k = ik(hx + off, hy, x, y, 5.6, 5.6, 1);
-    buf.limb(hx + off, hy, k[0], k[1], 2, 1.6, cloth); buf.limb(k[0], k[1], x, y, 1.6, 1.1, skin);
+    const x = OX + f[0], y = OY + f[1] - 1, L = 5.6 + body.leg / 2, k = ik(hx + off, hy, x, y, L, L, 1);
+    buf.limb(hx + off, hy, k[0], k[1], 2 + thick, 1.6 + thick, cloth); buf.limb(k[0], k[1], x, y, 1.6 + thick, 1.1 + thick, skin);
     const X = Math.round(x), Y = Math.round(y); // dobré boty, které k němu nejdou
     buf.limb(mix(k[0], x, .35), mix(k[1], y, .35), x, y, 1.8, 1.8, boot[0]); buf.rect(X - 2, Y - 1, 6, 2, boot[0]); buf.rect(X - 2, Y + 1, 6, 1, boot[1]);
     const cx = Math.round(mix(k[0], x, .3)), cy = Math.round(mix(k[1], y, .3)); buf.rect(cx - 2, cy - 1, 4, 1, boot[2]);
   };
   const arm = (h, off, skin, shade) => {
-    const x = sx + h[0], y = sy + 1 + h[1], k = ik(sx + off, sy + 1, x, y, 5.5, 5.5, -1);
-    buf.limb(sx + off, sy + 1, k[0], k[1], 1.6, 1.3, shade); buf.limb(k[0], k[1], x, y, 1.2, 1.2, skin); buf.disc(x, y, 1.7, skin);
+    const x = sx + h[0], y = sy + 1 + h[1], L = 5.5 + body.arm, k = ik(sx + off, sy + 1, x, y, L, L, -1);
+    buf.limb(sx + off, sy + 1, k[0], k[1], 1.6 + thick, 1.3 + thick, shade); buf.limb(k[0], k[1], x, y, 1.2 + thick, 1.2 + thick, skin); buf.disc(x, y, 1.7, skin);
     return [x, y];
   };
-  arm(q.hb, -2, S2, S1);
-  leg(q.b, -1.5, S1, P2, [W2, P1, W4]);
-  leg(q.f, 1.5, S3, P3, [W3, W1, W5]);
+  arm(q.hb, -2 - bw, s2, s1);
+  leg(q.b, -1.5, s1, P2, [W2, P1, W4]);
+  leg(q.f, 1.5, s3, P3, [W3, W1, W5]);
   // pytlovina: velký cizí hadr, hlavní silueta
-  const lift = q.lift ?? 0, w = 6 + q.wide + Math.max(0, lift) * .5, by = hy + 4 - lift, h = q.hem;
+  const lift = q.lift ?? 0, w = 6 + bw * .7 + q.wide + Math.max(0, lift) * .5, by = hy + 4 - lift, h = q.hem;
   const L = [hx - w + h, by + (h > 0 ? 0 : -Math.min(3, -h * .7))], Rr = [hx + w + h * .35, by - 1];
   const at = (k, d) => [mix(L[0], Rr[0], k), mix(L[1], Rr[1], k) + d];
-  const cloak = [[sx - 3, sy - 1], [sx + 3, sy - 1], [sx + 5, sy + 3], Rr, at(.86, 2), at(.74, -1), at(.6, 2), at(.45, 1), at(.33, 3), at(.2, 0), at(.1, 1), L, [sx - 5, sy + 3]];
-  buf.poly(cloak, B3);
-  buf.poly([[sx - 3, sy - 1], [sx - 1, sy + 1], at(.38, 3), at(.2, 0), at(.1, 1), L, [sx - 5, sy + 3]], B2);
-  buf.line(sx + 1, sy + 5, ...at(.62, 0), B2); buf.line(sx + 3, sy + 7, ...at(.82, 0), B2);
-  buf.line(sx - 1, sy, sx + 4, sy, B4); buf.px(sx + 4, sy + 2, B4); buf.px(sx + 5, sy + 3, B4);
-  buf.rect(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), 3, 3, W3); buf.px(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), W4); // záplata
-  buf.limb(sx - 4, sy, sx + 2, sy - 1, 1.6, 1.4, B2); // kapuce za krkem
+  const cloak = [[sx - 3 - bw, sy - 1], [sx + 3 + bw, sy - 1], [sx + 5 + bw, sy + 3], Rr, at(.86, 2), at(.74, -1), at(.6, 2), at(.45, 1), at(.33, 3), at(.2, 0), at(.1, 1), L, [sx - 5 - bw, sy + 3]];
+  buf.poly(cloak, c1);
+  buf.poly([[sx - 3 - bw, sy - 1], [sx - 1, sy + 1], at(.38, 3), at(.2, 0), at(.1, 1), L, [sx - 5 - bw, sy + 3]], c0);
+  buf.line(sx + 1, sy + 5, ...at(.62, 0), c0); buf.line(sx + 3, sy + 7, ...at(.82, 0), c0);
+  buf.line(sx - 1, sy, sx + 4 + bw, sy, c2); buf.px(sx + 4 + bw, sy + 2, c2); buf.px(sx + 5 + bw, sy + 3, c2);
+  buf.rect(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), 3, 3, c3); buf.px(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), c4); // záplata
+  buf.limb(sx - 4, sy, sx + 2, sy - 1, 1.6, 1.4, c0); // kapuce za krkem
   const hd = [Math.round(sx - 7 + q.hd[0]), Math.round(sy - 13 + q.hd[1])];
   const sw = q.hair ?? 0, up = lift * .9 + Math.abs(sw) * .35; // dva volné prameny vzadu, jeden z nich světlý
-  buf.limb(hd[0] + 3, hd[1] + 6, hd[0] - .5 + sw * .55, hd[1] + 12 - up, 1.7, .7, P3); buf.limb(hd[0] + 4, hd[1] + 5, hd[0] + .5 + sw * .7, hd[1] + 9.5 - up * 1.2, 1.2, .6, P4); buf.line(hd[0] + 3, hd[1] + 8, hd[0] + 1 + sw * .5, hd[1] + 12 - up, B4);
-  buf.stamp(HEAD, hd[0], hd[1], HM);
-  if (hurt) { for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, S3); buf.px(hd[0] + x, hd[1] + 9, P1); buf.px(hd[0] + x + (x < 9 ? 1 : -1), hd[1] + 8, P1); } buf.rect(hd[0] + 8, hd[1] + 11, 2, 1, P1); }
-  if (blink && !hurt) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, S3); buf.px(hd[0] + x, hd[1] + 9, S1); }
+  const style = HAIR[look.hair], head = headOf(look.hair);
+  drawTail(buf, style.tail, hd, sw, up, HC);
+  if (style.bun) { buf.disc(hd[0] + 3, hd[1] + 1, 3, HC[0]); buf.disc(hd[0] + 3, hd[1], 1.6, HC[1]); buf.px(hd[0] + 3, hd[1] - 1, HC[2]); }
+  buf.stamp(head.rows, hd[0], hd[1] - head.up, { h: HC[0], H: HC[1], w: HC[2], d: s1, s: s2, S: s3, e: P1, i: EYES[look.eyes] });
+  if (hurt) { for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, P1); buf.px(hd[0] + x + (x < 9 ? 1 : -1), hd[1] + 8, P1); } buf.rect(hd[0] + 8, hd[1] + 11, 2, 1, P1); }
+  if (blink && !hurt) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, s1); }
+  if (look.face !== 'cista') drawFace(buf, look.face, ...hd, { skin: SK, hair: HC });
   let wrist;
-  if (q.out > .5) wrist = arm(q.hf, 2, S3, B2);
-  else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; buf.disc(wrist[0], wrist[1], 1.7, S3); }
+  if (q.out > .5) wrist = arm(q.hf, 2 + bw, s3, c0);
+  else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; buf.disc(wrist[0], wrist[1], 1.7, s3); }
   buf.outline(P1);
   buf.px(Math.round(wrist[0]) - 1, Math.round(wrist[1]) - 1, R3); buf.px(Math.round(wrist[0]) - 1, Math.round(wrist[1]), R3);
   if (smear) { // šmouha úderu: jeden snímek, tvar místo efektu
