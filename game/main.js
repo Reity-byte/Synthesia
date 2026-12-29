@@ -142,7 +142,7 @@ export function start(canvas) {
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
-    stage.sitting = story.sitting; stage.tutorial = story.tutorial;
+    stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
     stage.speaker = ui.screen === 'talk' ? speaker : null;
     if (story.anchors) stage.anchors(story.anchors);
     const b = story.barkState;

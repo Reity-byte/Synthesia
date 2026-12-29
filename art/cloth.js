@@ -1,5 +1,6 @@
 // Prádlo: horní okraj drží kolíčky na šňůře, zbytek visí vlastní vahou. Látka se vlní odshora dolů, neotáčí se jako deska.
 import { C } from './palette.js';
+import { windAt } from './wind.js';
 const { P2, P3, P4, P5, V3, V4, V5, W3, W5, B1, B2, B3, B4, B5, A1, A2, A3 } = C;
 const N = 6, GRAV = .13;
 // tvar(i, j) -> 0 nic, 1 látka, 2 lem / šev
@@ -17,8 +18,7 @@ export const TONES = { platno: [B2, B3, B4, B1], vino: [P3, P4, P5, P2], mech: [
 
 // hero: {x, top, y, vx}; anchorY = výška šňůry v místě kusu prádla
 export function stepCloth(g, t, hero, anchorY) {
-  const c = g.x + g.w / 2, gust = Math.max(0, Math.sin(t * .37 - c * .012)) ** 8; // občasný poryv přejde podél šňůry
-  const wind = .004 * Math.sin(t * .9 + c * .04) + .002 * Math.sin(t * 2.3 + c * .1) + gust * .02;
+  const c = g.x + g.w / 2, wind = (windAt(t, c) - .16) * .024 + .002 * Math.sin(t * 2.3 + c * .1); // společný vítr, poryv jde podél šňůry
   const inside = Math.abs(hero.x - c) < g.w / 2 + 6 && hero.top < anchorY + g.h && hero.y > anchorY;
   for (let k = 1; k < N; k++) {
     const p = g.n[k], vx = Math.max(-1.2, Math.min(1.2, (p.x - p.px) * .965)), vy = (p.y - p.py) * .965; p.px = p.x; p.py = p.y;
