@@ -10,7 +10,7 @@
       "kudla": { "nazev": "Kudla bez značky", "cena": 20, "xp": 28, "od": 0, "takt": 0.5, "dily": "hllhlhlll", "sam": true }
     },
     "znamky": [
-      { "od": 0.9, "id": "mistr", "cena": 1.5, "slova": ["To jsi dělal ty? Nelži.", "Tohle prodám s chutí.", "Tak. A teď to udělej ještě stokrát."] },
+      { "od": 0.9, "id": "mistr", "cena": 1.5, "slova": ["To jsi dělal{|a} ty? Nelži.", "Tohle prodám s chutí.", "Tak. A teď to udělej ještě stokrát."] },
       { "od": 0.68, "id": "dobre", "cena": 1, "slova": ["Drží. Víc po tom nechtěj.", "Slušná práce.", "Tohle mi zákazník nevrátí."] },
       { "od": 0.42, "id": "ujde", "cena": 0.6, "slova": ["Křivý jako moje záda.", "Prodám to někomu, kdo špatně vidí.", "Dám ti půlku. A buď rád."] },
       { "od": 0, "id": "smejd", "cena": 0, "slova": ["Zpátky do ohně s tím.", "Železo za to nemohlo.", "Tohle nekoupí ani Zvon."] }
@@ -29,7 +29,7 @@
       "sedma": ["Přesně sedm. Dům to nerad vidí."],
       "prohra": ["Moje.", "Dům děkuje.", "Škoda. Ještě jednou?", "To nic. To se poddá."],
       "prazdno": "Bez groše se nehází. Leda na dluh.",
-      "banka": "Dneska jsi mě vybral. Přijď zítra, až budu mít z čeho brát.",
+      "banka": "Dneska jsi mě vybral{|a}. Přijď zítra, až budu mít z čeho brát.",
       "stul": "Hele, ten stůl je starej. Nesahej na něj."
     }
   },
@@ -56,7 +56,7 @@
       { "kdo": "kovar", "text": "V noci na břehu někoho píchli. Kudlou bez značky." },
       { "kdo": "kovar", "text": "Moje železo poznám i po tmě. Kdo ji koval?" }
     ], "volby": [
-      { "text": "Já. Dostal jsem zaplaceno.", "do": "kovar.kudla.priznal", "nastav": "kudla=priznal" },
+      { "text": "Já. Dostal{|a} jsem zaplaceno.", "do": "kovar.kudla.priznal", "nastav": "kudla=priznal" },
       { "text": "Nevím, o čem mluvíš.", "do": "kovar.kudla.zaprel", "nastav": "kudla=zaprel" },
       { "text": "Já. A řeknu ti, kdo si ji objednal.", "do": "kovar.kudla.udal", "nastav": "kudla=udal" }
     ] },
@@ -73,7 +73,7 @@
       { "kdo": "kovar", "text": "Promluvím s jeho mámou. To je horší než stráž." }
     ], "do": "@zpet" },
     "cvrcek.kudla": { "radky": [
-      { "kdo": "cvrcek", "text": "Pst. Mokrej. Mistr chodí v poledne na pivo." },
+      { "kdo": "cvrcek", "text": "Pst. {Mokrej|Mokrá}. Mistr chodí v poledne na pivo." },
       { "kdo": "cvrcek", "text": "Jeden pán chce kudlu. Bez značky. Dvacet grošů a žádný otázky." }
     ], "volby": [
       { "text": "Dej to sem. Ukovu ji.", "do": "cvrcek.kudla.ano", "nastav": "kudla=slibil" },
@@ -85,7 +85,7 @@
       { "text": "Pak nemám zájem.", "do": "cvrcek.kudla.ne", "nastav": "kudla=odmitl" }
     ] },
     "cvrcek.kudla.ano": { "radky": [{ "kdo": "cvrcek", "text": "Budu hlídat u dveří. Musíš sám, takt si drž v hlavě." }], "do": "@kovat_kudla" },
-    "cvrcek.kudla.ne": { "radky": [{ "kdo": "cvrcek", "text": "Čestnej kovář. Chudej kovář." }], "do": "@zpet" },
+    "cvrcek.kudla.ne": { "radky": [{ "kdo": "cvrcek", "text": "Čestný ruce. Prázdný kapsy." }], "do": "@zpet" },
     "cvrcek.kudla.hotovo": { "radky": [{ "kdo": "cvrcek", "text": "Krása. Nikdy jsme se neviděli." }], "do": "@zpet" },
     "cvrcek.kudla.smejd": { "radky": [{ "kdo": "cvrcek", "text": "S tímhle nepíchneš ani do sejra. Nic nebude." }], "do": "@zpet" },
 
@@ -127,7 +127,7 @@
       { "kdo": "licha", "text": "Odkud to víš?" }
     ], "volby": [
       { "text": "Mám štěstí.", "do": "licha.odkud.stesti" },
-      { "text": "[Vzpomínka] Umřel jsem. Tenhle den už znám.", "do": "licha.odkud.pravda", "nastav": "licha_vi=true" }
+      { "text": "[Vzpomínka] Umřel{|a} jsem. Tenhle den už znám.", "do": "licha.odkud.pravda", "nastav": "licha_vi=true" }
     ] },
     "licha.odkud.stesti": { "radky": [{ "kdo": "licha", "text": "Štěstí nemá takhle klidný ruce. Pro dnešek zavřeno." }], "do": "@vyhozen" },
     "licha.odkud.pravda": { "radky": [
