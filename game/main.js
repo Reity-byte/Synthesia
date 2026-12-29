@@ -161,11 +161,19 @@ export function start(canvas) {
   game.bus.on('throw.land', e => { sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
 
   let last = performance.now(), pending = 0;
+  /** Chyba v simulaci by se opakovala každý krok a svět by stál. Místo toho se pokračuje od posledního uložení. */
+  let recovered = -Infinity;
+  function recover(err) {
+    pending = 0;
+    if (performance.now() - recovered < 3000) return;
+    recovered = performance.now(); console.error('[hra] pokračuje se od uložení', err);
+    if (game.mode === 'play' && game.run) { game.pendingLevel = null; story.resume(); place(); }
+  }
   function tick(dt) {
     padPolling = true; devices.pollGamepad(); padPolling = false;
     input.captured = ui.screen !== 'hud' || overlay.busy;
     pending += game.advanceClock(dt);
-    while (pending >= STEP) { pending -= STEP; game.step(input); }
+    try { while (pending >= STEP) { pending -= STEP; game.step(input); } } catch (err) { recover(err); }
     story.update(dt); overlay.update(dt, ui.screen === 'hud');
     if (game.mode !== 'paused') stage.update(dt);
     refresh();
