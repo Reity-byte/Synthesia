@@ -41,7 +41,7 @@ ui.draw(ctx, state);                  // 480×270
 
 Volitelná pole navíc ve `state` (jádro je zatím neposílá, doplní je scéna):
 ```js
-tutorial: { step, steps, keys: ['light'], hold, task }   // null = bez prkna; keys jsou akce z core/src/input.js
+tutorial: { step, steps, keys: ['light'], hold, task }   // null = bez prkna; keys jsou akce z core/src/input.js, popisky a myš v T.keys a T.mouse
 bark: { who, text, x, y }                                // krátká replika během hry, nebo null
 who: { name, level, xp, xpNext, age, coins, wish, points, stats: { sila, telo, hbitost, um, jazyk },
        gifts: [{ stage: 0 | 1 | 2, hint, name, effect, weak }], blessing: null | { name, effect } }

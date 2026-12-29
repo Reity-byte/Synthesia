@@ -31,6 +31,24 @@ const { game, renderer, bus, input } = startGame({ canvas, level });
 
 ---
 
+## Ovládání (`src/input.js`)
+
+| Akce | Myš | Klávesy | Náhradní klávesy | Gamepad (standard) |
+|---|---|---|---|---|
+| běh `left right`, dolů `down` | | A D, S | šipky | levá páčka, křížek |
+| `jump` | | mezerník, W | šipka nahoru | A |
+| `dodge` | | Shift | I | B, RT |
+| `light` | levé tlačítko | | J, X | X |
+| `heavy` (podržet = nabít) | kolečko (stisk) | R | K, C | Y |
+| `guard` (těsně před ránou = odražení) | pravé tlačítko | F | L, V | LB, RB |
+| `interact` | | E | Enter | křížek nahoru |
+| `pause` | | Esc | P | Start |
+
+**E** mimo souboj mluví a používá věci. V souboji bude později léčit (rozhodl Lucas, zatím není hotové);
+`game.usable()` tam vrací `null`, takže se obojí nepotká.
+
+---
+
 ## 1. Háčky pro grafiku
 
 ```js

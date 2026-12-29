@@ -4,7 +4,7 @@ import arena from '../levels/arena.js';
 import { ENEMIES } from '../data/enemies.js';
 import { ohrada } from '../levels/ohrada.js';
 import { Game, STEP } from '../src/game.js';
-import { Input } from '../src/input.js';
+import { Input, KEYS, bindDevices } from '../src/input.js';
 import { parseLevel } from '../src/level.js';
 import { RULES, SaveStore, createRun, die, learn, memoryStorage, returnsLeft, startNextDay } from '../src/save.js';
 
@@ -447,6 +447,31 @@ test('saves: a corrupt file is set aside, a throwing storage does not crash', ()
   assert.equal(s.getItem('isekai.save.broken'), '{oops');
   const bad = { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } };
   assert.equal(world([], { storage: bad }).game.mode, 'play');
+});
+
+test('controls: mouse buttons work together, the wheel does not scroll, lost releases recover, keys are where Lucas wants them', () => {
+  const win = new EventTarget(), canvas = new EventTarget(), input = new Input();
+  const fire = (target, type, props) => {
+    const e = Object.assign(new Event(type, { cancelable: true }), props);
+    target.dispatchEvent(e);
+    return e;
+  };
+  const original = globalThis.addEventListener;
+  globalThis.addEventListener = win.addEventListener.bind(win);
+  let devices;
+  try { devices = bindDevices(input, canvas); } finally { globalThis.addEventListener = original; }
+  fire(canvas, 'mousedown', { button: 2, buttons: 2 });
+  fire(canvas, 'mousedown', { button: 0, buttons: 3 });
+  assert.ok(input.held('guard') && input.held('light') && input.buffered('light'));
+  fire(win, 'mouseup', { button: 0, buttons: 2 });
+  assert.deepEqual([input.held('guard'), input.held('light')], [true, false]);
+  fire(win, 'mousemove', { buttons: 0 });
+  assert.equal(input.held('guard'), false);
+  assert.equal(fire(canvas, 'mousedown', { button: 1, buttons: 4 }).defaultPrevented, true);
+  assert.equal(input.held('heavy'), true);
+  assert.equal(fire(canvas, 'contextmenu', {}).defaultPrevented, true);
+  assert.deepEqual([KEYS.KeyF, KEYS.KeyR, KEYS.KeyE], ['guard', 'heavy', 'interact']);
+  devices.dispose();
 });
 
 test('levels: the arena is valid and mistakes are reported', () => {

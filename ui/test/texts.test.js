@@ -10,3 +10,5 @@ test('každý rozhovor se dá projít do konce', () => { for (const [id] of node
   d.enter({ nodes: data.dialogy, start: id, vars: { navraty: 1, prani: 'klic', grose: 5 } }); for (let i = 0; i < 400 && !end; i++) { d.update(.3); if (d.choosing && i % 2) for (let j = 0; j < pick; j++) d.action('down'); d.action('confirm'); } assert.ok(end, id); } });
 test('výcvik se nepřeskočí sám', async () => { const { Board } = await import('../src/board.js'); const ev = []; const b = new Board(e => ev.push(e), { calm: true }), tut = { step: 0, steps: 5, keys: ['light'], task: 'x' };
   for (let i = 0; i < 60; i++) b.update(1 / 60, tut, false); assert.deepEqual(ev, []); for (let i = 0; i < 70; i++) b.update(1 / 60, tut, true); assert.ok(ev.includes('ui:skipTutorial')); });
+test('klávesy se vejdou na prkno i s „podržet“', async () => { const { drawKeys, KEY_ROOM } = await import('../src/board.js'), ctx = { fillRect() {} };
+  for (const [keys, hold] of [[['left', 'right', 'jump'], false], [['light'], true], [['guard'], true], [['heavy'], true], [['dodge'], true]]) assert.ok(drawKeys(ctx, keys, hold, 0, 0) <= KEY_ROOM, keys.join()); });

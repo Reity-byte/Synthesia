@@ -4,11 +4,14 @@ export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'light', 'heavy',
 export const KEYS = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   KeyS: 'down', ArrowDown: 'down', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump',
-  KeyJ: 'light', KeyX: 'light', KeyK: 'heavy', KeyC: 'heavy',
-  KeyL: 'guard', KeyV: 'guard', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyI: 'dodge',
+  KeyR: 'heavy', KeyF: 'guard',
+  KeyJ: 'light', KeyX: 'light', KeyK: 'heavy', KeyC: 'heavy', KeyL: 'guard', KeyV: 'guard', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyI: 'dodge',
   KeyE: 'interact', Enter: 'interact', Escape: 'pause', KeyP: 'pause',
+  // Later E also heals during a fight (Lucas); Game.usable() is null then, so the two never clash.
 };
-const MOUSE = { 0: 'light', 2: 'heavy' };
+/** event.button -> action: left, middle (wheel), right. */
+export const MOUSE = { 0: 'light', 1: 'heavy', 2: 'guard' };
+const BUTTON_BIT = { 0: 1, 1: 4, 2: 2 };       // the same buttons in event.buttons
 const PAD = { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'guard', 7: 'dodge', 9: 'pause',
   12: 'interact', 13: 'down', 14: 'left', 15: 'right' };
 
@@ -66,10 +69,17 @@ export function bindDevices(input, canvas) {
     if (!e.repeat) input.press(action, e.code);
   }, opts);
   addEventListener('keyup', e => { if (KEYS[e.code]) input.release(KEYS[e.code], e.code); }, opts);
-  canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && MOUSE[e.button]) input.press(MOUSE[e.button], `mouse${e.button}`);
+  // Mouse events, not pointer events: those report no second button while the first one is held.
+  canvas.addEventListener('mousedown', e => {
+    if (!MOUSE[e.button]) return;
+    if (e.button === 1) e.preventDefault();     // the wheel would start autoscroll
+    input.press(MOUSE[e.button], `mouse${e.button}`);
   }, opts);
-  addEventListener('pointerup', e => { if (MOUSE[e.button]) input.release(MOUSE[e.button], `mouse${e.button}`); }, opts);
+  addEventListener('mouseup', e => { if (MOUSE[e.button]) input.release(MOUSE[e.button], `mouse${e.button}`); }, opts);
+  // A button let go outside the window sends no mouseup; the next move shows it is up.
+  addEventListener('mousemove', e => {
+    for (const [button, action] of Object.entries(MOUSE)) if (!(e.buttons & BUTTON_BIT[button])) input.release(action, `mouse${button}`);
+  }, opts);
   canvas.addEventListener('contextmenu', e => e.preventDefault(), opts);
   // Without this a key released in another window would stay "held" forever.
   addEventListener('blur', () => input.releaseAll(), opts);

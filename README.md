@@ -17,9 +17,11 @@ npm test
 | Co | Klávesy |
 |---|---|
 | pohyb, skok | A D nebo šipky, mezerník |
-| rychlý, těžký úder | J, K (podržením se nabije), nebo myš |
-| kryt, úhyb | L, Shift |
-| promluvit, použít | E |
+| rychlý úder | levé tlačítko myši (nebo J) |
+| těžký úder, podržením se nabije | stisk kolečka nebo R (nebo K) |
+| kryt, na poslední chvíli odražení | pravé tlačítko nebo F (nebo L) |
+| úhyb | Shift |
+| promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
 | pauza | Esc |
 
 Funguje i gamepad.
