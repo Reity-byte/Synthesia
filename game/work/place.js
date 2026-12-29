@@ -1,5 +1,6 @@
 // Společné pro kovárnu i hernu: rozhovor, krátké repliky, částice, peníze a čas. Místo samo jen říká, co se děje.
 import data from '../../design/vydelky.json' with { type: 'json' };
+import * as Look from '../../art/look.js';
 import { rng } from '../../art/pix.js';
 import { moodAt } from '../../art/scenes/sky.js';
 import { drawBrush } from '../../ui/src/brush.js';
@@ -11,7 +12,11 @@ import { debtOf } from './dice.js';
 
 Object.assign(T.names, data.jmena);                        // kdo se jmenuje jak, i pro rozhovory na ulici
 export const TEXTS = data;
+/** Rod hrdiny: „Vyhrál{|a}“. Než ho umí vzhled postavy, platí první tvar. */
+export const inForm = text => Look.inForm ? Look.inForm(text) : text.replace(/\{([^|}]*)\|([^}]*)\}/g, '$1');
 export const inflect = n => `${n} ${n === 1 ? 'groš' : n > 1 && n < 5 ? 'groše' : 'grošů'}`;
+
+const plain = () => JSON.parse(inForm(JSON.stringify(data.dialogy).replace(/\{(?=[^"{}|]*\|[^"{}|]*\})/g, '\u0001').replace(/\u0001([^|]*)\|[^}]*\}/g, '$1')));
 
 export class Place {
   constructor(ctx) {
@@ -39,8 +44,8 @@ export class Place {
 
   // --- řeč ---
   vars() { return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.today.coins, dluh: this.debt, ma_na_dluh: this.today.coins >= this.debt, jazyk: this.today.stats?.jazyk ?? 1, um: this.today.stats?.um ?? 1, dobrych: this.today.prace?.dobrych ?? 0 }; }
-  talk(start) { this.held.clear(); this.said = null; this.ctx.ui.show('talk', { nodes: data.dialogy, start, vars: this.vars(), at: this.heads() }); }
-  say(who, text, seconds = 2.4) { this.said = { who, text, t: 0, left: seconds }; this.sound(`talk.${who}`); }
+  talk(start) { this.held.clear(); this.said = null; this.ctx.ui.show('talk', { nodes: Look.inForm ? data.dialogy : plain(), start, vars: this.vars(), at: this.heads() }); }
+  say(who, text, seconds = 2.4) { this.said = { who, text: inForm(text), t: 0, left: seconds }; this.sound(`talk.${who}`); }
   choice({ set }) { if (!set) return; const [key, value] = set.split('='); this.flags[key] = value === 'true' ? true : value; this.save(); }
   talkEnd(go) { this.ctx.ui.show('hud'); this.go(go); }
   later(seconds, fn) { this.timers.push({ left: seconds, fn }); }

@@ -2,6 +2,7 @@
 import { C } from '../../art/palette.js';
 import { Pix, rng } from '../../art/pix.js';
 import { ik } from '../../art/rig.js';
+import { CLOTH, SKIN, current } from '../../art/look.js';
 import { VW, VH } from '../easel.js';
 
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, R2, R3, A1, A2 } = C;
@@ -75,7 +76,7 @@ export function drawLicha({ t = 0, look = 0, talk = false, blink = false, grab =
 
 /** Hrdinova ruka s koženým pohárkem. tilt 0 stojí, 1 vysypáno */
 export function drawCup(easel, x, y, tilt = 0, dice = true) {
-  const p = new Pix(110, 110), X = 46, Y = 40, a = -tilt * 1.9, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [X + u * c - v * s, Y + u * s + v * c], base = at(6, 12);
+  const worn = current(), [S1, S2, S3] = SKIN[worn.skin], [B1, B2, B3] = CLOTH[worn.cloth], p = new Pix(110, 110), X = 46, Y = 40, a = -tilt * 1.9, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [X + u * c - v * s, Y + u * s + v * c], base = at(6, 12);
   p.limb(106, 108, base[0] + 8, base[1] + 10, 13, 9, B2); p.limb(100, 108, base[0] + 5, base[1] + 14, 7, 5, B1); p.limb(108, 100, base[0] + 14, base[1] + 6, 3, 2, B3);
   p.poly([at(-13, -16), at(13, -16), at(10, 16), at(-10, 16)], W3); p.poly([at(-13, -16), at(-7, -16), at(-6, 16), at(-10, 16)], W4); p.poly([at(7, -16), at(13, -16), at(10, 16), at(5, 16)], W2);
   for (const v of [-9, 9]) p.line(...at(-12, v), ...at(12, v), W1, 1); for (let i = -10; i < 11; i += 4) p.px(...at(i, -7), W5);
