@@ -43,16 +43,17 @@ export class Place {
   talk(start) { this.held.clear(); this.said = null; this.ctx.ui.show('talk', { nodes: data.dialogy, start, vars: this.vars(), at: this.heads() }); }
   say(who, text, seconds = 2.4) { this.said = { who, text: inForm(text), t: 0, left: seconds }; this.sound(`talk.${who}`); }
   choice({ set }) { if (!set) return; const [key, value] = set.split('='); this.flags[key] = value === 'true' ? true : value; this.save(); }
-  talkEnd(go) { this.ctx.ui.show('hud'); this.go(go); }
+  talkEnd(go) { this.echo = true; this.ctx.ui.show('hud'); this.go(go); }
   later(seconds, fn) { this.timers.push({ left: seconds, fn }); }
   leave() { if (this.over) return; this.over = true; this.save(); this.ctx.done(); }
   close() { this.over = true; this.timers = []; }
 
   // --- krok ---
   add(x, y, vx, vy, c, life, g = 260) { if (this.parts.length < 220) this.parts.push({ x, y, vx, vy, c, life, g }); }
-  action(name, down) { if (!this.free) return; if (down) this.held.add(name); else this.held.delete(name); this.press?.(name, down); }
+  /** echo: stisk, který právě zavřel rozhovor, nesmí hned něco udělat i na místě. */
+  action(name, down) { if (!this.free || (this.echo && down)) return; if (down) this.held.add(name); else this.held.delete(name); this.press?.(name, down); }
   update(dt) {
-    this.t += dt;
+    this.t += dt; this.echo = false;
     if (!this.free) this.held.clear();
     for (const q of [...this.timers]) if ((q.left -= dt) <= 0) { this.timers.splice(this.timers.indexOf(q), 1); q.fn(); }
     for (const p of this.parts) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (this.floor && p.y > this.floor && p.vy > 0) { p.y = this.floor; p.vy *= -.35; p.vx *= .6; } } this.parts = this.parts.filter(p => p.life > 0);
