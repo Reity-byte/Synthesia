@@ -1,6 +1,6 @@
 // Hrdina podle stavu z jádra (core view). Vrací { buf, ox, oy, wrist }, stejně jako drawFoe.
 import { C } from './palette.js';
-const { R3, B4, B5 } = C;
+const { R3, B3, B4, B5 } = C;
 import { POSES, blend, drawHero, OX, OY } from './rig.js';
 import { layDown } from './foes.js';
 import { castPose } from './spells.js';
@@ -35,12 +35,16 @@ const TRACE = {
   light1: { d: [-4, -14, 31, -17, 3.6] }, light2: { d: [-2, -20, 33, -18, 4.2] }, dashLight: { d: [-20, -15, 36, -16, 5] }, heavy: { d: [-12, -17, 43, -16, 8] },
   light3: { c: [5, -21], r: 22, y: 1, a: [1.9, -1.25], w: 7 }, airLight: { c: [3, -17], r: 23, y: .95, a: [-1.7, .95], w: 6 }, slam: { d: [5, -50, 9, -2, 7] },
 };
-export function swoosh(move, age, life, put) {
-  const s = TRACE[move]; if (!s) return;
+/** shape = vlastní tvar stopy místo tabulky, ramp = barvy aury od tmavé po žhavou, tier = její síla. */
+export function swoosh(move, age, life, put, { shape, ramp = null, tier = 0, steel = false } = {}) {
+  const s = shape ?? TRACE[move]; if (!s) return;
+  if (s.twin) swoosh(move, age, life, put, { shape: s.twin, ramp, tier, steel });
   const grow = age < 1 ? .62 : 1, tail = Math.max(0, (age - 1) / life) * .85, thin = 1 - Math.max(0, age - 2) / life, torn = age > 2 ? (age - 2) / life : 0;
   const color = (t, w, W, key) => { // t = 0 konec, 1 hlava; w = napříč -1..1
     if (t < tail || t > grow) return 0; const h = W * thin * Math.min(1, (t - tail) * 2.2) * Math.min(1, (grow - t) * 7 + .35);
-    if (Math.abs(w) > h || torn && (key * 7 % 5) / 5 < torn) return 0; return Math.abs(w + .3) < .75 ? R3 : w < -h * .3 ? B5 : t > .55 ? B5 : B4;
+    if (Math.abs(w) > h || torn && (key * 7 % 5) / 5 < torn) return 0; if (ramp) { const e = Math.abs(w) / (h || 1); return e < .34 ? ramp[3] : e < .66 ? (t > .5 ? ramp[3] : ramp[2]) : e < .86 ? ramp[2] : tier > 1 || t > .4 ? ramp[1] : 0; }
+    if (steel) return Math.abs(w + h * .55) < .6 ? R3 : w < -h * .3 ? B5 : t > .6 ? B5 : t > .3 ? B4 : B3;
+    return Math.abs(w + .3) < .75 ? R3 : w < -h * .3 ? B5 : t > .55 ? B5 : B4;
   };
   if (s.d) {
     const [x0, y0, x1, y1, W] = s.d, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), pad = Math.ceil(W) + 1;

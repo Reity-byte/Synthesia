@@ -1,4 +1,5 @@
 import { WILD_MOVES } from './wild.js';
+import { WEAPON_MOVES } from './weapons.js';
 
 /*
  * Attacks. Times in seconds, distances in px, box relative to the feet, facing right.
@@ -25,6 +26,8 @@ import { WILD_MOVES } from './wild.js';
  *   ringsBell        brings down a hanging bell above      wallStagger   after running into a wall
  */
 export const MOVES = {
+  ...WEAPON_MOVES,
+
   light1:    { startup: 0.055, active: 0.07, recovery: 0.17, cancel: 0.03, box: { x: 4, y: -23, w: 21, h: 13 },
                damage: 6, poise: 9, lunge: 95, knock: [50, 0], stun: 0.24, hitstop: 0.045, next: 'light2' },
   light2:    { startup: 0.06, active: 0.07, recovery: 0.19, cancel: 0.04, box: { x: 4, y: -25, w: 23, h: 14 },

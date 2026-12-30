@@ -130,3 +130,10 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Mana nemá ukazatel. Jsou to svítící uzly na hrdinově červené niti (`paintKnots`).
 - Kouzlo ze země se vždy nejdřív ohlásí znamením, které se plní. Plné znamení udeří.
 - Světla kouzel dává `spellLights(game)`.
+
+## Zbraně a aury (`weapons.js`, `arms.js`)
+- Zbraň je jedna vodorovná předloha ze znaků, otáčí se vzorkováním. Materiál mění jen barvy: `METAL`, `GRIP`, `CLOTHS`, `CHARM`.
+- Každá zbraň má vlastní postoj (`HOLD`) a vlastní pózy i stopu pro každý úder (`A` v `arms.js`). Stopa má tvar podle zbraně: katana tenký řez, obouručák široký srp, kopí klín.
+- Aura jen od epic: osm ramp v `AURA`, sílu dává `TIER` (epic záblesk při úderu, výš větší a trvalejší záře). Barví zbraň, stopu, letící řez, kameny i zásah. Bez aury je stopa ocelová.
+- Rumělka patří hrdinovi, proto ji má jen aura `kleta`. Cizí zelená (X1, X2) zůstává magii, `jed` má obyčejnou zelenou.
+- `drawWeaponIcon(druh, vzhled, aura, t, rarita)` vrací `Pix` 64 × 64 pro menu a batoh.

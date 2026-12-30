@@ -18,6 +18,7 @@ import { Overlay } from './overlay.js';
 import { armorOf } from './items/index.js';
 import { rainAt } from './town-life.js';
 import { SYSTEMS } from './wilds/systems.js';
+import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
@@ -150,6 +151,8 @@ export function start(canvas) {
     if (action === 'confirm' && (ui.screen !== 'hud' || e.code === 'Enter')) held.add(e.code);
     if (!e.repeat || action !== 'confirm' && action !== 'back') act(action);
   }, true);
+  const swap = new Swap(game, () => story.applyMods());
+  addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && ui.screen === 'hud' && !overlay.busy && !story.activity && swap.next()) sound('katana.sheath'); });
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });
   addEventListener('keyup', e => held.delete(e.code), true);
@@ -223,7 +226,7 @@ export function start(canvas) {
     input.captured = ui.screen !== 'hud' || overlay.busy || Boolean(story.activity);
     pending += game.advanceClock(dt);
     try { while (pending >= STEP) { pending -= STEP; game.step(input); } } catch (err) { recover(err); }
-    story.update(dt); overlay.update(dt, ui.screen === 'hud');
+    swap.update(dt); story.update(dt); overlay.update(dt, ui.screen === 'hud');
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
@@ -234,7 +237,7 @@ export function start(canvas) {
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
-      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); }
+      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); }
       overlay.draw(ctx);
     });
   }

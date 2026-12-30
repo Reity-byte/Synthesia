@@ -2,6 +2,7 @@
 // Jiskry a tvary jdou do vrstvy RAW (nesvítí se, v šeru nezhasnou), prach zůstává ve světle světa.
 // Efekty si zároveň pamatují, koho rána zasáhla: touch(view) mu přidá bliknutí, třes, trhnutí a vlání.
 import { C } from './palette.js';
+import { auraOf } from './weapons.js';
 const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const HEAD = { goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, slizek: 16, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
@@ -25,7 +26,7 @@ export class Effects {
     bus.on('land', e => { const n = 2 + e.strength * 5 | 0; for (let i = 0; i < n; i++) for (const d of [-1, 1]) this.puff(e.x + d * rnd(3, 8), e.y - easel.drop, d * rnd(.5, 1.6) * (.6 + e.strength), -rnd(0, .4), rnd(1.4, 2.8)); });
     bus.on('step', e => { if (e.surface !== 'stone') dust(e, 1, .4); else if (this.wet) this.add(e.x, e.y - easel.drop, rnd(-.6, .6), -rnd(.6, 1.2), A3, 12, .1); });
     bus.on('dodge', e => { if (!e.air) dust(e, 6, 1.3); });
-    bus.on('slam', e => { const [x, y] = at(e); this.ridge(x, y, 9, 3); this.mark('crack', x, y, 0, 13, B5, B4, 7); });
+    bus.on('slam', e => { const [x0, y] = at(e), big = /^(obourucak|kladivo)Heavy/.test(e.move), x = x0 + (this.seen.get(e.who)?.facing ?? 1) * (big ? 34 : 0); this.ridge(x, y, big ? 15 : 9, big ? 4 : 3); this.mark('crack', x, y, 0, big ? 30 : 13, B5, B4, big ? 11 : 7); if (big) for (let i = 0; i < 16; i++) this.add(x, y - 2, rnd(-2.4, 2.4), -rnd(1.4, 4.6), i % 3 ? W3 : W5, rnd(26, 50), .17, i % 3 ? 1 : 2); });
     bus.on('hit', e => {
       const [x, y] = at(e), dir = way(e), s = e.strength, onHero = e.target === 'hero' || this.seen.get(e.target)?.team === 'hero', heavy = HEAVY.has(e.move) || s > .75;
       touching(e);
@@ -35,6 +36,7 @@ export class Effects {
         for (let i = 0; i < 5; i++) this.spark(x, y, -dir * rnd(1.4, 3.4), rnd(-1.3, .3), i & 1 ? B3 : W5, rnd(7, 13));
         return;
       }
+      if (e.weapon && !onHero) return this.#cut(e, x, y, dir, s);
       const edge = onHero ? F2 : F4;
       if (e.critical) { this.mark('cross', x, y, dir, 21 + s * 10, B5, F3, 10); for (let i = 0; i < 9 + s * 6; i++) this.spark(x, y, dir * rnd(-.6, 2.6), -rnd(1.6, 4.2), i % 3 ? F4 : B5, rnd(14, 24), .16); }
       else if (heavy) { this.mark('fan', x, y, dir, 19 + s * 13, B5, edge, 9); for (let i = 0; i < 7 + s * 5; i++) this.spark(x, y, dir * rnd(1.6, 4.6), rnd(-1.8, .8), i % 3 ? edge : B5, rnd(9, 17)); this.kick(e.target, dir, 5); }
@@ -54,14 +56,33 @@ export class Effects {
     bus.on('sigil.burst', e => { const [x, y] = at(e); if (e.kind === 'koreny') return this.ridge(x, y, 7, 2.4); for (let i = 0; i < 14; i++) this.spark(x + rnd(-20, 20), y, rnd(-.5, .5), -rnd(2, 5), i & 1 ? X2 : B5, rnd(12, 24), .1); });
     bus.on('magic.empty', e => { const s = this.seen.get(e.who); if (s) this.spray(s.x + s.facing * 10, s.y - 16, 4, X1, .7); });
     bus.on('charge.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x - s.facing * 9, s.y - 19, 1, 13, B5, R3, 9); });
+    bus.on('stone', e => { const [x, y] = at(e); this.ridge(x, y, 4, 1.8); for (let i = 0; i < 8; i++) this.add(x + rnd(-8, 8), y - 2, rnd(-1.4, 1.4), -rnd(1.6, 4.4), i % 3 ? W3 : W5, rnd(24, 44), .17, i % 3 ? 1 : 2); });
+    bus.on('flash', e => { const y = e.y - easel.drop, d = Math.sign(e.to - e.from) || 1; for (let i = 0; i < 6; i++) this.puff(e.from + d * rnd(-4, 8), y, -d * rnd(.3, 1.6), -rnd(0, .5), rnd(1.4, 2.8)); if (!e.back) for (let i = 0; i < 4; i++) this.puff(e.to + d * rnd(-2, 6), y, d * rnd(.4, 1.8), -rnd(0, .5), rnd(1.2, 2.2)); });
     bus.on('swing', e => this.#swing(e));
     bus.on('coins', e => { const [x, y] = at(e); for (let i = 0; i < Math.min(9, e.amount); i++) this.add(x, y - 12, rnd(-1, 1), rnd(-3, -1.6), i % 3 ? F3 : F4, 50, .14, 2); });
+  }
+  /** Zásah zbraní: čepel nechá řez, hrot bod, sekera štěpiny, kladivo prstenec. Od epické výš v barvě aury. */
+  #cut(e, x, y, dir, s) {
+    const aura = auraOf(e.weapon), [, a1, a2, a3] = aura?.ramp ?? [0, W5, F4, B5], { druh } = e.weapon, big = HEAVY.has(e.move) || /Heavy|Slam|Odveta/.test(e.move) || s > .75, r = 17 + s * 14 + (aura ? aura.tier * 2 : 0);
+    const sparks = (n, pow, up = 1.4) => { for (let i = 0; i < n + (aura ? aura.tier * 2 : 0); i++) this.spark(x, y, dir * rnd(.6, pow), rnd(-up, .7), [a3, a2, a1][i % 3], rnd(8, 16)); };
+    if (e.critical) this.mark('cross', x, y, dir, r + 4, a3, a2, 10);
+    if (druh === 'kladivo') { this.mark('fan', x, y, dir, r + 6, a3, a2, 10); this.mark('ring', x, y, dir, 14 + s * 22, a3, a1, 11); sparks(9, 5, 3); this.kick(e.target, dir, 8); }
+    else if (druh === 'kopi') { this.mark('wedge', x, y, dir, r * 1.35, a3, a2, 8); if (e.special) this.mark('ring', x, y, dir, 11, a3, a2, 8); sparks(4, 5, .8); }
+    else {
+      const tilt = { 1: .7, 2: -.75, 3: .55, 4: -.05, 5: .8 }[e.move.at(-1)] ?? (/Heavy/.test(e.move) ? -.35 : /Slam|Air/.test(e.move) ? 1.1 : .1), fat = { dyky: 2, katana: 2.4, mec: 3, sekera: 4.6, obourucak: 5 }[druh] ?? 3;
+      this.mark('slash', x, y, dir, r * (druh === 'katana' ? 1.5 : druh === 'dyky' ? .85 : 1.2), a3, a2, druh === 'katana' && big ? 13 : 9, { tilt: druh === 'dyky' ? rnd(-1, 1) : tilt, fat });
+      if (druh === 'dyky' && e.special) this.mark('slash', x, y, dir, r * .8, a3, a1, 8, { tilt: rnd(-1.4, 1.4), fat: 1.6 });
+      if (druh === 'sekera') for (let i = 0; i < 6; i++) this.add(x, y, dir * rnd(.4, 2.8), -rnd(.8, 3), i % 2 ? a2 : W4, rnd(18, 32), .15, 2);
+      sparks(big ? 9 : 4, big ? 5 : 3.6);
+    }
+    if (big) this.kick(e.target, dir, 5);
+    if (aura && (big || aura.tier > 2)) for (let i = 0; i < 4 + aura.tier * 3; i++) this.add(x + rnd(-9, 9), y + rnd(-9, 12), rnd(-.4, .4), -rnd(.4, 1.7), [a1, a2, a3][i % 3], rnd(18, 38), -.01, i % 4 ? 1 : 2, 'ember');
   }
   /** Rána, která zasáhne i svět: hlína, jiskry o zem, vlna prachu. */
   #swing(e) {
     const s = this.seen.get(e.who); if (!s) return;
     const f = s.facing, x = s.x, y = s.y;
-    if (s.team === 'hero') { if (['heavy', 'light3', 'dashLight'].includes(e.move) && s.onGround) for (let i = 0; i < 4; i++) this.puff(x - f * rnd(6, 12), y, -f * rnd(.4, 1.6), -rnd(.1, .5), rnd(1.4, 2.6)); return; }
+    if (s.team === 'hero') { if ((['heavy', 'light3', 'dashLight'].includes(e.move) || /(Dash|3|4|5|Heavy)$/.test(e.move)) && s.onGround) for (let i = 0; i < 4; i++) this.puff(x - f * rnd(6, 12), y, -f * rnd(.4, 1.6), -rnd(.1, .5), rnd(1.4, 2.6)); return; }
     if (e.move === 'lopata') for (let i = 0; i < 13; i++) this.add(x + f * rnd(0, 22), y - 1, f * rnd(.6, 2.6), -rnd(1.4, 4), i % 3 ? W4 : W2, rnd(24, 40), .16, i % 3 ? 1 : 2);
     if (e.move === 'rozmach') for (let i = 0; i < 12; i++) this.spark(x + f * rnd(-20, 50), y - 3, f * rnd(1.4, 3.6), -rnd(.2, 1.4), i & 1 ? F4 : F3, rnd(8, 16), .1);
     if (e.move === 'srdce') this.later.push({ t: 4, do: () => { const X = x + f * 47; this.ridge(X, y, 11, 3.6); this.mark('crack', X, y, 0, 20, B5, W5, 10); for (let i = 0; i < 18; i++) this.add(X, y - 2, rnd(-2.6, 2.6), -rnd(1.4, 4.8), i % 3 ? W3 : W5, rnd(30, 54), .17, i % 3 ? 2 : 1); } });
@@ -106,7 +127,7 @@ export class Effects {
   ridge(x, y, n, pow) { for (let i = 0; i < n; i++) for (const d of [-1, 1]) this.puff(x + d * rnd(2, 9), y, d * rnd(.4, 1) * pow, -rnd(0, .7), rnd(1.6, 3.6)); }
   kick(id, dir, n) { const s = this.seen.get(id); if (s?.onGround) for (let i = 0; i < n; i++) this.puff(s.x + dir * rnd(2, 8), s.y, dir * rnd(.6, 1.8), -rnd(0, .4), rnd(1.4, 2.6)); }
   spray(x, y, n, c, pow) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28); this.add(x, y, Math.cos(a) * pow * rnd(.4, 1), Math.sin(a) * pow * rnd(.4, 1) - .4, c, rnd(8, 20), .08, i % 3 ? 1 : 2); } }
-  mark(kind, x, y, dir, r, c, edge, life) { this.marks.push({ kind, x, y, dir, r, c, edge, life, age: 0, seed: Math.random() * 99 | 0 }); }
+  mark(kind, x, y, dir, r, c, edge, life, more) { this.marks.push({ ...more, kind, x, y, dir, r, c, edge, life, age: 0, seed: Math.random() * 99 | 0 }); }
   clear() { this.bits.length = this.marks.length = this.later.length = 0; this.seen.clear(); }
 
   tick() {
@@ -137,7 +158,7 @@ export class Effects {
       if (b.kind === 'puff') easel.disc(x, b.y - 1, Math.round(b.size * Math.min(1, b.life / b.full * 1.5)), b.life / b.full > .5 ? b.c : W4);
       else if (b.kind === 'spark') easel.seg(x, b.y, x - b.vx * 1.6, b.y - b.vy * 1.6, b.c, RAW);
       else if (b.kind === 'lint') easel.seg(x, b.y, x + Math.sin(b.life * .4) * 2, b.y + 1, b.c, RAW);
-      else easel.box(x, b.y, b.size, b.size, b.c);
+      else easel.box(x, b.y, b.size, b.size, b.c, b.kind === 'ember' ? RAW : undefined);
     }
     for (const m of this.marks) this.#mark(easel, m);
     for (const s of this.seen.values()) if (s.anim === 'stagger' && s.team === 'foe' && this.clock - s.stamp < 3) {   // otřesený: teď do něj
@@ -148,6 +169,11 @@ export class Effects {
   /** Tvar se počítá pro každý pixel: u = ve směru rány, w = napříč. */
   #mark(easel, m) {
     const k = m.age / m.life, X = Math.round(easel.wx(m.x)), Y = Math.round(m.y), R = Math.ceil(m.r * 1.15) + 2, r = m.r, grow = 1 - (1 - Math.min(1, m.age / 2.5)) ** 2;
+    if (m.kind === 'slash') { // tenká čočka přes celé tělo: roste ve směru řezu, pak se od začátku ztrácí
+      const co = Math.cos(m.tilt), si = Math.sin(m.tilt), head = -1 + 2 * grow, tail = -1 + 2.1 * Math.max(0, k - .3) / .7;
+      for (const pass of [0, 1]) for (let u = tail * r; u <= head * r; u += .6) { const a = u / r, h = m.fat * (1 - a * a) * (1 - k * .8), H = pass ? h * .5 : h + .8; for (let w = -H; w <= H; w += .6) easel.put(X + (u * co - w * si) * (m.dir || 1), Y + u * si + w * co, pass ? m.c : m.edge, RAW); }
+      return;
+    }
     // klíny: hrot vepředu, tělo se odzadu uklidí. Nejdřív všechny obrysy, pak výplně.
     const blades = { wedge: [[-.12, 1.15, 4.4, -3]], fan: [-2, -1, 0, 1, 2].map(n => [n * .5 - .12 + (m.seed % 5 - 2) * .04, [.7, 1, 1.2, .8, .95][n + 2], n ? 3 : 5, -5]), cross: [-.7, .7, Math.PI - .7, Math.PI + .7].map(a => [a, 1, 4.2, 0]) }[m.kind];
     if (blades) {

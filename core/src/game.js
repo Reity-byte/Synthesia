@@ -24,6 +24,8 @@ export class Game {
     this.settings = { shake: 1, hitstop: 1 };
     /** Read live: change any of it at any time (levels, gifts). Survives loadWorld and loadLevel. */
     this.heroMods = { ...HERO_MODS };
+    /** null = fists, else { druh, poskozeni, rychlost, vydrz, rarita, aura, vzhled }, see data/weapons.js. Read live, survives levels. */
+    this.heroWeapon = null;
     this.camera = new Camera(this.settings);
     this.seed = seed;
     this.mode = 'menu'; this.modeT = 0;
@@ -246,11 +248,11 @@ export class Game {
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.breakCombo();
     if (this.mode === 'play') {
       this.run.today.minutes = (this.run.today.minutes + dt) % 1440;
-      this.updateZones();
+      if (!this.player.focus) this.updateZones();
       if (this.player.y > this.level.height + 60) { this.player.hp = 0; this.playerDefeated(); }
     }
     const foe = this.nearestFoe();
-    this.camera.update(dt, this.player, this.level, foe, foe?.zone?.lockCamera ? foe.zone : null);
+    this.camera.update(dt, this.player.focus ?? this.player, this.level, foe, foe?.zone?.lockCamera ? foe.zone : null);
   }
 
   nearestFoe() {
@@ -277,7 +279,7 @@ export class Game {
   /** Bodies push each other apart gently. A dodge passes through, and a practice dummy never blocks the way. */
   separate() {
     const p = this.player;
-    if (p.dead || p.state === 'dodge') return;
+    if (p.dead || p.state === 'dodge' || p.focus) return;
     for (const e of this.enemies) {
       if (e.dead || e.def.passive || Math.abs(e.y - p.y) > 22) continue;
       const dx = p.x - e.x, depth = (p.w + e.w) / 2 - Math.abs(dx);
