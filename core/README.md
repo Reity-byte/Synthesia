@@ -276,7 +276,9 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Události: `flash { from, to, move, back }` při zmizení; `hit` nese celé `weapon` a `special` (zásah, při kterém zabrala vlastnost).
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
 - `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
-- `heroMods.against?.(enemy)` je násobek poškození podle cíle (například proti nestvůrám).
+- `heroMods.against?.(enemy, m, a)` je násobek poškození podle cíle (například proti nestvůrám), `m` je pohyb a `a` útok.
+- Další nepovinné `heroMods` od výbavy: `breaks` (síla proti štítu a plátům), `stagger` (otřes těžkých úderů), `guardWear` (opotřebení krytu), `planted` (odhození hrdiny), `taken(attacker, m)` (násobek přijaté rány), `tick(dt)` (volá se každý krok).
+- Nepřítel může mít `burn { t, dps }` a `chill { t, rate }`; hoření zraňuje, chlad zpomaluje. Obojí hlásí událost `ore` (`kind: 'horeni' | 'chlad'`).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
 
 ## 9. Venek a magie
