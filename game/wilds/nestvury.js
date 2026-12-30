@@ -7,6 +7,7 @@ import { BANDITS } from '../../art/bandits.js';
 import { spellLights } from '../../art/spells.js';
 import { C } from '../../art/palette.js';
 import { MATERIALS, addMaterial } from '../items/bag.js';
+import { materialPix } from '../items/art.js';
 import { learnSpell } from '../magic.js';
 
 const GOBLINS = new Set(['goblin', 'prakac', 'svetlonos']), OURS = new Set([...Object.keys(MONSTERS), ...Object.keys(BANDITS)]);
@@ -24,7 +25,7 @@ const PLAN = {
 const S = { t: 0, calm: 0, hot: false, seen: new Set(), gifts: [] };
 const kindOf = who => who.split('.')[0];
 
-function lantern(w) { const [spot] = w.spots('magie'); w.add({ id: 'lucerna', kind: 'lucerna', x: spot.x + 26, text: 'Lucerna' }); }
+function lantern(w) { const [spot] = w.spots('magie'); w.add({ id: 'lucerna', kind: 'bludicka', x: spot.x + 26, text: 'Lucerna' }); }
 function lampMan(w, stunned) {
   const [spot] = w.spots('magie'), from = w.prop('svetlonos'); w.remove('svetlonos');
   const e = w.enemy({ id: 'svetlonos.prvni', kind: 'svetlonos', x: from?.px ?? spot.x, range: [spot.x - 330, spot.x + 330] }); if (!e) return;
@@ -41,7 +42,7 @@ export const monsters = {
   id: 'nestvury',
   dialogy: data.dialogy, jmena: data.jmena,
   hlasy: { svetlonos: ['kvicala', 1.35], bludicka: ['hrdina', 1.7], goblin: ['cvrcek', 1.4], prakac: ['cvrcek', 1.6], cepnik: ['jira', .9], kusnik: ['vrana', .85], hejkal: ['zvon', .6] },
-  vyska: { svetlonos: 44, bludicka: 30, lucerna: 26, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74 },
+  vyska: { svetlonos: 44, bludicka: 30, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74 },
 
   enter(w) {
     S.hot = false; S.calm = 0; S.seen.clear(); S.gifts = []; S.flown = undefined; const plan = PLAN[w.id] ?? [];
@@ -96,15 +97,15 @@ export const monsters = {
     return { talk: `nestvury.${goblins ? 'okraden' : 'obran'}${lost ? '' : '_nic'}`, place: goblins ? w.id === 'plane' ? 'plane' : 'les' : 'plane', x: goblins ? w.id === 'plane' ? 300 : 90 : 1452 };
   },
 
-  figure(easel, v) { if (v.kind !== 'lucerna') return false; drawLantern((x, y, c) => easel.put(x, y, c, 4), easel.wx(v.x), v.y - 13, S.t, .6); return true; },
+  figure(easel, v) { if (v.kind !== 'bludicka') return false; drawLantern((x, y, c) => easel.put(x, y, c, 4), easel.wx(v.x), v.y - 13, S.t, .6); return true; },
   paint(easel, w, layer) {
     if (layer === 'back') { if (w.id === 'kruh' && !w.memo.osud) circleOnGround(easel, w); return; }
     const p = w.game.player;
-    for (const g of S.gifts) { if (g.t < 0) continue; const k = Math.min(1, g.t / .9), e = k * k, x = easel.wx(g.x + (p.x - g.x) * e), y = g.y + (p.y - 18 - g.y) * e - Math.sin(k * Math.PI) * 26; const c = { krystal_many: C.X2, jantar: C.F3 }[g.id] ?? C.W5; easel.box(x - 2, y - 2, 5, 5, C.P1, RAW); easel.box(x - 1, y - 1, 3, 3, c, RAW); easel.put(x, y - 1, C.B5, RAW); }
+    for (const g of S.gifts) { if (g.t < 0) continue; const k = Math.min(1, g.t / .9), e = k * k, x = easel.wx(g.x + (p.x - g.x) * e), y = g.y + (p.y - 18 - g.y) * e - Math.sin(k * Math.PI) * 26; easel.blit(materialPix(g.id), x - 9, y - 9); }
     if (S.flown !== undefined) { const [s] = w.spots('magie'), k = S.flown, x = easel.wx(s.x + 26 + Math.sin(k * 3) * (14 + k * 10)), y = s.y - 12 - k * k * 9; for (let i = 1; i < 9; i++) { const q = k - i * .05; if (q > 0) easel.put(easel.wx(s.x + 26 + Math.sin(q * 3) * (14 + q * 10)), s.y - 12 - q * q * 9, i < 4 ? C.X2 : C.X1, RAW); } easel.disc(x, y, 3, C.X1, RAW); easel.disc(x, y, 2, C.X2, RAW); easel.put(x, y, C.B5, RAW); }
   },
   lights(w) {
-    const L = spellLights(w.game), man = w.prop('svetlonos') ?? w.prop('lucerna'); if (man) L.push({ x: man.px + (man.kind === 'lucerna' ? 0 : man.facing * 22), y: man.py - (man.kind === 'lucerna' ? 8 : 34), r: 60 });
+    const L = spellLights(w.game), man = w.prop('svetlonos') ?? w.prop('lucerna'); if (man) L.push({ x: man.px + (man.kind === 'bludicka' ? 0 : man.facing * 22), y: man.py - (man.kind === 'bludicka' ? 8 : 34), r: 60 });
     return L;
   },
 };
