@@ -39,9 +39,13 @@ const u2 = o => o > 0;
 export function dome(p, x, yb, r, h, m) { for (let j = 0; j <= h; j++) { const q = r * Math.sqrt(1 - (j / h) ** 2); for (let i = -q; i <= q; i++) { const u = i / (q || 1), rib = Math.abs((u * 3.5 + 9) % 1 - .5) < .07; p.px(x + i, yb - j, rib ? m[1] : u < -.55 ? m[2] : u < -.1 ? m[4] ?? m[3] : u < .4 ? m[3] : u < .75 ? m[2] : m[1]); } } p.rect(x - 5, yb - h - 12, 11, 13, m[2]); p.rect(x - 5, yb - h - 12, 3, 13, m[3]); p.rect(x - 2, yb - h - 9, 5, 9, F3); p.poly([[x - 7, yb - h - 12], [x, yb - h - 20], [x + 8, yb - h - 12]], m[3]); p.line(x, yb - h - 27, x, yb - h - 20, W5); p.disc(x, yb - h - 27, 1.6, W5); }
 /** Trojúhelníkový štít nad sloupy. */
 export function pediment(p, x0, x1, yb, h, m) { const c = (x0 + x1) / 2; p.poly([[x0, yb], [c, yb - h], [x1, yb]], m[1]); p.poly([[x0 + 14, yb - 3], [c, yb - h + 8], [x1 - 14, yb - 3]], m[2]); for (let j = 0; j < 5; j++) { p.line(x0 - 4, yb - j, c, yb - h - j - 1, j > 3 ? m[4] : m[3]); p.line(c, yb - h - j - 1, x1 + 4, yb - j, j > 3 ? m[3] : j ? m[2] : m[1]); } }
-/** Schody dolů do země: x = střed ústí. */
-export function stairsDown(p, x, m, w = 52) { const l = x - w / 2; p.rect(l, G - 2, w, 46, P1); for (let k = 0; k < 6; k++) { p.rect(l + 4 + k * 7, G + k * 6 - 1, w - 8 - k * 7, 6, k < 4 ? m[2 - (k > 1)] : P2); p.rect(l + 4 + k * 7, G + k * 6 - 1, 8, 1, k < 3 ? m[4] : m[2]); }
-  for (const s of [l - 8, l + w]) { p.rect(s, G - 26, 8, 28, m[2]); p.rect(s, G - 26, 2, 28, m[3]); p.rect(s + 6, G - 25, 2, 27, m[1]); p.rect(s - 2, G - 30, 12, 5, m[3]); p.rect(s - 2, G - 30, 12, 1, m[4]); p.disc(s + 4, G - 34, 4, m[3]); p.disc(s + 3, G - 35, 2, m[4]); } p.rect(l, G - 20, w, 2, B1); for (let i = 5; i < w; i += 7) p.rect(l + i, G - 20, 1, 20, B1); p.rect(l, G - 20, w, 1, B3); }
+/** Schody pod mosty: kamenná budka, za obloukem stupně klesají do tmy, odspodu svítí lampion. */
+export function stairsDown(p, x, m) {
+  ashlar(p, x - 40, 144, x + 40, G, m, x, 10, 20); cornice(p, x - 44, x + 44, 139, m, 5); p.poly([[x - 44, 139], [x, 122], [x + 44, 139]], m[2]); p.line(x - 44, 138, x, 121, m[4], 2); p.line(x, 121, x + 44, 138, m[1], 2);
+  arch(p, x, 48, 66, m, (i, y) => { const step = Math.floor((y - 176) / 8), back = y < 178; if (back) return P1; const lo = 6 - step, inset = lo * 2.2; if (Math.abs(i - x) > 24 - inset) return P2; return (y - 176) % 8 < 1.5 ? [B1, B1, B2, B2, B3, B4, B4][step] ?? B4 : [P1, P1, P2, P2, P3, P3, B1][step] ?? B1; });
+  for (const s of [-1, 1]) p.line(x + s * 21, G - 26, x + s * 9, 184, W4); p.disc(x, 176, 4, F3); p.disc(x, 176, 2, F4); p.rect(x - 3, 170, 7, 2, W2); p.line(x, 158, x, 170, B1);
+  p.disc(x, 131, 4, A1); for (let i = -3; i <= 3; i++) p.px(x + i, 131 + Math.round(Math.sin(i * 1.4)), A3);
+}
 /** Lucerna na sloupu; světlo kreslí hra. */
 export function lampPost(p, x, y, iron = false) { const a = iron ? [P2, B1, B2] : [W1, W2, W4]; p.rect(x - 2, y - 4, 4, G - y + 4, a[1]); p.rect(x - 2, y - 4, 1, G - y + 4, a[2]); p.rect(x - 2, y - 4, 14, 2, a[1]); p.rect(x - 2, y - 4, 14, 1, a[2]); p.line(x + 1, y + 6, x + 7, y - 2, a[1]); p.rect(x - 4, G - 6, 8, 6, P3); p.rect(x - 4, G - 6, 8, 1, P5); if (iron) { p.disc(x + 4, y - 7, 2, a[1]); p.rect(x - 3, y + 22, 6, 2, a[2]); } }
 /** Pult krámu, patří do přední vrstvy. goods(p, x, y, i) kreslí jednu hromádku. */
