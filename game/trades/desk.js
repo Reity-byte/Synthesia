@@ -7,9 +7,9 @@ import { drawCoins } from '../work/denart.js';
 import { drawText } from '../../ui/src/font.js';
 import { PAL, clamp, ease } from '../../ui/src/palette.js';
 import { inflect } from '../work/place.js';
-import { DATA, memoOf } from './common.js';
+import { DATA, memoOf, seedOf } from './common.js';
 import { Room } from './room.js';
-import { Shift, levelOf, refusal } from './papers.js';
+import { Shift, bannedOn, levelOf, refusal, thanks } from './papers.js';
 
 const RULES = DATA.opisovna, cargo = new Pix(90, 70), HOW = { left: 'odmitnout', right: 'pustit', interact: 'uplatek' };
 let back = null, front = null;
@@ -18,10 +18,11 @@ export class Desk extends Room {
   constructor(ctx) {
     super(ctx); back ??= buildDesk(); front ??= buildTop(); this.state = 'wait'; this.st = 0; this.shift = null;
     const no = refusal(this.run); this.no = !no ? null : no.kontrola === undefined ? no : RULES.kontrola_rec.replace('{c}', inflect(no.kontrola)); this.save();
-    this.later(.5, () => { const m = memoOf(this.run).opisovna; if (this.no) return this.talk('prace.kanka.ne'); const seen = this.flags.kanka; this.flags.kanka = true; this.talk(seen ? 'prace.kanka.pravidlo' : 'prace.kanka.vitej'); if (m) this.save(); });
+    this.later(.5, () => { const m = memoOf(this.run).opisovna; if (this.no) return this.talk('prace.kanka.ne'); this.vdek = thanks(this.run); if (this.vdek) { this.money = { amount: this.vdek, t: 0 }; this.sound('world.coin.gain'); } const seen = this.flags.kanka; this.flags.kanka = true; this.talk(seen ? 'prace.kanka.pravidlo' : 'prace.kanka.vitej'); if (m) this.save(); });
   }
-  values() { return { kanka_ne: this.no ?? '', pravidlo: RULES.pravidla[levelOf(this.run)] }; }
+  values() { return { kanka_ne: this.no ?? '', pravidlo: RULES.pravidla[levelOf(this.run)].replace('{zakazany}', this.banned), vdek: inflect(this.vdek ?? 0), vdecny: Boolean(this.vdek) }; }
   heads() { return { kanka: [410, 92], prichozi: [PERSON[0], 62], hrdina: [240, 250], mysl: [240, 250] }; }
+  get banned() { return bannedOn(seedOf(this.run), this.today.day); }
   get panel() { return true; }
   go(id) { if (id === '@prace_smena') { this.shift = new Shift(this.run); this.next(); } else this.leave(); }
   next() {
@@ -63,7 +64,7 @@ export class Desk extends Room {
   overlay(ctx) {
     const { v, state, st } = this; if (!v || !(state === 'judge' && st > .28 || state === 'leave' && st < 1)) return; const [x, y] = SHEET, row = (label, text, dy) => { drawText(ctx, label, x - 57, y + dy, PAL.sack[1], { shade: null }); drawText(ctx, text, x - 57, y + dy + 10, PAL.ink, { shade: null }); };
     drawText(ctx, 'Propustka', x, y - 59, PAL.wood[1], { align: 'center', shade: null }); row('Jméno', v.jmeno, -44); row('Náklad', RULES.naklady[v.papir], -17); drawText(ctx, `Platí do dne ${v.do}`, x - 57, y + 12, PAL.ink, { shade: null });
-    drawText(ctx, `Den ${this.today.day}`, 474, 80, PAL.text[3], { align: 'right' });
+    drawText(ctx, `Den ${this.today.day}`, 474, 80, PAL.text[3], { align: 'right' }); if (this.shift.level > 2) { drawText(ctx, 'Nepustit:', 474, 108, PAL.text[2], { align: 'right' }); for (const [i, w] of this.banned.split(' ').entries()) drawText(ctx, w, 474, 119 + i * 10, PAL.lamp.fire[2], { align: 'right' }); }
   }
   draw(ctx) {
     super.draw(ctx); if (this.shift && this.free && this.v) drawText(ctx, `${Math.min(this.shift.i + (this.state === 'judge' || this.state === 'come' ? 1 : 0), RULES.lidi)}. z ${RULES.lidi}`, 474, 92, PAL.hemp[3], { align: 'right' });

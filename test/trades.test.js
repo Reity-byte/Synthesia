@@ -9,13 +9,18 @@ import { wrap } from '../ui/src/dialogue.js';
 import { keepOf, memoOf, setWanted, wanted } from '../game/trades/common.js';
 import { Exchange, FIRMS, newsOf, priceOf } from '../game/trades/shares.js';
 import * as land from '../game/trades/land.js';
-import { Shift, refusal, visitor } from '../game/trades/papers.js';
+import { Shift, bannedOn, refusal, thanks, visitor } from '../game/trades/papers.js';
 import { Table, deal, resolve } from '../game/trades/liar.js';
-import { accept, active, exposed, finish, forget, offered } from '../game/trades/contracts.js';
+import { accept, active, exposed, finish, forget, offered, TARGETS } from '../game/trades/contracts.js';
 import { Cards } from '../game/trades/cards.js';
 import { Desk } from '../game/trades/desk.js';
 import { Floor } from '../game/trades/floor.js';
 import { Shadow } from '../game/trades/shadow.js';
+import { Shells, Hustle, apprentice, follow as followPea, leadRefusal, round } from '../game/trades/shells.js';
+import { LANES, Market, watchRefusal } from '../game/trades/market.js';
+import { Cups, Lead } from '../game/trades/cups.js';
+import { Watch } from '../game/trades/watch.js';
+import { benchOf, found, hire } from '../game/guild/rules.js';
 import { HIDES } from '../art/trades-street.js';
 import { prace } from '../game/trades/system.js';
 
@@ -61,12 +66,12 @@ test('banka: úschova sedí na groš, dluh roste a po prodlení vezme podnik', (
 });
 
 test('opisovna: chyba je vždy vidět, správné papíry sedí a pravidla přibývají', () => {
-  const kinds = [new Set(), new Set(), new Set()];
-  for (let level = 0; level < 3; level++) for (let d = 1; d < 80; d++) for (let i = 0; i < 8; i++) {
-    const p = visitor(9, d, i, level), wrong = { pecet: p.pecet !== 'zvon', naklad: p.naklad !== p.papir, den: p.do < d, jmeno: p.rika !== p.jmeno }, list = Object.keys(wrong).filter(k => wrong[k]);
+  const kinds = [new Set(), new Set(), new Set(), new Set()];
+  for (let level = 0; level < 4; level++) for (let d = 1; d < 80; d++) for (let i = 0; i < 8; i++) {
+    const p = visitor(9, d, i, level), wrong = { pecet: p.pecet !== 'zvon', naklad: p.naklad !== p.papir, den: p.do < d, jmeno: p.rika !== p.jmeno, zakazany: level > 2 && p.jmeno === bannedOn(9, d) }, list = Object.keys(wrong).filter(k => wrong[k]);
     assert.deepEqual(list, p.chyba ? [p.chyba] : []); if (p.chyba) kinds[level].add(p.chyba); else assert.equal(p.uplatek, 0);
   }
-  assert.deepEqual(kinds.map(k => k.size), [2, 3, 4]);
+  assert.deepEqual(kinds.map(k => k.size), [2, 3, 4, 5]);
 });
 test('opisovna: čistá směna platí, tři chyby končí a úplatky přivedou kontrolu', () => {
   const r = run(0); r.today.minutes = 600; assert.equal(refusal(r), null); const s = new Shift(r); while (!s.done) s.judge(s.now.chyba ? 'odmitnout' : 'pustit'); const end = s.finish(); assert.equal(end.plat, 32); assert.equal(end.konec, 'dobre'); assert.equal(refusal(r), data.opisovna.hotovo); assert.equal(memoOf(r).opisovna.smen, 1);
@@ -88,7 +93,7 @@ test('karty: gesto si hrdina spojí, až ho uvidí dvakrát, a po smrti zná kar
 test('zakázky: každá cesta má svou cenu a cíle docházejí', () => {
   const ends = {}; for (const how of ['splnit', 'varovat', 'nahrat', 'udat']) { const r = run(0); assert.equal(accept(r), 'vozka'); assert.equal(active(r), 'vozka'); assert.equal(offered(r), null); ends[how] = finish(r, how).coins; assert.equal(offered(r), null); if (how === 'splnit') { assert.equal(wanted(r), 2); const x = new Exchange(r); startNextDay(r); assert.ok(x.price('vozka', 2, 0) < priceOf(x.seed, 'vozka', 2)); } if (how === 'udat') assert.ok(r.today.flags.dum_nepritel); }
   assert.ok(ends.nahrat > ends.splnit && ends.splnit > ends.udat && ends.udat > ends.varovat);
-  const r = run(0); for (let k = 0; k < 3; k++) { while (!offered(r)) startNextDay(r); accept(r); finish(r, 'varovat'); } for (let d = 0; d < 20; d++) startNextDay(r); assert.equal(offered(r), null);
+  const r = run(0); for (let k = 0; k < TARGETS.length; k++) { while (!offered(r)) startNextDay(r); accept(r); finish(r, 'varovat'); } for (let d = 0; d < 20; d++) startNextDay(r); assert.equal(offered(r), null);
   let out = 0; for (let s = 1; s < 60; s++) { const q = run(200, 1, s * 17); accept(q); finish(q, 'nahrat'); assert.equal(exposed(q), null); startNextDay(q); startNextDay(q); if (exposed(q) !== null) out++; } assert.ok(out > 14 && out < 40, `${out}`);
 });
 test('hledanost časem vyprchá a dá se zaplatit', () => {
@@ -131,7 +136,7 @@ test('sledování: opatrný se dozví pravdu, kdo běží, toho uvidí', () => {
 test('rozhovory vedou někam, písmo je umí a vejdou se', () => {
   const nodes = data.dialogy, all = []; const known = new Set(Object.keys(data.jmena)); known.add('mysl');
   for (const [id, n] of Object.entries(nodes)) { for (const g of [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean)) assert.ok(g[0] === '@' ? g === '@konec' || g.startsWith('@prace_') : nodes[g], `${id}: ${g}`); assert.ok(n.do || n.volby); for (const r of n.radky) { assert.ok(known.has(r.kdo) || r.kdo[0] === '{', r.kdo); all.push(r.text); } if (n.volby) { assert.ok(n.volby.some(v => !v.kdyz), id); for (const v of n.volby) { all.push(v.text); assert.ok(measure(v.text) < 380); } } }
-  const walk = o => { if (typeof o === 'string') all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; for (const k of ['burza', 'podniky', 'opisovna', 'karty', 'zakazky']) walk(data[k]);
+  const walk = o => { if (typeof o === 'string') all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; for (const k of ['burza', 'podniky', 'opisovna', 'karty', 'zakazky', 'kapsari', 'skorapky']) walk(data[k]);
   for (const text of all) { for (const ch of inForm(text).replace(/\{\w+\}/g, '')) if (ch.trim() && ch !== '?' && ch !== '_') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${text}: ${ch}`); assert.ok(wrap(text, 214).length <= 4, text); }
 });
 test('systém: dveře, lidé a podnik ve čtvrti', () => {
@@ -140,4 +145,36 @@ test('systém: dveře, lidé a podnik ve čtvrti', () => {
   prace.use(w, props.get('stanek')); assert.equal(talks.at(-1), 'prace.podnik.volny'); assert.ok(prace.go(w, '@prace_koupit_stanek')); assert.equal(r.today.coins, 720); assert.ok(props.has('marka') && props.get('stanek').text !== 'Na prodej');
   prace.use(w, props.get('marka')); assert.equal(talks.at(-1), 'prace.podnik.zacatek'); prace.go(w, '@prace_druh_1'); startNextDay(r); startNextDay(r); prace.use(w, props.get('marka')); assert.equal(talks.at(-1), 'prace.podnik'); assert.ok(prace.vars(w).kasa > 0 && prace.vars(w).udalost); prace.go(w, '@prace_vybrat'); assert.equal(prace.vars(w).kasa, 0);
   prace.go(w, '@prace_udalost'); assert.equal(talks.at(-1), 'prace.udalost'); assert.ok(!JSON.stringify(prace.dialogy['prace.udalost']).includes('undefined')); prace.go(w, '@prace_ud_0'); assert.equal(talks.at(-1), 'prace.odpoved'); assert.ok(!prace.go(w, '@sber_x')); prace.leave(w); assert.ok(prace.go(w, '@prace_vybrat'));
+});
+
+test('skořápky: naslepo se prodělá, kdo sleduje hrášek i rukáv, vyhraje a víc než banku si neodnese', () => {
+  const day = how => { let sum = 0; for (let s = 1; s <= 200; s++) { const r = run(300, 1, s * 911), g = new Shells(r); for (let i = 0; i < 14 && !g.closed; i++) g.guess(how(g.deal(), i)); assert.ok(r.today.coins <= 300 + data.skorapky.banka); sum += r.today.coins - 300; } return sum / 200; };
+  const blind = day((d, i) => i % 3), eyes = day(d => d.trik === null ? followPea(d) : 'rukav'), half = day(d => followPea(d)); assert.ok(blind < -5, `${blind}`); assert.equal(eyes, data.skorapky.banka); assert.ok(half > -10 && half < 30, `${half}`);
+  for (let i = 0; i < 300; i++) { const d = round(7, 2, i, i % 4); assert.ok(d.swaps.every(([a, b]) => a !== b)); assert.ok(d.trik === null || d.trik > 0 && d.trik < d.swaps.length); if (i % 4 === 0) assert.equal(d.trik, null); }
+  const q = run(200); for (let k = 0; k < 5; k++) { assert.ok(!apprentice(q)); const g = new Shells(q); const d = g.deal(); g.guess(d.trik === null ? followPea(d) : 'rukav'); } assert.ok(apprentice(q));
+});
+test('šejdíř: chamtivce chytí stráž, kdo nechává vyhrávat, vydělá, a podruhé za den to nejde', () => {
+  const night = plan => { const r = run(100, 3), h = new Hustle(r); while (!h.done) h.act(plan(h), false); const end = h.finish(); return { r, h, end }; };
+  const greedy = night(() => 'schovat'), wise = night(h => h.i < 3 || h.oci > .85 ? 'nechat' : 'schovat'); assert.ok(greedy.h.caught); assert.equal(wanted(greedy.r), 1); assert.ok(!wise.h.caught); assert.ok(wise.end.plat > greedy.end.plat && wise.end.plat < 60, `${wise.end.plat} / ${greedy.end.plat}`);
+  wise.r.today.minutes = 1100; assert.equal(leadRefusal(wise.r), data.skorapky.vest.hotovo); const seen = new Hustle(run(50)); assert.ok(seen.act('schovat', true).videl); assert.equal(seen.kasa, 0); assert.ok(seen.oci >= .5);
+});
+test('kapsáři: kdo počká na měšec, chytí skoro všechny; kdo ukazuje na každého, skončí', () => {
+  const shift = (seed, wait) => { const r = run(0, 2, seed); r.today.minutes = 600; setWanted(r, 1); assert.equal(watchRefusal(r), null); const m = new Market(r); let t = 0, kids = 0, slow = 0; for (; t < 200 && !m.done; t += 1 / 60) { m.step(1 / 60); const q = wait ? m.thief?.thief === 'bezi' ? m.thief : null : m.people[0]; slow = q ? slow + 1 : 0; if (q && slow > 90) { if (m.call(q.x, LANES[q.lane] - 20) === 'kluk') { kids++; m.took(); } slow = 0; } } return { r, m, t, kids, end: m.finish() }; };
+  for (const s of [3, 44, 505, 6066]) { const a = shift(s, true); assert.ok(a.t < 190, `${a.t}`); assert.ok(a.m.caught >= 4, `${a.m.caught}`); assert.ok(a.end.plat >= 25 && a.end.plat <= 48); assert.equal(wanted(a.r), 0); assert.equal(watchRefusal(a.r), data.kapsari.hotovo); const b = shift(s, false); assert.equal(b.end.konec, 'vyhozen'); assert.ok(b.end.plat < 10); }
+});
+test('podniky: co začne jeden den, druhý den pokračuje, a správce z cechu prodává podle řeči', () => {
+  const chains = data.podniky.udalosti.flatMap(u => u.volby).map(v => v.dalsi).filter(Boolean); assert.ok(chains.length >= 6); for (const id of chains) assert.ok(data.podniky.navazuje[id]?.volby.length >= 2, id);
+  let chained = 0; for (let s = 1; s < 40; s++) { const r = run(900, 1, s * 77); land.buySite(r, 'sklad'); land.openWith(r, 'sklad', 'obili'); let last = null; for (let d = 0; d < 12; d++) { startNextDay(r); const e = land.eventOf(r, 'sklad'); assert.ok(!e.kde || e.kde === 'sklad'); assert.notEqual(e, last); last = e; const i = Math.max(0, e.volby.findIndex(v => v.dalsi)), c = land.decide(r, 'sklad', i); if (c.dalsi) { startNextDay(r); assert.equal(land.eventOf(r, 'sklad'), data.podniky.navazuje[c.dalsi]); land.decide(r, 'sklad', 0); assert.ok(!land.owned(r).sklad.dalsi); chained++; last = null; } } } assert.ok(chained > 20);
+  const r = run(2000); land.buySite(r, 'stanek'); land.openWith(r, 'stanek', 'polevka'); assert.deepEqual(land.candidates(r), []); found(r, 'Zkouška'); hire(r, benchOf(r)[0]); const [m] = land.candidates(r); assert.ok(m); assert.ok(land.appoint(r, 'stanek', m)); assert.equal(land.candidates(r).length, 0);
+  for (let d = 0; d < 9; d++) { startNextDay(r); r.today.cech.mzdy = 0; } const kept = land.till(r, 'stanek'); assert.ok(land.managerOf(r, 'stanek')); assert.ok(kept > 13 * 7); r.today.cech.lide = []; assert.equal(land.managerOf(r, 'stanek'), null); assert.ok(land.till(r, 'stanek') < kept);
+});
+test('opisovna: prosba stojí srážku, ale druhý den někdo poděkuje', () => {
+  let r, day = 1; for (; day < 60; day++) { r = run(0, day); r.today.minutes = 600; refusal(r); memoOf(r).opisovna.smen = 1; const s = new Shift(r), i = s.people.findIndex(p => p.prosba); if (i < 0) continue; s.i = i; assert.ok(!s.judge('pustit').ok); break; }
+  assert.ok(day < 60); assert.equal(thanks(r), 0); startNextDay(r); assert.equal(thanks(r), data.opisovna.vdek); assert.equal(thanks(r), 0);
+});
+test('nová místa jdou odehrát klávesami a Esc vede ven', () => {
+  const r = run(200, 2); r.today.minutes = 1100; const q = room(Cups, r); q.go(150, () => { const { a } = q; if (a.state === 'pick' && a.st > .2) { if (a.hand.trik !== null) q.tap('down'); else { const to = followPea(a.hand); if (a.aim !== to) q.tap(a.aim > to ? 'left' : 'right'); else q.tap('interact'); } } else if (a.state === 'result' && a.st > .7) q.tap('interact'); }); assert.equal(q.seen.gone, 1); assert.equal(r.today.coins, 200 + data.skorapky.banka);
+  const l = room(Lead, r); l.go(1); l.end('@prace_stul_start'); l.go(90, () => { const { a } = l; if (a.state !== 'play' || a.st < .3) return; if (a.game.i < 3) l.tap('left'); else if (!a.looking && a.turn < .4) l.tap('right'); }); assert.equal(l.seen.gone, 1); assert.ok(r.today.coins > 200 + data.skorapky.banka);
+  const w = run(0, 2); w.today.minutes = 600; const m = room(Watch, w); m.go(200, () => { const { a } = m; if (m.ui.screen === 'talk') return m.end(m.talks.at(-1).start === 'prace.kluk' ? '@prace_kluk_1' : '@prace_dal'); const q_ = a.market.thief; if (q_?.thief === 'bezi' && q_.clock > 1) { a.point(q_.x, LANES[q_.lane] - 20, true); } }); assert.equal(m.seen.gone, 1); assert.equal(memoOf(w).kluk, 1); assert.ok(w.today.coins >= 24);
+  for (const Kind of [Cups, Lead, Watch]) { const z = room(Kind, run(50)); z.go(2); z.a.back(); z.go(4); assert.equal(z.seen.gone, 1); }
 });
