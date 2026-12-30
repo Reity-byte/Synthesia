@@ -718,6 +718,188 @@
  },
  "slyset": [
   {
+   "id": "p-lih-splnit",
+   "misto": "zvonice",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Bylinkář je po smrti. Slyšíš? Zase všichni kašlou.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_lih_splnit"
+  },
+  {
+   "id": "p-lih-varovat",
+   "misto": "zvonice",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Líh teď prodává kapky potmě. A pod pultem.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_lih_varovat"
+  },
+  {
+   "id": "p-lih-nahrat",
+   "misto": "zvonice",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Líh prej umřel. Kapky ale chodí dál.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_lih_nahrat"
+  },
+  {
+   "id": "p-lih-udat",
+   "misto": "zvonice",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Stráž hlídá bylinkáře. Taky kašlou.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_lih_udat"
+  },
+  {
+   "id": "p-hata-splnit",
+   "misto": "trh",
+   "x": 880,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Osm dětí spí u kašny. Prej po Hátě.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_hata_splnit"
+  },
+  {
+   "id": "p-hata-varovat",
+   "misto": "trh",
+   "x": 880,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Háta vyměnila všechny zámky. I ty cizí.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_hata_varovat"
+  },
+  {
+   "id": "p-hata-nahrat",
+   "misto": "trh",
+   "x": 880,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Háta umřela, a mně se v noci otevřely dveře.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_hata_nahrat"
+  },
+  {
+   "id": "p-hata-udat",
+   "misto": "trh",
+   "x": 880,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Hátu vedli kolem. Pouta si odemkla dvakrát.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_hata_udat"
+  },
+  {
+   "id": "p-kvido-splnit",
+   "misto": "kovarny",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Výběrčí nepřišel. Poprvé mám co k večeři.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_kvido_splnit"
+  },
+  {
+   "id": "p-kvido-varovat",
+   "misto": "kovarny",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Kvido si najal nosiče na peníze. Spěchá.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_kvido_varovat"
+  },
+  {
+   "id": "p-kvido-nahrat",
+   "misto": "kovarny",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Kvido prej leží v řece. Účty taky.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_kvido_nahrat"
+  },
+  {
+   "id": "p-kvido-udat",
+   "misto": "kovarny",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Kvidovi počítali kapsy na strážnici. Do rána.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_kvido_udat"
+  },
+  {
+   "id": "p-skorapky-dobre",
+   "misto": "podbrodi",
+   "x": 1100,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Pod mostem někdo vyhrál. Půjdu taky.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_skorapky_dobre"
+  },
+  {
+   "id": "p-skorapky-straz",
+   "misto": "podbrodi",
+   "x": 1100,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Stráž rozkopala stolek. Hrášek nenašli.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_skorapky_straz"
+  },
+  {
    "id": "k-mistr",
    "misto": "hradby",
    "x": 1000,
