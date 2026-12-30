@@ -120,6 +120,6 @@ test('panáka jde rozhodit a hra běží dál', () => {
 
 test('poražená Vrána už znovu nevyzývá', () => {
   const p = play({ picks: { 'brana.umis': 'Umím', 'cvrcek.nabidka': 'Zmiz' } }); toRing(p); p.win('jira');
-  p.walk(620, 9); p.run(1); assert.ok(p.foe('vrana')); p.game.player.x = p.foe('vrana').x - 30; p.win('vrana');
+  p.run(1); p.game.bus.emit('mluv', { prop: 'vrana' }); p.run(1); assert.ok(p.foe('vrana')); p.game.player.x = p.foe('vrana').x - 30; p.win('vrana');
   assert.equal(p.said.filter(id => id === 'vrana.pred').length, 1); assert.ok(p.said.includes('vrana.vyhra'));
 });
