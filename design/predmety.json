@@ -1,0 +1,994 @@
+{
+ "mistrovskych_kusu": 5,
+ "druhy": {
+  "kov": "Kov",
+  "drevo": "Dřevo",
+  "kost": "Kost",
+  "kuze": "Kůže",
+  "latka": "Látka",
+  "ozdoba": "Ozdoba",
+  "zver": "Zvěřina"
+ },
+ "suroviny": {
+  "ruda_med": {
+   "nazev": "Měděná ruda",
+   "druh": "kov",
+   "stupen": 1,
+   "cena": 3,
+   "kde": "jeskyně, u vchodu",
+   "popis": "Měkká, ale leskne se.",
+   "v": "med",
+   "staty": {
+    "rychlost": 0.03
+   }
+  },
+  "ruda_zelezo": {
+   "nazev": "Železná ruda",
+   "druh": "kov",
+   "stupen": 1,
+   "cena": 4,
+   "kde": "jeskyně, u vchodu",
+   "popis": "Poctivá a tvrdohlavá.",
+   "v": "zelezo",
+   "hromek": 6,
+   "staty": {
+    "otres": 0.03
+   }
+  },
+  "ruda_stribro": {
+   "nazev": "Stříbrná ruda",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 10,
+   "kde": "hlouběji ve štole",
+   "popis": "Lehká. Nestvůry ji nemají rády.",
+   "v": "stribro",
+   "staty": {
+    "rychlost": 0.04
+   },
+   "aura": "duch"
+  },
+  "ruda_modra": {
+   "nazev": "Modrá ruda",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 24,
+   "kde": "dno štoly",
+   "popis": "V ohni zpívá. Tence, ale slyšet je.",
+   "v": "ocel",
+   "staty": {
+    "rychlost": 0.06
+   },
+   "aura": "mraz"
+  },
+  "ruda_nocni": {
+   "nazev": "Noční ruda",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 60,
+   "kde": "skřetí doupě",
+   "popis": "Nevrací světlo, které na ni dopadne.",
+   "v": "cerny",
+   "staty": {
+    "poskozeni": 0.08
+   },
+   "aura": "stin"
+  },
+  "ruda_hvezdna": {
+   "nazev": "Hvězdná ruda",
+   "druh": "kov",
+   "stupen": 5,
+   "cena": 150,
+   "kde": "jedna jediná, úplně vzadu",
+   "popis": "Spadla. Ještě je na to trochu pyšná.",
+   "v": "zlato",
+   "staty": {
+    "poskozeni": 0.06,
+    "otres": 0.12
+   },
+   "aura": "zar"
+  },
+  "kost_zeber": {
+   "nazev": "Kost z Žeber",
+   "druh": "kov",
+   "stupen": 6,
+   "cena": 500,
+   "kde": "nemožný nález",
+   "popis": "Město stojí v obrovi. Tohle je kousek z něj.",
+   "v": "kostena",
+   "staty": {
+    "poskozeni": 0.12,
+    "otres": 0.12
+   },
+   "aura": "usvit"
+  },
+  "drevo_briza": {
+   "nazev": "Bříza",
+   "druh": "drevo",
+   "stupen": 1,
+   "cena": 2,
+   "kde": "kraj lesa",
+   "popis": "Světlá a veselá. Dlouho nevydrží.",
+   "v": "drevo"
+  },
+  "drevo_jasan": {
+   "nazev": "Jasan",
+   "druh": "drevo",
+   "stupen": 1,
+   "cena": 3,
+   "kde": "les",
+   "popis": "Pruží a neláme se.",
+   "v": "drevo",
+   "hromek": 4,
+   "staty": {
+    "rychlost": 0.02
+   }
+  },
+  "drevo_dub": {
+   "nazev": "Dub",
+   "druh": "drevo",
+   "stupen": 2,
+   "cena": 5,
+   "kde": "les",
+   "popis": "Těžký do ruky, jistý v ráně.",
+   "v": "tmava",
+   "staty": {
+    "otres": 0.06
+   }
+  },
+  "drevo_tis": {
+   "nazev": "Tis",
+   "druh": "drevo",
+   "stupen": 3,
+   "cena": 12,
+   "kde": "hluboký les",
+   "popis": "Roste pomalu. Nikam nespěchá.",
+   "v": "tmava",
+   "staty": {
+    "rychlost": 0.05
+   }
+  },
+  "paroh": {
+   "nazev": "Paroh",
+   "druh": "kost",
+   "stupen": 2,
+   "cena": 9,
+   "kde": "srnec",
+   "popis": "Ještě voní lesem.",
+   "v": "kost",
+   "staty": {
+    "poskozeni": 0.03
+   }
+  },
+  "paroh_bily": {
+   "nazev": "Bílý paroh",
+   "druh": "kost",
+   "stupen": 4,
+   "cena": 60,
+   "kde": "bílý jelen",
+   "popis": "Kdo ho má v ruce, mluví potichu.",
+   "v": "kost",
+   "staty": {
+    "poskozeni": 0.05,
+    "zdravi": 6
+   }
+  },
+  "kuze_zajic": {
+   "nazev": "Zaječí kůže",
+   "druh": "kuze",
+   "stupen": 1,
+   "cena": 3,
+   "kde": "zajíc",
+   "popis": "Malá. Na omotání stačí.",
+   "v": "bila"
+  },
+  "kuze_srnec": {
+   "nazev": "Srnčí kůže",
+   "druh": "kuze",
+   "stupen": 1,
+   "cena": 6,
+   "kde": "srnec",
+   "popis": "Měkká a tichá.",
+   "v": "hneda",
+   "hromek": 8,
+   "staty": {
+    "rychlost": 0.01
+   }
+  },
+  "kuze_kanec": {
+   "nazev": "Kančí kůže",
+   "druh": "kuze",
+   "stupen": 2,
+   "cena": 9,
+   "kde": "kanec",
+   "popis": "Tlustá jako výmluva.",
+   "v": "tmava",
+   "staty": {
+    "zdravi": 4
+   }
+  },
+  "kozesina_vlci": {
+   "nazev": "Vlčí kožešina",
+   "druh": "kuze",
+   "stupen": 3,
+   "cena": 20,
+   "kde": "vlci a horší věci",
+   "popis": "Šedá, hřeje i v dešti.",
+   "v": "seda",
+   "staty": {
+    "rychlost": 0.02,
+    "zdravi": 6
+   }
+  },
+  "latka_platno": {
+   "nazev": "Hrubé plátno",
+   "druh": "latka",
+   "stupen": 1,
+   "cena": 3,
+   "kde": "bandité",
+   "popis": "Drží, škrábe a nestěžuje si.",
+   "v": "bila",
+   "hromek": 4
+  },
+  "latka_goblini": {
+   "nazev": "Gobliní hadr",
+   "druh": "latka",
+   "stupen": 1,
+   "cena": 2,
+   "kde": "goblini",
+   "popis": "Radši se neptej, co to bylo.",
+   "v": "zelena"
+  },
+  "latka_modra": {
+   "nazev": "Modré sukno",
+   "druh": "latka",
+   "stupen": 2,
+   "cena": 9,
+   "kde": "bandité",
+   "popis": "Kus něčí uniformy.",
+   "v": "modra"
+  },
+  "latka_hedvabi": {
+   "nazev": "Hedvábí",
+   "druh": "latka",
+   "stupen": 3,
+   "cena": 22,
+   "kde": "bandité, karavany",
+   "popis": "Někdo si na něj dlouho šetřil.",
+   "v": "zluta",
+   "staty": {
+    "rychlost": 0.03
+   }
+  },
+  "peri": {
+   "nazev": "Peří",
+   "druh": "ozdoba",
+   "stupen": 1,
+   "cena": 2,
+   "kde": "bažant",
+   "popis": "Pro radost. A trochu pro vítr.",
+   "v": "pirko",
+   "staty": {
+    "rychlost": 0.02
+   }
+  },
+  "kel": {
+   "nazev": "Kančí kel",
+   "druh": "ozdoba",
+   "stupen": 1,
+   "cena": 7,
+   "kde": "kanec",
+   "popis": "Zahnutý a zlý.",
+   "v": "zub",
+   "staty": {
+    "poskozeni": 0.03
+   }
+  },
+  "zub_goblini": {
+   "nazev": "Gobliní zub",
+   "druh": "ozdoba",
+   "stupen": 1,
+   "cena": 3,
+   "kde": "goblini",
+   "popis": "Křivý, ale ostrý.",
+   "v": "zub",
+   "staty": {
+    "otres": 0.04
+   }
+  },
+  "jantar": {
+   "nazev": "Jantar",
+   "druh": "ozdoba",
+   "stupen": 2,
+   "cena": 14,
+   "kde": "bandité, pod kořeny",
+   "popis": "Moucha uvnitř má věčnost.",
+   "v": "kamen",
+   "staty": {
+    "zdravi": 6
+   },
+   "aura": "zar"
+  },
+  "krystal_many": {
+   "nazev": "Krystal many",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 35,
+   "kde": "nestvůry",
+   "popis": "Kousek magie, který ztuhl.",
+   "v": "kamen",
+   "staty": {
+    "poskozeni": 0.06
+   },
+   "aura": "duch"
+  },
+  "strep_proklety": {
+   "nazev": "Prokletý střep",
+   "druh": "ozdoba",
+   "stupen": 4,
+   "cena": 40,
+   "kde": "silné nestvůry",
+   "popis": "Chce, aby sis ho vzal{|a}.",
+   "v": "kamen",
+   "znak": "cursed",
+   "aura": "kleta"
+  },
+  "zvonek_svaty": {
+   "nazev": "Svěcený zvonek",
+   "druh": "ozdoba",
+   "stupen": 4,
+   "cena": 60,
+   "kde": "kamenný kruh",
+   "popis": "Nezvoní. Jen ty víš, že by mohl.",
+   "v": "mince",
+   "znak": "holy",
+   "aura": "svata"
+  },
+  "oko_draci": {
+   "nazev": "Dračí oko",
+   "druh": "ozdoba",
+   "stupen": 5,
+   "cena": 220,
+   "kde": "nejsilnější nestvůry",
+   "popis": "Občas mrkne.",
+   "v": "kamen",
+   "staty": {
+    "poskozeni": 0.12
+   },
+   "aura": "zar"
+  },
+  "maso": {
+   "nazev": "Zvěřina",
+   "druh": "zver",
+   "stupen": 1,
+   "cena": 5,
+   "kde": "lov",
+   "popis": "Krčma bere vždycky."
+  }
+ },
+ "typy": {
+  "mec": {
+   "nazev": "Meč",
+   "rod": "m",
+   "misto": "zbran",
+   "popis": "Umí všechno. Nic nepředstírá.",
+   "dily": {
+    "cepel": {
+     "nazev": "Čepel",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 3,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Rukojeť",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 1,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.54,
+   "kovani": "hllhllhl",
+   "staty": {},
+   "cena": 22
+  },
+  "katana": {
+   "nazev": "Katana",
+   "rod": "f",
+   "misto": "zbran",
+   "popis": "Jeden krok, jeden sek, a zpátky.",
+   "dily": {
+    "cepel": {
+     "nazev": "Čepel",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 3,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Rukojeť",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 1,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.46,
+   "kovani": "llhllhllhl",
+   "staty": {},
+   "cena": 26
+  },
+  "obourucak": {
+   "nazev": "Obouruční meč",
+   "rod": "m",
+   "misto": "zbran",
+   "popis": "Rozmyslíš se jednou. Pak už ne.",
+   "dily": {
+    "cepel": {
+     "nazev": "Čepel",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 6,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Rukojeť",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 2,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 2,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.64,
+   "kovani": "hhlhhlhhl",
+   "staty": {},
+   "cena": 38
+  },
+  "dyky": {
+   "nazev": "Dvojice dýk",
+   "rod": "f",
+   "misto": "zbran",
+   "popis": "Blízko, rychle a dvakrát.",
+   "dily": {
+    "cepel": {
+     "nazev": "Čepel",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 2,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Rukojeť",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 1,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.44,
+   "kovani": "lhllhllh",
+   "staty": {},
+   "cena": 18
+  },
+  "kopi": {
+   "nazev": "Kopí",
+   "rod": "n",
+   "misto": "zbran",
+   "popis": "Drží svět na délku paže.",
+   "dily": {
+    "cepel": {
+     "nazev": "Hlavice",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 2,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Násada",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 3,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.52,
+   "kovani": "hllhlhl",
+   "staty": {},
+   "cena": 20
+  },
+  "sekera": {
+   "nazev": "Bojová sekera",
+   "rod": "f",
+   "misto": "zbran",
+   "popis": "Štít je pro ni jen dřevo.",
+   "dily": {
+    "cepel": {
+     "nazev": "Hlavice",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 4,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Násada",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 2,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.6,
+   "kovani": "hhllhhl",
+   "staty": {},
+   "cena": 28
+  },
+  "kladivo": {
+   "nazev": "Válečné kladivo",
+   "rod": "n",
+   "misto": "zbran",
+   "popis": "Neseká. Vysvětluje.",
+   "dily": {
+    "cepel": {
+     "nazev": "Hlavice",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 5,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Násada",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 2,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.66,
+   "kovani": "hhhlhhh",
+   "staty": {},
+   "cena": 30
+  },
+  "zbroj": {
+   "nazev": "Zbroj",
+   "rod": "f",
+   "misto": "telo",
+   "popis": "Přežiješ i to, co jsi neviděl{|a}.",
+   "dily": {
+    "plat": {
+     "nazev": "Pláty",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 5,
+     "vaha": 0.55
+    },
+    "podsivka": {
+     "nazev": "Podšívka",
+     "druh": [
+      "kuze"
+     ],
+     "kolik": 3,
+     "vaha": 0.3
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Plášť",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.6,
+   "kovani": "hlhlhhlhl",
+   "staty": {
+    "zdravi": 18
+   },
+   "cena": 34
+  },
+  "helma": {
+   "nazev": "Helma",
+   "rod": "f",
+   "misto": "hlava",
+   "popis": "Hlavu máš jen jednu. Po smrti taky.",
+   "dily": {
+    "plat": {
+     "nazev": "Skořepina",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 2,
+     "vaha": 0.55
+    },
+    "podsivka": {
+     "nazev": "Podšívka",
+     "druh": [
+      "kuze"
+     ],
+     "kolik": 1,
+     "vaha": 0.3
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Chochol",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.56,
+   "kovani": "hllhllh",
+   "staty": {
+    "zdravi": 8,
+    "kryt": 0.02
+   },
+   "cena": 18
+  }
+ },
+ "rarity": [
+  {
+   "id": "common",
+   "nazev": "Obyčejn",
+   "od": 0,
+   "sila": 1,
+   "cena": 0.8,
+   "aura": false,
+   "barva": "B2"
+  },
+  {
+   "id": "uncommon",
+   "nazev": "Neobyčejn",
+   "od": 1.2,
+   "sila": 1.1,
+   "cena": 1.3,
+   "aura": false,
+   "barva": "V5"
+  },
+  {
+   "id": "rare",
+   "nazev": "Vzácn",
+   "od": 2.2,
+   "sila": 1.22,
+   "cena": 2.4,
+   "aura": false,
+   "barva": "A2"
+  },
+  {
+   "id": "epic",
+   "nazev": "Epick",
+   "od": 3.2,
+   "sila": 1.38,
+   "cena": 5,
+   "aura": true,
+   "barva": "D1"
+  },
+  {
+   "id": "legendary",
+   "nazev": "Legendární",
+   "od": 4.2,
+   "sila": 1.58,
+   "cena": 11,
+   "aura": true,
+   "barva": "F3"
+  },
+  {
+   "id": "mythical",
+   "nazev": "Mýtick",
+   "od": 5,
+   "sila": 1.82,
+   "cena": 26,
+   "aura": true,
+   "barva": "F4"
+  },
+  {
+   "id": "godly",
+   "nazev": "Božsk",
+   "od": 5.7,
+   "sila": 2.2,
+   "cena": 70,
+   "aura": true,
+   "barva": "B5"
+  }
+ ],
+ "jakost": {
+  "nazvy": [
+   "chatrná",
+   "dobrá",
+   "čistá"
+  ],
+  "cena": [
+   0.6,
+   1,
+   1.6
+  ]
+ },
+ "znaky": {
+  "cursed": {
+   "nazev": "Proklet",
+   "moznosti": [
+    {
+     "id": "zizen",
+     "nazev": "Žízeň",
+     "text": "Každá rána ti kousek života vrátí. Celý ti ho ale nedá.",
+     "staty": {
+      "zdravi": -22
+     },
+     "vysati": 0.12
+    },
+    {
+     "id": "hlad",
+     "nazev": "Hlad",
+     "text": "Bije o třetinu víc. A bere si za to tebe.",
+     "staty": {
+      "poskozeni": 0.34,
+      "zdravi": -30
+     }
+    },
+    {
+     "id": "neklid",
+     "nazev": "Neklid",
+     "text": "Ruka je rychlejší než myšlenka. Krýt se zapomíná.",
+     "staty": {
+      "rychlost": 0.2,
+      "kryt": -0.3
+     }
+    }
+   ]
+  },
+  "holy": {
+   "nazev": "Svat",
+   "moznosti": [
+    {
+     "id": "svetlo",
+     "nazev": "Světlo",
+     "text": "Nestvůry pálí. Tebe drží na nohou.",
+     "staty": {
+      "zdravi": 12
+     },
+     "proti_nestvuram": 1.35
+    },
+    {
+     "id": "milost",
+     "nazev": "Milost",
+     "text": "Kryt unese víc a nestvůry couvají.",
+     "staty": {
+      "kryt": 0.08
+     },
+     "proti_nestvuram": 1.25
+    }
+   ]
+  }
+ }
+}
