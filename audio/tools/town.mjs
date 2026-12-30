@@ -1,5 +1,5 @@
 // Renders every place of the town offline and measures it, then checks that town() leads from one to the next.
-// node tools/town.mjs [sampleRate]
+// node tools/town.mjs [sampleRate] [groups 0-5 of the wilds and the big city, for example 0,1,2]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -15,8 +15,13 @@ const PARTS = [
   [['smithy', D, { inside: 'kovarna' }], ['smithy, rain', D, { inside: 'kovarna', rain: 0.6 }], ['house of seven', E, { inside: 'herna', suspicion: 0.1 }], ['house watches', E, { inside: 'herna', suspicion: 0.8 }], ['market stall', D, { inside: 'trziste' }]],
   [['night bridge', N, { x: 1440 }], ['they talk', N, { x: 1440, ambush: 'talk' }], ['Klin', N, { x: 1440, ambush: 'klin' }], ['Sojka', N, { x: 1440, ambush: 'sojka' }], ['won', N, { x: 1440, ambush: 'won' }], ['after', N, { x: 1440 }]],
 ];
+const at = (street, time, o = {}) => [`${street} ${time === D ? 'day' : 'night'}${o.inside ? ' ' + o.inside : ''}`, time, { street, x: 600, ...o }];
+const both = (...ids) => ids.flatMap((id) => [at(id, D), at(id, N)]);
+const FAR = [both('plane', 'les', 'kruh'), [...both('skaly'), at('stola', D), at('doupe', D), at('kolbiste', D)], both('hradby', 'trh', 'kovarny'), both('vahy', 'zvonice', 'podbrodi'),
+  ['burza', 'opisovna', 'karty', 'cech', 'hut'].map((inside) => at('trh', D, { inside })), ['stopovani', 'skorapky', 'kapsari', 'klika'].map((inside) => at('trh', D, { inside }))];
+const only = process.argv[3]?.split(',').map(Number), CHOSEN = process.argv[3] ? FAR.filter((_, i) => only.includes(i)) : PARTS; // third argument: groups of the wilds and the big city, 0 to 5
 const browser = await chromium.launch();
-await Promise.all(PARTS.map(async (part) => {
+await Promise.all(CHOSEN.map(async (part) => {
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.log('[error]', e.message)); page.on('console', (m) => console.log('[page]', m.text()));
   await page.goto(`http://localhost:${srv.address().port}/`);

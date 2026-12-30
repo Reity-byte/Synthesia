@@ -457,9 +457,9 @@ export const TRACKS = {
   klika: {
     bpm: 60, beats: 3, humanize: 0.008, room: 'hull',
     lanes: [
-      { inst: 'cimbalSoft', on: [0], gain: 0.24, send: 0.45, pan: 0.2, text: "D5 . F5 . A5' . | A5' . . . G#5' . | F5 . . . D5' . | F5 . . . . . | E5 . . . C5' . | B4 . A4 . . . | A4 . . . . . | . . . . . ." },
-      { inst: 'cimbalMuted', on: [0], gain: 0.16, send: 0.3, pan: -0.25, text: "D3 . A3' | F3 . . | D3 . A3' | F3 . . | C3 . G3' | E3 . . | D3 . A3' | . . ." },
-      { inst: 'strings', on: [0], every: [2, 1], gain: 0.05, send: 0.6, text: 'D3+A3 - - | - - - | - - - | - - - | C3+G3 - - | - - - | D3+A3 - - | - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.42, send: 0.45, pan: 0.2, text: "D5 . F5 . A5' . | A5' . . . G#5' . | F5 . . . D5' . | F5 . . . . . | E5 . . . C5' . | B4 . A4 . . . | A4 . . . . . | . . . . . ." },
+      { inst: 'cimbalMuted', on: [0], gain: 0.27, send: 0.3, pan: -0.25, text: "D3 . A3' | F3 . . | D3 . A3' | F3 . . | C3 . G3' | E3 . . | D3 . A3' | . . ." },
+      { inst: 'strings', on: [0], every: [2, 1], gain: 0.09, send: 0.6, text: 'D3+A3 - - | - - - | - - - | - - - | C3+G3 - - | - - - | D3+A3 - - | - - -' },
     ],
   },
   // The Exchange: everybody plays the same four notes and each believes to have been first.

@@ -11,7 +11,7 @@ import { drawText, measure } from '../ui/src/font.js';
 import { drawBrush } from '../ui/src/brush.js';
 import { T } from '../ui/src/strings.cs.js';
 import { PAL } from '../ui/src/palette.js';
-import { createAudio, bindGame, uiSound } from '../audio/src/index.js';
+import { createAudio, bindGame, uiSound, SFX } from '../audio/src/index.js';
 import { Easel, Screen } from './easel.js';
 import { alley } from './levels.js';
 import { Overlay } from './overlay.js';
@@ -51,7 +51,10 @@ export function start(canvas, how = {}) {
   let audio = null, speaker = null;
   const quietly = fn => { if (audio) try { return fn(audio); } catch (err) { if (!quietly.told) console.error('[zvuk]', err); quietly.told = true; } return null; };
   try { audio = createAudio(); bindGame(audio, { bus: game.bus, game, rewindSeconds: 3.4 }); } catch (err) { console.error('[zvuk] hra poběží potichu', err); audio = null; }
-  const sound = (name, options) => quietly(a => a.play(name, options));
+  const sound = (name, options) => {
+    const who = name.startsWith('talk.') && !SFX[name] && VOICES[name.slice(5)];     // místnosti volají hlas jménem člověka
+    return quietly(a => who ? a.play(`talk.${who[0]}`, { ...options, pitch: who[1] }) : a.play(name, options));
+  };
   const ui = createUI({ calm, settings: saved, emit });
   stage.noise = (name, options) => { if (game.mode === 'play' && !story.activity) sound(name, options); };
   const story = new Story({ game, ui, sound,
