@@ -17,6 +17,7 @@ import { alley } from './levels.js';
 import { Overlay } from './overlay.js';
 import { rainAt } from './town-life.js';
 import { SYSTEMS } from './wilds/systems.js';
+import { hints } from './work/place.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
@@ -229,7 +230,7 @@ export function start(canvas) {
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
-      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); }
+      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); if (ui.screen === 'hud' && story.wilds.place && !overlay.busy) { const rows = story.wilds.each((q, w) => q.hints?.(w)); if (rows) hints(ctx, rows); } }
       overlay.draw(ctx);
     });
   }
@@ -246,5 +247,5 @@ export function start(canvas) {
   }
   refresh();
   requestAnimationFrame(frame);
-  if (location.hash === '#ladit') globalThis.hra = { game, ui, story, stage, overlay, input, audio, tick, state };
+  if (location.hash === '#ladit') globalThis.hra = { sber: SYSTEMS.find(s => s.id === 'sber'), game, ui, story, stage, overlay, input, audio, tick, state };
 }

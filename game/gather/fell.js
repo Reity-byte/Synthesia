@@ -29,7 +29,7 @@ export class Fell {
     if (this.done || this.stuck) return null;
     const same = this.last === how, { open } = this; this.last = how;
     if (open < -.35) { this.stuck = 3; this.pulled = 0; this.wedged++; this.#cut(.25); return { result: 'uvizla', same }; }
-    const result = open > .55 ? 'cisty' : open > 0 ? 'dobry' : 'melky', bite = { cisty: 1.2, dobry: .85, melky: .4 }[result] * (same ? .6 : 1);
+    const result = open > .55 ? 'cisty' : open > 0 ? 'dobry' : 'melky', bite = (this.power ?? 1) * { cisty: 1.2, dobry: .85, melky: .4 }[result] * (same ? .6 : 1);
     this.grades.push(({ cisty: 1, dobry: .72, melky: .3 })[result] * (same ? .8 : 1)); this.#cut(bite); return { result, same };
   }
   #cut(bite) {

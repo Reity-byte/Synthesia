@@ -120,7 +120,7 @@ export class Player extends Actor {
   // --- actions ----------------------------------------------------------
 
   steer(dt, axis, turn = true) {
-    const target = axis * FEEL.run;
+    const target = axis * FEEL.run * (this.game.heroMods.pace ?? 1);
     let rate;
     if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
     else if (!axis) rate = FEEL.brake;

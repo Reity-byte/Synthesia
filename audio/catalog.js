@@ -26,6 +26,9 @@ export const GROUPS = [
     ['land.stone', 'Dopad na kámen'], ['land.wetstone', 'Dopad na mokrý kámen'], ['land.puddle', 'Dopad do louže'], ['land.dirt', 'Dopad na hlínu'], ['land.wood', 'Dopad na prkna'], ['land.straw', 'Dopad do slámy'],
     ['move.jump', 'Odraz'], ['move.dodge', 'Úskok'], ['move.slide', 'Smyk'],
   ] },
+  { id: 'sber', title: 'Lov, les a štola', items: [
+    ['sber.sekera', 'Sekera'], ['sber.sekera.cisty', 'Čistý zásek'], ['sber.uvizla', 'Sekera uvízla'], ['sber.praskani', 'Strom praská'], ['sber.dopad', 'Strom dopadl'], ['sber.krumpac', 'Krumpáč do žíly'], ['sber.krumpac.tupy', 'Krumpáč vedle'], ['sber.kousek', 'Kus rudy'], ['sber.sypani', 'Sype se strop'], ['sber.zaval', 'Zával'], ['sber.napnout', 'Napíná luk'], ['sber.tetiva', 'Výstřel'], ['sber.sip', 'Šíp v zemi'], ['sber.sip.zasah', 'Šíp zasáhl'], ['sber.kridla', 'Bažant vzlétl'], ['sber.kopyta', 'Zvěř utíká'], ['sber.kanec', 'Kanec'],
+  ] },
   { id: 'prace', title: 'Kovárna a kostky', items: [
     ['work.tap', 'Mistr ťukne'], ['work.tap.heavy', 'Mistr ukáže těžké místo'], ['work.hammer', 'Úder do železa'], ['work.hammer.heavy', 'Těžký úder'], ['work.hammer.dull', 'Špatná síla'], ['work.hammer.bad', 'Úder mimo takt'],
     ['work.bellows', 'Měch'], ['work.burn', 'Železo se pálí'], ['work.quench', 'Do vody'], ['dice.shake', 'Třesení pohárkem'], ['dice.throw', 'Hod'], ['dice.knock', 'Kostka se odráží'], ['dice.coin', 'Groš na sukno'], ['dice.table', 'Drcnutí do stolu'], ['dice.lose', 'Dům bere'],
