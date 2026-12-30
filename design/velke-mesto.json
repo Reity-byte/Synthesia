@@ -454,6 +454,16 @@
    ],
    "volby": [
     {
+     "text": "Ohledně tý rozbočky.",
+     "do": "pramen.struska.pozdeji",
+     "kdyz": "pramen==3&&!pramen_rozb"
+    },
+    {
+     "text": "Potřebuju klíč od mříže pod mosty.",
+     "do": "pramen.struska",
+     "kdyz": "pramen==2"
+    },
+    {
      "text": "Co se tu taví?",
      "do": "mesto.struska.co"
     },
@@ -623,14 +633,24 @@
    ],
    "volby": [
     {
+     "text": "Do Dolního Brodu.",
+     "do": "mesto.kapr.jede",
+     "kdyz": "pramen_dole"
+    },
+    {
      "text": "Do Dolního Brodu. (3 groše)",
      "do": "mesto.kapr.jede",
-     "kdyz": "grose>=3"
+     "kdyz": "grose>=3&&!pramen_dole"
     },
     {
      "text": "Kolik za cestu?",
      "do": "mesto.kapr.cena",
-     "kdyz": "grose<3"
+     "kdyz": "grose<3&&!pramen_dole"
+    },
+    {
+     "text": "Kam zmizel sedmej pramen?",
+     "do": "pramen.kapr",
+     "kdyz": "pramen==1"
     },
     {
      "text": "Co je tu dole?",
@@ -1064,7 +1084,7 @@
      "s": 2.0
     }
    ],
-   "kdyz": "cas==den"
+   "kdyz": "cas==den&&!pramen_nahore"
   },
   {
    "id": "t-ryby",

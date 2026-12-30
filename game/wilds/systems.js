@@ -4,6 +4,7 @@ import { prace } from '../trades/system.js';
 import { sber } from './sber.js';
 import { cech, companion } from '../guild/index.js';
 import { arena } from '../arena/index.js';
+import { hlidka, jama, pramen } from '../city/more.js';
 import { mesto } from '../city/index.js';
 
 export const SYSTEMS = [
@@ -14,5 +15,8 @@ export const SYSTEMS = [
   prace,
   cech,
   arena,
+  jama,
+  hlidka,
+  pramen,
   mesto,
 ];
