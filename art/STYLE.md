@@ -95,3 +95,12 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Vzhled leží v `run.keep.look`, takže přežije návrat po smrti. Neznámé hodnoty nahradí `asLook` výchozími.
 - `height` a `build` jsou plynulá čísla, editor nabízí -1 až 1, kresba drží do 2. Tudy může jednou jít výcvik postavy: přičíst natrénované k vybranému a počítat míry v `bodyOf`. Plocha zásahu v jádru se nemění.
 - Červená nit, dobré boty a světlý pramen ve vlasech patří k příběhu, proto se nevybírají.
+
+## Městečko (`scenes/town.js`, `scenes/townsfolk.js`)
+- Ulice má 2400 px a běží zleva: vrata Ohrady, nocleh, studna, vývěska, tržiště, kovárna, řeka s mostem a kolem, herna v převrácené lodi, krčma, kupec, městská brána. Všechna x jsou v `TOWN`, kresba i hra je berou odtud.
+- Obrys P1 mají jen obyvatelé, se kterými se dá mluvit (`FOLK_KINDS`). Chodci (`WALKERS`) jsou bez obrysu.
+- Kdo kde kdy je, říká `hours` u obyvatele ve `FOLK`. Čas ve městě běží, takže ráno, večer i noc mají jiné lidi.
+- Lávky a trámy jsou v `TOWN_LEDGES`; `test/town.test.js` hlídá, že se na každou dá doskočit. Trám nejvýš 45 px nad předchozím.
+- Déšť je každý třetí den do oběda (`rainAt` v `game/town-life.js`).
+- Řeči jsou v `design/mestecko.json`: `dialogy` (`mesto.<kdo>`), `slyset` (zaslechnuté hovory), `jmena`, `nocleh` (cena).
+- **Krčma** (`scenes/tavern.js`, hra v `game/tavern.js`, texty v `design/krcma.json`): od 10 hodin otevřeno, od 17 plno. Interiéry mají buffer 481x271 (`VW`, `VH`), jinak se obraz zkosí. Co hrdina řekne Brblalovi, je ve `flags.povest` a ulice o tom ráno mluví.

@@ -78,3 +78,15 @@ test('the listening page names every sound exactly once', async () => {
   const listed = GROUPS.flatMap((g) => g.items.map((i) => i[0])).sort();
   assert.deepEqual(listed, Object.keys(SFX).sort());
 });
+
+test('places and tracks only name sounds, loops, rooms and instruments that exist', async () => {
+  const { PLACES } = await import('../src/engine.js'), { BEDS } = await import('../src/beds.js'), { INSTRUMENTS } = await import('../src/instruments.js');
+  const moods = [0, 0.3, 0.75, 0.9, 1].flatMap((time) => [0, 0.6].map((rain) => ({ time, rain, crowd: null })));
+  for (const [id, p] of Object.entries(PLACES)) {
+    const loops = [...Object.entries(p.beds), ...(p.spots ?? []).map((s) => [s[0], s[4]])];
+    for (const [bed, k] of loops) { assert.ok(BEDS[bed], `${id}: ${bed}`); for (const m of moods) assert.ok(k(m) >= 0 && k(m) <= 1.5, `${id}: ${bed}`); }
+    for (const [name, lo, hi, k] of p.scatter) { assert.ok(SFX[name], `${id}: ${name}`); assert.ok(lo < hi); for (const m of moods) assert.ok(k(m) >= 0); }
+  }
+  for (const id of ['mestecko', 'kovarna', 'herna', 'trziste', 'krcma']) assert.ok(PLACES[id] && TRACKS[id], id);
+  for (const [id, t] of Object.entries(TRACKS)) for (const l of t.lanes) assert.ok(INSTRUMENTS[l.inst], `${id}: ${l.inst}`);
+});

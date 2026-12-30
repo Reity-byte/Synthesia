@@ -98,6 +98,7 @@ function drawJira(v) {
   p.line(sx - 7, sy, x + 8, y - 1, W2, 3); p.rect(Math.round(x) - 10, Math.round(y), 21, 3, W3); p.rect(Math.round(x) + 1, Math.round(y), 4, 3, W5);
   const hx = Math.round(sx + q.lean * .35) - 2, hy = Math.round(sy) - 7 + (q.lean > 9 ? 6 : 0) + (an === 'objeti' && v.phase === 'recovery' ? 1 : 0);
   p.stamp(JHEAD, hx, hy, { o: W1, s: S2, S: S3, e: P1, b: W2, r: q.mad ? P1 : S1 }); if (q.mad) { p.px(hx + 2, hy + 2, P1); p.px(hx + 3, hy + 3, P1); }
+  if (v.kind === 'klin') klinWear(p, sx, sy, x, y, hx, hy);
   if (pained(v)) { p.rect(hx + 2, hy + 3, 2, 1, P1); p.rect(hx + 5, hy + 3, 2, 1, P1); p.rect(hx + 4, hy + 4, 2, 2, P1); }
   p.outline(P1);
   const hf = [JX + q.hf[0], JY + q.hf[1]], kf = ik(sx - 8, sy + 4, ...hf, 10.5, 10.5, -1); // loket vždy dolů a dozadu, nikdy dopředu
@@ -160,6 +161,7 @@ function drawVranaFight(v) {
   leg(q.b, -1, P2, S1); leg(q.f, 1, A1, S3);
   p.poly([[sx - 4, sy - 1], [sx + 3, sy - 1], [sx + 4, sy + 3], [hx + 3, hy + 1], [hx - 3, hy + 1]], A1); p.line(sx - 4, sy - 1, sx + 3, sy - 1, A2, 2); p.line(hx - 3, hy - 1, hx + 3, hy - 1, W3); p.line(sx + 3, sy + 2, hx + 2, hy - 3, A2); p.line(sx - 3, sy + 2, hx - 3, hy - 3, P3);
   p.stamp(VHEAD, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, { k: P1, K: P4, S: S3, s: S2, e: P1 });
+  if (v.kind === 'sojka') sojkaWear(p, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, q, v.t);
   arm(q.hf, 1, S3, B3, q.beak > .5 && q.beak < 1.5); p.outline(P1);
   const limbAt = (u, o) => { const z = vranaPose(u), X = VX + z.x + z.lean; return o[0] === 'h' ? [X + z[o][0] + 6, VY + z.hy - 9 + z[o][1]] : [VX + z[o][0] + 2, VY + z[o][1] - 2]; };
   const by = { klovnuti: 'hf', klovnuti2: 'hb', finta: 'f', slet: 'f' }[an];
@@ -317,7 +319,20 @@ const kb0 = new Pix(36, 34), vb0 = new Pix(44, 40);
 const rot = new Pix(120, 120);
 export function layDown(d) { rot.clear(); const { buf: b, ox, oy } = d; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const c = b.d[y * b.w + x]; if (c) rot.px(60 + (y - oy) + 14, 60 - (x - ox), c); } let low = 0; for (let i = rot.d.length - 1; i >= 0; i--) if (rot.d[i]) { low = i / 120 | 0; break; } return { buf: rot, ox: 60, oy: low }; }
 
-const DRAW = { jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+// Lapkové z mostu: stavba těla a údery Jíry a Vrány, vlastní šaty a silueta.
+function klinWear(p, sx, sy, x, y, hx, hy) { // kožená vesta, šátek přes ústa, čepice až k očím
+  p.poly([[sx - 11, sy + 2], [sx - 4, sy - 1], [sx - 1, sy + 9], [x - 1, y + 1], [x - 10, y + 1]], W2); p.poly([[sx + 4, sy - 1], [sx + 11, sy + 3], [x + 10, y + 1], [x + 5, y + 1]], W2);
+  p.line(sx - 4, sy, x - 1, y, W4); p.line(sx + 4, sy, x + 5, y, W4); for (let i = 0; i < 3; i++) p.px(sx - 5, sy + 4 + i * 4, B3);
+  p.rect(hx, hy - 2, 9, 5, V2); p.rect(hx, hy + 2, 9, 1, V4); p.disc(hx + 1, hy - 3, 2, V3); p.poly([[hx + 1, hy + 5], [hx + 9, hy + 5], [hx + 6, hy + 10], [hx + 2, hy + 9]], P4); p.line(hx + 1, hy + 5, hx + 8, hy + 5, P5);
+}
+function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlouhý cop místo rozcuchu
+  p.poly([[X, Y + 7], [X - 1, Y + 1], [X - 5, Y - 3], [X + 4, Y - 2], [X + 9, Y + 3], [X + 6, Y + 3], [X + 4, Y + 7]], W3); p.line(X + 9, Y + 3, X + 5, Y + 7, W5); p.line(X - 5, Y - 3, X + 4, Y - 2, W4);
+  const w = Math.sin(t * 5) * 1.5; p.limb(X + 1, Y - 1, X - 6 - q.fly * .4, Y - 8 + w, 1.8, .7, A2); p.line(X + 1, Y - 1, X - 5 - q.fly * .4, Y - 7 + w, B5);
+}
+const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
+function drawSojka(v) { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = JAY.get(b[i]) ?? b[i]; return d; }
+
+const DRAW = { klin: drawJira, sojka: drawSojka, jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
 export const FOES = Object.keys(DRAW);

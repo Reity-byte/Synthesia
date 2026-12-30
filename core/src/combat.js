@@ -20,7 +20,8 @@ function strike(game, attacker, target) {
 
   if (target === game.player) {
     if (target.dodging) {
-      // Not marked as hit: leaving the dodge inside the blow still hurts.
+      // Not marked as hit: leaving the dodge inside the blow still hurts, except in one too long and wide to cross (`through`).
+      if (m.through) a.hit.add(target.id);
       attacker.onResult?.('dodged');
       if (!target.perfect) { target.perfect = true; game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
       return;

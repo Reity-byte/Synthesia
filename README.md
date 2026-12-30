@@ -35,7 +35,7 @@ Funguje i gamepad.
 | `ui/` | menu, rozhovory, ukazatele, pauza |
 | `audio/` | zvuky a hudba, všechno počítané |
 | `design/` | příběh, texty a čísla první části |
-| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa |
+| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa, `town-life.js` život městečka, `work/` práce a výdělky |
 
 Prvních pět složek jsou kopie ze sdílené složky projektu. Neupravují se tady, nové verze stáhne `npm run pull` (nebo `node tools/pull.mjs art ui`).
 

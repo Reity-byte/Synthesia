@@ -36,7 +36,7 @@ export const ENEMIES = {
   vrana: {
     name: 'Vrána', w: 14, h: 28, hp: 170, poise: 95, poiseRegen: 10, stagger: 1.0, defeat: 'knockout',
     walk: 95, run: 165, spacing: 84, think: [0.3, 0.8], patience: 3, counter: 'escape', coins: 10, jump: 335,
-    hops: true, airFall: 1.6,
+    hops: true, airFall: 1.6, perch: 'klovnuti',
     attacks: [
       { move: 'klovnuti', range: [0, 36], weight: 5, cooldown: 0 },
       { move: 'slet', range: [30, 190], weight: 4, cooldown: 4.5, anyHeight: true },

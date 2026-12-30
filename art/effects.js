@@ -4,7 +4,7 @@
 import { C } from './palette.js';
 const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = { jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAD = { klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
 const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon']);
 
 export class Effects {

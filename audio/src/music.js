@@ -75,6 +75,118 @@ export const TRACKS = {
     win: { cimbal: 'D4! F4 A4 D5! . . . .', stomp: 'X..X....', hey: '...X....', bigDrum: 'X..X....' },
   },
 
+  // Dolní Brod, a limping waltz on the hurdy-gurdy. 0 the street by day, 1 evening, 2 night after nine.
+  // The tune is the one Slepý Ondřej plays: its last bar is missing, so it always starts over one step too soon.
+  // Every place in the town below has its own way with the same tune.
+  mestecko: {
+    bpm: 92, beats: 3, humanize: 0.012, room: 'yard',
+    lanes: [
+      { inst: 'gurdy', on: [0, 1], gain: 0.09, send: 0.25, text: 'D2+A2 - - | - - - | - - - | - - - | C2+G2 - - | - - - | D2+A2 - - | - - - | F2+C3 - - | - - - | C2+G2 - - | - - - | A1+E2 - - | - - - | D2+A2 - -' },
+      { inst: 'gurdy', on: [2], gain: 0.075, send: 0.45, text: 'D2+A2 - - | - - - | - - - | - - - | C2+G2 - - | - - - | D2+A2 - - | - - - | F2+C3 - - | - - - | C2+G2 - - | - - - | A1+E2 - - | - - - | D2+A2 - -' },
+      { inst: 'cimbalMuted', on: [0, 1], gain: 0.27, send: 0.15, pan: -0.25, text: "D3 A3' A3' | F3 A3' A3' | D3 A3' A3' | F3 A3' A3' | C3 G3' G3' | E3 G3' G3' | D3 A3' A3' | F3 A3' A3' | F3 C4' C4' | A3 C4' C4' | C3 G3' G3' | E3 G3' G3' | A2 E3' E3' | C3 E3' E3' | D3 A3' A3'" },
+      { inst: 'cimbalSoft', on: [0], every: [2, 0], gain: 0.36, send: 0.4, pan: 0.1, text: `
+        D4 . F4 . A4 . | A4 - - . G#4 A4 | F4 . E4 . D4 . | F4 - - - . . | E4 . G4 . C5 . | B4 - A4 . G4 . | A4 - - - - . | . . D4' . E4' . |
+        F4 . A4 . C5 . | C5 - - . B4 A4 | G4 . E4 . C4 . | E4 - - - . . | C4 . E4 . A4 . | G#4 - F4 . E4 . | D4 - - - - .` },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.11, send: 0.7, pan: 0.25, text: '. . . | . . . | D5 - - | C5 - A4 | . . . | . . . | A4 - - | - - . | . . . | . . . | C5 - B4 | G4 - - | . . . | . . . | A4 - -' },
+      { inst: 'frame', on: [1], gain: 0.34, send: 0.15, text: 'X..o.o | x..o.. | X..o.o | x..ox.' },
+      { inst: 'shaker', on: [1], gain: 0.2, send: 0.1, pan: 0.4, text: 'o.xo.x' },
+      { inst: 'cimbal', on: [1], gain: 0.36, send: 0.3, pan: 0.1, text: `
+        D4! . F4 . A4 . | A4 - . A4 G#4 A4 | F4 . E4 . D4 . | F4 - - . A3 . | E4! . G4 . C5 . | B4 - A4 . G4 . | A4! - - - . . | A4 G#4 A4 . D4 . |
+        F4! . A4 . C5 . | C5 - . C5 B4 A4 | G4 . E4 . C4 . | E4 - - . G3 . | C4! . E4 . A4 . | G#4 - F4 . E4 . | D4! - - - . .` },
+      { inst: 'clap', on: [1], gain: 0.3, send: 0.3, text: '..x..x | ..x...' },
+      { inst: 'cimbalSoft', on: [2], gain: 0.3, send: 0.75, pan: -0.1, text: `
+        D4 - - | - - - | F4 - - | - - . | . . . | . E4' D4' | A3 - - | - - . | F4 - - | - - A4' | G4 - - | E4 - - | . . . | G#4 - E4' | D4 - -` },
+      { inst: 'fujara', on: [2], every: [2, 1], gain: 0.1, send: 0.95, pan: 0.3, text: '. . . | . . . | . . . | A4 - - | - - - | . . . | . . . | . . . | C5 - - | - B4 A4 | . . . | . . . | . . . | . . . | . . .' },
+    ],
+    win: { cimbal: 'D4! F4 A4 D5! . .', frame: 'X..X..' },
+  },
+
+  // The smithy. No drum and no pulse: here the beat belongs to the master's hammer and the player's answer.
+  kovarna: {
+    bpm: 58, beats: 3, humanize: 0.03, room: 'stone',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.1, send: 0.3, text: 'D2+A2 - - | - - - | - - - | - - - | C2+G2 - - | - - - | D2+A2 - - | - - -' },
+      { inst: 'strings', on: [0], gain: 0.07, send: 0.5, pan: -0.2, text: 'D3+A3 - - | - - - | F3+A3 - - | - - - | E3+G3 - - | - - - | D3+A3 - - | - - .' },
+      { inst: 'fujara', on: [0], every: [2, 0], gain: 0.11, send: 0.7, pan: 0.2, text: 'D4 - F4 | A4 - - | - - . | . . . | E4 - G4 | A4 - - | - - - | . . .' },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.26, send: 0.5, pan: 0.15, text: "D3 - - | . . A3' | F3 - - | . . . | C3 - - | . . G3' | D3 - - | . . ." },
+    ],
+  },
+
+  // The House of Seven, counted in seven. 0 the table is friendly, 1 the house has started to watch the hero's hands.
+  herna: {
+    bpm: 96, beats: 3.5, humanize: 0.012, room: 'hull',
+    lanes: [
+      { inst: 'cimbalMuted', on: [0, 1], gain: 0.36, send: 0.2, pan: -0.2, text: riff("D3 . A3' . F3 . G#3'", 'D2 D2 C2 D2 F2 E2 A1 D2') },
+      { inst: 'stick', on: [0, 1], gain: 0.26, send: 0.3, pan: 0.35, text: 'x..o.o. | x..o.xo' },
+      { inst: 'shaker', on: [0], gain: 0.14, send: 0.1, pan: -0.4, text: 'o.xo.x.' },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.34, send: 0.4, pan: 0.1, text: `
+        D4 . F4 . A4 - . | A4 - . G#4 . A4 . | G4 . E4 . C4 - . | D4 - - - . . . | F4 . A4 . C5 - . | B4 - . G#4 . E4 . | C4 . E4 . G#4 - . | A4 - - - . . .` },
+      { inst: 'chug', on: [1], gain: 0.24, send: 0.15, text: riff("D2! . D2' . D2 . G#2'", 'D2 D2 C2 D2 F2 E2 A1 D2') },
+      { inst: 'frame', on: [1], gain: 0.34, send: 0.25, text: 'X..o.o. | X..o.xx' },
+      { inst: 'strings', on: [1], gain: 0.085, send: 0.5, text: 'D4+G#4 - - - - - - | - - - - - - - | E4+A4 - - - - - - | - - - - - - - | F4+B4 - - - - - - | - - - - - - - | E4+G#4 - - - - - - | - - - - - - -' },
+    ],
+  },
+
+  // The market: the same tune in a hurry, whistled while haggling.
+  trziste: {
+    bpm: 126, beats: 3, humanize: 0.012, room: 'yard',
+    lanes: [
+      { inst: 'cimbalMuted', on: [0], gain: 0.3, send: 0.15, pan: -0.25, text: "D3 A3' A3' | F3 A3' A3' | D3 A3' A3' | F3 A3' A3' | C3 G3' G3' | E3 G3' G3' | D3 A3' A3' | F3 A3' A3' | F3 C4' C4' | A3 C4' C4' | C3 G3' G3' | E3 G3' G3' | A2 E3' E3' | C3 E3' E3' | D3 A3' A3'" },
+      { inst: 'shaker', on: [0], gain: 0.2, send: 0.1, pan: 0.4, text: 'o.xo.x | o.xoxx' },
+      { inst: 'frame', on: [0], gain: 0.24, send: 0.15, text: 'X..o.. | x..o.o' },
+      { inst: 'pipe', on: [0], every: [2, 0], gain: 0.15, send: 0.35, pan: 0.2, text: `
+        D5! . F5 . A5 . | A5 - . A5 G#5 A5 | F5 . E5 . D5 . | F5 - - . A4 . | E5! . G5 . C6 . | B5 - A5 . G5 . | A5! - - - . . | A5 G#5 A5 . D5 . |
+        F5! . A5 . C6 . | C6 - . C6 B5 A5 | G5 . E5 . C5 . | E5 - - . G4 . | C5! . E5 . A5 . | G#5 - F5 . E5 . | D5! - - - . .` },
+      { inst: 'cimbal', on: [0], every: [2, 1], gain: 0.34, send: 0.3, pan: 0.05, text: `
+        D4! . F4 . A4 . | A4 - . A4 G#4 A4 | F4 . E4 . D4 . | F4 - - . A3 . | E4! . G4 . C5 . | B4 - A4 . G4 . | A4! - - - . . | A4 G#4 A4 . D4 . |
+        F4! . A4 . C5 . | C5 - . C5 B4 A4 | G4 . E4 . C4 . | E4 - - . G3 . | C4! . E4 . A4 . | G#4 - F4 . E4 . | D4! - - - . .` },
+      { inst: 'stick', on: [0], every: [2, 1], gain: 0.24, send: 0.2, pan: 0.3, text: '..x..x | ..x.ox' },
+    ],
+  },
+
+  // The tavern. 0 a quiet afternoon with the landlord, 1 the full evening: everybody knows the tune and nobody knows its end.
+  krcma: {
+    bpm: 116, beats: 3, humanize: 0.011, room: 'hall',
+    lanes: [
+      { inst: 'gurdy', on: [0, 1], gain: 0.1, send: 0.25, text: 'D2+A2 - - | - - - | - - - | - - - | C2+G2 - - | - - - | D2+A2 - - | - - - | F2+C3 - - | - - - | C2+G2 - - | - - - | A1+E2 - - | - - - | D2+A2 - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.3, send: 0.45, pan: 0.15, text: `
+        D4 - - | A4 - - | F4 - D4 | F4 - - | E4 - C5 | B4 - G4 | A4 - - | . . . | F4 - C5 | C5 - A4 | G4 - C4 | E4 - - | C4 - A4 | G#4 - E4 | D4 - -` },
+      { inst: 'cimbalMuted', on: [1], gain: 0.32, send: 0.15, pan: -0.3, text: "D3 A3' A3' | F3 A3' A3' | D3 A3' A3' | F3 A3' A3' | C3 G3' G3' | E3 G3' G3' | D3 A3' A3' | F3 A3' A3' | F3 C4' C4' | A3 C4' C4' | C3 G3' G3' | E3 G3' G3' | A2 E3' E3' | C3 E3' E3' | D3 A3' A3'" },
+      { inst: 'stomp', on: [1], gain: 0.4, send: 0.25, text: 'X..... | x.....' },
+      { inst: 'clap', on: [1], gain: 0.42, send: 0.3, text: '..x.x. | ..x.x. | ..x.x. | ..x.xx' },
+      { inst: 'frame', on: [1], gain: 0.32, send: 0.15, text: 'X.oo.o | X.oxo.' },
+      { inst: 'cimbal', on: [1], gain: 0.42, send: 0.3, pan: 0.05, text: `
+        D4! . F4 . A4 . | A4 - . A4 G#4 A4 | F4 . E4 . D4 . | F4 - - . A3 . | E4! . G4 . C5 . | B4 - A4 . G4 . | A4! - - - . . | A4 G#4 A4 . D4 . |
+        F4! . A4 . C5 . | C5 - . C5 B4 A4 | G4 . E4 . C4 . | E4 - - . G3 . | C4! . E4 . A4 . | G#4 - F4 . E4 . | D4! - - - . .` },
+      { inst: 'pipe', on: [1], every: [2, 1], grace: 'A5', gain: 0.17, send: 0.35, pan: 0.25, text: `
+        D5! . F5 . A5 . | A5 - . A5 G#5 A5 | F5 . E5 . D5 . | F5 - - . A4 . | E5! . G5 . C6 . | B5 - A5 . G5 . | A5! - - - . . | A5 G#5 A5 . D5 . |
+        F5! . A5 . C6 . | C6 - . C6 B5 A5 | G5 . E5 . C5 . | E5 - - . G4 . | C5! . E5 . A5 . | G#5 - F5 . E5 . | D5! - - - . .` },
+      { inst: 'hey', on: [1], every: [2, 1], gain: 0.3, send: 0.4, text: '...... | ...... | ...... | ...... | ...... | ...... | ....X. | ...... | ...... | ...... | ...... | ...... | ...... | ...... | X.....' },
+    ],
+  },
+
+  // The bridge at night. 0 nobody, 1 they talk and the hero counts his coins, 2 Klín, 3 Sojka. The town tune with its floor gone.
+  most: {
+    bpm: 112, beats: 4, humanize: 0.006, room: 'yard',
+    lanes: [
+      { inst: 'gurdy', on: [0, 1, 2, 3], gain: 0.12, send: 0.3, text: 'D2+A2 - - - | - - - - | - - - - | C2+G2 - - - | D2+A2 - - - | - - - - | F2+C3 - - - | E2+B2 - - -' },
+      { inst: 'strings', on: [1], gain: 0.1, send: 0.5, text: 'D4+G#4 - - - | - - - - | E4+A4 - - - | - - - - | F4+B4 - - - | - - - - | E4+G#4 - - - | - - - -' },
+      { inst: 'frame', on: [1], gain: 0.5, send: 0.35, text: 'X..o............ | X..o......x.....' },
+      { inst: 'cimbalSoft', on: [1], gain: 0.3, send: 0.6, pan: 0.2, text: "D4 - F4 - | A4 - - G#4' | . . . . | . . . . | D4 - F4 - | B4 - - A4' | . . . . | . . . ." },
+      { inst: 'bigDrum', on: [2, 3], gain: 0.42, send: 0.18, text: 'X.....x.X....... | X.....x.X...x.x.' },
+      { inst: 'stick', on: [2, 3], gain: 0.42, send: 0.3, pan: 0.3, text: '....x..x....x... | ....x..x....x.xx' },
+      { inst: 'chug', on: [2, 3], gain: 0.36, send: 0.12, text: riff("D2! . D2' D2 . D2' G#2! . D2! . D2' D2 . F2 E2 .", 'D2 D2 C2 D2 F2 F2 E2 D2') },
+      { inst: 'cimbal', on: [2], gain: 0.54, send: 0.25, pan: -0.1, text: `
+        D4! - F4 - A4! - - . | G#4 A4 F4 . D4 - - . | E4! - G4 - C5! - - . | B4 A4 G#4 . D4 - - . |
+        F4! - A4 - C5! - - . | B4 A4 G#4 . F4 - - . | E4! - G#4 - B4! - - . | A4 G#4 E4 . D4 - - .` },
+      { inst: 'pipe', on: [3], grace: 'A5', gain: 0.29, send: 0.3, pan: 0.15, text: `
+        D5! F5 A5 F5 G#5! F5 D5 . | A4 D5 F5 D5 G#4 A4 D5 . | C5! E5 G5 E5 C5! B4 G4 . | D5! - - A4 G#4 A4 D5 . |
+        F5! A5 F5 C5 A4! C5 F5 . | E5 F5 E5 C5 B4 A4 F4 . | E5! G#5 B4 E5 G#4! B4 E5 . | D5! - - - . . A4 .` },
+      { inst: 'frameSlap', on: [3], gain: 0.4, send: 0.15, pan: -0.35, text: '..xo..xx..xo.xxo' },
+    ],
+    rise: [['bigDrum', 0, 1], ['stick', 0, 0.7]],
+  },
+
   // Vavřinec Zvon, in seven. 0 he walks in, 1 phase one, 2 phase two, 3 the last quarter.
   zvon: {
     bpm: 138, beats: 3.5, humanize: 0.004, room: 'yard',

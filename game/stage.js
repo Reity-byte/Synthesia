@@ -2,12 +2,15 @@
 import { C } from '../art/palette.js';
 import { moodAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
+import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { Effects } from '../art/effects.js';
 import { createAlley } from './scenes/alley.js';
+import { rainAt } from './town-life.js';
+import { createTown } from './scenes/town.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
-const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, zvon: 60, cvrcek: 32, dummy: 48 };
+const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, klin: 46, sojka: 40, zvon: 60, cvrcek: 32, dummy: 48 };
 const KVICALA = [130, 185];                              // hlava ve výklenku, souřadnice kresby
 const ELSEWHERE = { cvrcek: [YARD.cvrcek.x, 192] };      // kdo mluví, i když ve scéně zrovna nestojí
 const TALKING = { dura: 'point', cvrcek: 'whisper' };
@@ -18,8 +21,11 @@ export class Stage {
     this.hero = new HeroArt();
     this.effects = new Effects(game.bus, easel);
     this.scenes = { yard: createYard(easel), alley: createAlley(easel) };
+    this.activity = null;                              // práce nebo hra uvnitř domu: kreslí místo ulice
     const { bus } = game;
     bus.on('swing', e => { if (e.who === 'hero' && this.inAlley) this.scene.punch(e.x, e.y - easel.drop, game.player.facing); });
+    bus.on('swing', e => { if (e.who === 'hero' && this.inTown) this.scene.punch(e.x, e.y, game.player.facing); });
+    bus.on('bounce', e => { if (this.inTown) this.scene.bounce(e.ledge, e.strength); });
     bus.on('bounce', e => { if (this.inAlley && e.ledge.startsWith('plachta')) this.scene.bounce({ id: e.ledge }, e.strength); });
     // diváci vidí každou ránu, reakce se od ní šíří do stran
     bus.on('hit', e => this.scenes.yard.react(e.x, Math.min(1, .35 + e.strength * .6 + (e.critical ? .3 : 0))));
@@ -32,13 +38,15 @@ export class Stage {
     this.enter();
   }
   get inAlley() { return this.game.level.id === 'ulicka'; }
-  get scene() { return this.inAlley ? this.scenes.alley : this.scenes.yard; }
-  get mood() { const m = moodAt(this.game.run?.today.minutes ?? 420); return this.inAlley ? m === 'noc' ? m : 'usvit' : m === 'usvit' ? 'dopoledne' : m; }
+  get inTown() { return this.game.level.id === 'mestecko'; }
+  get scene() { return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
+  get mood() { const m = moodAt(this.game.run?.today.minutes ?? 420); if (this.inTown) return m; return this.inAlley ? m === 'noc' ? m : 'usvit' : m === 'usvit' ? 'dopoledne' : m; }
 
   /** Po změně místa: nic se nedolétává z minulé scény. */
   enter() {
     this.easel.drop = this.inAlley ? 8 : 0; this.easel.ground = this.inAlley ? 216 : 224;
     this.effects.clear(); this.effects.wet = this.inAlley;
+    if (this.inTown) this.scene.S.voices = {};
     const { player } = this.game; this.hero.reset(player.x, player.y - this.easel.drop);
     this.inAlley ? this.scene.setMood(this.mood) : this.scene.setMood(this.mood, true);
   }
@@ -68,7 +76,9 @@ export class Stage {
     if (this.tutorial?.throwing > 0) { this.throwing = this.tutorial.throwing; this.tutorial.throwing = 0; }
     if (this.throwing > 0) this.throwing -= TICK;
     scene.setMood(this.mood);
-    if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
+    if (this.inTown) { const { day, minutes } = game.run.today, at = this.voices ?? {}; Object.assign(scene.S, { danger: Boolean(this.danger), rain: rainAt(day, minutes), voices: Object.assign(scene.S.voices, { at }), noise: this.noise ?? (() => {}), forging: game.props.some(p => p.id === 'mechova' && p.anim === 'work') && this.speaker !== 'mechova' }); }
+    if (this.inTown) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, vy: v.vy, face: v.facing, ground: v.onGround, free: !game.locked, calm: this.calm });
+    else if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
     else {
       scene.S.crowd = this.crowd; scene.S.calm = this.calm; scene.S.bench = Boolean(this.tutorial);
       const bell = game.bodies.find(b => b.kind === 'bell');
@@ -86,9 +96,10 @@ export class Stage {
     const e = game.enemies.find(q => q.kind === 'zvon' && !q.dead && q.onGround && q.anim === 'walk');
     return e ? { x: e.x, facing: e.facing } : null;
   }
-  get drag() { return this.inAlley ? null : this.#dragging(); }
+  get drag() { return this.inAlley || this.inTown ? null : this.#dragging(); }
 
   draw(alpha, veil = 0) {
+    if (this.activity?.paint) { this.easel.cam = 0; this.top = 0; this.activity.paint(this.easel); return this.screen.world(this.easel.fin, 0, 0, 0, veil); }
     const { game, easel, scene } = this, cam = game.camera.view(alpha), right = Math.max(0, game.level.width - 480);
     const x = Math.max(0, Math.min(right, cam.x)), y = Math.max(0, cam.y), ix = Math.floor(x), iy = Math.floor(y);
     easel.cam = ix; this.top = iy - easel.drop;
@@ -99,9 +110,9 @@ export class Stage {
     const { game, easel, effects } = this, ground = easel.ground, hero = this.heroView(alpha);
     const foes = game.enemies.map(e => { const v = e.view(alpha); v.y -= easel.drop; v.planks = e.kind === 'dummy' ? this.tutorial?.planks ?? 0 : 0; return v; });
     const people = game.props.filter(p => p.type === 'npc').map(p => this.npcView(p));
-    const dark = this.inAlley ? C.P2 : C.W1;
-    for (const v of [...people, ...foes, hero]) if (v.anim !== 'sit') easel.shadow(v.x, ground + 1, Math.max(4, (v.kind === 'zvon' ? 17 : 10) - (ground - v.y) / 9), dark);
-    for (const v of people) paintFoe(easel, v);
+    const dark = this.inAlley || this.inTown ? C.P2 : C.W1, floor = v => this.inTown ? Math.min(ground, Math.round(v.y)) : ground;
+    for (const v of [...people, ...foes, hero]) if (v.anim !== 'sit') easel.shadow(v.x, floor(v.onGround ? v : { y: ground }) + 1, Math.max(4, (v.kind === 'zvon' ? 17 : 10) - (v.onGround ? 0 : (ground - v.y) / 9)), dark);
+    for (const v of people) FOLK_KINDS.has(v.kind) ? paintFolk(easel, { ...v, hero: hero.x, talking: this.speaker === v.kind }) : paintFoe(easel, v);
     for (const v of foes) {
       paintFoe(easel, v);
       if (v.planks) this.#planks(v);
@@ -128,6 +139,7 @@ export class Stage {
     for (const [id, at] of Object.entries(ELSEWHERE)) into[id] = this.above(...at);
     for (const p of [...game.props.filter(q => q.type === 'npc'), ...game.enemies]) into[p.kind] = this.above(p.px ?? p.x, (p.py ?? p.y) - this.easel.drop - (p.anim === 'sit' ? 32 : HEIGHT[p.kind] ?? 36));
     into.dav = [240, 78];
+    if (this.inTown) for (const [id, x, y] of this.scene.voices()) into[id] = this.above(x, y);
     return into;
   }
 }

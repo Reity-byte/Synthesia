@@ -350,6 +350,49 @@ test('vrana: pecks twice, swoops from a post, falls when hit in the air, feint f
   assert.equal(feint.saw('hit')[0]?.move, 'finta');
 });
 
+test('fairness: the swoop reaches a standing hero from far, one dodge gets through the spinning chain', () => {
+  for (const [hero, x] of [[320, 500], [330, 420]]) {
+    const w = ring('vrana', x, hero);
+    w.e.strike('slet'); w.sim(1.8);
+    assert.equal(w.saw('hit')[0]?.move, 'slet', `from ${x - hero} px`);
+  }
+  for (const x of [15, 19]) {                  // no post anywhere: dives out of a leap
+    const o = world([{ type: 'enemy', kind: 'vrana', id: 'v', x, y: 13 }]);
+    o.game.enemies[0].def = { ...o.game.enemies[0].def, attacks: [], hops: false, jump: null };
+    o.sim(0.1); o.game.enemies[0].strike('slet'); o.sim(1.8);
+    assert.equal(o.saw('hit')[0]?.move, 'slet', `no post, tile ${x}`);
+  }
+  const w = ring('zvon', 380, 320);
+  w.p.facing = 1; w.e.strike('retez');
+  w.sim(2, () => { if (w.e.attack?.phase === 'startup' && w.e.attack.t > 0.5) { w.input.press('right'); w.tap('dodge'); } });
+  assert.equal(w.saw('perfectDodge').length, 1);
+  assert.equal(w.p.hp, 100);
+});
+
+test('vrana: comes down to a hero under her post, also at the edge of the ring', () => {
+  const w = world();
+  w.game.loadLevel(ohrada('vrana'));
+  const e = w.game.enemies[0], p = w.game.player;
+  e.def = { ...e.def, attacks: [] };
+  // Post at the right edge, hero just inside of it: coming down on the far side would end outside.
+  e.zone = { ...e.zone, right: 36 * 16 + 20 };
+  e.x = 36.5 * 16; e.y = 13 * 16; p.x = 36 * 16 - 14;
+  let down = false;
+  w.sim(2.5, () => { p.invulnT = 1; if (e.onGround && !e.perched) down = true; });
+  assert.ok(down);
+});
+
+test('posts: no post is a safe place from Vrána', () => {
+  for (const [col, row] of [[36, 13], [33, 12], [30, 11]]) {
+    const w = world();
+    w.game.loadLevel(ohrada('vrana'));
+    const p = w.game.player, x = (col + 0.5) * 16, y = row * 16;
+    p.x = x; p.y = y;
+    w.sim(12, () => { if (!w.saw('hit').length && !w.saw('post.shake').length) assert.equal(p.y, y); });
+    assert.ok(w.saw('hit').length + w.saw('post.shake').length > 0, `post ${col}`);
+  }
+});
+
 test('zvon: second phase opens with the bell strike, the wave runs both ways and can be jumped', () => {
   const w = ring('zvon', 420, 320);
   w.e.hurtBy(215, 'test'); w.sim(0.1);

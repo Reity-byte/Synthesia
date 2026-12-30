@@ -258,4 +258,5 @@ Zkušební ring je `levels/ohrada.js`: `ohrada('jira' | 'vrana' | 'zvon')`.
   Zvýšení `maxHp` samo neléčí, zdraví je `game.player.hp`.
 - **Vzpomínka u Zvona:** `enemy.warning = { extra: 0.15, attacks: 3 }` prodlouží nápřah prvních útoků.
 - **Mince** za Jíru (6) a Vránu (10) přičítá jádro samo a pošle `coins`. Nepřičítejte je podruhé.
-- Kdo neumí skákat (Jíra, Zvon), srazí hrdinu z kůlu úderem do něj (`post.shake`).
+- Z kůlu srazí hrdinu každý soupeř tahem `perch` (`post.shake`). Kůl tedy není bezpečné místo.
+- `through: true` u útoku (Zvonův `retez`): jeden dobře načasovaný úskok projde celým útokem, další zásahy už hrdinu neberou.

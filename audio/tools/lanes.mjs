@@ -8,7 +8,7 @@ const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const srv = createServer(async (q, r) => { try { const b = await readFile(join(root, q.url)); r.writeHead(200, { 'content-type': 'text/javascript' }); r.end(b); } catch { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><p>x'); } }).listen(0);
 const browser = await chromium.launch();
-await Promise.all(['ulicka', 'ohrada', 'zvon'].map(async (track) => {
+await Promise.all((process.argv[2]?.split(',') ?? ['ulicka', 'ohrada', 'zvon']).map(async (track) => {
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.log('[error]', e.message));
   await page.goto(`http://localhost:${srv.address().port}/`);

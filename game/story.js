@@ -4,12 +4,18 @@ import data from '../design/prvni-cast.json' with { type: 'json' };
 import { Enemy } from '../core/src/enemy.js';
 import { parseLevel } from '../core/src/level.js';
 import { learn } from '../core/src/save.js';
-import { alley, yard, HOME } from './levels.js';
+import mesto from '../design/mestecko.json' with { type: 'json' };
+import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
+import { TownLife, fill } from './town-life.js';
+import * as work from './work/index.js';
+import { Ambush } from './work/ambush.js';
+import vydelky from '../design/vydelky.json' with { type: 'json' };
 import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
+const NODES = { ...data.dialogy, ...mesto.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
 const say = id => data.dialogy[id].radky[0].text;
 const CLOCK = { cesta: 540, tutorial: 600, jira: 720, koryto: 870, vrana: 960, zvon: 1110, osud: 1200, konec: 1275 };
 const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle'] };   // poražení postávají u provazů a koukají
@@ -19,7 +25,8 @@ const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle']
  */
 export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
-    Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0 });
+    Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
+    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this);
     const on = (name, fn) => game.bus.on(name, fn);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
@@ -29,18 +36,24 @@ export class Story {
     on('hit', e => this.#hit(e));
     on('telegraph', e => { if (e.who === 'jira' && !this.barkState && Math.random() < .3) this.bark('jira', 'Pardon!', 1.1); });
     on('bell.fall', () => { this.flags.zvonem = true; });
+    on('level.loaded', () => this.ambush.reset());
+    on('misto', e => this.#place(e.prop));
+    on('cesta', e => this.#travel(e.prop));
+    on('studna', () => { this.#wash(); this.life.touched('studna'); });
+    on('vyveska', () => this.playing && this.talk(this.life.board()));
     on('player.knockedOut', e => this.#knockedOut(e.by));
     on('player.died', () => {                         // den už je vrácený na ráno, proto se ptá na soupeře, ne na příznaky
       if (game.enemies.some(e => e.kind === 'zvon')) { learn(this.run, 'zabil_zvon'); if (game.outcome !== 'wiped') game.store.save(this.run); }
       this.#clear();
     });
-    on('return.begin', () => { game.loadLevel(alley()); this.sitting = true; ui.show('returning', { ...this.#returns(), first: this.run.deaths === 1 }); });
+    on('return.begin', () => { const inTown = this.flags.stage === 'mesto'; game.loadLevel(inTown ? this.#townDef() : alley()); this.sitting = !inTown; ui.show('returning', { ...this.#returns(), first: this.run.deaths === 1 }); });
     on('return.end', () => { this.#hold(); this.applyMods(); });
     on('run.wiped', () => { this.#clear(); ui.show('returning', { returnsLeft: 0, over: true }); });
   }
   get run() { return this.game.run; }
   get flags() { return this.run.today.flags; }
-  get inYard() { return this.game.level.id !== 'ulicka'; }
+  get inYard() { return this.game.level.id.startsWith('ohrada'); }
+  get inTown() { return this.game.level.id === 'mestecko'; }
   get playing() { return this.game.mode === 'play' && this.ui.screen === 'hud' && !this.game.locked; }
   #returns() { const left = this.game.hud().returnsLeft; return { returnsLeft: left }; }
 
@@ -56,6 +69,8 @@ export class Story {
   resume() {
     this.#clear();
     const { stage } = this.flags;
+    if (stage === 'konec') { this.game.continueRun(); return this.nextMorning('ohrada'); }   // první část skončila, hraje se dál ránem
+    if (stage === 'mesto') { this.game.loadLevel(this.#townDef()); this.game.continueRun(); this.applyMods(); return this.#hud(); }
     if (!stage || stage === 'cesta') this.game.loadLevel(alley()); else this.game.loadLevel(this.#yardDef(), { wake: stage !== 'tutorial' });
     this.game.continueRun();
     if (stage && stage !== 'cesta' && stage !== 'tutorial') this.game.loadWorld({ wake: true });
@@ -72,20 +87,24 @@ export class Story {
     this.ui.show('hud');
     this.later(known ? .3 : 1.4, () => this.talk(known ? 'ulicka.navrat' : this.run.keep.wish ? `ulicka.chytil.${this.run.keep.wish}` : 'ulicka.probuzeni'));
   }
-  returned() { this.#wake(); }
+  returned() {
+    if (this.flags.stage !== 'mesto') return this.#wake();
+    this.#hud(); this.later(.6, () => this.bark('hrdina', 'Tohle ráno už znám.', 2.4));
+  }
 
   // --- rozhovory -----------------------------------------------------------
 
   vars() {
     const f = this.flags, knows = id => this.run.knowledge.includes(id);
     return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.run.today.coins, zabil_zvon: knows('zabil_zvon') ? 1 : 0,
+      ...this.life.vars(), ...this.ambush.vars(),
       jira_porazen: knows('jira_porazen'), vrana_vyresena: knows('vrana_vyresena'), dohoda_splnena: Boolean(f.dohoda_splnena) };
   }
   talk(start) {
     this.#hold(); this.barkState = null; this.anchors ??= {};
     this.talking = start;
     this.hooks.anchors(this.anchors);
-    this.ui.show('talk', { nodes: data.dialogy, start, vars: this.vars(), at: this.anchors });
+    this.ui.show('talk', { nodes: fill(NODES, this.run, this.ambush.vars()), start, vars: this.vars(), at: this.anchors });
   }
   /** ui:choice nastaví příznak z dat, např. "dohoda=true" nebo "sazka=min(grose,10)". */
   chose({ set }) {
@@ -98,21 +117,24 @@ export class Story {
   go(id) {
     this.talking = null;
     const f = this.flags;
+    if (id?.startsWith('@lapka_')) return this.ambush.go(id);
     switch (id) {
       case '@volba_prani': this.music.level?.(1); this.sound('world.item.float'); return this.ui.show('wish');
       case '@odchod_do_ohrady': this.#stage('cesta'); this.sitting = false; return this.#hud();
       case '@tutorial': return this.#toYard('tutorial');
       case '@tut_1': this.#hud(); return this.#startTutorial();
-      case '@souboj_jira': f.xpTut ??= (this.#reward(data.xp.tutorial), true); return this.inYard ? (this.#stage('jira'), this.#swapLevel(), this.#hud(), this.#nearRing()) : this.#toYard('jira');
+      case '@souboj_jira': f.xpTut ??= (this.reward(data.xp.tutorial), true); return this.inYard ? (this.#stage('jira'), this.#swapLevel(), this.#hud(), this.#nearRing()) : this.#toYard('jira');
       case '@predscena_zvon': return this.#toYard('zvon');
       case '@boj': case '@boss': this.#hud(); return this.#fight();
-      case '@odmena_jira': this.#reward(data.xp.jira); this.#stage('koryto'); this.#swapLevel(); return this.#hud();
+      case '@odmena_jira': this.reward(data.xp.jira); this.#stage('koryto'); this.#swapLevel(); return this.#hud();
       case '@koryto': return this.#hud();
       case '@souboj_vrana': this.#stage('vrana'); return this.#hud();
-      case '@odmena_vrana': this.#payBet(); this.#reward(data.xp.vrana); return this.#bossEnters();
+      case '@odmena_vrana': this.#payBet(); this.reward(data.xp.vrana); return this.#bossEnters();
       case '@odmena_dohoda': this.run.today.coins += data.grose.dohoda; this.sound('world.coin.gain'); return this.#bossEnters();
       case '@volny_pohyb': f.odklad = true; this.game.save(); return this.#hud();
       case '@konec_casti': return this.#finish();
+      case '@spat_ohrada': return this.nextMorning('ohrada');
+      case '@spat_nocleh': if (this.run.today.coins < mesto.nocleh) return this.#hud(); this.run.today.coins -= mesto.nocleh; this.sound('world.coin.spend'); return this.nextMorning('nocleh');
       default: return this.#hud();
     }
   }
@@ -138,6 +160,7 @@ export class Story {
   // --- Ohrada --------------------------------------------------------------
 
   #yardDef() {
+    if (this.flags.stage === 'mesto') return yard({ town: true, rest: [...this.run.today.minutes < 1020 ? [SIDE.jira, SIDE.vrana] : [], ...this.flags.zvon_osud === 'spojenec' ? [['zvon', HOME.zvon, -1, 'idle']] : []] });
     const { stage, armed } = this.flags;
     const foe = { tutorial: 'jira', jira: 'jira', koryto: 'vrana', vrana: 'vrana', zvon: 'zvon' }[stage] ?? null;
     return yard({ foe, armed: Boolean(armed) && armed === foe, tutorial: stage === 'tutorial', cvrcek: ['koryto', 'vrana'].includes(stage) && !this.flags.cvrcek,
@@ -186,13 +209,14 @@ export class Story {
   #enterRing() {
     if (!this.playing) return;
     const { stage, armed } = this.flags;
-    if (this.tutorial || armed) return;
+    if (this.tutorial || armed || this.settling) return;
     if (stage === 'jira') this.talk('jira.pred');
   }
   /** Po výcviku už může stát v kruhu; pak se vstup do něj sám neohlásí. */
   #nearRing() { if (this.game.player.x > YARD.ring[0]) this.later(.2, () => this.#enterRing()); }
   #talkTo(id) {
     if (!this.playing) return;
+    if (this.flags.stage === 'mesto') return this.talk(this.life.talkOf(id));
     if (id === 'dura' && !this.inYard) return this.#gate();
     if (id === 'cvrcek') return this.#offer();
     if (id === 'jira') return this.talk('jira.pred');
@@ -207,6 +231,43 @@ export class Story {
     this.game.save();
   }
 
+  // --- městečko ------------------------------------------------------------
+
+  #townDef() { return town({ start: NIGHT_START[this.flags.spal], minutes: this.run.today.minutes }); }
+  /** Prospí noc. where = kde: podle toho ráno začne den a tam ho vrátí i smrt. */
+  nextMorning(where) {
+    this.#hold();
+    this.hooks.fade(() => {
+      const { flags, game } = this; this.timers = []; this.talking = null;
+      if (flags.stage !== 'mesto') { this.barkState = null; delete flags.armed; delete flags.zvonem; }
+      Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined });
+      this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
+      game.run.today.minutes = 420; game.loadLevel(this.#townDef()); game.sleep();
+      this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
+    });
+  }
+  #travel(id) {
+    if (!this.playing) return;
+    this.#hold(); this.sound('world.gate.open');
+    this.hooks.fade(() => { this.game.loadLevel(id === 'ohrada' ? this.#yardDef() : town({ minutes: this.run.today.minutes })); this.barkState = null; this.applyMods(); this.#hud(); this.game.save(); });
+  }
+  /** Kovárna a herna: když je co dělat, otevře se činnost z game/work, jinak jen řeč u dveří. */
+  #place(id) {
+    if (!this.playing) return;
+    const { place, kind } = this.game.props.find(p => p.id === id);
+    const ctx = { game: this.game, ui: this.ui, story: this, sound: this.sound, music: this.music, stage: this.hooks.stage?.(), done: () => this.#leave() };
+    if (work.isOpen?.(place, ctx) === false) return this.talk(this.life.talkOf(kind));       // zbytečně nezhasínat
+    this.#hold(); this.barkState = null;
+    this.hooks.fade(() => {
+      this.activity = work.openPlace(place, ctx) || null;
+      if (this.activity) this.activity.where = place;          // podle toho hraje zvuk místa
+      else this.talk(this.life.talkOf(kind));
+    });
+  }
+  #leave() { this.hooks.fade(() => { this.dropActivity(); this.applyMods(); this.#hud(); this.game.save(); }); }
+  /** Zahodí rozdělanou činnost: konec, smrt, menu, načtení. */
+  dropActivity() { const a = this.activity; this.activity = null; a?.close?.(); }
+
   // --- souboje -------------------------------------------------------------
 
   #hit(e) {
@@ -214,15 +275,16 @@ export class Story {
     else { this.quiet = 0; if (e.target === 'vrana') this.flags.trefy = (this.flags.trefy ?? 0) + 1; }
   }
   #won({ who }) {
+    if (this.ambush.won(who)) return;
     if (!['jira', 'vrana', 'zvon'].includes(who)) return;
     const f = this.flags;
-    this.hooks.crowd('jasot'); delete f.armed;
+    this.hooks.crowd('jasot'); delete f.armed; this.settling = true;       // než poražený promluví, nikdo nevyzývá znovu
     const at = this.game.enemies.find(e => e.id === who);
     if (who === 'jira') learn(this.run, 'jira_porazen');
     if (who === 'vrana') { learn(this.run, 'vrana_vyresena'); f.vrana_vyhra = true; }
-    if (who === 'zvon') { f.zvon_porazen = true; this.#stage('osud'); this.#reward(data.xp.zvon, 2.2); }
+    if (who === 'zvon') { f.zvon_porazen = true; this.#stage('osud'); this.reward(data.xp.zvon, 2.2); }
     this.later(1.5, () => {
-      this.#hold(); this.#clearFoe(who);
+      this.settling = false; this.#hold(); this.#clearFoe(who);
       this.game.props.push({ type: 'npc', id: who, kind: who, px: at.x, py: YARD.ground, facing: Math.sign(this.game.player.x - at.x) || -1, anim: 'stagger' });
       this.talk(who === 'jira' ? 'jira.vyhra' : who === 'zvon' ? 'zvon.porazka' : f.dohoda ? 'vrana.podraz' : 'vrana.vyhra');
     });
@@ -233,6 +295,8 @@ export class Story {
     game.props = game.props.filter(p => p.id !== id);
   }
   #knockedOut(by) {
+    const robbed = this.ambush.lost(by);
+    if (robbed) { this.barkState = null; this.timers = []; this.game.level = parseLevel(town({ start: robbed.at, minutes: this.run.today.minutes })); this.afterKo = robbed.talk; return; }
     const f = this.flags, soldOut = by === 'vrana' && f.dohoda && (f.trefy ?? 0) >= 3;
     this.barkState = null; this.timers = [];
     if (by === 'vrana' && f.sazka) f.sazka = 0;
@@ -258,7 +322,7 @@ export class Story {
 
   // --- odměny a konec ------------------------------------------------------
 
-  #reward(xp, delay = .6) {
+  reward(xp, delay = .6) {
     const up = gainXp(this.run, xp);
     if (!up) return;
     this.applyMods(); this.game.player.hp = this.game.player.maxHp = this.game.heroMods.maxHp;
@@ -288,7 +352,11 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.timers = []; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.release?.(); this.release = null; }
+  #clear() { this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.release?.(); this.release = null; }
+  /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
+  hold() { this.#hold(); }
+  free() { this.#hud(); }
+  calm() { this.hooks.place?.(); }
   /** Za kolik sekund se něco stane. */
   later(seconds, fn) { this.timers.push({ left: seconds, fn }); }
 
@@ -301,11 +369,12 @@ export class Story {
     this.#walkers(dt);
     if (!this.playing) return;
     this.tutorial?.update(dt);
+    if (this.inTown) { this.ambush.update(dt); if (!this.ambush.busy) this.life.update(dt); return; }
     this.inYard ? this.#yardLife(dt) : this.#alleyLife();
   }
   #walkers(dt) {
     for (const p of this.game.props) if (p.goal !== undefined) {
-      const dir = Math.sign(p.goal - p.px), go = Math.min(46 * dt, Math.abs(p.goal - p.px));
+      const dir = Math.sign(p.goal - p.px), go = Math.min((p.speed ?? 46) * dt, Math.abs(p.goal - p.px));
       p.px += dir * go; p.stride += go; p.facing = dir || p.facing;
       if (Math.abs(p.goal - p.px) < .5) { const { done } = p; delete p.goal; p.anim = p.rest; p.facing = p.look; done?.(); }
     }
@@ -319,12 +388,13 @@ export class Story {
   }
   #yardLife(dt) {
     const { stage } = this.flags, { player: p } = this.game;
+    if (stage === 'mesto') return;
     if (this.tutorial && p.x > 350) return this.skipTutorial();
     if (stage === 'koryto') {
       this.#once('pst', p.x < 420 && !this.flags.cvrcek, () => { this.bark('cvrcek', 'Pst. {Mokrej|Mokrá}. Pojď sem.', 3); });
       this.#once('nabidka', Math.abs(p.x - YARD.cvrcek.x) < 26 && !this.flags.cvrcek && this.seen.has('pst'), () => this.#offer());
     }
-    if (stage === 'vrana' && !this.flags.armed && Math.abs(p.x - HOME.vrana) < 130) return this.talk('vrana.pred');
+    if (stage === 'vrana' && !this.flags.armed && !this.settling && Math.abs(p.x - HOME.vrana) < 130) return this.talk('vrana.pred');
     // Diváci: nuda, když se nic neděje, napětí a jásot podle posledních vteřin.
     const fighting = this.game.enemies.some(e => e.awake && !e.dead && !e.def.passive);
     if (!fighting) return this.hooks.crowd(this.flags.zvon_porazen ? 'jasot' : 'klid');

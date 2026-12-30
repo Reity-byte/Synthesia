@@ -26,6 +26,11 @@ export const GROUPS = [
     ['land.stone', 'Dopad na kámen'], ['land.wetstone', 'Dopad na mokrý kámen'], ['land.puddle', 'Dopad do louže'], ['land.dirt', 'Dopad na hlínu'], ['land.wood', 'Dopad na prkna'], ['land.straw', 'Dopad do slámy'],
     ['move.jump', 'Odraz'], ['move.dodge', 'Úskok'], ['move.slide', 'Smyk'],
   ] },
+  { id: 'prace', title: 'Kovárna a kostky', items: [
+    ['work.tap', 'Mistr ťukne'], ['work.tap.heavy', 'Mistr ukáže těžké místo'], ['work.hammer', 'Úder do železa'], ['work.hammer.heavy', 'Těžký úder'], ['work.hammer.dull', 'Špatná síla'], ['work.hammer.bad', 'Úder mimo takt'],
+    ['work.bellows', 'Měch'], ['work.burn', 'Železo se pálí'], ['work.quench', 'Do vody'], ['dice.shake', 'Třesení pohárkem'], ['dice.throw', 'Hod'], ['dice.knock', 'Kostka se odráží'], ['dice.coin', 'Groš na sukno'], ['dice.table', 'Drcnutí do stolu'], ['dice.lose', 'Dům bere'],
+    ['talk.kovar', 'Mluví Hromek'], ['talk.licha', 'Mluví Lichá'], ['talk.pytlik', 'Mluví Pytlík'], ['talk.kout', 'Mluví muž v koutě'],
+  ] },
   { id: 'smrt', title: 'Smrt a návrat', items: [
     ['death.fall', 'Poslední rána'], ['return.rewind.1', 'Pozpátku, zbývá 1 návrat'], ['return.rewind.0', 'Pozpátku, nezbývá nic'], ['death.final', 'Konec hry, zvon nezvoní'],
     ['ko.wake', 'Probuzení u koryta'], ['hero.heartbeat', 'Srdce při málo zdraví'],
@@ -46,8 +51,12 @@ export const GROUPS = [
     ['world.beet.throw', 'Letící řepa'], ['world.beet.splat', 'Řepa trefila'], ['world.trough', 'Voda z koryta'], ['world.bucket', 'Kýbl z okna'],
     ['crowd.ooh', 'Dav užasl'], ['crowd.cheer', 'Dav jásá'], ['crowd.clap', 'Potlesk'], ['crowd.boo', 'Bučení'], ['crowd.stomp', 'Dupání'],
   ] },
+  { id: 'mesto', title: 'Místa ve městě', items: [
+    ['world.door', 'Dveře do domu'], ['world.toast', 'Přípitek'], ['world.sand', 'Písek do očí'], ['amb.ember', 'Uhlík praskl'], ['amb.mug', 'Korbely'], ['amb.bench', 'Lavice'], ['amb.laugh', 'Smích v krčmě'],
+    ['amb.timber', 'Trámy lodi'], ['amb.dice.far', 'Kostky u vedlejšího stolu'], ['amb.cart', 'Vozík'], ['amb.hen', 'Slepice'], ['amb.scale', 'Kupecké váhy'], ['amb.owl', 'Sova'], ['amb.frog', 'Žába'], ['amb.fish', 'Ryba v řece'],
+  ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
-    ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],
+    ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.anvil.near', 'Kovadlina zblízka'], ['amb.goose', 'Husa'], ['world.chime', 'Zvonky u zámečníka'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],
   ] },
 ];

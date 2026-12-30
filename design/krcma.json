@@ -1,0 +1,540 @@
+{
+ "_": "Krčma v Dolním Brodu. Ceny jsou v grošich a počítá je game/tavern.js.",
+ "jmena": {
+  "zejdlik": "Žejdlík",
+  "brblal": "Brblal",
+  "stary": "Stařík",
+  "kapuce": "Kdosi v kápi",
+  "host": "Host"
+ },
+ "ceny": {
+  "pivo": 1,
+  "kase": 2,
+  "runda": 6
+ },
+ "otevreno": 600,
+ "vecer": 1020,
+ "hlasky": [
+  {
+   "kdo": "brblal",
+   "text": "A pak {prezdivka} vstává! Podruhý! Potřetí!",
+   "kdyz": "!povest"
+  },
+  {
+   "kdo": "host",
+   "text": "Včera říkals podruhý.",
+   "kdyz": "!povest"
+  },
+  {
+   "kdo": "brblal",
+   "text": "Tři metry! A z nosu mu šel kouř!",
+   "kdyz": "povest==obr"
+  },
+  {
+   "kdo": "host",
+   "text": "Švagr tam byl. Prej čtyři.",
+   "kdyz": "povest==obr"
+  },
+  {
+   "kdo": "brblal",
+   "text": "Bylo to těsný. Tak těsný, že nikdo nedejchal.",
+   "kdyz": "povest==pravda"
+  },
+  {
+   "kdo": "host",
+   "text": "Tomu bych i věřil.",
+   "kdyz": "povest==pravda"
+  },
+  {
+   "kdo": "brblal",
+   "text": "A Zvon zakopl. O vlastní jméno!",
+   "kdyz": "povest==smich"
+  },
+  {
+   "kdo": "host",
+   "text": "Ještě jednou! Od toho zakopnutí!",
+   "kdyz": "povest==smich"
+  },
+  {
+   "kdo": "host",
+   "text": "Kdo platil rundu, má pravdu. To je zákon.",
+   "kdyz": "runda"
+  },
+  {
+   "kdo": "zejdlik",
+   "text": "Nohy ze stolu! Ten stůl je starší než ty!"
+  },
+  {
+   "kdo": "host",
+   "text": "Prej se na Horním mostě zas ztratil výběrčí."
+  },
+  {
+   "kdo": "host",
+   "text": "A našel se?"
+  },
+  {
+   "kdo": "host",
+   "text": "Kabát jo."
+  },
+  {
+   "kdo": "jira",
+   "text": "Promiň. To byl tvůj džbánek?",
+   "kdyz": "jira_porazen"
+  },
+  {
+   "kdo": "host",
+   "text": "V Domě Sedmi prej sháněj někoho novýho."
+  }
+ ],
+ "dialogy": {
+  "mesto.krcma.zejdlik": {
+   "radky": [
+    {
+     "kdo": "zejdlik",
+     "text": "Sedni si, kde nic nekape. A jestli kape, posuň se.",
+     "kdyz": "!runda"
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "Pro toho, kdo platil rundu, mám i suchou lavici.",
+     "kdyz": "runda"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pivo. (1 groš)",
+     "do": "@pivo",
+     "kdyz": "grose>=1"
+    },
+    {
+     "text": "Rundu pro všechny. (6 grošů)",
+     "do": "@runda",
+     "kdyz": "grose>=6&&!runda"
+    },
+    {
+     "text": "Kdo je ten vypravěč?",
+     "do": "mesto.krcma.zejdlik.brblal"
+    },
+    {
+     "text": "Nic, díky.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.krcma.zejdlik.brblal": {
+   "radky": [
+    {
+     "kdo": "zejdlik",
+     "text": "Brblal. Pije zadarmo, dokud vypráví. Přestal platit před osmi lety."
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "O tobě vypráví od včerejška. Radši si poslechni, cos {udělal|udělala}.",
+     "kdyz": "den==2"
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "O tobě má už celý večer. Radši si poslechni, cos {udělal|udělala}.",
+     "kdyz": "den>2"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.pivo": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Je to teplý."
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "Studený je za dva. A taky není."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.runda": {
+   "radky": [
+    {
+     "kdo": "zejdlik",
+     "text": "Runda od {pána|paní} Ohrady!",
+     "kdyz": "osud!=vyhnan"
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "Runda od {toho|té} s dírou v rukávu!",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "dav",
+     "text": "{prezdivka} platí! Ať žije {prezdivka}!"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tolik lidí, a nikdo se neptá, odkud jsem."
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "Ptát se budou zítra. Dneska pijou."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.brblal": {
+   "radky": [
+    {
+     "kdo": "brblal",
+     "text": "A Zvon spadl jak zvonice! Třikrát se odrazil!",
+     "kdyz": "!povest"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Hele, to jsi ty. Nekaž mi to. Kolik měřil?",
+     "kdyz": "!povest"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Ticho, je tu moje předloha!",
+     "kdyz": "povest"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Tři metry. A plival oheň.",
+     "do": "mesto.krcma.obr",
+     "nastav": "povest=obr",
+     "kdyz": "!povest"
+    },
+    {
+     "text": "Jako já a ještě půl. Bylo to těsný.",
+     "do": "mesto.krcma.pravda",
+     "nastav": "povest=pravda",
+     "kdyz": "!povest"
+    },
+    {
+     "text": "Zakopl. Já tam jen {stál|stála}.",
+     "do": "mesto.krcma.smich",
+     "nastav": "povest=smich",
+     "kdyz": "!povest"
+    },
+    {
+     "text": "Jak se to vypráví dneska?",
+     "do": "mesto.krcma.dnes",
+     "kdyz": "povest"
+    },
+    {
+     "text": "Vyprávěj dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.krcma.obr": {
+   "radky": [
+    {
+     "kdo": "brblal",
+     "text": "Oheň! Proč mě to nenapadlo?"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Do rána to bude vědět celej Brod. Do týdne i ten oheň."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.pravda": {
+   "radky": [
+    {
+     "kdo": "brblal",
+     "text": "Těsný. Hm. To se blbě křičí."
+    },
+    {
+     "kdo": "brblal",
+     "text": "Ale věří se tomu líp. Uvidíme, co to udělá."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.smich": {
+   "radky": [
+    {
+     "kdo": "brblal",
+     "text": "Zakopl! Sto kilo a zakopl!"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Tohle se bude vyprávět dýl než každá výhra."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.dnes": {
+   "radky": [
+    {
+     "kdo": "brblal",
+     "text": "Už jsou to tři metry a půl. A v ohni byla i síra.",
+     "kdyz": "povest==obr"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Přesně, jak bylo. Dva lidi u toho brečeli. Jeden byl Jíra.",
+     "kdyz": "povest==pravda"
+    },
+    {
+     "kdo": "brblal",
+     "text": "Zakopl o tvůj stín. Lidi si o to říkaj dokola.",
+     "kdyz": "povest==smich"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.stary": {
+   "radky": [
+    {
+     "kdo": "stary",
+     "text": "Kaši? Ne ne. Já ji jen čichám. Za to se neplatí.",
+     "kdyz": "!stary"
+    },
+    {
+     "kdo": "stary",
+     "text": "Včera jsem jed. Dneska si to ještě pamatuju.",
+     "kdyz": "stary==najed"
+    },
+    {
+     "kdo": "stary",
+     "text": "Já čichám dál. Nic se neděje.",
+     "kdyz": "stary==hlad"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit mu kaši. (2 groše)",
+     "do": "@kase",
+     "kdyz": "!stary&&grose>=2"
+    },
+    {
+     "text": "Ani já nemám na večeři.",
+     "do": "mesto.krcma.stary.slama",
+     "kdyz": "!stary&&grose<2"
+    },
+    {
+     "text": "Tak čichej.",
+     "do": "mesto.krcma.stary.nic",
+     "nastav": "stary=hlad",
+     "kdyz": "!stary"
+    },
+    {
+     "text": "Dobrou.",
+     "do": "@konec",
+     "kdyz": "stary"
+    }
+   ]
+  },
+  "mesto.krcma.stary.kase": {
+   "radky": [
+    {
+     "kdo": "stary",
+     "text": "S máslem?"
+    },
+    {
+     "kdo": "zejdlik",
+     "text": "S máslem."
+    },
+    {
+     "kdo": "stary",
+     "text": "Já si tě budu pamatovat. Já si pamatuju málo, tak je tam místo."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.stary.slama": {
+   "radky": [
+    {
+     "kdo": "stary",
+     "text": "Ty máš míň než já. A to už něco je."
+    },
+    {
+     "kdo": "stary",
+     "text": "Tak pojď čichat taky. Dneska je to s cibulí."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.stary.nic": {
+   "radky": [
+    {
+     "kdo": "stary",
+     "text": "Však jo."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.jira": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Ahoj! Nebolí tě to? Mě jo. Ale hezky."
+    },
+    {
+     "kdo": "jira",
+     "text": "Zvon za mnou přišel. Prej se omlouvá. Nevěděl jsem, že to umí.",
+     "kdyz": "osud==spojenec"
+    },
+    {
+     "kdo": "jira",
+     "text": "Teď nevím, komu mám ráno říkat pane.",
+     "kdyz": "osud==vyhnan"
+    },
+    {
+     "kdo": "jira",
+     "text": "Zvon prej nemá ani na chleba. Dal jsem mu svůj.",
+     "kdyz": "osud==okraden"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Můžeš říkat jméno.",
+     "do": "mesto.krcma.jira.jmeno"
+    },
+    {
+     "text": "Proč se rveš, když nechceš?",
+     "do": "mesto.krcma.jira.proc"
+    },
+    {
+     "text": "Dobrou, Jíro.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.krcma.jira.jmeno": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "{prezdivka}. …Já to budu trénovat."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.jira.proc": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Máma říkala: najdi si, v čem jsi velkej."
+    },
+    {
+     "kdo": "jira",
+     "text": "Tak jsem hledal. A byl jsem velkej ve všem."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.vrana": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Sedíš jako někdo, kdo čeká ránu."
+    },
+    {
+     "kdo": "vrana",
+     "text": "Za tu domluvu ti pivo nekoupím. Ale místo ti nechám.",
+     "kdyz": "dohoda_splnena"
+    },
+    {
+     "kdo": "vrana",
+     "text": "Na střechách mají moje prkna. Neshoď je.",
+     "kdyz": "!dohoda_splnena"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Proč jsi slezla ze střech?",
+     "do": "mesto.krcma.vrana.strechy"
+    },
+    {
+     "text": "Kdo je ten v kápi?",
+     "do": "mesto.krcma.vrana.kapuce"
+    },
+    {
+     "text": "Jen sedím.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.krcma.vrana.strechy": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Jednou jsem ukradla prázdnou truhlu."
+    },
+    {
+     "kdo": "vrana",
+     "text": "Šli po mně kvůli ní dva roky. Prázdná nebyla. Jen jsem to neuměla otevřít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.vrana.kapuce": {
+   "radky": [
+    {
+     "kdo": "vrana",
+     "text": "Nikdo. Chodí sem každý den a nikdy nedopije."
+    },
+    {
+     "kdo": "vrana",
+     "text": "Taky počítá, kdo odchází sám. Neodcházej sám."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.kapuce": {
+   "radky": [
+    {
+     "kdo": "kapuce",
+     "text": "Zvon měl spadnout až příští měsíc."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Cože?"
+    },
+    {
+     "kdo": "kapuce",
+     "text": "Nic. Na zdraví.",
+     "kdyz": "!navraty"
+    },
+    {
+     "kdo": "kapuce",
+     "text": "Nic. Ty víš, jaký to je, vědět věci moc brzo.",
+     "kdyz": "navraty"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.spi": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Brblal spí. I ze spaní rozhazuje rukama."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.krcma.prazdno": {
+   "radky": [
+    {
+     "kdo": "zejdlik",
+     "text": "Večer, {prezdivka}. Přes den tu chrápe jen dluh."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pivo. (1 groš)",
+     "do": "@pivo",
+     "kdyz": "grose>=1"
+    },
+    {
+     "text": "Přijdu večer.",
+     "do": "@konec"
+    }
+   ]
+  }
+ }
+}
