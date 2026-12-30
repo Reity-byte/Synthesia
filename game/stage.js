@@ -76,7 +76,7 @@ export class Stage {
     if (this.tutorial?.throwing > 0) { this.throwing = this.tutorial.throwing; this.tutorial.throwing = 0; }
     if (this.throwing > 0) this.throwing -= TICK;
     scene.setMood(this.mood);
-    if (this.inTown) { const { day, minutes } = game.run.today, at = this.voices ?? {}; Object.assign(scene.S, { rain: rainAt(day, minutes), voices: Object.assign(scene.S.voices, { at }), noise: this.noise ?? (() => {}), forging: game.props.some(p => p.id === 'mechova' && p.anim === 'work') && this.speaker !== 'mechova' }); }
+    if (this.inTown) { const { day, minutes } = game.run.today, at = this.voices ?? {}; Object.assign(scene.S, { danger: Boolean(this.danger), rain: rainAt(day, minutes), voices: Object.assign(scene.S.voices, { at }), noise: this.noise ?? (() => {}), forging: game.props.some(p => p.id === 'mechova' && p.anim === 'work') && this.speaker !== 'mechova' }); }
     if (this.inTown) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, vy: v.vy, face: v.facing, ground: v.onGround, free: !game.locked, calm: this.calm });
     else if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
     else {

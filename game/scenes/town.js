@@ -59,7 +59,10 @@ export function createTown(easel) {
     });
   }
   function stepWalkers() {
+    const [from, to] = [TOWN.bridge[0] - 100, TOWN.bridge[1] + 100], out = (from + to) / 2;
     for (const w of walkers) {
+      if (S.danger && w.x > from && w.x < to) { w.wait = w.look = 0; w.face = w.x < out ? -1 : 1; const v = w.kind === 'hul' ? 1.3 : 2.1; w.x += w.face * v; w.stride += v; continue; }   // od rvačky se utíká
+      if (S.danger && (w.x <= from && w.x > from - 12 && w.face > 0 || w.x >= to && w.x < to + 12 && w.face < 0)) { w.face = Math.sign(out - w.x) || 1; w.go = w.face; w.wait = 40; continue; }          // a zpovzdálí se kouká
       if (w.wait > 0) { w.wait--; if (w.look) w.face = Math.sign(h.x - w.x) || w.face; if (!w.wait) { w.face = w.go; w.look = 0; } continue; }
       if (near2(w.x, 30) && h.y > G - 30 && Math.abs(h.vx) > 1.6 && !w.shy) { w.go = w.face; w.look = 1; w.wait = 55; w.shy = 240; if (w.kind === 'ucen') { for (let i = 0; i < 9; i++) add(w.x + rnd(-14, 14), G - 14, rnd(-.6, .6), -rnd(.3, 1.2), A3, 30); S.noise('amb.drip', { x: w.x }); } continue; } // uskočí a kouká za tebou
       if (w.shy) w.shy--;
