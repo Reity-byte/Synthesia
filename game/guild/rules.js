@@ -4,7 +4,7 @@
 import data from '../../design/cech.json' with { type: 'json' };
 import { LAST_MINUTE, FIRST_MINUTE } from '../../core/src/save.js';
 import { chance } from './chance.js';
-import { beastsToday, haul, huntOf, isHunt } from './hunts.js';
+import { beastsToday, haul, huntOf, isHunt, isShut } from './hunts.js';
 import { HELP, PRIZE, RIVALS, below, claimOf, nudge } from './rivals.js';
 import { addMaterial, countOf, itemsOf, removeItem, takeMaterial } from '../items/bag.js';
 
@@ -77,11 +77,11 @@ export function takeFromBoard(run, id) { const g = guildOf(run); if (!g || g.ced
 // --- lovecká mapa ---
 /** Lov tak, jak dnes je: kdo se o něj hlásí taky a kdo dnes pomáhá. null = dnes už ne. */
 export function huntNow(run, id) {
-  const g = guildOf(run), base = huntOf(id), { day } = run.today; if (!g || !base || g.hotove.includes(id)) return null; const list = base.druh === 'nestvura' ? beastsToday(day, g.uroven) : null; if (list && !list.includes(base)) return null;
+  const g = guildOf(run), base = huntOf(id), { day } = run.today; if (!g || !base || g.hotove.includes(id) || isShut(base, run.keep.strazci)) return null; const list = base.druh === 'nestvura' ? beastsToday(day, g.uroven, run.keep.strazci) : null; if (list && !list.includes(base)) return null;
   const claim = list && claimOf(day, list), rival = claim?.lov === id ? claim.kdo : null, help = g.pomoc?.den === day ? g.pomoc.kdo : null, uprava = (rival ? .8 : 0) - (help ? HELP.sila : 0);
   return { ...base, narok: base.narok + uprava, uprava, zabrano: rival, pomoc: help, plat: Math.round(base.plat * (1 + ((run.today.stats?.jazyk ?? 1) - 1) * .04)) };
 }
-export const huntsOf = run => { const g = guildOf(run); return g ? beastsToday(run.today.day, g.uroven).map(j => huntNow(run, j.id)).filter(Boolean) : []; };
+export const huntsOf = run => { const g = guildOf(run); return g ? beastsToday(run.today.day, g.uroven, run.keep.strazci).map(j => huntNow(run, j.id)).filter(Boolean) : []; };
 /** Vyrazí s lidmi sám hrdina: sejdou se na místě, bojuje se doopravdy (game/guild/raid.js). */
 export function lead(run, jobId, ids) {
   const g = guildOf(run), job = huntNow(run, jobId); if (!job || job.druh !== 'nestvura' || g.lov || !ids.length || ids.length > 3 || ids.some(id => excuse(run, id, job))) return null;

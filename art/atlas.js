@@ -7,8 +7,8 @@ const { P1, P2, P3, V1, V2, V3, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F3, A1, 
 
 export const HIDE = { x0: 14, x1: 466, y0: 6, y1: 118 }, TOKENS = 137;
 /** Souřadnice papírové mapy na kůži. */
-export const spot = ([x, y]) => [Math.round(70 + (x - 72) * 1.12), Math.round(28 + (y - 74) * .52)];
-const HOME = spot([72, 142]);
+export const spot = ([x, y]) => [Math.round(50 + (x - 130) * .796), Math.round(30 + (y - 74) * .208)];      // z papíru hrdiny (game/wilds/places.js) na kůži
+const HOME = spot([130, 262]);
 export const homeSpot = HOME;
 const LAND = {
   louka(p, x, y) { for (const [i, j] of [[-9, 3], [-3, 5], [4, 2], [9, 5], [0, -2]]) { p.line(x + i, y + j, x + i - 2, y + j - 4, V2); p.line(x + i, y + j, x + i, y + j - 5, V3); p.line(x + i, y + j, x + i + 2, y + j - 4, V2); } },

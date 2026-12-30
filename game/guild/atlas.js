@@ -12,7 +12,7 @@ import { PAL } from '../../ui/src/palette.js';
 import { inflect } from '../work/place.js';
 import CIZI from '../../design/cechy.json' with { type: 'json' };
 import { clock } from './clock.js';
-import { TEXT, describe, gradeOf, siteOf, sites, stuffAt } from './hunts.js';
+import { TEXT, describe, gradeOf, isShut, siteOf, sites, stuffAt } from './hunts.js';
 import { hoursOf, huntNow, huntsOf, lead, recall, returnOf } from './rules.js';
 import { Desk, LAMPS, OBORY, RISK, mood } from './table.js';
 import { first, put } from './talk.js';
@@ -27,7 +27,7 @@ export class Atlas extends Desk {
   refresh() {
     super.refresh(); this.level ??= 0; this.places = sites(); this.today = huntsOf(this.run); const hot = this.today[0]?.bod; this.site ??= Math.max(0, this.places.findIndex(s => s.id === hot)); this.goals(); if (this.self === undefined) this.self = false;
   }
-  goals() { const s = this.places[this.site]; this.jobs = [...this.today.filter(j => j.bod === s.id), ...stuffAt(s).map(j => huntNow(this.run, j.id) ?? { ...j, hotovo: true })].map(job => ({ job, trip: job.hotovo ? {} : null })); this.pick = Math.min(this.pick, Math.max(0, this.jobs.length - 1)); }
+  goals() { const s = this.places[this.site]; this.jobs = [...this.today.filter(j => j.bod === s.id), ...stuffAt(s).filter(j => !isShut(j, this.run.keep.strazci)).map(j => huntNow(this.run, j.id) ?? { ...j, hotovo: true })].map(job => ({ job, trip: job.hotovo ? {} : null })); this.pick = Math.min(this.pick, Math.max(0, this.jobs.length - 1)); }
   get trips() { return this.g.venku.filter(t => siteOf(t.job.split(':')[1] ?? '')); }
   get canLead() { return this.slot?.job.druh === 'nestvura' && !this.slot.trip; }
   get row() { return [...this.canLead ? ['hrdina'] : [], ...this.folk, ...this.team.length ? ['razitko'] : []]; }
@@ -88,7 +88,7 @@ export class Atlas extends Desk {
     if (!s) return mid(D.prazdno, 158, PAL.text[2]); const { job } = s, going = this.trips.find(q => q.job === job.id), floor = here.mista.length > 1 && here.mista.find(p => p.id === job.misto)?.patro;
     const late = this.team.length && returnOf(this.run, this.members, job).den > this.run.today.day, hours = this.team.length ? hoursOf(this.members, job) : job.hodin;
     mid([describe(job), ...floor && job.radek !== 'patro' ? [put(D.patro, { n: floor })] : [], put(D.trida, { t: gradeOf(job.narok) }), RISK[job.nebezpeci], ...job.plat ? [inflect(job.plat)] : [], ...this.self ? [] : [late ? OBORY.rano : `${hours} ${hours === 1 ? 'hodina' : hours < 5 ? 'hodiny' : 'hodin'}`]].join(' · '), 158, PAL.hemp[3]);
-    mid(going ? put(D.venku, { kdo: going.lide.map(first).join(', '), kdy: going.navrat.den > this.run.today.day ? OBORY.rano : OBORY.venku.replace('{cas}', clock(going.navrat.minuty)) }) : s.trip ? D.hotovo : job.zabrano ? put(D.zabrano, { kdo: CIZI.cechy[job.zabrano].jmeno }) : job.pomoc ? put(D.pomoc, { kdo: CIZI.cechy[job.pomoc].jmeno }) : inForm(job.text), 171, PAL.text[3]);
+    if (this.hall.said?.who !== 'mysl') mid(going ? put(D.venku, { kdo: going.lide.map(first).join(', '), kdy: going.navrat.den > this.run.today.day ? OBORY.rano : OBORY.venku.replace('{cas}', clock(going.navrat.minuty)) }) : s.trip ? D.hotovo : job.zabrano ? put(D.zabrano, { kdo: CIZI.cechy[job.zabrano].jmeno }) : job.pomoc ? put(D.pomoc, { kdo: CIZI.cechy[job.pomoc].jmeno }) : inForm(job.text), 171, PAL.text[3]);
     if (this.onHero) { const text = inForm(D.celo), q = measure(text); drawBrush(ctx, HERO - 14, 253, q + 40, 15, PAL.ink, { seed: 5 }); drawText(ctx, text, HERO, 257, PAL.text[3]); } else this.overlayFolk(ctx);
   }
 }

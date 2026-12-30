@@ -43,13 +43,17 @@ function forStuff(site, place, id) {
     hodin: wayTo(site, place) + 1 + Math.round(m.stupen * .5), kolik: Math.min(data.pomer.strop, worth / Math.max(1, m.cena)), nazev: m.nazev, text: m.popis };
 }
 const beastOf = (row, site, place) => ({ ...row, id: `lov:${place.id}:${row.id}`, radek: row.id, druh: 'nestvura', kind: row.druh, misto: place.id, bod: site.id, obor: 'boj', uroven: Math.max(1, Math.floor(row.narok / 3.6)), max: data.nejvic.nestvura, hodin: wayTo(site, place) + 2 });
+/** Kdo v dole bydlí, od slabšího k silnějšímu. Truhlík předstírá truhlu, toho nikdo nevypíše, a strážce patří hrdinovi. */
+const residents = dul => { const list = Object.entries(monsters.vyskyt ?? {}).filter(([k, where]) => where.includes(dul) && ENEMIES[k] && !ENEMIES[k].warden && !data.patro.krome.includes(k)).map(([k]) => k).sort((a, b) => ENEMIES[a].hp - ENEMIES[b].hp); return list.length ? list : data.patro.druhy; };
+/** Hlouběji než ke strážci lidé nesejdou, dokud ho hrdina neporazí. */
+export const isShut = (job, felled = {}) => { const p = NODES[job.misto]; return p?.patro > 5 && !felled?.[`${p.dul}-5`]; };
 function floorHunt(site, p) {
-  const risk = dangerAt(p), narok = 3.4 + p.patro * .85, { druhy, nazev, ...rest } = data.patro;
-  return beastOf({ ...rest, id: 'patro', nazev: nazev.replace('{n}', p.patro), druh: druhy[clamp(risk, 1, druhy.length) - 1], kusu: 2 + Math.floor(p.patro / 4), narok, nebezpeci: p.patro > 5 ? 3 : p.patro > 1 ? 2 : 1, plat: Math.round(8 + narok * 8 + p.patro * 3) }, site, p);
+  const narok = 3.4 + p.patro * .85, { druhy: _, krome, nazev, ...rest } = data.patro, druhy = residents(p.dul);
+  return beastOf({ ...rest, id: 'patro', nazev: nazev.replace('{n}', p.patro), druh: druhy[Math.min(druhy.length - 1, Math.floor((p.patro - 1) / 9 * druhy.length))], kusu: 2 + Math.floor(p.patro / 4), narok, nebezpeci: p.patro > 5 ? 3 : p.patro > 1 ? 2 : 1, plat: Math.round(8 + narok * 8 + p.patro * 3) }, site, p);
 }
 let beasts = null;
 /** Všechny lovy na nestvůry, které svět zná. */
-export const allBeasts = () => beasts ??= sites().flatMap(s => s.mista.flatMap(p => [...data.nestvury.filter(r => r.misto.includes(p.id) && ENEMIES[r.druh]).map(r => beastOf(r, s, p)), ...p.patro ? [floorHunt(s, p)] : []]));
+export const allBeasts = () => beasts ??= sites().flatMap(s => s.mista.flatMap(p => [...data.nestvury.filter(r => r.misto.includes(p.id) && ENEMIES[r.druh]).map(r => beastOf(r, s, p)), ...p.patro && p.patro % 5 ? [floorHunt(s, p)] : []]));
 /** Suroviny jednoho bodu, každá z nejmělčího místa, kde je. */
 export function stuffAt(site) { const seen = new Map(); for (const p of site.mista) for (const id of lootAt(p)) if (!seen.has(id)) seen.set(id, forStuff(site, p, id)); return [...seen.values()].sort((a, b) => a.narok - b.narok || M[a.surovina].cena - M[b.surovina].cena); }
 const byId = new Map();
@@ -57,9 +61,9 @@ const byId = new Map();
 export function huntOf(id) { if (!byId.size) for (const j of [...sites().flatMap(stuffAt), ...allBeasts()]) byId.set(j.id, j); return byId.get(id); }
 
 /** Které nestvůry jsou dnes vypsané. První je vždycky na síly začátečníka. */
-export function beastsToday(day, uroven = 0) {
-  const pool = allBeasts().filter(j => j.narok <= data.strop_urovne[uroven]).sort((a, b) => chance(day, 'lov', a.id) - chance(day, 'lov', b.id)), easy = pool.find(j => j.nebezpeci === 1) ?? pool[0], out = easy ? [easy] : [];
-  for (const j of pool) if (out.length < data.denne[uroven] && !out.some(q => q.radek === j.radek && j.radek !== 'patro') && !out.includes(j)) out.push(j);
+export function beastsToday(day, uroven = 0, felled = {}) {
+  const pool = allBeasts().filter(j => j.narok <= data.strop_urovne[uroven] && !isShut(j, felled)).sort((a, b) => chance(day, 'lov', a.id) - chance(day, 'lov', b.id)), easy = pool.find(j => j.nebezpeci === 1) ?? pool[0], out = easy ? [easy] : [];
+  for (const j of pool) if (out.length < data.denne[uroven] && out.filter(q => q.radek === j.radek).length < (j.radek === 'patro' ? 1 + uroven : 1) && !out.includes(j)) out.push(j);
   return out;
 }
 /** Kořist z nestvůry: totéž, co z ní padá hrdinovi, jen pravděpodobnější kusy. */

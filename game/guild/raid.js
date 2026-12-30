@@ -22,13 +22,14 @@ export const raid = {
       mate.hurt = hp => { if (hp > 0) return w.say(id, H.druh_zasah[Math.floor(w.random() * H.druh_zasah.length)], 1.2); mate.out = true; mate.attack = null; mate.setState('free'); q.sedi.push(id); w.say(id, T.padl_druh, 2.4); };
     });
     const spots = w.spots('nepratele'), at = [...spots].sort((a, b) => Math.abs(b.x - game.player.x) - Math.abs(a.x - game.player.x))[0] ?? { x: w.place.width * .6 }, wide = [Math.max(40, (at.range?.[0] ?? at.x - 300) - 80), Math.min(w.place.width - 40, (at.range?.[1] ?? at.x + 300) + 80)];
-    game.enemies = game.enemies.filter(e => Math.abs(e.x - at.x) > 240 || at.y !== undefined && Math.abs(e.y - at.y) > 80);        // tohle místo dnes patří lovu
+    this.spot = at;        // tohle místo dnes patří lovu; ostatní nestvůry přijdou až po nás, uklidí je update
     const tough = 1 + .22 * q.lide.length + Math.max(0, job.narok - 6) * .06;
     for (let i = 0; i < job.kusu; i++) { const n = `${ID}.${job.radek}-${i}`; if (q.padlo.includes(n)) continue; const e = w.enemy({ id: n, kind: job.kind, x: Math.max(wide[0] + 20, Math.min(wide[1] - 20, at.x + (i - (job.kusu - 1) / 2) * 52)), y: at.y, range: wide }); if (!e) continue; e.hp = e.maxHp = Math.round(e.maxHp * tough); if (!i) { e.leader = true; e.hp = e.maxHp = Math.round(e.maxHp * 1.5); e.might = (e.might ?? 1) * 1.15; } }
     game.actors = [game.player, ...game.enemies]; w.mark({ id: 'lov', x: at.x, y: at.y, label: job.nazev, icon: 'lebka' }); if (w.run.keep.mapa) w.story.wilds.setGoal({ place: w.id, x: at.x, y: at.y, label: job.nazev });
     this.greet = this.mates.length ? 1.2 : 0;
   },
   update(w, dt) {
+    if (this.spot) { const { game } = w, at = this.spot; this.spot = null; game.enemies = game.enemies.filter(e => e.system === ID || ENEMIES[e.kind]?.warden || Math.abs(e.x - at.x) > 240 || at.y !== undefined && Math.abs(e.y - at.y) > 80); game.actors = [game.player, ...game.enemies]; }
     if (this.over && !now(w)) { this.over = false; } if (!this.mates.length) return;
     this.mates.forEach(m => { const p = w.prop(m.id); if (p) { p.px = m.x; p.py = m.y; p.facing = m.facing; p.anim = m.anim; } });
     if (this.greet > 0 && (this.greet -= dt) <= 0) w.say(this.mates[0].who, T.start[Math.floor(w.random() * T.start.length)], 2.6);
@@ -44,6 +45,6 @@ export const raid = {
   },
   /** Hrdinu někdo srazil, ale nechal žít: lov končí a lidé jdou domů. */
   lost(w, by) { if (!String(by).startsWith(`${ID}.`)) return null; endLead(w.run, false); w.unmark('lov'); w.story.later(1.5, () => w.say('mysl', T.zahnan, 3)); return { place: 'plane' }; },
-  leave() { this.mates = []; },
+  leave() { this.mates = []; this.spot = null; },
 };
 const look = m => ({ ...m.view(1), weapon: m.out ? null : m.weapon, fight: !m.out && Boolean(m.foe), hit: m.attack?.hits ?? 1, power: 0, flinch: 0, landed: false });

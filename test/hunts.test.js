@@ -17,6 +17,7 @@ import { ENEMIES } from '../core/data/enemies.js';
 import { reportText } from '../game/guild/talk.js';
 import { cechy } from '../game/guild/street.js';
 import { bannerPix } from '../art/rivals.js';
+import { HIDE, spot } from '../art/atlas.js';
 import { C } from '../art/palette.js';
 import { CROWD } from '../art/scenes/city/davy.js';
 import { measure, textPixels } from '../ui/src/font.js';
@@ -29,7 +30,7 @@ const all = () => H.sites().flatMap(s => [...H.stuffAt(s).map(j => j.id ?? j)]);
 
 test('každé místo venku nabízí suroviny, které existují, a každý lov míří na skutečnou nestvůru', () => {
   assert.ok(H.sites().length >= 6);
-  for (const s of H.sites()) { const list = H.stuffAt(s); assert.ok(list.length, s.id); for (const j of list) { const [, place, id] = j.id.split(':'); assert.ok(MATERIALS[id] && NODES[place], j.id); } for (const m of s.mista) assert.ok(NODES[m], m); }
+  for (const s of H.sites()) { const list = H.stuffAt(s); assert.ok(list.length, s.id); for (const j of list) { const [, place, id] = (j.id ?? '').split(':'); assert.ok(MATERIALS[id] && NODES[place], j.id); } for (const m of s.mista) assert.ok(NODES[m.id], m.id); }
   for (let day = 1; day < 30; day++) { const l = H.beastsToday(day, 2); assert.ok(l.length); for (const j of l) { assert.ok(ENEMIES[j.kind], j.kind); assert.ok(NODES[j.misto], j.misto); assert.ok(H.isHunt(j.id)); assert.equal(H.huntOf(j.id).id, j.id); } }
 });
 test('výprava pro suroviny je přinese do batohu a lov přinese trofej i peníze', () => {
@@ -75,6 +76,11 @@ test('lov, který vede hrdina: lidé čekají na místě, poslední rána ho uza
 });
 test('zástupce cizího cechu: hovor, souboj a prohra nikoho nezaseknou', () => {
   const v = visit(); v.go('podbrodi', 322); v.use('cechy_rafa'); assert.equal(v.ui.talk.start, 'cechy.psi'); v.answer('@cechy_jak_psi'); assert.doesNotMatch(v.ui.talk.nodes['cechy.psi.jak'].radky.map(r => r.text).join(), /undefined|\{/);
-  v.answer('@cechy_souboj_psi'); const foe = v.game.enemies.find(e => e.kind === 'cechy_rafa'); assert.ok(foe); foe.hp = 0; foe.state = 'dead'; e.state = 'dead'; v.game.bus.emit('enemy.died', { who: foe.id, x: foe.x, y: foe.y }); v.run(3); assert.equal(v.ui.talk?.start, 'cechy.psi.vyhra'); v.answer('@cechy_nic'); assert.ok(!v.game.locked); assert.equal(v.story.vars().cechy_boj_psi, false);
+  v.answer('@cechy_souboj_psi'); const foe = v.game.enemies.find(e => e.kind === 'cechy_rafa'); assert.ok(foe); foe.hp = 0; foe.state = 'dead'; v.game.bus.emit('enemy.died', { who: foe.id, x: foe.x, y: foe.y }); v.run(3); assert.equal(v.ui.talk?.start, 'cechy.psi.vyhra'); v.answer('@cechy_nic'); assert.ok(!v.game.locked); assert.equal(v.story.vars().cechy_boj_psi, false);
   v.go('hradby', 640); v.answer('@cechy_souboj_sova'); const f2 = v.game.enemies.find(e => e.kind === 'cechy_vesna'); v.game.playerDefeated(f2); v.run(6); assert.equal(v.ui.talk?.start, 'cechy.sova.ko'); v.answer('@cechy_nic'); assert.ok(!v.game.locked); assert.equal(v.game.level.id, 'hradby');
+});
+test('všechna místa se na kůži vejdou a nepřekrývají se', () => { const at = H.sites().map(s => spot(s.map)); at.forEach(([x, y], i) => { assert.ok(x > HIDE.x0 + 20 && x < HIDE.x1 - 20 && y > HIDE.y0 + 14 && y < HIDE.y1 - 10, `${H.sites()[i].id} ${x} ${y}`); at.slice(i + 1).forEach(([a, b]) => assert.ok(Math.abs(a - x) >= 17 || Math.abs(b - y) >= 13)); }); });
+test('do hlubších pater lidé jdou, až když hrdina porazí strážce', () => {
+  const run = guild(['boris']); R.guildOf(run).uroven = 2; const deep = H.stuffAt(H.siteOf('hlubina-1')).find(j => j.misto === 'hlubina-7'); assert.ok(deep); assert.equal(R.huntNow(run, deep.id), null); run.keep.strazci = { 'hlubina-5': true }; assert.ok(R.huntNow(run, deep.id));
+  for (const j of H.allBeasts()) assert.ok(!ENEMIES[j.kind].warden && j.kind !== 'mimik', j.id);
 });
