@@ -23,11 +23,11 @@ export class Inner {
     if (d) { this.sel = (this.sel + d + n) % n; this.pend[this.sel].v += this.opts.calm ? 0 : d * 2.2; this.emit('ui:move'); }
     if (this.page === 'settings') { const dir = { left: -1, right: 1 }[a]; if (dir) this.set(this.sel, TOGGLE.has(ROWS[this.sel]) ? +(dir > 0) : this.opts.settings[ROWS[this.sel]] + dir * .1); if (a === 'confirm' && TOGGLE.has(ROWS[this.sel])) this.set(this.sel, 1 - this.opts.settings[ROWS[this.sel]]); }
     if (who && (a === 'up' || a === 'confirm') && this.sel < 5 && s.who?.points > 0) { this.pend[this.sel].v += 3; this.emit('ui:confirm'); this.emit('ui:spend', { stat: STATS[this.sel] }); }
-    if (this.page === 'root' && a === 'confirm') { const id = T.pause.items[this.sel][0]; this.emit('ui:confirm'); if (id === 'resume') this.leave(); else if (id === 'quit') this.emit('ui:quit'); else this.turn(id); }
+    if (this.page === 'root' && a === 'confirm') { const id = T.pause.items[this.sel][0]; this.emit('ui:confirm'); if (id === 'resume') this.leave(); else if (id === 'quit') this.emit('ui:quit'); else if (id === 'bag') this.emit('ui:bag'); else this.turn(id); }
     if (a === 'back') { this.emit('ui:back'); if (this.page !== 'root' && this.home === 'root') this.turn('root'); else this.leave(); }
   }
   set(i, v) { const k = ROWS[i]; v = Math.round(clamp(v) * 10) / 10; if (v === this.opts.settings[k]) return; this.opts.settings[k] = v; if (k === 'calm') this.opts.calm = !!v; if (!this.opts.calm) this.strings[i].hit(v * 120, 130, 8); this.emit('ui:setting', { key: k, value: v }); }
-  at(x, y, s) { if (this.page === 'root') { const i = Math.floor((y - 155) / 22); return Math.abs(x - W / 2) < 110 && i >= 0 && i < this.count(s) ? i : -1; }
+  at(x, y, s) { if (this.page === 'root') { const i = Math.floor((y - 155) / 19); return Math.abs(x - W / 2) < 110 && i >= 0 && i < this.count(s) ? i : -1; }
     if (this.page === 'settings') { const i = Math.floor((y - 58) / 28); return x > 90 && x < 410 && i >= 0 && i < ROWS.length ? i : -1; }
     if (y < 60 || y > 204) return -1; let best = -1, bd = 22; for (let i = 0; i < this.count(s); i++) { const q = Math.abs(this.px(i) - x); if (q < bd) { bd = q; best = i; } } return best; }
   hover(x, y, s) { if (this.closing) return false; const i = this.at(x, y, s); if (i >= 0 && i !== this.sel) { this.sel = i; this.emit('ui:move'); } return i >= 0; }
@@ -49,7 +49,7 @@ export class Inner {
     this[this.page](ctx, s, box); if (this.page !== 'who') this.head.draw(ctx, { write: this.pt / .4 });
     drawText(ctx, T.pause.hint[this.page], W / 2, 254, PAL.text[1], { align: 'center' });
   }
-  root(ctx) { T.pause.items.forEach(([, label], i) => { const f = this.fresh[i], y = 159 + i * 22, w = measure(label, SIZE.label); if (f > .1) drawBrush(ctx, W / 2 - w / 2 - 20, y - 4, w + 42, 21, PAL.lid[1], { grow: f, seed: i + 2 }); drawText(ctx, label, W / 2, y, PAL.text[f > .5 ? 3 : 1], { align: 'center', k: SIZE.label, shade: null }); }); }
+  root(ctx) { T.pause.items.forEach(([, label], i) => { const f = this.fresh[i], y = 159 + i * 19, w = measure(label, SIZE.label); if (f > .1) drawBrush(ctx, W / 2 - w / 2 - 20, y - 4, w + 42, 21, PAL.lid[1], { grow: f, seed: i + 2 }); drawText(ctx, label, W / 2, y, PAL.text[f > .5 ? 3 : 1], { align: 'center', k: SIZE.label, shade: null }); }); }
   settings(ctx, s, box) {
     ROWS.forEach((k, i) => { const y = 66 + i * 28, f = this.fresh[i], v = this.opts.settings[k], q = this.strings[i], S = PAL.hemp, at = v * 120, Y = j => y + 6 + q.y[clamp(j | 0, 0, 120)] * .5;
       drawText(ctx, T.settings[k], 214, y + 1, PAL.text[f > .5 ? 3 : 1], { align: 'right', shade: null });
