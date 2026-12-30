@@ -229,7 +229,7 @@ export const casting = {
     this.setState('cast', form === 'full' ? 0.34 : 0.2);
     this.castForm = form;
     EFFECTS[id](this, form);
-    this.emit('cast', { spell: id, form, word });
+    this.emit('cast', { spell: id, form, word, cost });
   },
 };
 export const installCasting = Player => Object.defineProperties(Player.prototype, Object.getOwnPropertyDescriptors(casting));

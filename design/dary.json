@@ -1,0 +1,469 @@
+{
+ "poznamka": "Dary hrdiny. Pravidla jsou v game/gifts/index.js: bonus = čísla podle game/bonuses.js, umi = co mění hru (game/gifts/deeds.js). Nový dar stačí přidat sem; umí-li něco nového, dopiš to i tam.",
+ "nejvic": 5,
+ "stupne": {
+  "1": {
+   "nazev": "obyčejný",
+   "vaha": 58,
+   "prvni": 70
+  },
+  "2": {
+   "nazev": "vzácný",
+   "vaha": 28,
+   "prvni": 22
+  },
+  "3": {
+   "nazev": "mocný",
+   "vaha": 11,
+   "prvni": 7
+  },
+  "4": {
+   "nazev": "nebeský",
+   "vaha": 3,
+   "prvni": 1
+  }
+ },
+ "probuzeni": {
+  "od": 7,
+  "kazdych": 5,
+  "sance": [
+   1,
+   0.6,
+   0.35,
+   0.15
+  ],
+  "smula": 0.1
+ },
+ "vyslysen": {
+  "narozeni": 0.03,
+  "probuzeni": 0.04,
+  "nazev": "Vyslyšen{ý|á}",
+  "efekt": "zvon tě slyší: každé probuzení přinese dar a ty si řekneš, který"
+ },
+ "rody": {
+  "telo": {
+   "nazev": "Tělo",
+   "krok": "zdraví",
+   "kolik": 0.06
+  },
+  "ruka": {
+   "nazev": "Ruka",
+   "krok": "síla úderů",
+   "kolik": 0.05
+  },
+  "nohy": {
+   "nazev": "Nohy",
+   "krok": "rychlost běhu a delší úhyb",
+   "kolik": 0.03
+  },
+  "mysl": {
+   "nazev": "Mysl",
+   "krok": "síla kouzel, návrat uzlů a dřívější záblesk",
+   "kolik": 0.06
+  },
+  "osud": {
+   "nazev": "Osud",
+   "krok": "zkušenosti a groše",
+   "kolik": 0.06
+  }
+ },
+ "hlasky": {
+  "novy": "Nový dar",
+  "roste": "{dar} roste",
+  "vyslysen": "Zvon tě slyšel"
+ },
+ "prosba": {
+  "uvod": [
+   "Zvon mlčí. Ale mlčí na tebe.",
+   "Můžeš si říct. Jednou."
+  ],
+  "vzdy": "O něco jiného.",
+  "rod": "Poprosit o dar"
+ },
+ "dary": [
+  {
+   "id": "tvrda_kost",
+   "nazev": "Tvrdá kost",
+   "rod": "telo",
+   "stupen": 1,
+   "efekt": "kryt snižuje poškození o 80 % místo 70 %",
+   "napoveda": "Ta rána měla bolet víc.",
+   "bonus": {
+    "guardCut": 0.1
+   }
+  },
+  {
+   "id": "siroka_zada",
+   "nazev": "Široká záda",
+   "rod": "telo",
+   "stupen": 1,
+   "efekt": "o 30 zdraví víc",
+   "napoveda": "Unesl{|a} jsem víc, než jsem zvedal{|a}.",
+   "bonus": {
+    "maxHp": 30
+   }
+  },
+  {
+   "id": "hojive_telo",
+   "nazev": "Hojivé tělo",
+   "rod": "telo",
+   "stupen": 2,
+   "efekt": "čtyři vteřiny po poslední ráně se začneš sám{|a} hojit",
+   "napoveda": "Modřina, co tu byla ráno, tu není.",
+   "umi": {
+    "hojeni": 0.02
+   }
+  },
+  {
+   "id": "trni",
+   "nazev": "Trní pod kůží",
+   "rod": "telo",
+   "stupen": 2,
+   "efekt": "kdo tě uhodí, dostane třetinu rány zpátky",
+   "napoveda": "Uhodil mě a zasyčel on.",
+   "umi": {
+    "trni": 0.35
+   }
+  },
+  {
+   "id": "kamen",
+   "nazev": "Kámen pod kůží",
+   "rod": "telo",
+   "stupen": 3,
+   "efekt": "rány bolí o pětinu míň a slabší tě nepřeruší uprostřed úderu",
+   "napoveda": "Narazil{|a} jsem do zdi. Povolila zeď.",
+   "umi": {
+    "kamen": {
+     "odpor": 0.8,
+     "ustoji": 14
+    }
+   }
+  },
+  {
+   "id": "druhy_dech",
+   "nazev": "Druhý dech",
+   "rod": "telo",
+   "stupen": 3,
+   "efekt": "jednou za den tě smrtelná rána nezabije: vstaneš s třetinou zdraví",
+   "napoveda": "Srdce přestalo. Pak si to rozmyslelo.",
+   "umi": {
+    "dech": {
+     "zdravi": 0.33
+    }
+   }
+  },
+  {
+   "id": "popel",
+   "nazev": "Z popela",
+   "rod": "telo",
+   "stupen": 4,
+   "efekt": "smrt tě nechá vyhořet a vstát s polovinou zdraví, plamen spálí všechny kolem; znovu po dvou minutách",
+   "napoveda": "Mám v krku kouř a není zima.",
+   "umi": {
+    "popel": {
+     "zdravi": 0.5,
+     "pauza": 120,
+     "rana": 40
+    }
+   }
+  },
+  {
+   "id": "tezka_ruka",
+   "nazev": "Těžká ruka",
+   "rod": "ruka",
+   "stupen": 1,
+   "efekt": "těžký útok +25 %",
+   "napoveda": "Pěst zní, jako by byla z něčeho jiného.",
+   "bonus": {
+    "heavy": 1.25
+   }
+  },
+  {
+   "id": "rychle_ruce",
+   "nazev": "Rychlé ruce",
+   "rod": "ruka",
+   "stupen": 1,
+   "efekt": "všechny údery jsou o 12 % rychlejší",
+   "napoveda": "Ruka už byla zpátky, než dopadla.",
+   "bonus": {
+    "attackSpeed": 1.12
+   }
+  },
+  {
+   "id": "ostre_oko",
+   "nazev": "Ostré oko",
+   "rod": "ruka",
+   "stupen": 1,
+   "efekt": "do zapotácených soupeřů biješ o třetinu víc",
+   "napoveda": "Vidím, kde to praskne.",
+   "umi": {
+    "oko": 1.33
+   }
+  },
+  {
+   "id": "zizen",
+   "nazev": "Žízeň",
+   "rod": "ruka",
+   "stupen": 2,
+   "efekt": "z každé rány se ti vrátí desetina jako zdraví",
+   "napoveda": "Po rvačce je mi líp než před ní.",
+   "umi": {
+    "zizen": 0.1
+   }
+  },
+  {
+   "id": "rozpalena_krev",
+   "nazev": "Rozpálená krev",
+   "rod": "ruka",
+   "stupen": 2,
+   "efekt": "čím míň zdraví máš, tím víc biješ, až o 70 %",
+   "napoveda": "Teď teprve začínám.",
+   "umi": {
+    "krev": 0.7
+   }
+  },
+  {
+   "id": "hrom",
+   "nazev": "Hrom v kostech",
+   "rod": "ruka",
+   "stupen": 3,
+   "efekt": "každá čtvrtá rána pustí blesk do nejbližších tří soupeřů",
+   "napoveda": "V zubech mi brní, jako před bouřkou.",
+   "umi": {
+    "hrom": {
+     "kazda": 4,
+     "sila": 0.9,
+     "kolik": 3
+    }
+   }
+  },
+  {
+   "id": "ruka_nemine",
+   "nazev": "Ruka, která nemine",
+   "rod": "ruka",
+   "stupen": 4,
+   "efekt": "údery o polovinu silnější, těžký se nabije dvakrát rychleji a štíty se lámou třikrát snáz",
+   "napoveda": "Nemířil{|a} jsem. Nebylo proč.",
+   "bonus": {
+    "damage": 0.5,
+    "chargeSpeed": 2
+   },
+   "umi": {
+    "stity": 3
+   }
+  },
+  {
+   "id": "rychla_krev",
+   "nazev": "Rychlá krev",
+   "rod": "nohy",
+   "stupen": 1,
+   "efekt": "nezranitelnost v úskoku trvá o 30 % déle",
+   "napoveda": "Nohy se hnuly dřív než hlava.",
+   "bonus": {
+    "dodgeInvuln": 1.3
+   }
+  },
+  {
+   "id": "lehke_nohy",
+   "nazev": "Lehké nohy",
+   "rod": "nohy",
+   "stupen": 1,
+   "efekt": "běháš o 12 % rychleji",
+   "napoveda": "Bláto mě nechytlo.",
+   "bonus": {
+    "run": 1.12
+   }
+  },
+  {
+   "id": "dlouhy_skluz",
+   "nazev": "Dlouhý skluz",
+   "rod": "nohy",
+   "stupen": 1,
+   "efekt": "úskok je o čtvrtinu delší",
+   "napoveda": "Došlápl{|a} jsem dál, než jsem chtěl{|a}.",
+   "bonus": {
+    "dashLength": 1.25
+   }
+  },
+  {
+   "id": "schod",
+   "nazev": "Schod ve vzduchu",
+   "rod": "nohy",
+   "stupen": 2,
+   "efekt": "ve vzduchu skočíš ještě jednou",
+   "napoveda": "Pod nohou nic nebylo. Ale drželo to.",
+   "umi": {
+    "schod": 1
+   }
+  },
+  {
+   "id": "plachta",
+   "nazev": "Plachta",
+   "rod": "nohy",
+   "stupen": 2,
+   "efekt": "když držíš skok, snášíš se pomalu dolů",
+   "napoveda": "Vítr mě podepřel.",
+   "umi": {
+    "plachta": 58
+   }
+  },
+  {
+   "id": "dvoji_uskok",
+   "nazev": "Dvojí úskok",
+   "rod": "nohy",
+   "stupen": 2,
+   "efekt": "hned po úskoku můžeš uhnout ještě jednou",
+   "napoveda": "Kde jsem byl{|a}? Tam taky.",
+   "umi": {
+    "uskoky": 2
+   }
+  },
+  {
+   "id": "boure",
+   "nazev": "Bouřlivé nohy",
+   "rod": "nohy",
+   "stupen": 3,
+   "efekt": "podrž Shift a po úskoku běžíš dvakrát rychleji; první rána z běhu je o 60 % silnější",
+   "napoveda": "Město se rozmazalo. Nebo já.",
+   "umi": {
+    "boure": {
+     "rychlost": 2,
+     "rana": 1.6
+    }
+   }
+  },
+  {
+   "id": "stin",
+   "nazev": "Stín s nožem",
+   "rod": "nohy",
+   "stupen": 3,
+   "efekt": "úskok skrz soupeře ho pořeže",
+   "napoveda": "Můj stín doběhl první.",
+   "umi": {
+    "stin": 16
+   }
+  },
+  {
+   "id": "cteni_tela",
+   "nazev": "Čtení těla",
+   "rod": "mysl",
+   "stupen": 1,
+   "efekt": "záblesk před ranou uvidíš o chvilku dřív",
+   "napoveda": "Viděl{|a} jsem to, než se to stalo.",
+   "bonus": {
+    "earlyTelegraph": 0.1
+   }
+  },
+  {
+   "id": "tichy_hlas",
+   "nazev": "Tichý hlas",
+   "rod": "mysl",
+   "stupen": 1,
+   "efekt": "uzly se na nit vracejí o polovinu rychleji",
+   "napoveda": "Slyším to i mezi slovy.",
+   "bonus": {
+    "manaRegen": 1.5
+   },
+   "chce": "magie"
+  },
+  {
+   "id": "slovo_navic",
+   "nazev": "Slovo navíc",
+   "rod": "mysl",
+   "stupen": 2,
+   "efekt": "každé třetí kouzlo nic nestojí",
+   "napoveda": "Řekl{|a} jsem to jednou. Ozvalo se to dvakrát.",
+   "umi": {
+    "slovo": 3
+   },
+   "chce": "magie"
+  },
+  {
+   "id": "zastaveny_dech",
+   "nazev": "Zastavený dech",
+   "rod": "mysl",
+   "stupen": 3,
+   "efekt": "po úhybu na poslední chvíli a po odražení soupeři na dvě vteřiny skoro ztuhnou",
+   "napoveda": "Mezi dvěma údery srdce je místa dost.",
+   "umi": {
+    "dech_sveta": {
+     "t": 2.2,
+     "rate": 0.35
+    }
+   }
+  },
+  {
+   "id": "hvezda",
+   "nazev": "Dítě hvězd",
+   "rod": "mysl",
+   "stupen": 4,
+   "efekt": "o 3 uzly víc, vracejí se dvakrát rychleji a kouzla jsou o polovinu silnější i rychlejší",
+   "napoveda": "Ve dne jsou tam taky. Slyším je.",
+   "bonus": {
+    "mana": 3,
+    "manaRegen": 2,
+    "magicPower": 1.5,
+    "castSpeed": 1.5
+   },
+   "chce": "magie"
+  },
+  {
+   "id": "pan_vterin",
+   "nazev": "Pán vteřin",
+   "rod": "mysl",
+   "stupen": 4,
+   "efekt": "všichni soupeři kolem tebe se hýbou o čtvrtinu pomaleji",
+   "napoveda": "Všichni se dneska nějak loudají.",
+   "umi": {
+    "vteriny": 0.75
+   }
+  },
+  {
+   "id": "bystra_hlava",
+   "nazev": "Bystrá hlava",
+   "rod": "osud",
+   "stupen": 1,
+   "efekt": "o 15 % víc zkušeností ze všeho",
+   "napoveda": "Tohle už mi nikdo ukazovat nemusí.",
+   "umi": {
+    "zkusenosti": 1.15
+   }
+  },
+  {
+   "id": "stastna_kapsa",
+   "nazev": "Šťastná kapsa",
+   "rod": "osud",
+   "stupen": 1,
+   "efekt": "z poražených padne o polovinu víc grošů",
+   "napoveda": "Groš se koulel. Ke mně.",
+   "umi": {
+    "grose": 1.5
+   }
+  },
+  {
+   "id": "sudicka",
+   "nazev": "Přimhouřené oko",
+   "rod": "osud",
+   "stupen": 3,
+   "efekt": "každá pátá rána tě jen škrábne",
+   "napoveda": "Někdo nade mnou drží ruku. Občas.",
+   "umi": {
+    "sudicka": 5
+   }
+  },
+  {
+   "id": "co_nezabije",
+   "nazev": "Co mě nezabije",
+   "rod": "osud",
+   "stupen": 4,
+   "efekt": "každá rána, kterou schytáš, bolí příště o čtvrtinu míň, až o tři čtvrtiny; platí do rána",
+   "napoveda": "Tohle už znám. Podruhé to nebolelo.",
+   "umi": {
+    "zvyk": {
+     "krok": 0.25,
+     "strop": 0.75
+    }
+   }
+  }
+ ]
+}
