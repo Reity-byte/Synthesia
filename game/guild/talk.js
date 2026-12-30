@@ -1,7 +1,11 @@
 // Rozhovory cechu: z textů v design/cech.json a z toho, jak na tom kdo je, postaví uzly pro obrazovku rozhovoru.
 import data from '../../design/cech.json' with { type: 'json' };
+import LOV from '../../design/lovy.json' with { type: 'json' };
+import CIZI from '../../design/cechy.json' with { type: 'json' };
+import { inForm } from '../../art/look.js';
+import { nameOf, siteOf } from './hunts.js';
 import { inflect } from '../work/place.js';
-import { PEOPLE, RANKS, canAfford, excuse, guildOf, hireCost, isHurt, loyal, member, room, wageOf, wages, wishOf } from './rules.js';
+import { PEOPLE, RANKS, jobOf, canAfford, excuse, guildOf, hireCost, isHurt, loyal, member, room, wageOf, wages, wishOf } from './rules.js';
 
 const R = data.rozhovor, H = data.hlasky;
 export const first = id => PEOPLE[id].jmeno.replace(/^Sestra /, '').split(' ')[0];
@@ -53,8 +57,10 @@ export function eventNodes(run, e) {
 }
 /** Co se napíše o návratu: [věty]. */
 export function reportText(run, z) {
-  const T = data.zpravy, job = [...data.zakazky, ...data.cedule].find(j => j.id === z.job), one = (s, id) => suited(put(s, { kdo: first(id) }), id);
+  const T = data.zpravy, L = LOV.zpravy, one = (s, id) => suited(put(s, { kdo: first(id) }), id);
   if (z.druh === 'odchod') return [one(T.odchod, z.lide[0])];
-  const loot = z.korist ? ` A ${z.korist[1]}× ${z.jmenoKoristi}.` : '';
-  return [put(T[z.vysledek], { zakazka: job.nazev, grose: z.grose ? `Domů: ${inflect(z.grose)}.` : '', korist: loot }).trim(), z.zranen && one(T.zranen, z.zranen), z.padl && one(T.padl, z.padl), z.vada && T.zmizelo].filter(Boolean);
+  if (z.druh === 'predbehli') return [put(CIZI.zpravy.predbehli, { nazev: guildOf(run).jmeno, koho: CIZI.koho[z.kdo], grose: inflect(z.grose) })];
+  const job = jobOf(z.job), got = (z.korist ?? []).map(([id, n]) => `${n}× ${nameOf(id)}`).join(', '), stuff = job.druh === 'surovina', home = z.grose ? `Domů: ${inflect(z.grose)}.` : '';
+  const head = stuff ? inForm(put(L[z.vysledek], { misto: siteOf(job.misto).jmeno, korist: got ? `Domů: ${got}.` : L.nic })) : put(T[z.vysledek], { zakazka: job.nazev, grose: home, korist: got ? ` ${home ? 'A' : 'Domů:'} ${got}.` : '' });
+  return [head.trim(), z.zabrano && put(z.prvni ? L.zabrano : L.prohrano, { kdo: CIZI.cechy[z.zabrano].jmeno }), z.zranen && one(T.zranen, z.zranen), z.padl && one(T.padl, z.padl), z.vada && z.grose && T.zmizelo].filter(Boolean);
 }

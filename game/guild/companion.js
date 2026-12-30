@@ -12,9 +12,9 @@ import { suited } from './talk.js';
 const H = data.hlasky, PROP = 'cech_druh', RUN = 128, WALK = 62, KEEP = 34, SIGHT = 210;
 
 export class Mate extends Actor {
-  constructor(game, id, m) {
-    const p = game.player, side = p.x > 40 ? -1 : 1; super(game, { id: PROP, kind: id, team: 'hero', x: p.x + side * KEEP, y: p.y, w: 12, h: 34, hp: 3, poise: 1 });
-    this.who = id; this.weapon = { ...weaponOf(id), druh: PEOPLE[id].zbran, poskozeni: .34 + skill(m, 'boj') * .07, rychlost: .9, vydrz: .7 }; this.set = WEAPONS[this.weapon.druh]; this.wait = .6; this.lost = 0; this.out = false; this.dodged = new Set(); this.facing = p.facing;
+  constructor(game, id, m, { id: prop = PROP, keep = KEEP } = {}) {
+    const p = game.player, side = p.x > 40 ? -1 : 1; super(game, { id: prop, kind: id, team: 'hero', x: p.x + side * keep, y: p.y, w: 12, h: 34, hp: 3, poise: 1 });
+    this.who = id; this.keep = keep; this.weapon = { ...weaponOf(id), druh: PEOPLE[id].zbran, poskozeni: .34 + skill(m, 'boj') * .07, rychlost: .9, vydrz: .7 }; this.set = WEAPONS[this.weapon.druh]; this.wait = .6; this.lost = 0; this.out = false; this.dodged = new Set(); this.facing = p.facing;
   }
   startAttack(name) { super.startAttack(name); this.attack.weapon = this.weapon; this.rate = this.weapon.rychlost; }
   /** Rozdaná rána smí odrazit i zatlačit, ale člověka cechu nikdo neomráčí. */
@@ -27,7 +27,7 @@ export class Mate extends Actor {
     const { game } = this, p = game.player; this.tickTimers(dt); if (this.out) { this.friction(600, dt); this.physics(dt); return this.setAnim('sit', dt); }
     this.#dodge(); this.wait -= dt;
     if (this.attack) { if (!this.updateAttack(dt)) { const next = this.combo-- > 0 && MOVES[this.attack.move.next] && this.foe ? this.attack.move.next : null; next ? this.startAttack(next) : this.setState('free'); } this.friction(500, dt); this.physics(dt); if (this.attack) return this.setAnim(this.attack.name, dt); }
-    const foe = this.foe, goal = foe ? foe.x - Math.sign(foe.x - this.x) * (this.reach + foe.w / 2) : p.x - p.facing * KEEP, d = goal - this.x, near = foe ? 8 : 14;
+    const foe = this.foe, goal = foe ? foe.x - Math.sign(foe.x - this.x) * (this.reach + foe.w / 2) : p.x - p.facing * this.keep, d = goal - this.x, near = foe ? 8 : 14;
     if (foe && Math.abs(foe.x - this.x) < this.reach + foe.w / 2 + 8 && this.wait <= 0 && this.onGround) { this.facing = Math.sign(foe.x - this.x) || 1; this.wait = 1.15 + Math.random() * .5; this.combo = Math.random() < .5 ? 1 : 0; this.startAttack(this.set.first); return this.physics(dt); }
     const top = Math.abs(d) > 70 || foe ? RUN * (this.set.run ?? 1) * (Math.abs(d) > 130 ? 1.35 : 1) : WALK; if (Math.abs(d) > near) { this.vx += (Math.sign(d) * top - this.vx) * Math.min(1, dt * 9); this.facing = Math.sign(d); } else { this.friction(700, dt); this.facing = foe ? Math.sign(foe.x - this.x) || this.facing : p.facing; }
     if (this.hitWall && this.onGround && Math.abs(d) > near) { this.vy = -300; this.onGround = false; }

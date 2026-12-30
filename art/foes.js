@@ -2,6 +2,7 @@
 // stav: { anim, phase: 'startup'|'active'|'recovery'|null, progress 0..1, t, stride, look }  (stejná jména jako view v jádru)
 import { TEACHERS } from './teachers.js';
 import { DYE, OVER_JIRA, OVER_VRANA } from './streetfoes.js';
+import './rivals.js';
 import { ARENA } from './arena.js';
 import { C } from './palette.js';
 import { Pix } from './pix.js';
@@ -317,7 +318,7 @@ function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlo
 const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
 const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = map.get(b[i]) ?? b[i]; return d; }, drawSojka = dyed(JAY);
 
-const DRAW = { ...ARENA, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+const DRAW = { ...ARENA, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
 const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec']);

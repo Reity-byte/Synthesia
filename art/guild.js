@@ -3,7 +3,7 @@ import { C } from './palette.js';
 import { Pix, rng } from './pix.js';
 import { barrel, crate, stones } from './scenes/paint.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3, D2 } = C;
-export const HALL = { w: 720, h: 271, ground: 216, door: 36, window: 104, table: 270, hearth: 402, keeper: 505, homes: [206, 330, 356, 436, 466, 560, 620, 232], sick: [648, 676, 704], oars: [170, 194, 218, 242, 298, 322, 346, 456, 582, 606, 630],
+export const HALL = { w: 720, h: 271, ground: 216, door: 36, window: 104, table: 270, hearth: 402, keeper: 505, map: 208, homes: [316, 340, 364, 436, 466, 560, 620, 158], sick: [648, 676, 704], oars: [298, 322, 346, 456, 582, 606, 630, 654, 678, 702, 530],
   gear: { prapor: 142, zvonek: 560, kotel: 402, panak: 588, postele: 672 }, lamps: [[208, 82], [462, 82], [628, 82]] };
 const G = HALL.ground, WD = HALL.w + 1;
 
@@ -29,8 +29,19 @@ export function buildHall() {
   p.poly([[h - 22, G], [h - 22, 170], [h - 14, 160], [h + 14, 160], [h + 22, 170], [h + 22, G]], P1); p.rect(h - 24, G - 4, 48, 4, B1); for (const [x, c, k] of [[h - 28, B3, 6], [h - 18, A2, 8], [h + 16, W5, 7]]) { p.rect(x, 142 - k, 5, k, c); p.rect(x + 4, 142 - k, 1, k, P3); }
   // kout Vydry: police s knihami přívozu, svitky a sudy
   for (const y of [106, 128]) { p.rect(486, y, 56, 3, W3); p.rect(486, y, 56, 1, W5); p.rect(486, y + 3, 56, 1, P1); for (let i = 0; i < 9; i++) { const k = 9 + i * 5 % 6; p.rect(488 + i * 6, y - k, 5, k, [W2, A1, V3, P4, W4][(i + y) % 5]); p.rect(488 + i * 6, y - k, 1, k, [W4, A2, V4, P5, W5][(i + y) % 5]); } }
+  drawHide(p, HALL.map, 62, r);
   barrel(p, 92, G - 24); crate(p, 112, G - 17, 16);
   return p;
+}
+
+/** Lovecká mapa na zdi: vydělaná kůže napnutá na rámu, vypálené cesty a zapíchnuté nože tam, kam se zrovna chodí. */
+function drawHide(p, x, y, r) {
+  const w = 34, h = 62; for (const [a, b, c, d] of [[x - w - 5, y - 6, 3, h + 40], [x + w + 3, y - 6, 3, h + 40]]) { p.rect(a, b, c, d, W3); p.rect(a, b, 1, d, W5); p.rect(a + c, b, 1, d, P1); } p.rect(x - w - 8, y - 6, w * 2 + 17, 4, W3); p.rect(x - w - 8, y - 6, w * 2 + 17, 1, W5); p.rect(x - w - 8, y + h + 18, w * 2 + 17, 4, W2);
+  p.poly([[x - w + 2, y], [x - 12, y + 4], [x, y + 1], [x + 14, y + 4], [x + w - 1, y], [x + w - 6, y + 22], [x + w, y + 46], [x + w - 4, y + h + 12], [x + 10, y + h + 6], [x - 8, y + h + 11], [x - w, y + h + 10], [x - w + 5, y + 40], [x - w, y + 18]], W5); for (let i = 0; i < 90; i++) p.over(x - w + r() * w * 2, y + 2 + r() * (h + 4), i % 4 ? W4 : B5);
+  for (const [i, j] of [[-w + 2, 2], [w - 1, 2], [-w, h + 10], [w - 4, h + 12], [-w, 20], [w - 5, 24]]) { const e = i < 0 ? x - w - 4 : x + w + 4; p.line(x + i, y + j, e, y + j - 2, W2); }
+  p.line(x - 24, y + 36, x - 8, y + 30, W1); p.line(x - 8, y + 30, x + 12, y + 20, W1); p.line(x - 8, y + 30, x + 4, y + 52, W1); p.line(x + 12, y + 20, x + 26, y + 34, W1); p.rect(x - 28, y + 30, 7, 8, W1); p.rect(x - 26, y + 27, 3, 3, W1);
+  for (const [i, j] of [[8, 18], [12, 14], [16, 18]]) p.poly([[x + i - 4, y + j + 4], [x + i, y + j - 5], [x + i + 4, y + j + 4]], V2); p.poly([[x - 4, y + 58], [x + 4, y + 44], [x + 12, y + 58]], B1); p.disc(x + 26, y + 36, 4, P2); p.px(x + 25, y + 36, F3); p.px(x + 28, y + 36, F3);
+  for (const [i, j, c] of [[10, 12, B4], [3, 46, B4]]) { p.line(x + i, y + j, x + i + 5, y + j - 9, c); p.line(x + i + 5, y + j - 9, x + i + 7, y + j - 13, W1, 2); }
 }
 
 /** Stůl a pultík stojí před lidmi za nimi. */
@@ -91,6 +102,12 @@ const paper = new Pix(100, 100), ICON = {
 };
 ICON.drap = (p, x, y) => { for (const i of [-8, 0, 8]) { p.poly([[x + i + 2, y - 10], [x + i + 5, y - 9], [x + i - 3, y + 10]], P3); p.line(x + i + 3, y - 9, x + i - 3, y + 9, F1); } };
 ICON.medved = (p, x, y) => { p.disc(x, y, 8, W2); p.disc(x - 7, y - 7, 3, W2); p.disc(x + 7, y - 7, 3, W2); p.disc(x, y + 3, 4, W4); p.rect(x - 1, y + 1, 3, 2, P1); p.px(x - 4, y - 2, P1); p.px(x + 4, y - 2, P1); };
+ICON.sliz = (p, x, y) => { p.poly([[x - 11, y + 8], [x - 9, y - 1], [x - 3, y - 7], [x + 4, y - 7], [x + 10, y], [x + 11, y + 8]], A2); p.line(x - 6, y - 3, x - 1, y - 6, B5); p.rect(x - 5, y, 2, 3, P1); p.rect(x + 3, y, 2, 3, P1); p.rect(x - 11, y + 7, 23, 2, A1); };
+ICON.mura = (p, x, y) => { for (const s of [-1, 1]) { p.poly([[x + s * 2, y - 2], [x + s * 13, y - 9], [x + s * 12, y + 1], [x + s * 3, y + 4]], P4); p.poly([[x + s * 2, y + 2], [x + s * 9, y + 4], [x + s * 5, y + 9]], P3); p.disc(x + s * 8, y - 4, 1.6, W5); p.line(x + s, y - 6, x + s * 5, y - 12, P2); } p.rect(x - 1, y - 6, 3, 14, P2); };
+ICON.lebka = (p, x, y) => { p.disc(x, y - 3, 8, B4); p.rect(x - 5, y + 2, 11, 6, B4); p.rect(x - 5, y - 4, 4, 4, P1); p.rect(x + 2, y - 4, 4, 4, P1); p.rect(x, y + 1, 1, 2, P1); for (const i of [-3, 0, 3]) p.rect(x + i, y + 5, 1, 3, P2); p.line(x - 6, y - 7, x - 1, y - 10, B5); };
+ICON.koruna = (p, x, y) => { p.disc(x, y + 4, 7, V3); p.rect(x - 4, y + 3, 2, 2, F3); p.rect(x + 3, y + 3, 2, 2, F3); p.rect(x - 9, y - 4, 19, 4, B2); p.rect(x - 9, y - 4, 19, 1, B4); p.poly([[x - 9, y - 4], [x - 9, y - 11], [x - 5, y - 6], [x, y - 13], [x + 5, y - 6], [x + 10, y - 11], [x + 10, y - 4]], W5); p.disc(x, y - 7, 1.5, F3); };
+/** Obrázek zakázky do cizího Pixu. */
+export const icon = (p, id, x, y) => (ICON[id] ?? ICON.dopis)(p, x, y);
 export const ICONS = Object.keys(ICON);
 /** Papír se zakázkou. Každý je jinak utržený a leží trochu našikmo. sel = zvednutý, stav: null | 'venku'. */
 export function drawJob(easel, x, y, { icon, seed = 0, grim = false, out = false, w = 86, h = 88 }) {

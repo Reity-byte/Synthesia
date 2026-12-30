@@ -1,0 +1,42 @@
+{
+ "verze": 1,
+ "poznamka": "Lovecká mapa cechu. Suroviny se berou samy z míst (nalezy, jinak sber.json) a z predmety.json. nestvury = lovy: druh je z ENEMIES, misto kde se smí objevit, kusu kolik jich hrdina potká, když jde v čele. pomer = kolik grošů suroviny za výpravu.",
+ "tridy": [[0, "F"], [3.7, "E"], [4.9, "D"], [6.3, "C"], [7.7, "B"], [9.2, "A"], [10.6, "S"]],
+ "pomer": { "zaklad": 7, "narok": 4.6, "strop": 9 },
+ "nejvic": { "surovina": 3, "nestvura": 5 },
+ "denne": [3, 4, 5],
+ "strop_urovne": [6.2, 8.8, 99],
+ "nestvury": [
+  { "id": "slizy", "druh": "sliz", "misto": ["plane", "les"], "kusu": 3, "narok": 3.2, "nebezpeci": 1, "plat": 18, "obraz": "sliz", "nazev": "Slizy na pastvě", "text": "Sežraly ohradu. Teď zkoušejí krávu." },
+  { "id": "goblini", "druh": "goblin", "misto": ["plane", "les"], "kusu": 3, "narok": 4.5, "nebezpeci": 2, "plat": 28, "obraz": "zub", "nazev": "Goblini v obilí", "text": "Mají hrnce na hlavách a dost odvahy na to, aby v nich vařili." },
+  { "id": "mury", "druh": "mura", "misto": ["les", "hvozd", "kruh"], "kusu": 4, "narok": 5, "nebezpeci": 2, "plat": 32, "obraz": "mura", "nazev": "Hejno nočních můr", "text": "Sedají na lucerny. Dřevorubci kácejí potmě a po sluchu." },
+  { "id": "jantarovy", "druh": "sliz_jantar", "misto": ["les", "skaly", "hvozd"], "kusu": 2, "narok": 5.4, "nebezpeci": 2, "plat": 35, "obraz": "sliz", "nazev": "Jantarové slizy", "text": "Cenná kořist. Jen se od ní po smrti rychle odchází." },
+  { "id": "kostlivci", "druh": "kostlivec", "misto": ["kruh", "stola"], "kusu": 3, "narok": 6.6, "nebezpeci": 2, "plat": 48, "obraz": "lebka", "nazev": "Ti, co vstali", "text": "Kdo je jednou položí, ať počká. Zvednou se ještě jednou." },
+  { "id": "rudozrouti", "druh": "rudozrout", "misto": ["stola", "skaly"], "kusu": 2, "narok": 7.6, "nebezpeci": 3, "plat": 62, "obraz": "krumpac", "nazev": "Rudožrouti ve štole", "text": "Žerou žílu rychleji než horníci. Horníky pak taky." },
+  { "id": "hejkal", "druh": "hejkal", "misto": ["les", "hvozd"], "kusu": 1, "narok": 8.4, "nebezpeci": 3, "plat": 78, "obraz": "strom", "nazev": "Hejkal", "text": "Volá jménem. Kdo se otočil, toho hledá další papír." },
+  { "id": "saman", "druh": "saman", "misto": ["doupe"], "kusu": 1, "narok": 9.4, "nebezpeci": 3, "plat": 95, "obraz": "zub", "nazev": "Šaman skřetího doupěte", "text": "Goblini s vůdcem jsou otrava. Goblini s kouzly jsou válka." },
+  { "id": "vladce", "druh": "goblin", "misto": ["doupe"], "kusu": 5, "narok": 11, "nebezpeci": 3, "plat": 140, "obraz": "koruna", "nazev": "Král Hrnec", "text": "Má korunu z poklice a pět set poddaných, kteří umějí počítat do tří." }
+ ],
+ "patro": { "nazev": "Vyčistit {n}. patro", "text": "Hlouběji je tma hustší a to, co v ní bydlí, větší.", "druhy": ["sliz", "goblin", "kostlivec", "rudozrout", "rudozrout"], "obraz": "lebka" },
+ "surovina": { "obor": { "kov": "prace", "drevo": "prace" }, "ostatni": "stopa", "nazev": "Výprava pro: {co}" },
+ "obory": { "prace": "ruční práce" },
+ "deska": {
+  "vyber": "Kam půjdou?",
+  "asi": "asi {n}× {co}", "mozna": "{co}, když budou mít štěstí",
+  "trida": "třída {t}", "venku": "Na cestě: {kdo}, {kdy}.", "hotovo": "Dnes už tam byli.",
+  "patro": "{n}. patro", "neznam": "Tam jsem ještě nebyl{|a}. Cestu si najdou.",
+  "zabrano": "Chtějí ho i {kdo}. Bude to závod.", "pomoc": "Dnes pomáhají {kdo}.",
+  "celo": "Povedu je {sám|sama}", "poslat": "Poslat", "prazdno": "Dnes tu není nic, co by stálo za cestu.",
+  "suroviny": "Pro suroviny", "nestvury": "Lov", "vejde": "Víc lidí se na jednu stopu nevejde.",
+  "nemaji": "Nemáš koho poslat. Lidi čekají na lavici před domem.",
+  "celo_ven": "Sejdeme se na místě. Nit mě tam dovede.", "celo_doma": "Nejdřív dodělej, co už máš rozdělané."
+ },
+ "zpravy": {
+  "skvele": "{misto}: přinesli víc, než jsi čekal{|a}. {korist}", "dobre": "{misto}: hotovo. {korist}", "zle": "{misto}: skoro naprázdno. {korist}", "krev": "{misto}: skončilo to krví.",
+  "nic": "Domů donesli jen nohy.", "zabrano": "{kdo} přišli pozdě. Dívali se, jak odnášíme kořist.", "prohrano": "{kdo} byli rychlejší."
+ },
+ "celo": {
+  "start": ["Tak veď.", "Jsme za tebou. Skoro všichni.", "Kdo umře první, platí."],
+  "hotovo": "Hotovo. {grose}{korist}", "padl_druh": "Sednu si. Vy to dodělejte.", "zahnan": "Dnes ne. Všichni zpátky.", "druhy": "Ještě {n}."
+ }
+}

@@ -3,14 +3,18 @@
 // tentýž den dopadne pokaždé stejně a hrdina, který se vrátil ze smrti, to ví.
 import data from '../../design/cech.json' with { type: 'json' };
 import { LAST_MINUTE, FIRST_MINUTE } from '../../core/src/save.js';
+import { chance } from './chance.js';
+import { beastsToday, haul, huntOf, isHunt } from './hunts.js';
+import { HELP, PRIZE, RIVALS, below, claimOf, nudge } from './rivals.js';
 import { addMaterial, countOf, itemsOf, removeItem, takeMaterial } from '../items/bag.js';
 
 export const PEOPLE = Object.fromEntries(data.lide.map(p => [p.id, p]));
 export const JOBS = Object.fromEntries([...data.zakazky, ...data.cedule].map(j => [j.id, j]));
+/** Práce podle id: papír ze stolu, nebo lov z mapy. */
+export const jobOf = id => JOBS[id] ?? huntOf(id);
 export const RANKS = data.urovne, GEAR = data.vybaveni;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/** Náhoda 0..1 jen podle toho, co do ní vstoupí. */
-export function chance(...parts) { let h = 2166136261; for (const ch of parts.join('|')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+export { chance };
 const shuffled = (list, day, salt) => [...list].sort((a, b) => chance(day, salt, a.id) - chance(day, salt, b.id));
 
 // --- stav ---
@@ -34,10 +38,10 @@ export const isAway = (g, id) => g.venku.some(v => v.lide.includes(id));
 /** Proč nemůže na výpravu: null = může. */
 export function excuse(run, id, job = null) {
   const g = guildOf(run), m = member(g, id), { day } = run.today; if (!m || isAway(g, id)) return 'pryc';
-  if (g.spolu === id) return 'venku'; if (m.pujcen) return 'venku'; if (isHurt(m, day)) return 'zraneni'; if (g.mzdy > wages(g) * 2.5) return 'nezaplaceno';
+  if (g.spolu === id) return 'venku'; if (m.pujcen) return g.lov?.lide.includes(id) ? 'lov' : 'venku'; if (isHurt(m, day)) return 'zraneni'; if (g.mzdy > wages(g) * 2.5) return 'nezaplaceno';
   return job?.spina && PEOPLE[id].vada === 'cest' ? 'cest' : null;
 }
-export const skill = (m, field) => { const p = PEOPLE[m.id], top = Math.max(...Object.values(p.umi)); return p.umi[field] + (p.umi[field] === top ? growth(m) : 0) + (m.splneno ? .5 : 0); };
+export const skill = (m, field) => { if (field === 'prace') return Math.max(skill(m, 'boj'), skill(m, 'stopa')); const p = PEOPLE[m.id], top = Math.max(...Object.values(p.umi)); return p.umi[field] + (p.umi[field] === top ? growth(m) : 0) + (m.splneno ? .5 : 0); };
 export const fieldOf = id => Object.entries(PEOPLE[id].umi).sort((a, b) => b[1] - a[1])[0][0];
 
 // --- lavice a stůl: platí celý den ---
@@ -70,6 +74,28 @@ export function priced(run, id) { const j = JOBS[id]; return { ...j, plat: Math.
 export function boardOf(run) { const g = guildOf(run); return shuffled(data.cedule.filter(j => j.uroven <= (g?.uroven ?? 0)), run.today.day, 'cedule').slice(0, 2).map(j => priced(run, j.id)); }
 export function takeFromBoard(run, id) { const g = guildOf(run); if (!g || g.cedule || !boardOf(run).some(j => j.id === id)) return false; g.cedule = id; return true; }
 
+// --- lovecká mapa ---
+/** Lov tak, jak dnes je: kdo se o něj hlásí taky a kdo dnes pomáhá. null = dnes už ne. */
+export function huntNow(run, id) {
+  const g = guildOf(run), base = huntOf(id), { day } = run.today; if (!g || !base || g.hotove.includes(id)) return null; const list = base.druh === 'nestvura' ? beastsToday(day, g.uroven) : null; if (list && !list.includes(base)) return null;
+  const claim = list && claimOf(day, list), rival = claim?.lov === id ? claim.kdo : null, help = g.pomoc?.den === day ? g.pomoc.kdo : null, uprava = (rival ? .8 : 0) - (help ? HELP.sila : 0);
+  return { ...base, narok: base.narok + uprava, uprava, zabrano: rival, pomoc: help, plat: Math.round(base.plat * (1 + ((run.today.stats?.jazyk ?? 1) - 1) * .04)) };
+}
+export const huntsOf = run => { const g = guildOf(run); return g ? beastsToday(run.today.day, g.uroven).map(j => huntNow(run, j.id)).filter(Boolean) : []; };
+/** Vyrazí s lidmi sám hrdina: sejdou se na místě, bojuje se doopravdy (game/guild/raid.js). */
+export function lead(run, jobId, ids) {
+  const g = guildOf(run), job = huntNow(run, jobId); if (!job || job.druh !== 'nestvura' || g.lov || !ids.length || ids.length > 3 || ids.some(id => excuse(run, id, job))) return null;
+  for (const id of ids) member(g, id).pujcen = true; g.hotove.push(jobId); return g.lov = { job: jobId, misto: job.misto, plat: job.plat, lide: [...ids], den: run.today.day, zabrano: job.zabrano, sedi: [], padlo: [] };
+}
+/** Konec lovu, který hrdina vedl. won = všechno leží. */
+export function endLead(run, won) {
+  const g = guildOf(run), q = g?.lov; if (!q) return null; g.lov = null; const job = huntOf(q.job), day = run.today.day, report = { druh: 'celo', job: q.job, grose: 0, korist: [] };
+  for (const id of q.lide) { const m = member(g, id); if (!m) continue; delete m.pujcen; mood(m, won ? 8 : -4); m.zkus += won ? 2 : .5; m.spolu++; if (won) m.uspechy.boj = (m.uspechy.boj ?? 0) + 1; if (q.sedi.includes(id)) m.zranen = day + 2; }
+  if (!won) return report; report.grose = income(run, Math.round(q.plat * 1.25)); report.korist = haul(job, day, 'skvele'); for (const [id, n] of report.korist) addMaterial(run, id, n);
+  g.povest += 3 + job.uroven; rivalLost(run, q.zabrano); return report;
+}
+function rivalLost(run, id) { if (id) { nudge(run, id, { posun: -3, vztah: -1 }); guildOf(run).povest += 2; } }
+
 // --- výprava ---
 const has = (team, key, value) => team.some(m => PEOPLE[m.id][key] === value);
 /** Síla party na danou práci. První táhne, druhý pomáhá, třetí se počítá do počtu. */
@@ -77,7 +103,7 @@ export function strength(team, job) {
   const each = team.map(m => { const p = PEOPLE[m.id]; let v = skill(m, job.obor);
     if (p.prednost === 'veteran' && job.nebezpeci >= 2) v += 1; if (p.prednost === 'stin' && job.spina) v += 1.5; if (p.prednost === 'sama' && team.length === 1) v += 1.5;
     if (p.vada === 'samotarka' && team.length > 1) v -= 1; if (p.vada === 'bojacny' && job.nebezpeci >= 3) v -= 2; if (m.nalada < 30) v -= 1; return Math.max(0, v); }).sort((a, b) => b - a);
-  return each.reduce((n, v, i) => n + v * [1, .55, .35][i], 0) + (team.length > 1 && has(team, 'prednost', 'parta') ? 1 : 0);
+  return each.reduce((n, v, i) => n + v * ([1, .55, .35, .25, .2][i] ?? 0), 0) + (team.length > 1 && has(team, 'prednost', 'parta') ? 1 : 0);
 }
 export const odds = (team, job) => team.length ? clamp(.55 + (strength(team, job) - job.narok) * .2, .04, .97) : 0;
 export const estimate = (team, job) => { const p = odds(team, job); return data.odhad.find(([from]) => p >= from)[1]; };
@@ -86,8 +112,8 @@ export const hoursOf = (team, job) => Math.max(1, Math.round(job.hodin * (has(te
 /** Kdy se vrátí. Kdo to nestihne do půlnoci, dojde ráno. */
 export function returnOf(run, team, job) { const { day, minutes } = run.today, at = minutes + hoursOf(team, job) * 60; return at >= LAST_MINUTE ? { den: day + 1, minuty: FIRST_MINUTE } : { den: day, minuty: Math.round(at) }; }
 export function send(run, jobId, ids) {
-  const g = guildOf(run), job = tableOf(run).find(j => j.id === jobId), team = ids.map(id => member(g, id)); if (!job || !team.length || team.length > 3 || ids.some(id => excuse(run, id, job))) return null;
-  const trip = { job: jobId, plat: job.plat, lide: [...ids], den: run.today.day, navrat: returnOf(run, team, job) }; g.venku.push(trip); g.hotove.push(jobId); return trip;
+  const g = guildOf(run), job = (isHunt(jobId) ? huntNow(run, jobId) : tableOf(run).find(j => j.id === jobId)), team = ids.map(id => member(g, id)); if (!job || !team.length || team.length > (job.max ?? 3) || ids.some(id => excuse(run, id, job))) return null;
+  const trip = { job: jobId, plat: job.plat, lide: [...ids], den: run.today.day, navrat: returnOf(run, team, job), minuty: Math.floor(run.today.minutes), ...(job.uprava ? { uprava: job.uprava } : {}), ...(job.zabrano ? { zabrano: job.zabrano } : {}) }; g.venku.push(trip); g.hotove.push(jobId); return trip;
 }
 /** Výsledek: skvele | dobre | zle | krev. */
 export function outcome(day, job, team) {
@@ -102,16 +128,17 @@ export const cheer = (g, by, but = null) => { for (const m of g.lide) if (m.id !
 export function income(run, amount) { const g = guildOf(run), part = Math.min(g.dluh, Math.floor(amount / 2)); g.dluh -= part; run.today.coins += amount - part; return amount - part; }
 
 function comeBack(run, trip) {
-  const g = guildOf(run), job = JOBS[trip.job], team = trip.lide.map(id => member(g, id)).filter(Boolean); if (!team.length) return null;
+  const g = guildOf(run), base = jobOf(trip.job), team = trip.lide.map(id => member(g, id)).filter(Boolean); if (!team.length || !base) return null; const job = trip.uprava ? { ...base, narok: base.narok + trip.uprava } : base, hunt = isHunt(job.id);
   const today = trip.navrat.den, result = outcome(trip.den, job, team), key = [trip.den, job.id], good = result === 'skvele' || result === 'dobre';
   const report = { druh: 'vyprava', job: job.id, lide: team.map(m => m.id), vysledek: result, grose: 0, korist: null, zranen: null, padl: null, vada: null };
   let pay = trip.plat * ({ skvele: 1.3, dobre: 1, zle: .25, krev: 0 }[result]) * (has(team, 'prednost', 'jmeno') ? 1.2 : 1);
   for (const [flaw, change] of [['krade', .85], ['hraje', chance(...key, 'karty') < .55 ? .7 : 1.25]]) if (pay && has(team, 'vada', flaw)) { pay *= change; if (change < 1) report.vada = team.find(m => PEOPLE[m.id].vada === flaw).id; }
   report.grose = income(run, Math.round(pay));
-  let fame = { skvele: 3, dobre: 2, zle: -1, krev: -2 }[result] + (good ? job.uroven : 0); if (job.spina && good) fame = -1; else if (good) { if (has(team, 'vada', 'minulost')) fame = Math.max(0, fame - 2); if (has(team, 'prednost', 'pise')) fame += 1; if (g.vybaveni.includes('prapor')) fame += 1; }
+  let fame = { skvele: 3, dobre: 2, zle: -1, krev: -2 }[result] + (good ? job.uroven : 0); if (hunt && job.druh === 'surovina') fame = result === 'skvele' ? 1 : 0; else if (job.spina && good) fame = -1; else if (good) { if (has(team, 'vada', 'minulost')) fame = Math.max(0, fame - 2); if (has(team, 'prednost', 'pise')) fame += 1; if (g.vybaveni.includes('prapor')) fame += 1; }
   g.povest = Math.max(0, g.povest + fame);
-  if (good && job.korist) { const [id, n] = job.korist, kolik = n + (result === 'skvele' ? 1 : 0); addMaterial(run, id, kolik); report.korist = [id, kolik]; }
-  for (const m of team) { mood(m, { skvele: 8, dobre: 5, zle: -6, krev: -15 }[result]); if (good) m.uspechy[job.obor] = (m.uspechy[job.obor] ?? 0) + 1; m.zkus += (good ? 1 : .5) * (PEOPLE[m.id].prednost === 'uci' ? 2 : 1); }
+  if (good && job.korist) { const [id, n] = job.korist, kolik = n + (result === 'skvele' ? 1 : 0); addMaterial(run, id, kolik); report.korist = [[id, kolik]]; }
+  if (hunt) { const got = haul(job, trip.den, result); for (const [id, n] of got) addMaterial(run, id, n); report.korist = got.length ? got : null; if (trip.zabrano) { report.zabrano = trip.zabrano; report.prvni = good; if (good) rivalLost(run, trip.zabrano); else nudge(run, trip.zabrano, { posun: 2 }); } }
+  for (const m of team) { mood(m, { skvele: 8, dobre: 5, zle: -6, krev: -15 }[result]); const field = job.obor === 'prace' ? 'stopa' : job.obor; if (good) m.uspechy[field] = (m.uspechy[field] ?? 0) + 1; m.zkus += (good ? 1 : .5) * (PEOPLE[m.id].prednost === 'uci' ? 2 : 1); }
   const pick = salt => team[Math.floor(chance(...key, salt) * team.length)], hurt = (m, days) => { m.zranen = today + Math.max(1, days - (g.vybaveni.includes('postele') ? 1 : 0) - (has(g.lide, 'prednost', 'leci') ? 1 : 0)); report.zranen = m.id; };
   if (result === 'krev') {
     const m = pick('kdo'); if (chance(...key, 'smrt') < (job.nebezpeci === 3 ? .6 : .35) && !has(team, 'prednost', 'stena')) { report.padl = m.id; g.lide = g.lide.filter(q => q !== m); g.padli.push(m.id); cheer(g, -12); } else hurt(m, 4);
@@ -132,11 +159,16 @@ export function catchUp(run) {
   while (g.den < today.day) { back(g.den, 1440); g.den++; night(g); }
   back(today.day, today.minutes);
   const next = RANKS[g.uroven + 1]; if (next && g.povest >= next.povest && loyal(g) >= next.verni) { g.uroven++; g.stul = null; g.zpravy.push({ druh: 'povyseni' }); }
+  overtake(run);
   return g.zpravy;
+}
+/** Koho jsme od minula předběhli. Každý cech se počítá jen jednou. */
+function overtake(run) {
+  const g = guildOf(run); g.predbehli ??= below(run); for (const id of below(run)) if (!g.predbehli.includes(id)) { g.predbehli.push(id); const grose = Math.round(PRIZE.grose * (1 + RIVALS[id].zaklad / 30)); run.today.coins += grose; cheer(g, PRIZE.nalada); nudge(run, id, { vztah: -1 }); g.zpravy.push({ druh: 'predbehli', kdo: id, grose }); }
 }
 function night(g) {
   const late = g.mzdy > wages(g) * 2.5; if (g.mzdy < wages(g) * 5) g.mzdy += wages(g);
-  g.hotove = []; g.cedule = null; g.spolu = null; g.udalost = null;
+  g.hotove = []; g.cedule = null; g.spolu = null; g.udalost = null; g.lov = null;
   for (const m of [...g.lide]) {
     delete m.pujcen; if (late) mood(m, isLoyal(m) ? -4 : -13); else if (g.vybaveni.includes('kotel')) mood(m, 2);
     if (g.vybaveni.includes('panak') && !isAway(g, m.id) && !isHurt(m, g.den)) m.zkus += .4;

@@ -10,17 +10,17 @@ import { balance } from '../../ui/src/dialogue.js';
 import { drawText, measure } from '../../ui/src/font.js';
 import { PAL, clamp } from '../../ui/src/palette.js';
 import { T } from '../../ui/src/strings.cs.js';
-import { MATERIALS } from '../items/bag.js';
 import { Place, inflect } from '../work/place.js';
 import { Desk } from './table.js';
-import { GEAR, JOBS, PEOPLE, buyGear, catchUp, dismiss, eventOf, found, fulfil, guildOf, isAway, isHurt, member, payDebt, payWages, settleEvent } from './rules.js';
+import { Atlas } from './atlas.js';
+import { VOICE } from './voice.js';
+import { GEAR, PEOPLE, jobOf, buyGear, catchUp, dismiss, eventOf, found, fulfil, guildOf, isAway, isHurt, member, payDebt, payWages, settleEvent } from './rules.js';
 import { eventNodes, first, memberNodes, reportText, vydraNodes, vydraVars } from './talk.js';
 
 export const NAMES = { ...data.jmena, ...Object.fromEntries(data.lide.map(p => [p.id, p.jmeno])) };
-/** Hlas = [zvuk mluvčího, výška]. */
-export const VOICE = { ...Object.fromEntries(data.lide.map(p => [p.id, p.hlas])), vydra: ['kout', .9], zenska: ['pytlik', 1.1], kluk: ['kvicala', 1.25], bily: ['licha', .9], pevec: ['cvrcek', 1.1] };
+export { VOICE };
 Object.assign(T.names, NAMES);
-const { F2, F3, F4, B4, P2 } = C, G = HALL.ground, REACH = 22, SPEED = 96, WALK = 52, VW = 480, H = data.hlasky;
+const { F2, F3, F4, B4, P2 } = C, G = HALL.ground, REACH = 22, MAPA = data.mapa, SPEED = 96, WALK = 52, VW = 480, H = data.hlasky;
 let room = null, front = null;
 
 export class Hall extends Place {
@@ -49,6 +49,9 @@ export class Hall extends Place {
     for (const [id, a] of this.folk) if (!member(g, id)) { a.goal = HALL.door; a.leaves = true; }
   }
   sent() { this.settle(); }
+  /** Nit povede hrdinu tam, kde se sejde s lidmi. */
+  goal(job) { this.ctx.story.wilds?.setGoal({ place: job.misto, x: null, label: job.nazev }); }
+  get quiet() { return H.vsichni_venku; }
 
   // --- řeč ---
   heads() {
@@ -87,9 +90,9 @@ export class Hall extends Place {
     const z = this.news.shift();
     if (!z) { if (!this.event && !this.guest && this.g) { const e = eventOf(this.run); if (e) this.start(e); } return; }
     this.wait = 1; if (z.druh === 'povyseni') return this.show(vydraNodes(this.run), 'cech.vydra.povyseni');
-    const text = reportText(this.run, { ...z, jmenoKoristi: z.korist && (MATERIALS[z.korist[0]]?.jmeno ?? MATERIALS[z.korist[0]]?.nazev ?? z.korist[0]).toLowerCase() }), good = z.vysledek === 'skvele' || z.vysledek === 'dobre';
+    const text = reportText(this.run, z), good = z.druh === 'predbehli' || z.vysledek === 'skvele' || z.vysledek === 'dobre';
     this.note = { text, t: 0, left: 3.6 + text.length }; this.sound(good ? 'world.chime' : z.padl ? 'bell.cracked' : 'ui.page'); if (z.grose) this.paid(z.grose);
-    if (z.druh === 'vyprava') { if (good) this.ctx.story.reward?.(Math.round(4 + JOBS[z.job].plat / 5)); const who = z.lide.find(id => id !== z.padl && this.folk.has(id)); if (who) this.later(.9, () => this.say(who, good ? PEOPLE[who].dobre : PEOPLE[who].zle, 3)); }
+    if (z.druh === 'vyprava') { if (good) this.ctx.story.reward?.(Math.round(4 + (jobOf(z.job).plat || 20) / 5)); const who = z.lide.find(id => id !== z.padl && this.folk.has(id)); if (who) this.later(.9, () => this.say(who, good ? PEOPLE[who].dobre : PEOPLE[who].zle, 3)); }
     this.wait = this.note.left + .3; this.save();
   }
   start(e) {
@@ -105,10 +108,10 @@ export class Hall extends Place {
   skip() { if (this.note) this.note.left = Math.min(this.note.left, .2); }
   point(x, y, click) { return Boolean(this.desk?.point(x, y, click)); }
   back() { if (!this.free) return false; if (this.desk) { if (!this.desk.back()) { this.desk = null; this.said = null; this.sound('ui.back'); } return true; } this.leave(); return true; }
-  sitDown() { if (!this.g) { this.sound('ui.deny'); return this.say('vydra', H.bez_cechu, 3); } this.said = this.note = null; this.held.clear(); this.desk = new Desk(this); this.sound('ui.page'); }
+  sitDown(Kind = Desk) { if (!this.g) { this.sound('ui.deny'); return this.say('vydra', H.bez_cechu, 3); } this.said = this.note = null; this.held.clear(); this.desk = new Kind(this); this.sound('ui.page'); }
   buy(id) { const { cena } = GEAR[id]; if (!buyGear(this.run, id)) { this.sound('ui.deny'); return this.say('vydra', H.nema, 2.8); } this.paid(-cena); this.sound('ui.seal'); this.say('vydra', H.koupeno, 2.8); this.save(); for (let i = 0; i < 26; i++) this.add(HALL.gear[id] - this.cam + this.rnd(-22, 22), id === 'prapor' || id === 'zvonek' ? 110 : G - 30 + this.rnd(-20, 20), this.rnd(-30, 30), this.rnd(-50, 0), i & 1 ? B4 : C.B3, .8, 120); }
   get spot() {
-    const { x } = this.hero, { g } = this, list = [{ at: HALL.door, y: 122, text: 'Ven', use: () => this.leave() }, { at: HALL.table, y: G - 40, text: 'Zakázky', use: () => this.sitDown() }, { at: HALL.keeper, y: G - 60, text: 'Vydra', use: () => this.vydra() }];
+    const { x } = this.hero, { g } = this, list = [{ at: HALL.door, y: 122, text: 'Ven', use: () => this.leave() }, { at: HALL.table, y: G - 40, text: 'Zakázky', use: () => this.sitDown() }, { at: HALL.map, y: 62, text: MAPA.nazev, more: this.g ? MAPA.popis : null, use: () => this.sitDown(Atlas) }, { at: HALL.keeper, y: G - 60, text: 'Vydra', use: () => this.vydra() }];
     if (g) { for (const a of this.folk.values()) if (!a.leaves) list.push({ at: a.x, y: G - 54, text: first(a.id), use: () => { a.facing = Math.sign(this.hero.x - a.x) || 1; this.show(memberNodes(this.run, a.id)); } }); for (const [id, q] of Object.entries(GEAR)) if (!g.vybaveni.includes(id)) list.push({ at: HALL.gear[id], y: id === 'prapor' || id === 'zvonek' ? 74 : G - 62, text: `${q.nazev}, ${inflect(q.cena)}`, more: q.popis, gear: id, far: 3, use: () => this.buy(id) }); }
     return list.map(s => ({ ...s, d: Math.abs(s.at - x) + (s.far ?? 0) })).filter(s => s.d < REACH).sort((a, b) => a.d - b.d)[0] ?? null;
   }
