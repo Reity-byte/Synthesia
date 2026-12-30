@@ -4,7 +4,7 @@ import { Pix, rng } from '../pix.js';
 import { moss } from './paint.js';
 import { boulder, bush, crown, hillLayer, leafy, pine, soil, trunk } from './nature.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, A1, A2, S1, S2, S3, D1 } = C;
-export const CAMP = 540, FIRE = 586;
+export const CAMP = 540, FIRE = 614;
 /** Oči v dutinách: dívají se, a když je hrdina blízko, zavřou se. */
 export const EYES = [[214, 150], [816, 138], [1322, 128], [1980, 146], [2650, 140]];
 
@@ -28,8 +28,7 @@ function logs(p, x, g) { for (const [i, j] of [[0, 0], [1, 0], [2, 0], [3, 0], [
 function camp(p, g) { // dřevorubci: přístřešek z plachty, špalek, narovnané dříví
   const x = CAMP, y = g(x) + 1; for (const [a, h] of [[-52, 44], [-4, 52]]) { p.line(x + a, y + 2, x + a + 3, y - h, W1, 4); p.line(x + a - 1, y + 2, x + a + 2, y - h, W4); }
   for (let i = 0; i <= 62; i++) { const k = i / 62, Y = y - 43 - k * 9 + Math.sin(k * 3.1) * 5; for (let j = 0; j < 9 + k * 3 + Math.sin(i * .5) * 1.5; j++) p.px(x - 58 + i, Y + j, j < 1 ? B5 : (i / 8 | 0) & 1 ? B3 : j > 7 ? B2 : B4); } p.line(x - 58, y - 43, x - 74, y + 1, B2);
-  p.rect(x - 47, y - 9, 34, 4, W4); p.rect(x - 47, y - 9, 34, 1, W5); p.rect(x - 45, y - 5, 3, 7, W2); p.rect(x - 18, y - 5, 3, 7, W2); p.rect(x - 43, y - 12, 14, 4, A2); p.rect(x - 43, y - 12, 5, 4, B4);
-  logs(p, x + 84, g(x + 100) + 1); const s = x + 18, sg = g(s) + 2; p.rect(s - 8, sg - 12, 17, 13, W2); p.rect(s - 8, sg - 12, 3, 13, W4); p.rect(s - 9, sg - 14, 19, 3, W5); p.rect(s - 5, sg - 13, 10, 1, W3); p.line(s + 1, sg - 15, s + 14, sg - 30, W4, 2); p.poly([[s - 5, sg - 15], [s + 1, sg - 22], [s + 5, sg - 17], [s, sg - 12]], B2); p.line(s - 5, sg - 15, s, sg - 12, B4);
+  logs(p, x + 102, g(x + 118) + 1);   // stůl a pařez u přístřešku patří dřevorubci (game/wilds/sber.js)
   const f = g(FIRE) + 1; for (const o of [-10, -5, 5, 10]) boulder(p, FIRE + o, f + 1, 7, 5, o + 20); p.line(FIRE - 8, f - 1, FIRE + 6, f - 5, W1, 3); p.line(FIRE + 8, f - 1, FIRE - 5, f - 5, W2, 3);
 }
 export function forest(place, ground) {
