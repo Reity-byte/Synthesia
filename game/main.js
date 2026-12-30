@@ -164,6 +164,7 @@ export function start(canvas, how = {}) {
   }, true);
   const swap = new Swap(game, () => story.applyMods());
   addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && ui.screen === 'hud' && !overlay.busy && !story.activity && swap.next()) sound('katana.sheath'); });
+  addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'Tab') && ui.screen === 'map' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.action('list', state); } });
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });
   addEventListener('keyup', e => held.delete(e.code), true);

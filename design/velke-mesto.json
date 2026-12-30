@@ -4,12 +4,9 @@
  "mapa": {
   "rub": "Velké město",
   "lic": "Krajina",
-  "otoc": "← → ↑ ↓ prohlížet   Enter: otočit papír   Esc složit"
+  "otoc": "šipky prohlížet   Enter: otočit papír   Esc složit"
  },
- "brod": [
-  48,
-  186
- ],
+ "brod": [70, 345],
  "ceny": {
   "nocleh": 8,
   "padelek": 40,
