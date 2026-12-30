@@ -1,6 +1,7 @@
 // Místa první části. Tvar je z core/README.md, část 4; polohy sedí na kresbu v art/scenes.
 import { LEDGES } from './scenes/alley.js';
 import { YARD, BENCH } from './scenes/yard.js';
+import { GYM } from './work/trainart.js';
 import { FOLK, TOWN, TOWN_LEDGES } from '../art/scenes/town.js';
 
 const LEGEND = {
@@ -40,7 +41,7 @@ export function yard({ foe = null, armed = false, tutorial = false, cvrcek = fal
       { type: 'player', x: at(72), y: 13 },
       { type: 'trough', id: 'koryto', x: at(YARD.trough.x + YARD.trough.w / 2), y: 13, wake: true, use: { text: 'Umýt se', event: 'koryto' } },
       npc('dura', YARD.dura.x, 1, town ? { use: { text: 'Promluvit', event: 'mluv' } } : {}),
-      ...(town ? [{ type: 'spot', id: 'do-mesta', x: at(TO_TOWN), y: 13, use: { text: 'Do města', event: 'cesta' } }] : []),
+      ...(town ? [{ type: 'spot', id: 'do-mesta', x: at(TO_TOWN), y: 13, use: { text: 'Do města', event: 'cesta' } }, ...[['klada', 'Zvedat kládu'], ['hrazda', 'Viset na hrazdě']].map(([id, text]) => ({ type: 'spot', id, kind: id, place: id, x: at(GYM[id]), y: 13, use: { text, event: 'misto' } }))] : []),
       { type: 'enemy', kind: 'dummy', id: 'starosta', x: at(YARD.starosta.x), y: 13 },
       { type: 'bell', id: 'praskly-zvon', x: at(YARD.bell.x), y: (YARD.bell.y + YARD.bell.h) / 16 - 1 },
       ...(cvrcek ? [npc('cvrcek', YARD.cvrcek.x, -1, { use: { text: 'Cvrček', event: 'mluv' } })] : []),

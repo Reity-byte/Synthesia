@@ -94,9 +94,14 @@ export const randomLook = (rnd = Math.random) => Object.fromEntries(Object.entri
 /** Míry těla v pixelech. height a build jsou plynulá čísla (editor nabízí -1..1), takže je výcvik může časem posouvat, asi do 2. */
 export const bodyOf = ({ height, build }) => ({ leg: height * 1.5, torso: height, arm: height * .5, wide: build, thick: build * .35 });
 
-let worn = DEFAULT, from = null;
-/** Obleče hrdinu všude, kde se kreslí. Volá se klidně každý snímek. */
-export function wear(look) { if (look !== from) { from = look; worn = asLook(look); } }
+export const PEAK = 2;                                      // výš už kresba nesahá
+let worn = DEFAULT, from = null, grown = '';
+/** Obleče hrdinu všude, kde se kreslí. Volá se klidně každý snímek. Druhé číslo je, co k vybrané podobě přidal výcvik. */
+export function wear(look, { vyska = 0, svaly = 0 } = {}) {
+  const key = `${vyska} ${svaly}`; if (look === from && key === grown) return;
+  from = look; grown = key; worn = asLook(look);
+  if (vyska || svaly) worn = { ...worn, height: Math.min(PEAK, worn.height + vyska), build: Math.min(PEAK, worn.build + svaly), muscle: svaly };
+}
 export const current = () => worn;
 
 /** Tvar podle hrdiny: 'Umřel{|a} jsem.', '{Mokrej|Mokrá}'. Vlevo on, vpravo ona. Text bez závorek vrátí beze změny. */

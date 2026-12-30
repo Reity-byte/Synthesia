@@ -3,11 +3,12 @@ import { Smithy } from './smithy.js';
 import { Den } from './den.js';
 import { Market } from './market.js';
 import { Tavern } from '../tavern.js';
+import { BarHang, LogLift } from './training.js';
 
-const PLACES = { kovarna: Smithy, herna: Den, trziste: Market, krcma: Tavern };
+const PLACES = { kovarna: Smithy, herna: Den, trziste: Market, krcma: Tavern, klada: LogLift, hrazda: BarHang };
 /** ctx = { game, ui, story, sound, music, stage, done } */
 export function openPlace(id, ctx) {
   const Kind = PLACES[id]; return Kind ? new Kind(ctx) : false;
 }
 /** Umí to místo teď něco? Když ne, příběh nezhasíná a odpoví někdo z místních. */
-export const isOpen = (id, ctx) => id in PLACES && (PLACES[id].open?.(ctx?.game.run) ?? true);
+export const isOpen = (id, ctx) => id in PLACES && (PLACES[id].open?.(ctx?.game.run, ctx?.game) ?? true);

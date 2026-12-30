@@ -60,7 +60,7 @@ let buf; const heroBuf = new Pix(64, 64), foeBuf = new Pix(64, 64);
 // Vrací buffer a místo zápěstí, kde je uvázaná červená nit.
 export function drawHero(q, { blink = false, smear = 0, hurt = false, look = current() } = {}) {
   buf = heroBuf; buf.clear();
-  const SK = SKIN[look.skin], [s1, s2, s3] = SK, HC = HAIR_COLOR[look.hairColor], [c0, c1, c2, c3, c4] = CLOTH[look.cloth], body = bodyOf(look), { wide: bw, thick } = body;
+  const SK = SKIN[look.skin], [s1, s2, s3] = SK, HC = HAIR_COLOR[look.hairColor], [c0, c1, c2, c3, c4] = CLOTH[look.cloth], body = bodyOf(look), { wide: bw, thick } = body, muscle = look.muscle ?? 0; // muscle = vytrénované svaly: rukávy povolí a paže zesílí
   const hx = OX + q.hx, hy = OY + q.hy + body.leg * q.hy / 11, sx = hx + q.lean, sy = hy - 9 - body.torso; // ramena
   const leg = (f, off, skin, cloth, boot) => {
     const x = OX + f[0], y = OY + f[1] - 1, L = 5.6 + body.leg / 2, k = ik(hx + off, hy, x, y, L, L, 1);
@@ -70,8 +70,8 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
     const cx = Math.round(mix(k[0], x, .3)), cy = Math.round(mix(k[1], y, .3)); buf.rect(cx - 2, cy - 1, 4, 1, boot[2]);
   };
   const arm = (h, off, skin, shade) => {
-    const x = sx + h[0], y = sy + 1 + h[1], L = 5.5 + body.arm, k = ik(sx + off, sy + 1, x, y, L, L, -1);
-    buf.limb(sx + off, sy + 1, k[0], k[1], 1.6 + thick, 1.3 + thick, shade); buf.limb(k[0], k[1], x, y, 1.2 + thick, 1.2 + thick, skin); buf.disc(x, y, 1.7, skin);
+    const x = sx + h[0], y = sy + 1 + h[1], L = 5.5 + body.arm, low = muscle > .5 ? 2 : 0, k = ik(sx + off, sy + 1 + low, x, y, L, L, -1);
+    buf.limb(sx + off, sy + 1 + low, k[0], k[1], 1.6 + thick + muscle * .25, 1.3 + thick + muscle * .2, muscle > .5 ? skin === s3 ? s2 : s1 : shade); if (muscle > .5) buf.px(Math.round(mix(sx + off, k[0], .5)), Math.round(mix(sy + 1, k[1], .5)) - 1, skin); buf.limb(k[0], k[1], x, y, 1.2 + thick, 1.2 + thick, skin); buf.disc(x, y, 1.7, skin);
     return [x, y];
   };
   arm(q.hb, -2 - bw, s2, s1);
@@ -99,7 +99,8 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
   if (look.face !== 'cista') drawFace(buf, look.face, ...hd, { skin: SK, hair: HC });
   let wrist;
   if (q.out > .5) wrist = arm(q.hf, 2 + bw, s3, c0);
-  else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; buf.disc(wrist[0], wrist[1], 1.7, s3); }
+  else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; if (muscle > .5) { // vytrénovaná paže visí před hadrem holá
+    const ax = sx - .5, ay = sy + 4, r = 1.7 + thick * .5 + muscle * .25; buf.limb(ax - 1, ay, wrist[0] - 1, wrist[1], r, 1.5, s1); buf.limb(ax, ay, wrist[0], wrist[1], r, 1.4, s2); buf.limb(ax + .6, ay, wrist[0], wrist[1], r - .7, 1.2, s3); } buf.disc(wrist[0], wrist[1], 1.7, s3); }
   buf.outline(P1);
   buf.px(Math.round(wrist[0]) - 1, Math.round(wrist[1]) - 1, R3); buf.px(Math.round(wrist[0]) - 1, Math.round(wrist[1]), R3);
   if (smear) { // šmouha úderu: jeden snímek, tvar místo efektu

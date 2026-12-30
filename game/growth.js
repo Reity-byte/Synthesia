@@ -1,5 +1,6 @@
 // Úrovně bez stropu a skryté vlohy. Čísla jsou z design/prvni-cast.json.
 import { inForm } from '../art/look.js';
+import { bodyOfRun } from './work/drill.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
@@ -11,6 +12,8 @@ export function heroMods(run) {
   const n = (run.today.level ?? 1) - 1, spent = stat => (run.today.stats?.[stat] ?? 1) - 1;
   const mods = { maxHp: data.hrdina.hp + n * data.hrdina.hp_za_uroven + spent('telo') * 6, damage: 1 + n * data.hrdina.poskozeni_za_uroven + spent('sila') * .04,
     heavy: 1, guardCut: .7, dodgeInvuln: 1, earlyTelegraph: 0, ...MODS[run.keep.gift] };
+  const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
+  mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
   return mods;
 }
