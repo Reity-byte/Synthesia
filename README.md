@@ -24,8 +24,13 @@ npm test
 | těžký úder, podržením se nabije | stisk kolečka nebo R (nebo K) |
 | kryt, na poslední chvíli odražení | pravé tlačítko nebo F (nebo L) |
 | úhyb | Shift |
+| kouzlo, až se ho hrdina naučí | C (podržet: celé slovo) |
 | promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
+| mapa, výběr cíle (papír dá Kubát u brány) | M |
+| batoh | B |
 | pauza | Esc |
+
+`Q` vymění zbraň, když nějaká je v batohu. Každá má jiný těžký útok.
 
 Funguje i gamepad.
 
@@ -38,8 +43,10 @@ Funguje i gamepad.
 | `ui/` | menu, rozhovory, ukazatele, pauza |
 | `audio/` | zvuky a hudba, všechno počítané |
 | `design/` | příběh, texty a čísla první části |
-| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa, `town-life.js` život městečka, `work/` práce a výdělky |
+| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa, `town-life.js` život městečka, `work/` práce a výdělky, `items/` kování a batoh, `wilds/` krajina za městem, mapa a systémy v ní |
 
 Prvních pět složek jsou kopie ze sdílené složky projektu. Neupravují se tady, nové verze stáhne `npm run pull` (nebo `node tools/pull.mjs art ui`).
+
+`node tools/build.mjs zbrane` složí `dist/zbrane.html`, zkušebnu všech zbraní, vzácností a aur (`game/trial.js`).
 
 `index.html#ladit` zpřístupní v konzoli objekt `hra`.

@@ -2,8 +2,9 @@
 import { C } from '../../art/palette.js';
 import { Pix, rng } from '../../art/pix.js';
 import { ik } from '../../art/rig.js';
-import { stones, barrel } from '../../art/scenes/paint.js';
+import { stones } from '../../art/scenes/paint.js';
 import { VW, VH } from '../easel.js';
+import { hotShape } from '../items/hotiron.js';
 
 const { P1, P2, P3, P4, P5, V1, V2, V3, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3 } = C;
 export const G = 216;
@@ -39,11 +40,18 @@ export function buildSmithy() {
   // police a pytle vpravo
   p.line(384, 160, 462, 161, W3, 4); p.line(384, 159, 462, 160, W4); for (const [x, h, c] of [[390, 11, B1], [401, 15, W2], [414, 9, V3], [436, 13, B1], [448, 8, W4]]) { p.rect(x, 158 - h, 8, h, c); p.rect(x, 158 - h, 2, h, B2); p.rect(x + 6, 158 - h, 2, h, P2); }
   for (const [x, s] of [[396, 0], [422, 3], [446, 1]]) { p.poly([[x - 13, G], [x - 11, G - 17], [x - 3, G - 25 - s], [x + 6, G - 24 - s], [x + 13, G - 12], [x + 14, G]], s ? W3 : B1); p.poly([[x - 13, G], [x - 11, G - 17], [x - 3, G - 25 - s], [x - 4, G]], s ? W4 : B2); p.line(x - 3, G - 22 - s, x + 6, G - 21 - s, P2); }
-  barrel(p, AT.water - 9, G - 24);
+  tub(p, AT.water, G);
   // loukotě a řetězy na zdi
   for (const [x, y, R] of [[300, 96, 25], [340, 78, 15]]) { for (let a = 0; a < 360; a += 2) { const t = a * Math.PI / 180; p.rect(x + Math.cos(t) * R, y + Math.sin(t) * R, 3, 3, a > 180 ? W4 : W2); } for (let a = 0; a < 6; a++) p.line(x + 1, y + 1, x + 1 + Math.cos(a * 1.05 + .3) * R, y + 1 + Math.sin(a * 1.05 + .3) * R, W3, 2); p.disc(x + 1, y + 1, 3.5, W2); p.disc(x + 1, y + 1, 1.5, B2); }
   for (const [x, n] of [[232, 13], [245, 8], [452, 11]]) for (let i = 0; i < n; i++) p.rect(x + (i % 2), 35 + i * 4, i % 2 ? 1 : 3, 4, i % 3 ? B1 : B2);
   return p;
+}
+/** Kalicí káď: široká, aby se do ní vešla i zbroj. */
+export const TUB = 22;
+function tub(p, x, y) {
+  p.poly([[x - 21, y - TUB], [x + 21, y - TUB], [x + 18, y], [x - 18, y]], W3); for (let i = -18; i < 21; i += 6) { p.line(x + i, y - TUB, x + i * .87, y - 1, W1); p.line(x + i + 1, y - TUB, x + i * .87 + 1, y - 1, i < 0 ? W5 : W4); }
+  for (const [o, w] of [[16, 20], [5, 19]]) { p.rect(x - w, y - o, w * 2 + 1, 3, B1); p.rect(x - w, y - o, w * 2 + 1, 1, B2); }
+  p.rect(x - 21, y - TUB - 2, 43, 3, P1); p.rect(x - 19, y - TUB - 1, 39, 1, A2); p.rect(x - 12, y - TUB - 1, 9, 1, A3); p.rect(x - 21, y - TUB + 1, 43, 1, W5); p.line(x - 22, y - TUB, x - 19, y - 1, P1); p.line(x + 22, y - TUB, x + 19, y - 1, P1);
 }
 /** Kovadlina na špalku se kreslí zvlášť, mistr stojí za ní. Obrys má, protože se s ní pracuje. */
 export function buildAnvil() {
@@ -56,19 +64,9 @@ function horseshoe(p, x, y, c, l) { for (let a = -40; a <= 220; a += 6) { const 
 /** Barva železa podle žáru: jediný ukazatel teploty. */
 export const glow = h => h > 1.12 ? [B5, B5, F4] : h > .85 ? [B5, F4, F3] : h > .6 ? [F4, F3, F2] : h > .42 ? [F3, F2, F1] : h > .3 ? [F2, F1, P3] : h > .14 ? [F1, P3, P2] : [B2, B1, P2];
 
-const IW = 46;
 /** Sem dopadá kladivo; železo se pod ním posouvá. */
-export const STRIKE = AT.anvil - 6, IRON = IW;
-export const ironFor = piece => STRIKE - (Math.min(piece.at, piece.parts.length - 1) + .5) * IW / piece.parts.length;
-/** Tyč na kovadlině: boule, které se ještě musí srazit, a ohnutá místa po ránách mimo. */
-export function drawIron(easel, piece, x, y = TOP, tilt = 0) {
-  const n = piece.parts.length, w = IW / n, [hi, mid, low] = glow(piece.heat);
-  for (let i = 0; i < IW; i++) {
-    const part = piece.parts[Math.min(n - 1, i / w | 0)], k = (i % w) / w, bump = part.left * (part.heavy ? 6 : 3.4) * Math.sin(k * Math.PI) ** .7, h = Math.max(3, Math.round(3 + bump)), Y = Math.round(y - h - Math.sin(k * Math.PI) * part.bend * .8 + i * tilt);
-    easel.put(x + i, Y - 1, P1, 3); for (let j = 0; j < h; j++) easel.put(x + i, Y + j, j === 0 ? hi : j < h - 1 ? mid : low, 3);
-    if (tilt) easel.put(x + i, Y + h, P1, 3);
-  }
-}
+export const STRIKE = AT.anvil - 6;
+export const ironFor = (piece, id) => STRIKE - (Math.min(piece.at, piece.parts.length - 1) + .5) * hotShape(id).w / piece.parts.length;
 /** Hotová věc, 40x22, když ji mistr obrací v ruce. */
 export function drawThing(easel, id, x, y, grade) {
   const p = new Pix(44, 26), bad = grade === 'smejd' || grade === 'ujde' ? 1 : 0, c = grade === 'mistr' ? [B5, B3, B2] : [B4, B2, B1];

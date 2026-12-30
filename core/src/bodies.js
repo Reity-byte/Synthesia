@@ -1,5 +1,5 @@
 import { MOVES } from '../data/moves.js';
-import { lerp } from './physics.js';
+import { lerp, moveBody } from './physics.js';
 
 /*
  * Things that are not characters: thrown vegetables, the ground wave, the hanging bell.
@@ -7,7 +7,7 @@ import { lerp } from './physics.js';
  */
 let nextId = 1;
 
-class Body {
+export class Body {
   constructor(game, kind, x, y, w, h) {
     Object.assign(this, { game, kind, x, y, px: x, py: y, w, h, vx: 0, vy: 0, t: 0, state: 'flying', gone: false, attack: null });
     this.id = `${kind}-${nextId++}`;
@@ -35,6 +35,7 @@ export class Thrown extends Body {
   /** owner + move = an enemy's own attack (moves.js `throw`): a parry sends it back at the owner. */
   constructor(game, { x, y, speed = 230, damage = 0, kind = 'repa', owner = null, move = null }) {
     super(game, kind, x, y, 10, 10);
+    this.g = move?.throw?.gravity ?? Thrown.gravity;
     this.aim(game.player, speed);
     this.owner = owner; this.speed = speed;
     this.arm('foe', kind, move ?? { damage, guardDamage: 12, knock: [70, -30], stun: 0.2, hitstop: 0.05 }, owner?.def ?? { defeat: 'knockout' });
@@ -44,7 +45,7 @@ export class Thrown extends Body {
     const dx = target.x - this.x, dy = target.y - 9 - this.y;
     const time = Math.max(0.15, Math.abs(dx) / speed);
     this.vx = dx / time || speed;
-    this.vy = dy / time - 0.5 * Thrown.gravity * time;
+    this.vy = dy / time - 0.5 * this.g * time;
     this.side = Math.sign(this.vx);
   }
   report(result) {
@@ -67,13 +68,13 @@ export class Thrown extends Body {
   }
   update(dt) {
     this.t += dt;
-    this.vy += Thrown.gravity * dt;
+    this.vy += (this.state === 'spent' ? Thrown.gravity : this.g) * dt;
     this.x += this.vx * dt; this.y += this.vy * dt;
     const passed = (this.x - this.game.player.x) * this.side > 26;
     if (this.state === 'returned' && this.attack?.landed) { this.state = 'spent'; this.attack = null; this.vx *= -0.3; this.vy = -90; }
     if (passed && this.state === 'flying') this.report(this.dodged ? 'dodged' : 'missed');
     const { level } = this.game;
-    if (this.vy > 0 && level.solidAt(this.x, this.y) || this.t > 5) {
+    if ((this.vy > 0 || this.g < Thrown.gravity) && level.solidAt(this.x, this.y) || this.t > 5) {
       this.report(this.dodged ? 'dodged' : 'missed');
       this.gone = true;
       this.game.bus.emit('throw.land', { who: this.id, kind: this.kind, x: this.x, y: this.y });
@@ -89,15 +90,63 @@ export class Wave extends Body {
     this.vx = dir * move.wave;
     this.state = 'running';
     this.arm(owner.team, owner.attack.name, { ...move, armor: undefined }, owner.def);
-    this.owner = owner.id;
+    this.owner = owner.id; this.name = owner.attack.name;
     this.zone = owner.zone;
   }
   update(dt) {
     this.t += dt;
     this.x += this.vx * dt;
+    if (this.game.level.ground) { const y = this.game.level.ground(this.x); if (Math.abs(y - this.y) < 6) this.y = y; }
     const edge = this.x + this.facing * 7;
     const outside = this.zone && (edge < this.zone.left || edge > this.zone.right);
     if (outside || this.t > 4 || this.game.level.solidAt(edge, this.y - 8) || !this.game.level.solidAt(this.x, this.y + 4)) this.gone = true;
+  }
+}
+
+/** Letící řez hrdinova meče. Projde každým soupeřem jednou, zastaví ho až zeď. */
+export class Crescent extends Body {
+  constructor(hero, attack) {
+    const { shot, box, damage, ...rest } = attack.move, scale = lerp(1, attack.move.chargeScale, attack.power);
+    super(hero.game, 'srp', hero.x + hero.facing * 22, hero.y, 16, 34);
+    this.vx = hero.facing * shot.speed; this.state = 'running'; this.life = lerp(...shot.life, attack.power);
+    this.arm('hero', attack.name, { ...rest, damage: Math.round(shot.damage * scale), poise: shot.poise * scale, knock: [110, -40], hitstop: 0.05, chargeScale: 1, tech: null }, {});
+    this.attack.weapon = attack.weapon; this.attack.hit = new Set(attack.hit);
+    this.power = attack.power; this.weapon = attack.weapon;
+  }
+  view(alpha) { return { ...super.view(alpha), power: this.power, weapon: this.weapon, left: this.life - this.t }; }
+  update(dt) {
+    this.t += dt;
+    const { y, vx } = this;                    // klouže po zemi, přes díru letí rovně
+    this.vy = Math.abs(vx);
+    moveBody(this.game.level, this, dt);
+    if (!this.onGround) this.y = y;
+    if (this.t > this.life || this.hitWall) this.gone = true;
+  }
+}
+
+export const STONE_DELAY = 0.05;
+/** Kámen, který vyrazí ze země po úderu kladivem. Společné `hit`: jeden soupeř dostane nejvýš dvěma. */
+export class Stone extends Body {
+  constructor(hero, attack, { x, y }, delay, index, struck) {
+    const { rocks, box, ...rest } = attack.move, scale = lerp(1, attack.move.chargeScale, attack.power);
+    super(hero.game, 'kamen', x, y, 24, 30 + index * 3);
+    Object.assign(this, { delay, index, struck, dir: hero.facing, state: 'waiting', weapon: attack.weapon });
+    this.blow = { ...rest, damage: Math.round(rocks.damage * scale), poise: rocks.poise * scale, knock: [40, -210], hitstop: 0.05, chargeScale: 1, tech: null };
+    this.name = attack.name;
+  }
+  get facing() { return this.dir ?? 1; }
+  view(alpha) { return { ...super.view(alpha), index: this.index, weapon: this.weapon }; }
+  update(dt) {
+    this.t += dt;
+    if (this.state === 'waiting' && this.t >= this.delay) {
+      this.state = 'rising'; this.t = 0;
+      this.arm('hero', this.name, this.blow, {}); this.attack.weapon = this.weapon;
+      for (const e of this.game.enemies) if ([...this.struck].filter(id => id === e.id || id === `${e.id}+`).length > 1) this.attack.hit.add(e.id);
+      this.game.bus.emit('stone', { who: this.id, index: this.index, strength: 0.6, x: this.x, y: this.y });
+    } else if (this.state === 'rising' && this.t > 0.12) {
+      for (const id of this.attack.hit) this.struck.add(this.struck.has(id) ? `${id}+` : id);
+      this.attack = null; this.state = 'standing';
+    } else if (this.state === 'standing' && this.t > 0.6) this.gone = true;
   }
 }
 

@@ -13,14 +13,14 @@ export class Easel {
     this.depth = new Uint8Array(VW * VH);
     this.lvl = new Uint8Array(VW * VH);
     this.fin = new Uint8Array(VW * VH);
-    this.cam = 0;
+    this.cam = 0; this.rise = 0;           // rise: o kolik je obraz níž ve světě (vysoká místa)
     this.ground = 224; this.drop = 0;      // země na obrazovce a o kolik je kresba scény výš než svět jádra
   }
   clear(c = 0) { this.fb.d.fill(c); this.depth.fill(RAW); }
 
   /** Bod na obrazovce. Svět: w* metody odečtou kameru samy. */
   put(x, y, c, d = NEAR) {
-    x = Math.round(x); y = Math.round(y);
+    x = Math.round(x); y = Math.round(y) - this.rise;
     if (x < 0 || y < 0 || x >= VW || y >= VH) return;
     const i = y * VW + x; this.fb.d[i] = c; this.depth[i] = d;
   }
@@ -34,7 +34,7 @@ export class Easel {
     a.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = map[r[i]]; if (c) this.put(x + (flip ? r.length - 1 - i : i), y + j, c); } });
   }
   wx(x) { return x - this.cam; }
-  blit(pix, x, y, { flip = false, depth = NEAR } = {}) { pix.blit(this.fb, Math.round(x), Math.round(y), flip, depth, this.depth); }
+  blit(pix, x, y, { flip = false, depth = NEAR } = {}) { pix.blit(this.fb, Math.round(x), Math.round(y) - this.rise, flip, depth, this.depth); }
 
   /** Postava { buf, ox, oy } chodidly na (x, y) světa grafiky. */
   figure({ buf, ox, oy }, x, y, facing = 1, white = false) {

@@ -1,22 +1,24 @@
-export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'light', 'heavy', 'guard', 'dodge', 'interact', 'pause'];
+export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'light', 'heavy', 'guard', 'dodge', 'magic', 'interact', 'pause'];
 
 /** Physical keys (event.code), so QWERTZ and QWERTY behave the same. */
 export const KEYS = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   KeyS: 'down', ArrowDown: 'down', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump',
   KeyR: 'heavy', KeyF: 'guard',
-  KeyJ: 'light', KeyX: 'light', KeyK: 'heavy', KeyC: 'heavy', KeyL: 'guard', KeyV: 'guard', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyI: 'dodge',
+  KeyJ: 'light', KeyX: 'light', KeyK: 'heavy', KeyC: 'magic', KeyL: 'guard', KeyV: 'guard', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyI: 'dodge',
   KeyE: 'interact', Enter: 'interact', Escape: 'pause', KeyP: 'pause',
   // Later E also heals during a fight (Lucas); Game.usable() is null then, so the two never clash.
 };
 /** event.button -> action: left, middle (wheel), right. */
 export const MOUSE = { 0: 'light', 1: 'heavy', 2: 'guard' };
 const BUTTON_BIT = { 0: 1, 1: 4, 2: 2 };       // the same buttons in event.buttons
-const PAD = { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'guard', 7: 'dodge', 9: 'pause',
+const PAD = { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'guard', 6: 'magic', 7: 'dodge', 9: 'pause',
   12: 'interact', 13: 'down', 14: 'left', 15: 'right' };
 
 export class Input {
   captured = false;          // true while a menu owns the input
+  filter = null;             // (action, down) => true: the game rules took this press, the hero never sees it
+  #taken = new Set();
   #time = 0;
   #sources = new Map();      // action -> set of physical buttons holding it
   #pressedAt = new Map();    // action -> time of an unconsumed press
@@ -29,12 +31,14 @@ export class Input {
     if (held.has(source)) return;
     held.add(source);
     this.#sources.set(action, held);
-    if (!this.captured) this.#pressedAt.set(action, this.#time);
+    if (!this.captured && this.filter?.(action, true)) this.#taken.add(action);
+    else if (!this.captured) this.#pressedAt.set(action, this.#time);
     for (const fn of this.#listeners) fn(action, true);
   }
 
   release(action, source = 'code') {
     if (!this.#sources.get(action)?.delete(source)) return;
+    if (!this.#sources.get(action).size && this.#taken.delete(action)) this.filter?.(action, false);
     for (const fn of this.#listeners) fn(action, false);
   }
 
@@ -45,7 +49,7 @@ export class Input {
 
   /** Not called during hitstop, so a press made during a freeze is still fresh afterwards. */
   tick(dt) { this.#time += dt; }
-  held(action) { return !this.captured && (this.#sources.get(action)?.size ?? 0) > 0; }
+  held(action) { return !this.captured && !this.#taken.has(action) && (this.#sources.get(action)?.size ?? 0) > 0; }
   buffered(action, window = 0.15) {
     return this.#pressedAt.has(action) && this.#time - this.#pressedAt.get(action) <= window;
   }

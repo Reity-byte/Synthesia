@@ -3,7 +3,11 @@
 import { C } from './palette.js';
 import { Pix } from './pix.js';
 import { ik, foot, blend, TAU, mix, drawKvicala, drawVrana } from './rig.js';
+import { track, trail, glint, flinch, UNBLOCKABLE } from './motion.js';
+export { track, trail, glint, flinch, UNBLOCKABLE };
 import { drawVorar, drawJiskra, drawRytir, drawDroppedShield } from './challengers.js';
+import { MONSTERS } from './monsters.js';
+import { BANDITS } from './bandits.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, F2, F3, F4 } = C;
 const out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3, smooth = k => k * k * (3 - 2 * k), step12 = t => Math.floor(t * 12) / 12;
 
@@ -15,25 +19,6 @@ function strike(idle, wind, hit, v, hold = .3) {
   return blend(hit, idle, smooth(Math.max(0, (k - hold) / (1 - hold))));
 }
 
-// Animace útoku = řada klíčových póz v každé fázi: [kdy 0..1, póza, náběh].
-// Pravidlo čitelnosti: 1. protipohyb, 2. velká silueta, jakou nemá žádný jiný útok, 3. výdrž a záblesk na tom, čím udeří, 4. úder se stopou, 5. dotažení.
-const EASE = { snap: k => 1 - (1 - k) ** 4, smooth, in: k => k * k * k, lin: k => k };
-export function track(idle, T, v) {
-  const at = (keys, from, k) => { let a = from, t0 = 0; for (const [t1, p, e] of keys) { if (k <= t1) return blend(a, p, EASE[e || 'smooth']((k - t0) / (t1 - t0 || 1))); a = p; t0 = t1; } return a; };
-  const sEnd = T.s[T.s.length - 1][1], aEnd = T.a[T.a.length - 1][1], k = v.progress || 0;
-  return v.phase === 'startup' ? at(T.s, idle, k) : v.phase === 'active' ? at(T.a, sEnd, k) : v.phase === 'recovery' ? at([...T.r, [1, idle]], T.rFrom || aEnd, k) : { ...idle };
-}
-// Stopa za úderem: kudy končetina letěla. Dozní ještě na začátku zotavení, aby ji oko stihlo.
-export function trail(p, posAt, v, r0, span = .55, linger = .22) {
-  let a, b, fade = 0; if (v.phase === 'active') { b = v.progress; a = Math.max(0, b - span); } else if (v.phase === 'recovery' && v.progress < linger) { fade = v.progress / linger; b = 1; a = Math.max(0, 1 - span) + fade * span; } else return;
-  const tip = posAt(v); let last = null; for (let i = 0; i <= 18; i++) { const c = posAt({ ...v, phase: 'active', progress: a + (b - a) * i / 18 }); if (Math.hypot(c[0] - tip[0], c[1] - tip[1]) < r0 + 2) break; const w = r0 * (i / 18) * (1 - fade * .7); if (last) p.limb(...last, ...c, w, w, i < 6 ? B3 : i < 12 ? B4 : B5); last = c; }
-}
-// Znamení těsně před úderem: hvězda na tom, čím udeří. Bílá = dá se krýt, oranžová = krýt nejde, uhni nebo skoč. Drží se dat jádra (unblockable a vlna).
-export const UNBLOCKABLE = new Set(['objeti', 'srdce', 'uder_na_zvon', 'charge', 'ohen', 'klani']);
-export function glint(p, x, y, v, from = .74) {
-  if (v.phase !== 'startup' || v.progress < from || v.fx === false) return; const k = (v.progress - from) / (1 - from), n = Math.round((k < .45 ? k / .45 : 1 - (k - .45) * .7) * 11), hot = UNBLOCKABLE.has(v.anim); x = Math.round(x); y = Math.round(y);
-  for (let i = -n; i <= n; i++) { const w = Math.abs(i) < n * .35 ? 1 : 0; for (let j = -w; j <= w; j++) { p.px(x + i, y + j, hot ? F2 : B4); p.px(x + j, y + i, hot ? F2 : B4); } } for (let i = -n >> 1; i <= n >> 1; i++) { p.px(x + i, y, hot ? F4 : B5); p.px(x, y + i, hot ? F4 : B5); } p.rect(x - 1, y - 1, 3, 3, B5);
-}
 
 // ============ Jíra Špalek: čtverec s malou hlavou ============
 const jb = new Pix(140, 96), JX = 64, JY = 84;
@@ -77,11 +62,6 @@ function jiraPose(v) {
   return I;
 }
 function paw(p, x, y, c, wrap, d) { p.disc(x, y, 5.4, P1); for (let i = -2; i <= 2; i++) { const a = -Math.PI / 2 + i * .55 + d * .15; p.limb(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8, 2.6, 2.1, P1); } for (let i = -2; i <= 2; i++) { const a = -Math.PI / 2 + i * .55 + d * .15; p.limb(x, y, x + Math.cos(a) * 7.4, y + Math.sin(a) * 7.4, 1.5, 1.1, c); } p.disc(x, y, 4, c); p.line(x - 3, y + 3, x + 3, y + 3, wrap, 2); }
-// Trhnutí po ráně: póza se na okamžik stočí k bolesti a vrátí se. Rozehraný útok jen škubne, aby zůstal čitelný.
-export function flinch(q, hurt, v) {
-  const k = (v.flinch || 0) * (v.phase ? .3 : 1); if (!k || v.anim === 'dead' || v.anim === 'stagger') return q;
-  const h = { ...hurt }; if (v.behind) { h.x = -h.x; h.lean = -h.lean; } return blend(q, h, k);
-}
 const pained = v => v.anim === 'hurt' || v.flinch > .3;
 function drawJira(v) {
   const q = flinch(jiraPose(v), J({ x: -5, dip: 2, lean: -11, hf: [-4, -30], hb: [15, -35], f: [9, -2] }), v), p = jb, an = { haymaker: 'lopata', charge: 'beran' }[v.anim] || v.anim; p.clear();
@@ -334,10 +314,11 @@ function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlo
 const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
 function drawSojka(v) { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = JAY.get(b[i]) ?? b[i]; return d; }
 
-const DRAW = { vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+const DRAW = { ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
+const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'rudozrout', 'hejkal']);
 export const FOES = Object.keys(DRAW);
 export function drawFoe(kind, v) {
-  const d = DRAW[kind](v); return v.anim === 'dead' && kind !== 'zvon' && v.t > .16 ? layDown(d) : d;
+  const d = DRAW[kind](v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
 }

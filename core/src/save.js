@@ -22,6 +22,10 @@ export function returnsLeft(run) {
   return isLimited(run) ? Math.max(0, RULES.normalReturns - run.returnsUsed) : Infinity;
 }
 
+/** The day runs 7:00 to 23:54 and only sleep starts the next one. It never wraps past midnight, whatever is open on screen. */
+export const FIRST_MINUTE = 7 * 60, LAST_MINUTE = 1434;
+export const tickDay = (minutes, dt) => minutes < FIRST_MINUTE ? LAST_MINUTE : Math.min(LAST_MINUTE, minutes + dt);
+
 /** Applies one death. The caller saves or wipes the store according to the outcome. */
 export function die(run) {
   run.deaths++;
@@ -34,7 +38,7 @@ export function die(run) {
 export function startNextDay(run, changes = {}) {
   const day = run.today.day + 1;
   const birthday = (day - 1) % RULES.daysPerYear === 0;
-  Object.assign(run.today, { day, age: run.today.age + (birthday ? 1 : 0), minutes: 7 * 60, hp: null, defeated: [] }, clone(changes));
+  Object.assign(run.today, { day, age: run.today.age + (birthday ? 1 : 0), minutes: 7 * 60, hp: null, mana: undefined, defeated: [] }, clone(changes));
   run.dayStart = clone(run.today);
 }
 

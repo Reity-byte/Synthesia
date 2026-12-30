@@ -2,6 +2,17 @@ export const TILE = 16;
 const EMPTY = Object.freeze({});
 const WALL = Object.freeze({ solid: true, surface: 'stone', sprite: null });
 
+/** Smooth hills through the points [[x, y], ...], one height per pixel. */
+function hills(points, width) {
+  const out = new Float32Array(width + 1);
+  for (let x = 0, n = 0; x <= width; x++) {
+    while (n < points.length - 2 && x >= points[n + 1][0]) n++;
+    const [x0, y0] = points[n], [x1, y1] = points[n + 1] ?? points[n], k = x1 === x0 ? 0 : Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+    out[x] = y0 + (y1 - y0) * k * k * (3 - 2 * k);
+  }
+  return out;
+}
+
 /** Validates a level description and returns the runtime level. Throws with a readable message. */
 export function parseLevel(def) {
   const fail = msg => { throw new Error(`Level "${def?.id ?? '?'}": ${msg}`); };
@@ -45,16 +56,27 @@ export function parseLevel(def) {
     return { ...l, id };
   });
   for (const l of posts) l.x = (l.left + l.right) / 2;
+  const heights = def.terrain ? hills(def.terrain, cols * TILE) : null;
+  // On hills an entity without y stands on the ground.
+  if (heights) for (const e of entities) if (e.y === undefined) e.py = heights[Math.max(0, Math.min(heights.length - 1, Math.round(e.px)))];
 
   return {
-    posts, ledges,
+    posts, ledges, heights, wild: Boolean(def.wild), place: def.place ?? null, terrainSurface: def.terrainSurface ?? 'dirt',
     id: def.id, name: def.name ?? def.id, background: def.background, ambience: def.ambience,
     cols, rows: grid.length, width: cols * TILE, height: grid.length * TILE, zones, entities,
     tile(cx, cy) {
       if (cx < 0 || cx >= cols) return WALL;
       return grid[cy]?.[cx] ?? EMPTY;
     },
-    solidAt(px, py) { return Boolean(this.tile(Math.floor(px / TILE), Math.floor(py / TILE)).solid); },
+    /** Height of the ground at x: the curve of the hills, or the top of the solid tiles at the bottom. */
+    ground(x) {
+      if (heights) { const at = Math.max(0, Math.min(heights.length - 1, x)), i = Math.floor(at), k = at - i; return heights[i] * (1 - k) + (heights[i + 1] ?? heights[i]) * k; }
+      const cx = Math.max(0, Math.min(cols - 1, Math.floor(x / TILE)));
+      let cy = grid.length;
+      while (cy > 0 && grid[cy - 1][cx].solid) cy--;
+      return cy * TILE;
+    },
+    solidAt(px, py) { return Boolean(heights && py > this.ground(px) || this.tile(Math.floor(px / TILE), Math.floor(py / TILE)).solid); },
     zone(id) { return zones.find(z => z.id === id); },
   };
 }

@@ -2,6 +2,7 @@
 import { LEDGES } from './scenes/alley.js';
 import { YARD, BENCH } from './scenes/yard.js';
 import { GYM } from './work/trainart.js';
+import { WICKET } from './wilds/places.js';
 import { FOLK, TOWN, TOWN_LEDGES } from '../art/scenes/town.js';
 
 const LEGEND = {
@@ -68,6 +69,7 @@ export function town({ start = TOWN.gate + 26, minutes = 420 } = {}) {
       spot('ohrada', TOWN.gate, 'Do Ohrady', 'cesta'),
       spot('studna', TOWN.well, 'Napít se', 'studna'),
       ...[['trziste', TOWN.stall, 'Tržiště'], ['krcma', TOWN.tavern, 'Vejít']].map(([id, x, text]) => ({ ...spot(id, x, text, 'misto'), place: id, kind: id })),
+      spot('branka', WICKET, 'Ven za zeď', 'stezka'),
       spot('vyveska', TOWN.board, 'Přečíst', 'vyveska'),
       ...FOLK.filter(f => isAbout(f, minutes)).map(citizen),
     ],

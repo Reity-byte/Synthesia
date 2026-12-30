@@ -25,6 +25,69 @@ function riff(bar, roots) {
  * on: levels in which the lane plays.  every: [n, k] = only pass k of every n.
  */
 export const TRACKS = {
+  // Outdoors nobody plays for the hero: long calls, wide gaps. Fights bring their own tracks.
+  // The plains: the town's tune is still audible, but it has room to breathe.
+  plane: {
+    bpm: 76, beats: 4, humanize: 0.014, room: 'yard',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.08, send: 0.35, text: 'D2+A2 - - - | - - - - | C2+G2 - - - | - - - - | F2+C3 - - - | - - - - | C2+G2 - - - | D2+A2 - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.27, send: 0.5, pan: -0.2, text: "D3 A3' D4 A3' F4 - . . | . . A3' D4 - - . . | C3 G3' C4 G3' E4 - . . | . . G3' C4 - - . . | F3 C4' F4 C4' A4 - . . | . . C4' F4 - - . . | C3 G3' E4 G3' C4 - . . | D3 A3' D4 - - - . ." },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.13, send: 0.85, pan: 0.25, text: 'A4 - - - | F4 - E4 - | G4 - - - | E4 - - . | C5 - - B4 | A4 - - - | G#4 - A4 - | - - . .' },
+      { inst: 'frame', on: [0], every: [2, 1], gain: 0.2, send: 0.3, text: 'X.....o......... | ......o.x.......' },
+      { inst: 'strings', on: [0], every: [4, 2], gain: 0.07, send: 0.6, text: 'D4+A4 - - - | - - - - | E4+G4 - - - | - - - - | F4+A4 - - - | - - - - | E4+G4 - - - | D4+A4 - - -' },
+    ],
+  },
+  // The forest stops whispering whenever one listens: every phrase breaks off.
+  les: {
+    bpm: 62, beats: 3, humanize: 0.022, room: 'yard',
+    lanes: [
+      { inst: 'strings', on: [0], gain: 0.075, send: 0.7, pan: -0.15, text: 'D3+A3 - - | - - - | F3+B3 - - | - - - | E3+A3 - - | - - - | D3+G#3 - - | - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.28, send: 0.7, pan: 0.2, text: "D4 . F4 . G#4 . | A4 - - . . . | . . . . . . | B4 . A4 . F4 . | E4 - . . . . | . . . . . . | G#4 . F4 . E4 . | . . . . . ." },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.1, send: 0.95, pan: -0.3, text: '. . . | . . . | D5 - B4 | - - . | . . . | . . . | A4 - G#4 | - - .' },
+      { inst: 'shaker', on: [0], every: [2, 1], gain: 0.09, send: 0.4, pan: 0.45, text: 'o..... | ...o.. | ...... | o..x..' },
+    ],
+  },
+  // The circle counts in five, one beat for every stone still carrying a lintel.
+  kruh: {
+    bpm: 60, beats: 5, humanize: 0.018, room: 'stone',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.09, send: 0.5, text: 'D2+A2 - - - - | - - - - - | D2+G#2 - - - - | - - - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.25, send: 0.85, text: "D4 - A4 - G#4 | - - . . . | F4 - B4 - A4 | - - . . ." },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.12, send: 1, pan: 0.2, text: '. . . . . | A4 - G#4 - - | . . . . . | B4 - A4 - -' },
+      { inst: 'frame', on: [0], gain: 0.22, send: 0.6, text: 'X......... | ....o..... | X......... | ..........' },
+    ],
+  },
+  // The rocks: somebody up there is watching and taps on the wood.
+  skaly: {
+    bpm: 84, beats: 4, humanize: 0.01, room: 'stone',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.09, send: 0.35, text: 'D2+A2 - - - | - - - - | E2+B2 - - - | D2+A2 - - -' },
+      { inst: 'cimbalMuted', on: [0], gain: 0.26, send: 0.3, pan: -0.25, text: riff("D3 . . A3' . . F3 .", 'D2 D2 E2 D2 F2 F2 E2 D2') },
+      { inst: 'stick', on: [0], gain: 0.2, send: 0.5, pan: 0.4, text: '......x...o..... | ................ | ......x...o.o... | ................' },
+      { inst: 'frame', on: [0], gain: 0.26, send: 0.35, text: 'X.........o..... | X.......x.......' },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.26, send: 0.55, pan: 0.15, text: 'A4 - . F4 | D4 - - . | B4 - . G#4 | E4 - - . | C5 - . A4 | F4 - - . | G#4 - E4 - | D4 - - .' },
+    ],
+  },
+  // The old mine: low strings and drops. Nobody has kept time here for years.
+  stola: {
+    bpm: 50, beats: 4, humanize: 0.035, room: 'stone',
+    lanes: [
+      { inst: 'strings', on: [0], gain: 0.085, send: 0.7, text: 'D2+A2 - - - | - - - - | D2+G#2 - - - | - - - - | C2+G2 - - - | - - - - | D2+A2 - - - | - - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.2, send: 0.95, pan: 0.25, text: "A4' - . . | . . . D5' | . . . . | G#4' - . . | . . E5' . | . . . . | F4' - . . | . . . ." },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.24, send: 0.6, pan: -0.25, text: 'D3 - - F3 | - - . . | G#3 - - - | . . . . | C3 - - E3 | - - . . | D3 - - - | . . . .' },
+    ],
+  },
+  // The goblin den: the tavern waltz as heard through a wall by somebody who cannot count to three.
+  doupe: {
+    bpm: 98, beats: 3.5, humanize: 0.026, room: 'stone',
+    lanes: [
+      { inst: 'cimbalMuted', on: [0], gain: 0.28, send: 0.3, pan: -0.2, text: "D3 . A3' G#3' . A3' . | F3 . A3' . G#3' . . | C3 . G3' . E3' G3' . | D3 . A3' G#3' . . ." },
+      { inst: 'stick', on: [0], gain: 0.24, send: 0.4, pan: 0.35, text: 'x..o.x. | ..x..oo | x..o.x. | .x.x...' },
+      { inst: 'stomp', on: [0], gain: 0.18, send: 0.4, text: 'X...... | ....x.. | X...... | .......' },
+      { inst: 'pipe', on: [0], every: [2, 1], gain: 0.1, send: 0.5, pan: 0.2, text: 'D5 . F5 . A5 . . | G#5 . A5 . . . . | E5 . G5 . C5 . . | B4 . D5 . . . .' },
+    ],
+  },
+
   // Rain, one hammered string at a time. Level 1 is the choice at the gutter, level 2 is danger.
   ulicka: {
     bpm: 66, beats: 3, humanize: 0.014, room: 'alley',

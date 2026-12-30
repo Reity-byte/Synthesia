@@ -107,6 +107,26 @@ const NAMED = {
     if (asleep) { arm(p, x + 5, sh + 4, x + 13, sh + 9, [P4, P5], FACE, 2); return; }
     arm(p, x - 6, sh + 4, x - 11 + a * 2, sh - 3 - b * 6, [P3, P4], FACE, -2); arm(p, x + 6, sh + 4, x + 13 + b * 2, sh - 2 + a * 7, [P4, P5], FACE, 2);
   },
+  // Rohlena: lovkyně. Zelená kápě, luk na zádech, u pasu dva zajíci. Stojí bokem ke všem, i když s nimi mluví.
+  rohlena(p, v) {
+    const b = frame(p, v, { leg: 15, torso: 13, w: 6, coat: [V1, V2, V3], legs: [W1, W2], boots: [W2, P2], lean: 1 }), { x, sh, hip } = b, sway = Math.sin(v.t * 1.6) * .8;
+    for (let i = -14; i <= 14; i++) p.px(x - 7 - (1 - (i / 14) ** 2) * 5, sh + 2 + i, i % 9 ? W4 : W2); p.line(x - 7, sh - 12, x - 7, sh + 16, B3);
+    p.poly([[x - 7, sh + 1], [x, sh - 3], [x + 6, sh + 1], [x + 7, hip + 7], [x + 2, hip + 4], [x - 3, hip + 9], [x - 9, hip + 5]], V3); p.line(x - 7, sh + 2, x - 9, hip + 5, V4); p.line(x + 6, sh + 2, x + 7, hip + 6, V2); p.line(x + 1, sh, x + 2, hip + 3, V1); p.rect(x - 7, hip, 14, 2, W2); p.rect(x, hip, 2, 2, W5);
+    for (const [o, l] of [[4, 11], [7, 9]]) { p.line(x + o, hip + 1, x + o + sway * .4, hip + 4, W5); p.limb(x + o + sway * .5, hip + 5, x + o + sway, hip + l, 1.7, 1.3, W4); p.px(x + o + sway, hip + l + 2, W2); p.px(x + o + sway - 1, hip + l + 3, W2); p.px(x + o + sway + 1, hip + l + 3, W2); }
+    p.disc(x, sh - 7, 7, V2); head(p, x + 2, sh - 7, 4.5, FACE, 1, face(v)); p.poly([[x - 7, sh - 5], [x - 6, sh - 12], [x, sh - 16], [x + 6, sh - 12], [x + 5, sh - 10], [x, sh - 11], [x - 2, sh - 5]], V3); p.line(x - 6, sh - 11, x, sh - 15, V5); p.line(x + 2, sh - 11, x + 5, sh - 9, W2, 2); p.limb(x + 5, sh - 5, x + 5, sh + 4 + sway, 1.6, .9, W2); p.px(x + 5, sh + 3, W5);
+    arm(p, x - 5, sh + 4, x - 3, hip + 1, [V1, V2], FACE, -3); const hy = v.talking ? sh + 6 + Math.sin(v.t * 6) * 2 : hip - 1; arm(p, x + 5, sh + 4, x + 9, hy, [V2, V3], FACE, 3); if (!v.talking) { p.line(x + 9, hy, x + 14, hy - 6, B3); p.px(x + 14, hy - 7, B5); p.rect(x + 8, hy - 1, 3, 2, W3); }
+  },
+  // Pařez: starý dřevorubec. Jedna noha dřevěná, vousy plné pilin, sekera přes rameno.
+  parez(p, v) {
+    const { x, sh, hip } = frame(p, v, { leg: 12, torso: 14, w: 9, coat: [W1, S1, S2], legs: [P2, P3], boots: [W2, W1] });
+    p.rect(X + 1, Y - 11, 6, 12, 0); p.poly([[X + 1, Y - 11], [X + 7, Y - 11], [X + 5, Y + 1], [X + 2, Y + 1]], W4); p.line(X + 1, Y - 11, X + 2, Y, W5); p.rect(X + 1, Y - 9, 6, 2, B1);
+    for (let y = Math.round(sh) + 2; y < hip + 3; y += 5) for (let i = -9; i <= 9; i++) if (p.get(Math.round(x + i), y) === S1) p.px(Math.round(x + i), y, P3); for (const i of [-5, 1, 6]) for (let y = Math.round(sh) + 1; y < hip + 3; y++) if (p.get(Math.round(x + i), y) === S1) p.px(Math.round(x + i), y, P3);
+    p.rect(x - 9, hip - 1, 19, 3, W2); p.rect(x - 1, hip - 1, 3, 3, W5); p.line(x - 5, sh + 1, x - 4, hip, W3, 2); p.line(x + 5, sh + 1, x + 4, hip, W3, 2);
+    p.line(x - 15, sh - 10, x + 9, sh + 6, W4, 2); p.line(x - 15, sh - 11, x + 8, sh + 4, W5); p.poly([[x - 17, sh - 13], [x - 11, sh - 11], [x - 13, sh - 3], [x - 21, sh - 5], [x - 21, sh - 9]], B1); p.line(x - 21, sh - 9, x - 21, sh - 5, B4); p.line(x - 16, sh - 13, x - 12, sh - 11, B3);
+    head(p, x + 1, sh - 7, 5, FACE, 1, face(v, { brow: 1 })); const m = v.talking && Math.floor(v.t * 9) % 2 ? 1 : 0; p.poly([[x - 4, sh - 7], [x - 2, sh - 4], [x + 7, sh - 4], [x + 7, sh + 3 + m], [x + 3, sh + 9 + m], [x - 2, sh + 5 + m]], B2); p.line(x - 3, sh - 5, x - 1, sh + 5 + m, B3); p.line(x + 6, sh - 3, x + 3, sh + 8 + m, B1); if (m) p.rect(x + 2, sh - 3, 3, 1, P1); for (const [i, j] of [[0, 1], [4, 3], [2, 6], [5, -1]]) p.px(x + i, sh + j + m, W5);
+    p.poly([[x - 6, sh - 9], [x - 4, sh - 15], [x + 4, sh - 16], [x + 7, sh - 10]], P3); p.line(x - 4, sh - 14, x + 3, sh - 15, P5); p.rect(x - 6, sh - 10, 13, 2, B2); p.disc(x - 2, sh - 16, 1.8, B3);
+    arm(p, x - 8, sh + 4, x - 7, hip + 3, [W1, S1], FACE, -2); arm(p, x + 8, sh + 4, x + 8, sh + 5, [S1, S2], FACE, 3);
+  },
 };
 /** Postavy s obrysem, které kreslí paintFolk místo paintFoe. */
 export const FOLK_KINDS = new Set(Object.keys(NAMED));

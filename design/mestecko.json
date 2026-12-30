@@ -469,7 +469,18 @@
    "volby": [
     {
      "text": "Co se dá koupit?",
+     "kdyz": "!klika_ma",
      "do": "mesto.klika.zbozi"
+    },
+    {
+     "text": "Co se dá koupit?",
+     "kdyz": "klika_ma&&!klika_zna",
+     "do": "mesto.klika.otevre"
+    },
+    {
+     "text": "Ukaž, co máš.",
+     "kdyz": "klika_zna",
+     "do": "@klika"
     },
     {
      "text": "Čí jsou ty zvonky?",
@@ -485,14 +496,27 @@
    "radky": [
     {
      "kdo": "klika",
-     "text": "Pro tebe zatím nic. Beru groše a ty máš jen {grose}."
+     "text": "Pro tebe zatím nic. Grošů máš {grose} a to je na mě málo."
     },
     {
      "kdo": "klika",
-     "text": "Přijď, až budeš mít co zamykat."
+     "text": "Přijď, až budeš mít co zamykat. Řekněme třicet. Pak ti ukážu propadlý zástavy."
     }
    ],
    "do": "@konec"
+  },
+  "mesto.klika.otevre": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Slyším, že cinkáš. Třicet tam bude. S tím už se dá mluvit."
+    },
+    {
+     "kdo": "klika",
+     "text": "Pojď blíž. Tyhle věci si lidi zastavili a už pro ně nepřišli."
+    }
+   ],
+   "do": "@klika"
   },
   "mesto.klika.zvonky": {
    "radky": [
@@ -530,6 +554,21 @@
     }
    ],
    "volby": [
+    {
+     "text": "A ven, za zeď?",
+     "do": "mesto.kubat.ven",
+     "kdyz": "!papir&&mapa_n==0"
+    },
+    {
+     "text": "[Vzpomínka] Dej mi ten prázdnej papír.",
+     "do": "mesto.kubat.vim",
+     "kdyz": "!papir&&mapa_n>0"
+    },
+    {
+     "text": "Něco jsem {nakreslil|nakreslila}.",
+     "do": "mesto.kubat.mapa",
+     "kdyz": "papir&&mapa_novych>0"
+    },
     {
      "text": "Kde vezmu papír?",
      "do": "mesto.kubat.papir"
@@ -691,6 +730,62 @@
     }
    ],
    "do": "@konec"
+  },
+  "mesto.kubat.ven": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Ven? Ven papír nechce nikdo. Ven totiž nechce nikdo."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Branka je tady vpravo. Ale něco za něco."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Devět let hlídám zeď a nevím, co je za kopcem."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Tumáš. Kam dojdeš, to mi nakresli."
+    },
+    {
+     "kdo": "mysl",
+     "text": "{Chtěl|Chtěla} jsem papír. Mám papír. Prázdnej."
+    }
+   ],
+   "do": "@venek_papir"
+  },
+  "mesto.kubat.vim": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Jak víš, že nějakej mám? Schovávám ho v přilbě."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Tak si ho vem. A nakresli mi, co je za kopcem."
+    }
+   ],
+   "do": "@venek_papir"
+  },
+  "mesto.kubat.mapa": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Ukaž. Tohle je kopec? Myslel jsem, že bude větší."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Skřeti. Pod námi. Devět let nad nima stojím.",
+     "kdyz": "mapa_cela"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Tady máš {mapa_odmena}. Za každej kousek světa čtyři."
+    }
+   ],
+   "do": "@venek_ukaz"
   }
  },
  "slyset": [
@@ -1094,6 +1189,19 @@
     }
    ],
    "kdyz": "prani==jilec&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "klika-vola",
+   "x": 2130,
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Hej, ty cinkáš! Pojď sem, něco ti ukážu.",
+     "s": 3
+    }
+   ],
+   "kdyz": "klika_ma&&!klika_zna",
    "blizko": 110
   },
   {

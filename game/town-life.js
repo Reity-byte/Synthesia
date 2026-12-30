@@ -4,14 +4,17 @@ import { moodAt } from '../art/scenes/sky.js';
 import { citizen, isAbout } from './levels.js';
 import { parseLevel } from '../core/src/level.js';
 import { check } from '../ui/src/dialogue.js';
+import { SYSTEMS } from './wilds/systems.js';
 import { nickname } from './growth.js';
+import { pledgeVars } from './work/pledges.js';
 
+const MINE = new Set(SYSTEMS.flatMap(s => Object.keys(s.dialogy ?? {})));
 const values = run => ({ prezdivka: nickname(run), navraty: run.deaths, grose: run.today.coins });
 const put = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 /** Doplní do rozhovorů přezdívku a čísla. */
 export function fill(nodes, run, more) {
   const v = { ...values(run), ...more };
-  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, /^(mesto|lapka|vyzva)\./.test(id) ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
+  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, /^(mesto|lapka|vyzva)\./.test(id) || MINE.has(id) ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
 }
 const partOfDay = minutes => ({ noc: 'noc', soumrak: 'vecer' })[moodAt(minutes)] ?? 'den';
 /** Každý třetí den dopoledne prší. Den se opakuje stejně, proto o počasí rozhoduje jen číslo dne. */
@@ -23,7 +26,7 @@ export class TownLife {
 
   vars() {
     const { today } = this.story.run, f = today.flags;
-    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids, povest: f.povest, runda: f.runda, stary: f.stary };
+    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids, povest: f.povest, runda: f.runda, stary: f.stary, ...pledgeVars(this.story.run) };
   }
   talkOf(id) { return `mesto.${id}`; }
   board() { return `mesto.vyveska.${(this.story.run.today.day + 1) % 3}`; }
@@ -31,7 +34,6 @@ export class TownLife {
 
   update(dt) {
     const { story } = this, { game } = story, { today } = game.run, { x, y } = game.player;
-    if (today.minutes < 420 || today.minutes > 1434) today.minutes = 1434;           // po půlnoci čeká noc, dokud si hrdina nelehne
     if ((this.clock -= dt) <= 0) { this.clock = 1; this.#shifts(today.minutes); }
     if (this.queue) return this.#speak(dt);
     if ((this.wait -= dt) > 0 || story.barkState) return;

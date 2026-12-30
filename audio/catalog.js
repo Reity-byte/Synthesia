@@ -15,6 +15,8 @@ export const GROUPS = [
   { id: 'souboj', title: 'Souboj', items: [
     ['combat.swing.light', 'Lehký švih'], ['combat.swing.heavy', 'Těžký švih'], ['combat.windup', 'Nápřah'], ['combat.hit.crit', 'Kritická rána'],
     ['combat.block', 'Kryt'], ['combat.parry', 'Přesný kryt'], ['combat.guardbreak', 'Prolomený kryt'], ['combat.dummy', 'Rána do Starosty'], ['combat.fence', 'Náraz do plotu'],
+    ['blade.swing', 'Švih čepele'], ['blade.swing.big', 'Švih velké zbraně'], ['blade.hit', 'Zásah čepelí'], ['blade.hit.big', 'Těžký zásah čepelí'], ['hammer.hit', 'Zásah kladivem'],
+    ['katana.draw', 'Tasení katany'], ['katana.flash', 'Blesk katany'], ['katana.sheath', 'Katana do pochvy'], ['dagger.vanish', 'Dýky: zmizení'], ['stone.rise', 'Kámen ze země'], ['aura.flare', 'Vzplanutí aury'],
     ['combat.slam', 'Dopad shora'], ['combat.ko', 'Padá k zemi'], ['hero.hurt', 'Hrdina dostal'], ['hero.effort', 'Výdech do rány'], ['enemy.attack', 'Rváč útočí'], ['enemy.fall', 'Rváč končí'],
   ] },
   { id: 'zvon', title: 'Vavřinec Zvon a Vrána', items: [
@@ -25,6 +27,9 @@ export const GROUPS = [
     ['step.stone', 'Suchý kámen'], ['step.wetstone', 'Mokrý kámen'], ['step.puddle', 'Louže'], ['step.dirt', 'Hlína'], ['step.wood', 'Prkna'], ['step.straw', 'Sláma'],
     ['land.stone', 'Dopad na kámen'], ['land.wetstone', 'Dopad na mokrý kámen'], ['land.puddle', 'Dopad do louže'], ['land.dirt', 'Dopad na hlínu'], ['land.wood', 'Dopad na prkna'], ['land.straw', 'Dopad do slámy'],
     ['move.jump', 'Odraz'], ['move.dodge', 'Úskok'], ['move.slide', 'Smyk'],
+  ] },
+  { id: 'sber', title: 'Lov, les a štola', items: [
+    ['sber.sekera', 'Sekera'], ['sber.sekera.cisty', 'Čistý zásek'], ['sber.uvizla', 'Sekera uvízla'], ['sber.praskani', 'Strom praská'], ['sber.dopad', 'Strom dopadl'], ['sber.krumpac', 'Krumpáč do žíly'], ['sber.krumpac.tupy', 'Krumpáč vedle'], ['sber.kousek', 'Kus rudy'], ['sber.sypani', 'Sype se strop'], ['sber.zaval', 'Zával'], ['sber.napnout', 'Napíná luk'], ['sber.tetiva', 'Výstřel'], ['sber.sip', 'Šíp v zemi'], ['sber.sip.zasah', 'Šíp zasáhl'], ['sber.kridla', 'Bažant vzlétl'], ['sber.kopyta', 'Zvěř utíká'], ['sber.kanec', 'Kanec'],
   ] },
   { id: 'prace', title: 'Kovárna a kostky', items: [
     ['work.tap', 'Mistr ťukne'], ['work.tap.heavy', 'Mistr ukáže těžké místo'], ['work.hammer', 'Úder do železa'], ['work.hammer.heavy', 'Těžký úder'], ['work.hammer.dull', 'Špatná síla'], ['work.hammer.bad', 'Úder mimo takt'],
