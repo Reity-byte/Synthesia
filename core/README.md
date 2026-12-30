@@ -287,3 +287,11 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.
 - Kouzlo vybírá pohyb: C jiskra, S + C kořání, C v krytu ticho, C při úskoku ozvěna. Neznámé kouzlo se přeskočí. Další události: `ward.break`, `spell.eat`, `echo.burst`, `blink { from, to }`, `enemy.pile`, `enemy.rise`, `burst.warn`, `burst`.
 - Nové klíče nepřítele: `fly` (výška letu), `rises` (jednou vstane), `bursts` (po smrti bouchne); útoku `blink` (zmizí a objeví se za hrdinou).
+
+### Nestvůry v dolech
+
+- Data `core/data/deep.js`, kresba `art/deepfolk.js` a `art/wardens.js`, střely a znamení `art/deepspells.js`, rozmístění `MINES`, `WARDENS` a `PLAN` v `game/wilds/nestvury.js`.
+- `sleeps: { wake, opener }`: nepřítel začíná ve stavu `sleep` a probudí ho blízkost nebo rána. `warden: true` je strážce patra, jeho id je `${kind}.${místo}-strazce`.
+- `e.tint` (`zar`, `led`, `hniloba`) přebarví běžné druhy v hlubších patrech, tabulka `TINTS` je v `art/foes.js`.
+- Tuhnutí s hloubkou je `hloubka` v `design/nestvury.json`, kde kdo žije říká `vyskyt` tamtéž.
+- Po pádu strážce přijde na sběrnici `strazce.padl { patro, dul, kind, x, y }`.
