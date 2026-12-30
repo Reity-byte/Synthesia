@@ -7,6 +7,7 @@ import { PEOPLE, huntsOf, jobOf, benchOf, boardOf, catchUp, guildOf, hire, takeF
 import { benchNodes, first, put } from './talk.js';
 import { Ladder, Post } from './post.js';
 import { CITY } from '../city/places.js';
+import { NODES } from '../wilds/places.js';
 
 export { companion } from './companion.js';
 export { raid } from './raid.js';
@@ -58,7 +59,7 @@ export const cech = {
     const out = [{ id: 'mapa', druh: 'nabidka', nazev: U.mapa[0], text: U.mapa[1], place: 'trh', x: HOUSE.x }];
     if (g.lide.length < 1) out.unshift({ id: 'lavice', druh: 'nabidka', nazev: U.lavice[0], text: U.lavice[1], place: 'trh', x: BENCH.x });
     if (!g.cedule) out.push({ id: 'cedule', druh: 'nabidka', nazev: U.cedule[0], text: U.cedule[1], place: 'hradby', x: BOARD_AT.x });
-    for (const j of huntsOf(run)) out.push({ id: j.id, druh: 'nabidka', nazev: j.nazev, text: j.text, place: j.misto });
+    for (const j of huntsOf(run)) out.push({ id: j.id, druh: 'nabidka', nazev: j.nazev, text: put(U.kde, { kam: NODES[j.misto].name }), place: 'trh', x: HOUSE.x });     // zadává se v domě cechu, nit musí vést tam
     for (const t of g.venku) { const j = jobOf(t.job); if (j) out.push({ id: `vyprava-${t.job}`, druh: 'vyprava', nazev: j.nazev, text: put(U.vyprava, { kdo: t.lide.map(first).join(', ') }), place: j.misto ?? U.kam[j.obor] ?? 'plane', od: at(t.den, t.minuty ?? 480), do: at(t.navrat.den, t.navrat.minuty), lide: t.lide.map(first) }); }
     if (g.lov && g.lov.den === run.today.day) { const j = jobOf(g.lov.job); if (j) out.push({ id: 'lov', druh: 'ukol', nazev: j.nazev, text: put(U.lov, { kdo: g.lov.lide.map(first).join(', ') }), place: j.misto, lide: g.lov.lide.map(first) }); }
     return out;

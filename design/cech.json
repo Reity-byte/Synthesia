@@ -1545,6 +1545,7 @@
    "Papír pro žoldnéře",
    "Jeden denně z vývěsky na Hradbách."
   ],
+  "kde": "Kam: {kam}. Lidi pošlu z lovecké mapy v domě cechu.",
   "vyprava": "Na cestě: {kdo}.",
   "lov": "Čekají tam na mě: {kdo}.",
   "kam": {

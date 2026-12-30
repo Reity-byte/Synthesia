@@ -27,4 +27,4 @@ Místa `cech`, `lavice` (čtyři místa k sezení, `mista`) a `cedule`. Systém 
 - Kdo v dole bydlí, čte z `design/nestvury.json` (`vyskyt`). Lovy na povrchu jsou ručně v `design/lovy.json` (`nestvury`). Strážce a truhlíka lovy vynechávají. Pod páté patro lidé jdou, až je `run.keep.strazci['<dul>-5']`.
 - Systém `cech_lov` (`raid.js`) je lov, který vede hrdina. Nepřátelé mají id `cech_lov.<radek>-<i>`. V `SYSTEMS` stojí hned za `companion`.
 - Systém `cechy` (`street.js`, `mesto: true`): zástupci pěti cechů, jejich prapory, souboje a hlasy členů na ulici. Pravidla `rivals.js`, texty `design/cechy.json`, stav `run.today.cechy`. Kdo chodí po ulicích navíc, je v `art/scenes/city/davy.js`.
-- Magická mapa: `cech.ukoly(w)` vrací `[{ id, druh: 'nabidka'|'ukol'|'vyprava', nazev, text, place, x?, od?, do?, lide? }]`, čas `den * 1440 + minuty`. Nic nemění a stačí jí `w.run`.
+- Magická mapa: `cech.ukoly(w)` vrací `[{ id, druh: 'nabidka'|'ukol'|'vyprava', nazev, text, place, x?, od?, do?, lide? }]`, čas `den * 1440 + minuty`. Nic nemění a stačí jí `w.run`. Dnešní lovy mají `place: 'trh'`, protože se zadávají v domě cechu; cíl je v textu.
