@@ -151,7 +151,7 @@ export class Wilds {
   }
   get #reward() { return Math.max(0, this.drawn.length - (this.flags.mapa_ukazano ?? 0)) * texts.odmena; }
   /** Čísla do textů. */
-  numbers() { return { mapa_odmena: inflect(this.#reward) }; }
+  numbers() { return Object.assign({ mapa_odmena: inflect(this.#reward) }, ...this.systems.map(s => s.numbers?.(this.worlds.get(s)) ?? {})); }
   talkOf(id) { return this.each((s, w) => s.talkOf?.(w, id)); }
   /** Konec rozhovoru. Vrací true, když patřil sem. */
   end(id) {

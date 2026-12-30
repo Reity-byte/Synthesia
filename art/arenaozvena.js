@@ -7,7 +7,7 @@ import { R, wave, pained, poser, jolt, bend, over, legs } from './arenarig.js';
 const { P1, P2, P3, V1, S2, S3, B1, B2, B3, B4, B5, A1, A2, A3, A4, D2, F3 } = C, TAU = Math.PI * 2;
 const OX = 130, OY = 130, buf = new Pix(260, 156);
 // g = ruka se zbraní, a = kam zbraň míří, len = zkrácení vodorovného švihu, h2 = druhá ruka
-const E = o => ({ x: 0, hy: -15, lean: 1, f: [6, 0], b: [-6, 0], g: [10, -22], a: -.9, len: 1, h2: [7, -26], hd: [0, 0], cape: 0, ...o });
+export const E = o => ({ x: 0, hy: -15, lean: 1, f: [6, 0], b: [-6, 0], g: [10, -22], a: -.9, len: 1, h2: [7, -26], hd: [0, 0], cape: 0, ...o });
 const T = {
   ozRez: { s: [[.45, E({ x: -4, hy: -13, lean: -5, f: [11, 0], b: [-11, 0], g: [-10, -33], a: -2.4, h2: [12, -25], hd: [1, 0] }), 'snap'], [1, E({ x: -6, hy: -12, lean: -7, f: [12, 0], b: [-13, 0], g: [-13, -33], a: -2.65, h2: [13, -26], hd: [1, 0] })]], a: [[1, E({ x: 6, hy: -12, lean: 9, f: [17, 0], b: [-12, 0], g: [20, -17], a: .35, h2: [-6, -20], hd: [2, 1], cape: 5 }), 'lin']], r: [[.4, E({ x: 5, hy: -12, lean: 7, f: [16, 0], b: [-11, 0], g: [18, -16], a: .5, h2: [-4, -20] })]] },
   ozRez2: { from: E({ x: 6, hy: -12, lean: 9, f: [17, 0], b: [-12, 0], g: [20, -17], a: .35, h2: [-6, -20], hd: [2, 1] }), s: [[1, E({ x: 1, hy: -11, lean: 5, f: [14, 0], b: [-12, 0], g: [0, -13], a: 2.5, h2: [12, -22], hd: [2, 1] }), 'snap']], a: [[1, E({ x: 8, hy: -13, lean: 8, f: [18, 0], b: [-13, 0], g: [20, -32], a: -.7, h2: [-7, -20], hd: [2, 0], cape: 5 }), 'lin']], r: [[.5, E({ x: 7, hy: -13, lean: 7, f: [17, 0], b: [-12, 0], g: [19, -31], a: -.75, h2: [-6, -20] })]] },
@@ -28,14 +28,16 @@ const T = {
   ozVzhuru: { s: [[.45, E({ hy: -9, lean: 4, f: [10, 0], b: [-10, 0], g: [4, -9], a: 1.2, h2: [8, -26], hd: [1, -1] }), 'snap'], [1, E({ hy: -7, lean: 4, f: [11, 0], b: [-11, 0], g: [2, -8], a: 1.0, h2: [9, -24], hd: [1, -2] })]], a: [[.5, E({ hy: -20, lean: 0, f: [4, -3], b: [-4, 0], g: [9, -45], a: -1.4, h2: [-7, -22], hd: [0, -2], cape: 3 }), 'lin'], [1, E({ hy: -20, lean: -1, f: [4, -4], b: [-4, 0], g: [7, -47], a: -1.6, h2: [-8, -21], hd: [0, -2], cape: 4 })]], r: [[.45, E({ hy: -14, g: [11, -30], a: -1.1 })]] },
 };
 T.ozSrp2 = { ...T.ozSrp, from: T.ozSrp.a[0][1], s: [[1, E({ x: 0, hy: -11, lean: 2, f: [13, 0], b: [-11, 0], g: [-8, -13], a: 2.5, h2: [17, -27], hd: [1, 1] }), 'snap']] };
+/** Společné údery se zbraní libovolného druhu: berou si je i učitelé (art/teachers.js). */
+export const BLOWS = T;
 const pose = poser(E({}), {
   idle: v => { const s = wave(v.t, 2.4) > 0 ? 1 : 0; return { hy: -14 + s * .8, g: [10, -21 + s] }; }, walk: () => ({ g: [9, -17], a: .6 }), run: () => ({ g: [-7, -18], a: 2.7, h2: [9, -22], cape: 7 }),
   kryt: { hy: -12, g: [13, -20], a: -1.35, h2: [12, -29], f: [8, 0], b: [-9, 0] }, air: { g: [12, -30], a: -.5, cape: 3 }, hurt: { g: [9, -26], a: -1.6 }, stagger: w => ({ g: [13, -19], a: 1.35 + w * .04, h2: [9, -16] }), dead: { g: [8, -24], a: -1 },
 }, T, { stride: 42, step: 9, dash: 13, lift: 6 });
 const FISTS = { druh: null }, reach = w => w?.druh ? Math.min(58, bladeOf(w.druh)[1]) : 5;
 /** Zbraň se nezaboří do země: položí se na ni. */
-const laid = (q, w) => { const L = reach(w), room = -q.g[1] - 3; if (!(Math.sin(q.a) * L > room)) return q; const u = Math.asin(Math.max(-1, Math.min(1, room / L))); return { ...q, a: Math.cos(q.a) < 0 ? Math.PI - u : u }; };
-const tipOf = (z, w, q = laid(z, w)) => [OX + q.g[0] + Math.cos(q.a) * reach(w) * q.len, Math.min(OY - 2, OY + q.g[1] + Math.sin(q.a) * reach(w))];
+export const laid = (q, w) => { const L = reach(w), room = -q.g[1] - 3; if (!(Math.sin(q.a) * L > room)) return q; const u = Math.asin(Math.max(-1, Math.min(1, room / L))); return { ...q, a: Math.cos(q.a) < 0 ? Math.PI - u : u }; };
+export const tipOf = (z, w, q = laid(z, w)) => [OX + q.g[0] + Math.cos(q.a) * reach(w) * q.len, Math.min(OY - 2, OY + q.g[1] + Math.sin(q.a) * reach(w))];
 /** Barva z paměti hrdinovy zbraně -> stejně světlý odstín zrcadla. */
 const GLASS = RGB.map((c, i) => { if (!i || i === P1) return i; const l = c[0] * .3 + c[1] * .55 + c[2] * .15; return l < 50 ? P1 : l < 95 ? A1 : l < 140 ? A2 : l < 185 ? A3 : l < 225 ? A4 : B5; });
 const MASK = ['..aaaa..', '.aAAAAa.', 'aAAWWAAw', 'aAWWAAww', 'aAWAAAww', 'aAAAAAw.', '.aAAAw..', '..aaw...'];
