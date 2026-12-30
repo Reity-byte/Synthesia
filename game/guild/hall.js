@@ -53,7 +53,7 @@ export class Hall extends Place {
   // --- řeč ---
   heads() {
     const at = { hrdina: this.desk ? [240, 200] : [clamp(this.hero.x - this.cam, 14, 466), G - 40], vydra: this.desk ? [430, 214] : [clamp(HALL.keeper - this.cam, 20, 460), G - 52] }; at.mysl = at.hrdina;
-    for (const [id, a] of this.folk) at[id] = this.desk ? [this.desk.fx(Math.max(0, this.desk.folk.indexOf(id))), 186] : [clamp(a.x - this.cam, 14, 466), G - 46];
+    this.desk?.folk.forEach((id, i) => { at[id] = [this.desk.fx(i), 202]; }); for (const [id, a] of this.folk) at[id] ??= [clamp(a.x - this.cam, 14, 466), G - 46];
     if (this.guest) at[this.guest.id] = [clamp(this.guest.x - this.cam, 14, 466), G - 46]; return at;
   }
   show(nodes, start = 'start') { this.held.clear(); this.said = null; this.note = null; this.ctx.ui.show('talk', { nodes, start, vars: this.vars(), at: this.heads() }); }
@@ -132,9 +132,9 @@ export class Hall extends Place {
   // --- kresba ---
   paint(easel) {
     if (this.desk) return this.desk.paint(easel); const { t, hero, g } = this, cam = easel.cam = Math.round(this.cam), h = HALL.hearth - cam; easel.drop = 0; easel.rise = 0; easel.ground = G; easel.depth.fill(1); easel.fb.d.fill(C.P1);
-    room.blit(easel.fb, -cam, 0, false, 1, easel.depth); const names = g ? [...g.lide.map(m => m.id), ...g.padli] : []; HALL.oars.forEach((x, i) => { if (i < names.length) drawOar(easel, x, g.padli.includes(names[i]), names[i].length + i); });
+    room.blit(easel.fb, -cam, 0, false, 1, easel.depth); const names = g ? [...g.lide.map(m => m.id), ...g.padli] : []; HALL.oars.forEach((x, i) => { const id = names[i]; drawOar(easel, x, { broken: g?.padli.includes(id), old: !id, i: (id?.length ?? 0) + i }); });
     for (let i = 0; i < 34; i++) { const n = Math.sin(t * 7 + i * 1.7) + Math.sin(t * 11 + i * .8), k = (8 + n * 3) * Math.sin((i + .5) / 34 * Math.PI) + 1; for (let j = 0; j < k; j++) easel.put(h - 17 + i, 211 - j, j < k * .4 ? F4 : j < k * .72 ? F3 : F2, 3); }
-    const near = this.free && this.spot; for (const id in HALL.gear) if (g || id === 'postele') drawGear(easel, id, t, Boolean(g?.vybaveni.includes(id)), near?.gear === id);
+    const near = this.free && this.spot; for (const id in HALL.gear) if (g) drawGear(easel, id, t, Boolean(g?.vybaveni.includes(id)), near?.gear === id);
     if (g?.vybaveni.includes('kotel')) for (let i = 0; i < 5; i++) { const k = (t * .35 + i * .2) % 1; easel.put(h - 6 + i * 3 + Math.sin(k * 9) * 2, 176 - k * 16, B4, 3); } this.paintParts(easel, true);
     easel.shadow(HALL.keeper, G + 1, 10, P2); const talking = this.said?.who === 'vydra' || this.ctx.stage?.speaker === 'vydra'; easel.figure(drawVydra({ t, talking }), HALL.keeper, G, Math.sign(hero.x - HALL.keeper) || -1);
     for (const a of this.folk.values()) { easel.shadow(a.x, G + 1, 9, P2); a.art.paint(easel, this.view(a, a.sick && !a.vx ? 'bench' : null)); }

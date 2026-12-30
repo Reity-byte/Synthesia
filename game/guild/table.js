@@ -16,7 +16,7 @@ const D = data.deska, H = data.hlasky, FIG = [96, 402];
 let wood = null;
 
 export class Desk {
-  constructor(hall) { this.hall = hall; this.pick = 0; this.who = -1; this.team = []; this.lift = {}; this.press = 0; this.arts = {}; this.refresh(); this.hint(); }
+  constructor(hall) { this.hall = hall; this.pick = 0; this.who = -1; this.team = []; this.lift = {}; this.press = 0; this.beam = 240; this.arts = {}; this.refresh(); this.hint(); }
   get run() { return this.hall.run; }
   get g() { return guildOf(this.run); }
   refresh() {
@@ -54,6 +54,7 @@ export class Desk {
   seal() { if (!this.team.length || this.press || this.slot?.trip) return this.hall.sound('ui.deny'); this.press = .001; }
   back() { if (this.press) return true; if (this.who >= 0) { this.who = -1; this.team = []; this.hall.said = null; this.hall.sound('ui.back'); return true; } return false; }
   update(dt) {
+    const to = this.jobs.length ? this.px(this.pick) : 240; this.beam += (to - this.beam) * Math.min(1, dt * 10);
     for (const id of this.folk) { const goal = this.team.includes(id) ? 16 : 0; this.lift[id] = (this.lift[id] ?? 0) + (goal - (this.lift[id] ?? 0)) * Math.min(1, dt * 14); }
     if (!this.press) return; const was = this.press; this.press += dt * 3.2;
     if (was < 1 && this.press >= 1) { const trip = send(this.run, this.slot.job.id, this.team); this.hall.sound('ui.seal'); if (trip) { const out = [...this.team]; this.hall.sent(out); this.hall.say(out[0], this.hall.one(H.poslani), 2.4); } this.team = []; this.who = -1; this.refresh(); this.hall.save(); this.pick = Math.max(0, this.jobs.findIndex(j => !j.trip)); }
@@ -80,12 +81,12 @@ export class Desk {
       drawFigurine(easel, x, y, art.draw(v), { plain: Boolean(excuse(this.run, id, s?.trip ? null : s?.job)), notches: s ? Math.floor(skill(member(this.g, id), s.job.obor)) : 0, lift: Math.round(this.lift[id] ?? 0), on });
     });
     const k = this.press ? Math.sin(Math.min(1, this.press) * Math.PI / 2) : 0; drawSeal(easel, DESK.seal, DESK.figures - 4, k, this.team.length > 0); if (this.who >= this.sealAt) for (let q = -14; q < 15; q++) if ((q + 14) % 7 < 5) easel.put(DESK.seal + q, DESK.figures + 5, C.B5, 3);
-    const mood = 'soumrak', f = Math.sin(t * 7) * 2 + Math.sin(t * 13); easel.light({ from: mood, mood, lights: [{ x: 240, y: 70, r: 250 + f, plain: true }, { x: 240, y: 220, r: 220 + f }], shade: [] });
+    const mood = 'odpoledne', f = Math.sin(t * 7) * 2 + Math.sin(t * 13); easel.light({ from: mood, mood, lights: [{ x: this.beam, y: 66, r: 92 + f }, { x: 130, y: 214, r: 150, plain: true }, { x: 350, y: 214, r: 150, plain: true }], shade: [] });
   }
   overlay(ctx) {
     const s = this.slot, mid = (text, y, c, shade) => drawText(ctx, text, 240, y, c, { align: 'center', ...(shade === undefined ? {} : { shade }) });
     this.jobs.forEach(({ job, trip }, i) => {
-      const x = this.px(i), y = DESK.papers - (i === this.pick ? 6 : 0), ink = trip ? PAL.text[3] : PAL.ink, lines = wrap(job.nazev, 78); lines.forEach((l, k) => drawText(ctx, l, x + 1, y + 38 + k * 11, ink, { align: 'center', shade: null }));
+      const x = this.px(i), y = DESK.papers - (i === this.pick ? 6 : 0), ink = trip ? PAL.text[3] : PAL.ink, lines = wrap(job.nazev, 74); lines.forEach((l, k) => drawText(ctx, l, x + 1, y + 38 + k * 11, ink, { align: 'center', shade: null }));
       if (!trip) return drawText(ctx, inflect(job.plat), x + 1, y + 70, PAL.lamp.fire[0], { align: 'center', shade: null });
       drawText(ctx, trip.lide.map(first).join(', ').length > 16 ? `${trip.lide.length} lidi` : trip.lide.map(first).join(', '), x + 1, y + 62, ink, { align: 'center', shade: null }); drawText(ctx, trip.navrat.den > this.run.today.day ? D.rano : D.venku.replace('{cas}', clock(trip.navrat.minuty)), x + 1, y + 74, ink, { align: 'center', shade: null });
     });

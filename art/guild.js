@@ -40,10 +40,10 @@ export function buildHallFront() {
   for (const [x, k] of [[t - 34, 0], [t - 14, 1], [t + 8, 0]]) { p.poly([[x, G - 21], [x + 13, G - 22], [x + 15, G - 18], [x + 1, G - 18]], k ? B3 : B4); p.line(x + 2, G - 20, x + 11, G - 21, B2); } p.rect(t + 29, G - 28, 5, 6, B1); p.rect(t + 29, G - 28, 2, 6, B3); p.line(t + 31, G - 29, t + 36, G - 36, B5);
   return p;
 }
-/** Veslo na zdi: každý člen má svoje. zlomene = už se nevrátí. */
-export function drawOar(easel, x, broken, i = 0) {
-  const X = easel.wx(x), y = 90, c = broken ? [P1, P2, P3] : [W1, W4, W5], put = (a, b, w, h, q) => easel.box(X + a, b, w, h, q, 1); if (X < -10 || X > 490) return;
-  put(-3, y - 1, 7, 26, P1); put(-2, y, 5, 24, c[1]); put(-2, y, 1, 24, c[2]); put(2, y, 1, 24, c[0]); if (!broken) { put(-2, y + 5 + i % 3 * 3, 5, 3, [A2, B5, V4, F2, P5][i % 5]); }
+/** Veslo na zdi: každý člen má svoje s barevným pruhem. broken = už se nevrátí, old = zbylo po převoznících. */
+export function drawOar(easel, x, { broken = false, old = false, i = 0 } = {}) {
+  const X = easel.wx(x), y = 90, c = broken ? [P1, P2, P3] : old ? [P2, W1, W2] : [W1, W4, W5], put = (a, b, w, h, q) => easel.box(X + a, b, w, h, q, 1); if (X < -10 || X > 490) return;
+  put(-3, y - 1, 7, 26, P1); put(-2, y, 5, 24, c[1]); put(-2, y, 1, 24, c[2]); put(2, y, 1, 24, c[0]); if (!broken && !old) { put(-2, y + 5 + i % 3 * 3, 5, 3, [A2, B5, V4, F2, P5][i % 5]); }
   const end = broken ? y + 46 : y + 66; put(-1, y + 24, 3, end - y - 24, c[0]); put(-1, y + 24, 1, end - y - 24, c[2]); if (broken) { easel.seg(X - 1, end, X + 2, end + 3, c[1], 1); easel.seg(X - 3, y + 34, X + 4, y + 30, B2, 1); } else put(-2, end, 5, 2, c[1]);
   put(-5, y + 28, 3, 2, B1); put(3, y + 28, 3, 2, B1);
 }

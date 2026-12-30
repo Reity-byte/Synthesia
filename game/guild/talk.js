@@ -17,7 +17,7 @@ export function vydraNodes(run) {
     nazev: g.jmeno, mzdy: inflect(g.mzdy), dluh: inflect(g.dluh), uroven: RANKS[g.uroven].nazev,
     stav: put(H.stav, { n: g.lide.length, max: RANKS[g.uroven].lidi, denne: inflect(wages(g)) }) + (g.mzdy ? put(H.stav_dluzis, { mzdy: inflect(g.mzdy) }) : ''),
     dal: next ? put(H.dal, { povest: g.povest, chce: next.povest, verni: loyal(g), trebaverni: next.verni }) : '' };
-  const nodes = deep(data.dialogy, s => put(s, v));
+  const nodes = deep(data.dialogy, s => put(s, v)); delete nodes['cech.lavice.nic'];     // ta patří lidem na lavici
   if (g?.venku.some(t => t.navrat.den === run.today.day)) nodes['cech.vydra.rec'].volby.splice(-1, 0, { text: data.volby_vydry.cekat, do: '@cech_cekat' });
   return nodes;
 }

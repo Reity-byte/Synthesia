@@ -993,7 +993,7 @@
    "cest": "Na tohle nesáhnu.",
    "zraneni": "Ještě se to nezahojilo.",
    "nezaplaceno": "Nejdřív výplata. Pak práce.",
-   "venku": "Dnes jde s tebou ven."
+   "venku": "Dnes jdu s tebou ven."
   },
   "poslani": [
    "Jdem.",
@@ -1015,7 +1015,9 @@
   "stav_dluzis": " Dlužíš jim {mzdy}.",
   "dal": "Jméno: máme {povest}, chce to {chce}. Věrných: {verni} z {trebaverni}.",
   "vyplaceno": "Bez reptání. To se nestává.",
-  "splaceno": "Město dostalo svý. Teď je to náš dům."
+  "splaceno": "Město dostalo svý. Teď je to náš dům.",
+  "lavice": "Čekají na práci. Každý kouká jinam a každý na mě.",
+  "lavice_prazdna": "Prázdná. Ještě teplá."
  },
  "dialogy": {
   "cech.vydra.poprve": {

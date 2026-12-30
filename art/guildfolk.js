@@ -34,7 +34,8 @@ export class MemberArt extends HeroArt {
   tick(v, more) { return dressed(this.look, () => super.tick(this.posed(v), more)); }
   /** sit = sedí na lavici nebo na posteli. */
   posed(v) { return v.anim === 'bench' ? { ...v, pose: BENCH(Math.floor(this.t * 6) / 6) } : v; }
-  draw(v) {
+  draw(v) { return dressed(this.look, () => this.drawn(v)); }
+  drawn(v) {
     const art = super.draw(v), { q, buf, wrist } = art, { leg, torso } = bodyOf(this.look), hx = OX + q.hx, hy = OY + q.hy + leg * q.hy / 11, sx = hx + q.lean, sy = hy - 9 - torso, s = SKIN[this.look.skin];
     const wx = Math.round(wrist[0] + OX + 1) - 1, wy = Math.round(wrist[1] + OY) - 1; buf.px(wx, wy, s[2]); buf.px(wx, wy + 1, s[1]);
     const x = Math.round(sx - 7 + q.hd[0]), y = Math.round(sy - 13 + q.hd[1]), at = { hx: Math.round(hx), hy: Math.round(hy), sx: Math.round(sx), sy: Math.round(sy), sway: Math.round(this.sway + Math.sin(this.t * 1.7) * .8) };
