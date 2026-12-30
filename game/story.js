@@ -9,6 +9,7 @@ import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
 import { TownLife, fill } from './town-life.js';
 import * as work from './work/index.js';
 import { SYSTEMS } from './wilds/systems.js';
+import { bindGear, openSatchel, wearGear } from './items/index.js';
 import { Wilds } from './wilds/index.js';
 import { Ambush } from './work/ambush.js';
 import { CHALLENGERS, Challenge } from './challenge.js';
@@ -35,7 +36,7 @@ export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
     this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this);
-    const on = (name, fn) => game.bus.on(name, fn);
+    const on = (name, fn) => game.bus.on(name, fn); bindGear(game);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
     on('koryto', () => this.#wash());
@@ -290,6 +291,12 @@ export class Story {
   }
   /** Činnost, kterou otevřel systém venku. */
   openActivity(activity) { this.#hold(); this.barkState = null; this.hooks.fade(() => { this.activity = activity; activity.done ??= () => this.#leave(); }); }
+  /** Batoh jde otevřít všude, kde se zrovna nebojuje a nemluví. */
+  get canOpenBag() { return this.playing && !this.activity && !this.sitting && !this.tutorial && !this.flags.vyzva_boj && !this.game.nearestFoe(); }
+  openBag() {
+    if (!this.canOpenBag) return this.sound('ui.deny');
+    this.#hold(); this.barkState = null; this.activity = openSatchel({ game: this.game, ui: this.ui, sound: this.sound, apply: () => this.applyMods(), done: () => { this.dropActivity(); this.#hud(); } });
+  }
   #leave() { this.hooks.fade(() => { this.dropActivity(); this.applyMods(); this.#hud(); this.game.save(); }); }
   /** Zahodí rozdělanou činnost: konec, smrt, menu, načtení. */
   dropActivity() { const a = this.activity; this.activity = null; a?.close?.(); }
@@ -361,8 +368,8 @@ export class Story {
     this.later(delay, () => this.hooks.levelUp(this.run.today.level, giftOf(this.run)));
   }
   applyMods() {
-    Object.assign(this.game.heroMods, heroMods(this.run));
-    const p = this.game.player; p.maxHp = this.game.heroMods.maxHp;
+    Object.assign(this.game.heroMods, heroMods(this.run)); wearGear(this.game);
+    const p = this.game.player; p.maxHp = this.game.heroMods.maxHp; p.hp = Math.min(p.hp, p.maxHp);
     if (this.run.today.hp === null) p.hp = p.maxHp;
   }
   #finish() {
