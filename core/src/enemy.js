@@ -1,5 +1,6 @@
 import { ENEMIES } from '../data/enemies.js';
 import { Actor, GRAVITY } from './actor.js';
+import { makeSigils } from './magic.js';
 import { approach, lerp } from './physics.js';
 
 /** Data-driven brawler: closes in, keeps its distance with footwork, telegraphs, strikes, backs off. */
@@ -49,7 +50,7 @@ export class Enemy extends Actor {
       const reach = this.awake ? 60 : 0;
       return p.x > this.zone.left - reach && p.x < this.zone.right + reach ? p : null;
     }
-    return Math.abs(p.x - this.x) < 220 ? p : null;
+    return Math.abs(p.x - this.x) < (this.def.sight ?? 220) ? p : null;
   }
 
   _free(dt) {
@@ -231,8 +232,9 @@ export class Enemy extends Actor {
       this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(30, dy / time);   // comes down where the hero stands, also from far away
       this.dropT = 0.2; this.onGround = false;
     }
-    if (m.throw) this.game.throwAt({ x: this.x + this.facing * 10, y: this.y - 30, speed: m.throw.speed, kind: m.throw.kind, owner: this, move: m });
+    if (m.throw) this.game.throwAt({ x: this.x + this.facing * 10, y: this.y - (m.throw.y ?? 30), speed: m.throw.speed, kind: m.throw.kind, owner: this, move: m });
     if (m.wave) this.game.makeWaves(this);
+    if (m.sigil) makeSigils(this.game, this, m);
     if (m.ringsBell) for (const b of this.game.bodies) if (b.kind === 'bell') b.drop(this);
     const perched = p.onGround && p.onOneway && this.y - p.y > 26 && Math.abs(p.x - this.x) < 44;
     if (perched && this.attack.name === this.def.perch) {

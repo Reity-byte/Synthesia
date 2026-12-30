@@ -1,4 +1,5 @@
 import { Actor, GRAVITY } from './actor.js';
+import { MANA, installCasting } from './magic.js';
 import { approach, clamp } from './physics.js';
 
 /** Movement and combat feel of the hero. Everything worth tuning is here. */
@@ -22,6 +23,7 @@ export class Player extends Actor {
     this.coyote = 0; this.jumping = false; this.airDodge = true; this.airHits = 0; this.dodgeCd = 0;
     this.comboNext = null; this.comboT = 0;
     this.chargeLevel = 0; this.perfect = false;
+    this.mana = this.magic?.max ?? 0;
   }
 
   update(dt, input) {
@@ -34,6 +36,7 @@ export class Player extends Actor {
     this.guardIdle += dt;
     if (this.guardIdle > FEEL.guardRegenDelay) this.guard = Math.min(this.maxGuard, this.guard + FEEL.guardRegen * dt);
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.comboNext = null;
+    this.gainMana(MANA.perSecond * dt);
     if (this.onGround) { this.airDodge = true; this.airHits = 0; }
     this[`_${this.state}`](dt, input);
     this.setAnim(this.pickAnim(input), dt);
@@ -43,7 +46,7 @@ export class Player extends Actor {
 
   _free(dt, input) {
     this.steer(dt, input.axis);
-    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryGuard(input)) return this.fall(dt, input);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryMagic(input) || this.tryGuard(input)) return this.fall(dt, input);
     this.fall(dt, input);
   }
 
@@ -53,7 +56,7 @@ export class Player extends Actor {
     // A dodge gets you out of anything except the blow itself; a jump only out of a blow that landed.
     if (a.phase !== 'active' && !m.dive && this.tryDodge(input)) return this.fall(dt, input);
     if (a.phase === 'recovery' && (a.landed || cancellable) && this.tryJump(input)) return this.fall(dt, input);
-    if (cancellable && (this.tryAttack(input, m.next) || this.tryGuard(input))) return this.fall(dt, input);
+    if (cancellable && (this.tryAttack(input, m.next) || this.tryMagic(input) || this.tryGuard(input))) return this.fall(dt, input);
 
     if (m.dive) {
       if (a.phase === 'startup') { this.vx = approach(this.vx, 0, 900 * dt); this.vy = a.t < m.startup ? 0 : m.dive; }
@@ -209,4 +212,7 @@ export class Player extends Actor {
     if (Math.abs(this.vx) > 12) return 'run';
     return this.squash < 0.93 ? 'land' : 'idle';
   }
+
+  view(alpha) { return { ...super.view(alpha), mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null }; }
 }
+installCasting(Player);

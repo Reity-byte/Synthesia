@@ -3,6 +3,7 @@ import { C } from './palette.js';
 const { R3, B4, B5 } = C;
 import { POSES, blend, drawHero, OX, OY } from './rig.js';
 import { layDown } from './foes.js';
+import { castPose } from './spells.js';
 const out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3, smooth = k => k * k * (3 - 2 * k), q12 = v => Math.floor((v % 1 + 1) % 1 * 12) / 12;
 const P = POSES, HITS = { // nápřah, zásah
   light1: [P.windup, P.hit], light2: [P.hook0, P.cross], light3: [P.hook0, P.hook1], dashLight: [P.hook0, P.heavy1], airLight: [P.up, P.air], heavy: [() => P.heavy0(0), P.heavy1], slam: [P.slam0, P.slam1],
@@ -20,6 +21,7 @@ export function heroPose(v) {
     case 'walk': { const w = P.walk(q12((v.stride || 0) / 21.4)); if (v.fight) { const g = P.ready(t); return { ...w, hy: w.hy + 1, hf: g.hf, hb: g.hb, out: 1 }; } return w; } case 'run': return P.run(q12(run));
     case 'skid': return P.skid(); case 'jump': return P.up(); case 'fall': return P.down(); case 'land': return P.land();
     case 'dodge': case 'airDodge': return P.dodge(k);
+    case 'cast': return castPose(v);
     case 'charge': return P.heavy0(Math.sin(t * 60) * (v.charge ?? .6)); case 'guard': return P.guard(); case 'parry': return P.parry();
     case 'hurt': return P.hurt(); case 'guardBreak': case 'stagger': return P.dizzy(t);
     case 'dead': return P.hurt();
