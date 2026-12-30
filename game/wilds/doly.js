@@ -14,6 +14,8 @@ const S = { t: 0, ride: null, top: 0, heard: new WeakSet() };
 export const stops = (run, dul) => run.keep.kose?.[dul] ?? [];
 /** Všechny sestupy jdou obě cesty, i do patra, odkud koš teprve pojede. */
 function learn(w, { dul, patro }) { const all = w.run.keep.kose ??= {}, list = all[dul] ??= []; if (list.includes(patro)) return false; list.push(patro); list.sort((a, b) => a - b); return true; }
+/** O kolik už koš odjel: nahoru veze hrdinu s sebou, dolů se jen propadne okrajem díry. */
+const lift = w => { const { ride } = S; return ride?.go ? (ride.list[ride.pick] < w.place.patro ? -1 : 1) * Math.max(0, ride.go - .2) ** 2 * 30 : 0; };
 
 export const doly = {
   id: 'doly',
@@ -41,14 +43,14 @@ export const doly = {
   update(w, dt) {
     const { ride } = S; if (!ride) return; const p = w.game.player, d = w.place.kos.x - p.x; if (p.state !== 'free' || w.game.nearestFoe()) { S.ride = null; return; }
     ride.t += dt; p.x += Math.sign(d) * Math.min(Math.abs(d), 90 * dt); p.vx = 0; if (!ride.go) return;
-    ride.go += dt; if (ride.go > 1.1 && !ride.gone) { ride.gone = true; const id = `${w.place.dul}-${ride.list[ride.pick]}`; w.run.today.minutes = Math.min(1430, w.run.today.minutes + 5); w.go(id, w.story.wilds.stationOf(id)); }
+    ride.go += dt; const up = lift(w); if (up < 0) { p.y = w.place.kos.y + up; p.vy = 0; } if (ride.go > 1.1 && !ride.gone) { ride.gone = true; const id = `${w.place.dul}-${ride.list[ride.pick]}`; w.run.today.minutes = Math.min(1430, w.run.today.minutes + 5); w.go(id, w.story.wilds.stationOf(id)); }
   },
   tick() { S.t += 1 / 60; },
   busy: () => Boolean(S.ride),
   figure: (easel, view) => view.kind === 'kos',
   paint(easel, w, layer) {
-    if (layer !== 'front' || !w.place?.kos || !w.visible(w.place.kos.x, 40)) return; const { x, y } = w.place.kos, { ride } = S, lift = ride?.go ? (ride.list[ride.pick] < w.place.patro ? -1 : 1) * Math.max(0, ride.go - .2) ** 2 * 30 : 0;
-    drawBasket((X, Y, c, d) => easel.put(X - easel.cam, Y, c, d), x, y + Math.min(8, lift), S.top, S.t, Math.sin(S.t * 1.1) * (ride ? 1.6 : .7), stops(w.run, w.place.dul).length > 1);
+    if (layer !== 'front' || !w.place?.kos || !w.visible(w.place.kos.x, 40)) return; const { x, y } = w.place.kos, { ride } = S;
+    drawBasket((X, Y, c, d) => easel.put(X - easel.cam, Y, c, d), x, y + Math.min(8, lift(w)), S.top, S.t, Math.sin(S.t * 1.1) * (ride ? 1.6 : .7), stops(w.run, w.place.dul).length > 1);
   },
   lights: w => w.place?.kos ? [{ x: w.place.kos.x, y: w.place.kos.y - 16, r: 34, plain: true }] : [],
   /** Křídou na desce: zastávky pod sebou, jak jdou do hloubky. */
