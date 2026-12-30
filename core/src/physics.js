@@ -68,8 +68,19 @@ function stepY(level, body, dy) {
   body.vy = 0;
 }
 
+const SNAP = 6;            // px; a walker going downhill keeps its feet on the slope
+/** Hills are solid from above: they lift whoever walks into them and carry whoever walks down. */
+function onHills(level, body, wasGrounded) {
+  const g = level.ground(body.x);
+  if (body.y < g && !(wasGrounded && !body.onGround && body.vy >= 0 && g - body.y <= SNAP)) return;
+  body.y = g;
+  if (body.vy < 0) return;
+  body.vy = 0; body.onGround = true; body.surface = level.terrainSurface; body.onOneway = false;
+}
+
 /** Moves a body { x, y (feet), w, h, vx, vy } and sets onGround, surface, onOneway, hitWall, bounced. */
 export function moveBody(level, body, dt) {
+  const wasGrounded = body.onGround;
   body.onGround = false;
   body.hitWall = 0;
   body.bounced = null;
@@ -79,6 +90,7 @@ export function moveBody(level, body, dt) {
   for (let i = 0; i < steps; i++) {
     if (dx && !body.hitWall) stepX(level, body, dx / steps);
     if (!body.onGround && !body.bounced) stepY(level, body, dy / steps);
+    if (level.heights && !body.bounced) onHills(level, body, wasGrounded);
   }
 }
 

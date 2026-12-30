@@ -102,8 +102,9 @@ export class Effects {
 
   tick() {
     this.clock++;
-    const floor = this.easel.ground + 5;
+    const flat = this.easel.ground + 5, { floorAt } = this.easel;
     for (const b of this.bits) {
+      const floor = floorAt ? Math.max(floorAt(b.x), b.floor ?? 0) + 5 : flat;
       b.x += b.vx; b.y += b.vy; b.vy += b.g; b.life--;
       if (b.kind === 'puff') { b.vx *= .9; b.vy *= .92; continue; }
       if (b.kind === 'lint') { b.vx = b.vx * .94 + Math.sin(b.life * .3) * .06; b.vy = Math.min(b.vy, .7); }
