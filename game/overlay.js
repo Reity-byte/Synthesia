@@ -20,9 +20,9 @@ export class Overlay {
 
   /** Zatmí, udělá fn ve tmě a zase rozsvítí. */
   fade(fn) { this.job = { t: 0, fn }; }
-  levelUp(level, gift, sound = () => {}) {
+  levelUp(level, gift, sound = () => {}, points = 0) {
     const hint = !gift ? '' : level === 2 ? gift.napoveda : level === 3 ? `Vloha: ${gift.nazev}` : '';
-    this.level = { t: 0, sound, title: Lettering.text(`Úroveň ${level}`, W / 2, 62, 3, 'center'), hint: wrap(hint, 300) };
+    this.level = { t: 0, sound, title: Lettering.text(`Úroveň ${level}`, W / 2, 62, 3, 'center'), hint: [...hint ? wrap(hint, 300) : [], ...points ? [points > 1 ? `Volné body: ${points}. Esc a Kdo jsem.` : 'Volný bod. Esc a Kdo jsem.'] : []] };
   }
   end({ name, fate, coins, level }) {
     this.ending = { t: 0, title: Lettering.text('Konec první části', W / 2, 74, 3, 'center'), lines: [`Říkají ti ${name}.`, FATES[fate] ?? '', `Úroveň ${level}. Grošů v kapse: ${coins}.`] };
@@ -36,12 +36,12 @@ export class Overlay {
       if (!j.fn && this.veil <= 0 && this.job === j) this.job = null;
     }
     if (free && this.level?.sound) { this.level.sound(); this.level.sound = null; }
-    if (this.level && (free || this.level.t > 0) && (this.level.t = Math.max(this.level.t + dt, free ? 0 : 3.4)) > 4.2) this.level = null;
+    if (this.level && (free || this.level.t > 0) && (this.level.t = Math.max(this.level.t + dt, free ? 0 : 4.2)) > 5) this.level = null;
     if (this.ending) this.ending.t += dt;
   }
   draw(ctx) {
     if (this.level) {
-      const { t, title, hint } = this.level, wash = clamp((t - 3.4) / .7);
+      const { t, title, hint } = this.level, wash = clamp((t - 4.2) / .7);
       title.draw(ctx, { write: t / .6, fresh: 1, wash });
       if (t > .9 && !wash) hint.forEach((line, i) => { const w = measure(line); drawBrush(ctx, W / 2 - w / 2 - 14 | 0, 95 + i * 14, w + 44, 16, PAL.ink, { grow: clamp((t - .9) / .2), seed: 5 + i }); drawText(ctx, line, W / 2, 99 + i * 14, PAL.text[3], { align: 'center' }); });
     }

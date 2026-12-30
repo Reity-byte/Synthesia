@@ -1,0 +1,1233 @@
+{
+ "ceny": {
+  "konec": 30,
+  "uskok": 60,
+  "mistr": 120,
+  "koreny": 80,
+  "ticho": 90,
+  "krok": 110,
+  "ladeni": 60,
+  "dozvuk": 90
+ },
+ "cvik": {
+  "konec": 0,
+  "uskok": 40,
+  "mistr": 120
+ },
+ "xp": {
+  "konec": 25,
+  "uskok": 40,
+  "mistr": 90,
+  "kouzlo": 30
+ },
+ "opakovat": 3,
+ "ucitele": {
+  "valcha": {
+   "misto": "plane",
+   "x": 236,
+   "kruh": [
+    112,
+    400
+   ],
+   "styly": [
+    "pesti"
+   ],
+   "znacka": "Bába Valcha, pěsti"
+  },
+  "andela": {
+   "misto": "plane",
+   "x": 1330,
+   "kruh": [
+    1190,
+    1440
+   ],
+   "styly": [
+    "kopi",
+    "kosa"
+   ],
+   "znacka": "Anděla Násada, kopí a kosa"
+  },
+  "jilek": {
+   "misto": "hradby",
+   "x": 1300,
+   "kruh": [
+    1150,
+    1440
+   ],
+   "styly": [
+    "mec",
+    "katana",
+    "obourucak"
+   ],
+   "znacka": "Mistr Jílek, meče"
+  },
+  "sidlo": {
+   "misto": "podbrodi",
+   "x": 1640,
+   "kruh": [
+    1505,
+    1790
+   ],
+   "styly": [
+    "dyky"
+   ],
+   "znacka": "Šídlo, dýky"
+  },
+  "beta": {
+   "misto": "kovarny",
+   "x": 930,
+   "kruh": [
+    790,
+    1060
+   ],
+   "styly": [
+    "sekera",
+    "kladivo"
+   ],
+   "znacka": "Běta, sekera a kladivo"
+  },
+  "ladicka": {
+   "misto": "zvonice",
+   "x": 900,
+   "kruh": [
+    770,
+    1030
+   ],
+   "styly": [],
+   "znacka": "Ladička, magie"
+  }
+ },
+ "jmena": {
+  "valcha": "Bába Valcha",
+  "andela": "Anděla Násada",
+  "jilek": "Mistr Jílek",
+  "sidlo": "Šídlo",
+  "beta": "Běta Bucharová",
+  "ladicka": "Ladička"
+ },
+ "styly": {
+  "pesti": [
+   "holé ruce",
+   "Bába Valcha za brankou"
+  ],
+  "mec": [
+   "meč",
+   "Mistr Jílek na Hradbách"
+  ],
+  "katana": [
+   "katanu",
+   "Mistr Jílek na Hradbách"
+  ],
+  "obourucak": [
+   "obouručák",
+   "Mistr Jílek na Hradbách"
+  ],
+  "dyky": [
+   "dýky",
+   "Šídlo v Podbrodí"
+  ],
+  "kopi": [
+   "kopí",
+   "Anděla Násada na Pláních"
+  ],
+  "kosa": [
+   "kosu",
+   "Anděla Násada na Pláních"
+  ],
+  "sekera": [
+   "sekeru",
+   "Běta v Kovárnách"
+  ],
+  "kladivo": [
+   "kladivo",
+   "Běta v Kovárnách"
+  ]
+ },
+ "navod": {
+  "konec": "Dva lehké údery, které sednou, a pak těžký jen ťuknout. Nedržet.",
+  "uskok": "Shift k soupeři a ještě v úskoku těžký.",
+  "koreny": "Drž S a k tomu C.",
+  "ticho": "Drž kryt a k tomu C.",
+  "krok": "Shift a ještě v úskoku C."
+ },
+ "pocitani": [
+  "Ano. A ještě dvakrát.",
+  "Líp. Ještě jednou."
+ ],
+ "jina_ruka": "Nejdřív si vezmi do ruky, co tě učím.",
+ "odesel": "Kam jdeš? Zaplaceno máš, tak se vrať.",
+ "lekce": {
+  "pesti": {
+   "konec": [
+    "Ždímání",
+    "Dva štulce a pak to vyždímej zdola. Celou vahou, jako mokrý kabát.",
+    "Kdo letí vzhůru, ten zrovna nebije tebe."
+   ],
+   "uskok": [
+    "Rameno",
+    "Když uhýbáš, neuhýbej pryč. Uhni do něj. Ramenem.",
+    "Tohle jsem v životě dělala jen ve dveřích na trhu."
+   ],
+   "mistr": [
+    "Facka",
+    "Odraz ránu a hned vrať facku. Nic víc v tom není.",
+    "Jenže to musí sedět v těle. Tak pojď, já tě budu mlátit a ty mě."
+   ]
+  },
+  "mec": {
+   "konec": [
+    "Kříž",
+    "Dva seky řeknou větu. Třetí a čtvrtý přes sebe udělají tečku.",
+    "Ťukni, nenapřahuj. Kdo se napřahuje, ten vypráví."
+   ],
+   "uskok": [
+    "Otočka",
+    "Z úskoku se dá vyjít i kolem dokola. Čepel zametne před tebou i za tebou.",
+    "Dobré, když jich je víc. A že jich bývá víc."
+   ],
+   "mistr": [
+    "Dvojí odveta",
+    "Odvetu znáš po odražení. Já ji dávám i po ráně, která mě minula o vlas.",
+    "Pojď. Uhýbej na poslední chvíli a vracej."
+   ]
+  },
+  "katana": {
+   "konec": [
+    "Tři listy",
+    "Tři řezy na jeden výdech. Soupeř uvidí jeden.",
+    "Dva lehké, ťuknout, a nedýchat."
+   ],
+   "uskok": [
+    "Nízký řez",
+    "Klouzej pod jeho ranou a řízni, kde nemá štít nikdo. Po kotnících.",
+    "Vypadá to pokorně. Není."
+   ],
+   "mistr": [
+    "Tichá pochva",
+    "Blesk umíš po úskoku. Po odražení je čepel stejně připravená, jen o tom neví ruka.",
+    "Ukážu jí to. Bude to bolet, tebe."
+   ]
+  },
+  "obourucak": {
+   "konec": [
+    "Plochou",
+    "Dvě rány ostřím a třetí plochou. Nezabije. Uklidí.",
+    "Půl ulice před tebou je najednou volná."
+   ],
+   "uskok": [
+    "Zdvih",
+    "Neseš ji za sebou po zemi jako pluh. Tak ji z úskoku zvedni.",
+    "Kdo stál nad ní, už nestojí."
+   ],
+   "mistr": [
+    "Železná záda",
+    "Rozmach ti nikdo nezastaví, ale platíš za něj kůží. Nauč se platit půlku.",
+    "Stůj, seč a nech mě bít. Uvidíš jak."
+   ]
+  },
+  "dyky": {
+   "konec": [
+    "Nůžky",
+    "Cvak a pryč. Dvě drobné, pak obě naráz, a než mrkne, jsi o tři kroky dál.",
+    "Kdo po nůžkách zůstane stát, je střih."
+   ],
+   "uskok": [
+    "Vějíř",
+    "V běhu se otevřou jako karty. Tři rány a běžíš dál.",
+    "Karty jsou falešné, rány ne."
+   ],
+   "mistr": [
+    "Cizí záda",
+    "Záda bolí víc, to ví každé děcko. Já vím kde přesně.",
+    "Chytni mě zezadu. Hodně štěstí."
+   ]
+  },
+  "kopi": {
+   "konec": [
+    "Podražení",
+    "Dva body do hrudi, ať kouká nahoru. A pak násadou po nohách.",
+    "Obilí taky nikdo neseče u klasu."
+   ],
+   "uskok": [
+    "Rozběh",
+    "Vyběhni z úskoku a nech váhu, ať dojde do hrotu.",
+    "Dál už dosáhne jenom kámen. A ten se nevrací."
+   ],
+   "mistr": [
+    "Hrot",
+    "Hrot je celé kopí. Zbytek je na držení.",
+    "Stůj přesně tak daleko, abych na tebe nedosáhla. Zkusíme to."
+   ]
+  },
+  "kosa": {
+   "konec": [
+    "Snop",
+    "Dvě řady a pak kolem dokola u země. Všechno naráz vzhůru.",
+    "Pak už se to jen váže."
+   ],
+   "uskok": [
+    "Podsek",
+    "Z úskoku sekni za ně a strhni je k sobě.",
+    "Co neseš k sobě, to ti neuteče."
+   ],
+   "mistr": [
+    "Žně",
+    "Poznat, co je zralé. Kdo se kymácí, ten je na řadě dřív, než si myslíš.",
+    "Pojď, já se kymácím už deset let."
+   ]
+  },
+  "sekera": {
+   "konec": [
+    "Zaseknutí",
+    "Dvě a třetí nech zaseknutou. A zatáhni.",
+    "On jde k tobě a řada jede dál. Tak se to dělá s polenem."
+   ],
+   "uskok": [
+    "Kácení",
+    "Rozběh, nadhoz, dolů. Žádná věda, jenom celé záda.",
+    "Neuhýbej do toho cizí nohou. Ani svojí."
+   ],
+   "mistr": [
+    "Rozjezd",
+    "Čím dýl sekáš, tím víc to bolí. Já to rozjedu dvakrát tak.",
+    "Nesmíš přestat. Pojď, zkus mě rozsekat."
+   ]
+  },
+  "kladivo": {
+   "konec": [
+    "Zvon",
+    "Dvakrát rovně a pak zdola, jako když rozhoupáváš zvon.",
+    "Hlava kladiva letí nahoru a s ní všechno, co na ní bylo."
+   ],
+   "uskok": [
+    "Vlečení",
+    "Nenes ho. Nech ho jet po zemi za tebou a pak před tebou.",
+    "Podlaha to snese. Kotníky ne."
+   ],
+   "mistr": [
+    "Rozbíječ",
+    "Štít je jenom železo, které si o to říká.",
+    "Ukaž, jak lámeš. A já budu lámat zpátky."
+   ]
+  }
+ },
+ "magie": {
+  "ladeni": "Uzel drží. Nit je o kousek těžší.",
+  "dozvuk": "Ve vzduchu po ráně něco zůstává. Už vím, jak to chytit."
+ },
+ "volani": {
+  "valcha": "Ty! Ukaž ty ruce. Umíš s nimi vůbec něco?",
+  "andela": "Sekat neumíš, to vidím až sem. Pojď blíž.",
+  "jilek": "Zase někdo, kdo nosí čepel jako deštník.",
+  "sidlo": "Pst. Rukáv máš prázdný. Škoda.",
+  "beta": "Kdo tady umí pořádně praštit? Nikdo?",
+  "ladicka": "Někdo tu zní falešně. Ty."
+ },
+ "dialogy": {
+  "ucitele.valcha.poprve": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Koukáš, jako bych ti něco dlužila. Prádlo to není, to bych poznala."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Jak s tím dokážeš tak mlátit?"
+    },
+    {
+     "kdo": "valcha",
+     "text": "Čtyřicet let. Kdo umí vyklepat hospodskou zástěru, vyklepe i hospodského."
+    },
+    {
+     "kdo": "valcha",
+     "text": "Holýma rukama tě naučím všechno. Za groše, mýdlo není zadarmo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.andela.poprve": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Pozor na boty. Tady jsem ještě nežala."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Na trávu máš hodně dlouhou kosu."
+    },
+    {
+     "kdo": "andela",
+     "text": "Na trávu ano. Když byla vojna, narovnali jsme je a šli."
+    },
+    {
+     "kdo": "andela",
+     "text": "Vrátila jsem se já a kosa. Kopí i kosu tě naučím, ať z toho něco je."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.jilek.poprve": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Ty máš jenom jílec."
+    },
+    {
+     "kdo": "jilek",
+     "text": "A ty máš jenom čepel. Jeden z nás na to přišel dřív."
+    },
+    {
+     "kdo": "jilek",
+     "text": "Meč, katana, obouručák. Učím to, co z meče zbude, když ti ho vezmou."
+    },
+    {
+     "kdo": "jilek",
+     "text": "Přines do ruky, co chceš umět. Podle toho poznám, o čem se bavíme."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.sidlo.poprve": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Měšec máš vlevo. Jen říkám."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A ty máš ruku moc blízko."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "Vidíš, a už se učíš. Dýky jsou totéž, jen se nic nebere."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "Teda skoro nic. Lekce se platí předem."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.beta.poprve": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Stůj za čárou. Lítá to."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kde je čára?"
+    },
+    {
+     "kdo": "beta",
+     "text": "No právě."
+    },
+    {
+     "kdo": "beta",
+     "text": "Buchar tluče celý den stejně. Já ne. Sekeru i kladivo tě naučím, když uneseš obojí."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.ladicka.poprve": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Nemluv nahlas. Neslyším tě, ale zvony ano."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Ty neslyšíš a ladíš zvony?"
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Uši poslouchají, co zvon říká. Já rukou cítím, co tají."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "A cítím nit na tvém zápěstí. Podej mi ji."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Podat jí ruku.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Radši ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.valcha.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Ty jsi Bába Valcha. Ždímáš lidi."
+    },
+    {
+     "kdo": "valcha",
+     "text": "Prádlo. Lidi jen o svátcích. Kdo ti to řekl?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.andela.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Anděla. Vrátila ses ty a kosa."
+    },
+    {
+     "kdo": "andela",
+     "text": "Tohle jsem dneska ještě nikomu nevyprávěla."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.jilek.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Učíš to, co z meče zbude, když ti ho vezmou."
+    },
+    {
+     "kdo": "jilek",
+     "text": "To je moje věta. Zrovna jsem si ji chystal."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.sidlo.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Měšec mám vlevo. A ty tam nemáš co dělat."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "…Kazíš mi úvod."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.beta.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Čára je právě tady, že?"
+    },
+    {
+     "kdo": "beta",
+     "text": "Vidíš, konečně někdo, kdo ji vidí."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ukaž mi to.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.ladicka.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Podám ti ruku rovnou."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Ta nit už mě zná. Já ji ne. To je nepříjemné."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nauč mě něco.",
+     "do": "@ucitele_dal"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.valcha.jina": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Ukaž ruce. Prázdné. Já učím prázdné ruce."
+    },
+    {
+     "kdo": "valcha",
+     "text": "S tím, co máš teď v ruce, si promluv jinde: {uc_kdo}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.andela.jina": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "S tímhle ti neporadím. Vezmi si násadu, na které něco je."
+    },
+    {
+     "kdo": "andela",
+     "text": "S tím, co máš teď v ruce, si promluv jinde: {uc_kdo}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.jilek.jina": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "To není meč. Neber si to osobně, on za to nemůže."
+    },
+    {
+     "kdo": "jilek",
+     "text": "S tím, co máš teď v ruce, si promluv jinde: {uc_kdo}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.sidlo.jina": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Moc velké. Já učím věci, co se vejdou do rukávu."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "S tím, co máš teď v ruce, si promluv jinde: {uc_kdo}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.beta.jina": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "To je hračka. Přijď se sekerou nebo s kladivem."
+    },
+    {
+     "kdo": "beta",
+     "text": "S tím, co máš teď v ruce, si promluv jinde: {uc_kdo}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.valcha.cvik": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Ještě máš měkké klouby. Běž si zaprat."
+    },
+    {
+     "kdo": "valcha",
+     "text": "Trefuj tím živé soupeře. Počítám ještě tak {uc_chybi} ran."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.andela.cvik": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Zatím to držíš jako hrábě."
+    },
+    {
+     "kdo": "andela",
+     "text": "Trefuj tím živé soupeře. Počítám ještě tak {uc_chybi} ran."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.jilek.cvik": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "Ruka ještě přemýšlí. Až přestane, přijď."
+    },
+    {
+     "kdo": "jilek",
+     "text": "Trefuj tím živé soupeře. Počítám ještě tak {uc_chybi} ran."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.sidlo.cvik": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Pomalé. Vidím to i se zavřenýma očima."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "Trefuj tím živé soupeře. Počítám ještě tak {uc_chybi} ran."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.beta.cvik": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Málo jsi toho rozbil{|a}."
+    },
+    {
+     "kdo": "beta",
+     "text": "Trefuj tím živé soupeře. Počítám ještě tak {uc_chybi} ran."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.valcha.hotovo": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Víc už neumím ani já. Ale vyklepat tě můžu kdykoli."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zápas pro radost.",
+     "do": "@ucitele_zapas"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.andela.hotovo": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Pole je posečené. Můžeme si dát ještě jedno kolo, pro radost."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zápas pro radost.",
+     "do": "@ucitele_zapas"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.jilek.hotovo": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "Tohle jsi dočetl{|a}. Zbraň máš ještě jinou, ne?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zápas pro radost.",
+     "do": "@ucitele_zapas"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.sidlo.hotovo": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Už mě chytáš zezadu. Končím. Nebo ne?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zápas pro radost.",
+     "do": "@ucitele_zapas"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.beta.hotovo": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Rozbíjíš líp než buchar. Chceš se bít jen tak?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zápas pro radost.",
+     "do": "@ucitele_zapas"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.valcha.umis": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "No vida. A zástěra je pořád celá."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.andela.umis": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Sedí. Zrno od plev."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.jilek.umis": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "Ano. Teď to zapomeň, ať to umí ruka."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.sidlo.umis": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Hezky. A měšec ti nechám. Dneska."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.beta.umis": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Tak! Slyšíš, jak to zní, když je to dobře?"
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.valcha.mistr": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Uf. Takhle mě nevyždímal ani nebožtík. Máš to v těle."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.andela.mistr": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Dobře. Násada je na dvě půlky, ale dobře."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.jilek.mistr": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "…Vidíš. Už mě nepotřebuješ. To je na učení to nejhorší."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.sidlo.mistr": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Au. Zezadu. Lepší pochvalu ode mě nedostaneš."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.beta.mistr": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Ha! Já ležím! Tohle si musím zapsat na zeď."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.valcha.ko": {
+   "radky": [
+    {
+     "kdo": "valcha",
+     "text": "Lež chvíli. Jako prádlo: než se to pověsí, musí to okapat."
+    },
+    {
+     "kdo": "valcha",
+     "text": "Zaplaceno máš. Vrať se, až budeš chtít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.andela.ko": {
+   "radky": [
+    {
+     "kdo": "andela",
+     "text": "Vstávej, rosa studí. Příště stůj dál."
+    },
+    {
+     "kdo": "andela",
+     "text": "Zaplaceno máš. Vrať se, až budeš chtít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.jilek.ko": {
+   "radky": [
+    {
+     "kdo": "jilek",
+     "text": "Dobrá prohra. Viděl jsem v ní tři věty, které umíš."
+    },
+    {
+     "kdo": "jilek",
+     "text": "Zaplaceno máš. Vrať se, až budeš chtít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.sidlo.ko": {
+   "radky": [
+    {
+     "kdo": "sidlo",
+     "text": "Měšec máš pořád. Jen aby bylo jasno."
+    },
+    {
+     "kdo": "sidlo",
+     "text": "Zaplaceno máš. Vrať se, až budeš chtít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.beta.ko": {
+   "radky": [
+    {
+     "kdo": "beta",
+     "text": "Hlava celá? Celá. Tak znova, až se přestane točit."
+    },
+    {
+     "kdo": "beta",
+     "text": "Zaplaceno máš. Vrať se, až budeš chtít."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.ladicka.nic": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Nit je tichá. Nikdo na ni ještě nezahrál."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Za lesem stojí kruh z kamenů. Něco tam zvoní i beze mě."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Běž si pro první tón tam. Ten se koupit nedá. Další tě naučím já."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.ladicka": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Slyším tě v dlažbě. Který tón chceš?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kořání. (80 grošů)",
+     "do": "ucitele.ladicka.koreny",
+     "kdyz": "uc_koreny"
+    },
+    {
+     "text": "Ticho. (90 grošů)",
+     "do": "ucitele.ladicka.ticho",
+     "kdyz": "uc_ticho"
+    },
+    {
+     "text": "Ozvěnu. (110 grošů)",
+     "do": "ucitele.ladicka.krok",
+     "kdyz": "uc_krok"
+    },
+    {
+     "text": "Nit, co unese víc. (60 grošů)",
+     "do": "ucitele.ladicka.ladeni",
+     "kdyz": "uc_ladeni"
+    },
+    {
+     "text": "Dozvuk. (90 grošů)",
+     "do": "ucitele.ladicka.dozvuk",
+     "kdyz": "uc_dozvuk"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "ucitele.ladicka.koreny": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Kořeny slyší líp než lidi. Zazvoníš jim pod nohama a ony vstanou."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Venku tě to naučí Hejkal, a zadarmo. Jen se na to musí přežít."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@ucitele_magie_koreny",
+     "kdyz": "grose>=80"
+    },
+    {
+     "text": "Na to nemám.",
+     "do": "@konec",
+     "kdyz": "grose<80"
+    },
+    {
+     "text": "Něco jiného.",
+     "do": "ucitele.ladicka"
+    }
+   ]
+  },
+  "ucitele.ladicka.ticho": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Ticho není nic. Je to tón, který ostatní spolkne. Ránu i šíp."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Umím ho nejlíp z celého města. Žiju v něm."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@ucitele_magie_ticho",
+     "kdyz": "grose>=90"
+    },
+    {
+     "text": "Na to nemám.",
+     "do": "@konec",
+     "kdyz": "grose<90"
+    },
+    {
+     "text": "Něco jiného.",
+     "do": "ucitele.ladicka"
+    }
+   ]
+  },
+  "ucitele.ladicka.krok": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Ozvěna je místo, kde jsi před chvílí byl{|a}. Dá se tam nechat rána."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "A ty budeš zatím stát za ním."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@ucitele_magie_krok",
+     "kdyz": "grose>=110"
+    },
+    {
+     "text": "Na to nemám.",
+     "do": "@konec",
+     "kdyz": "grose<110"
+    },
+    {
+     "text": "Něco jiného.",
+     "do": "ucitele.ladicka"
+    }
+   ]
+  },
+  "ucitele.ladicka.ladeni": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Nit má jen tolik uzlů, kolik jí kdo uvázal. Jeden ti přivážu."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Uzel navíc je jedno zazvonění navíc."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@ucitele_magie_ladeni",
+     "kdyz": "grose>=60"
+    },
+    {
+     "text": "Na to nemám.",
+     "do": "@konec",
+     "kdyz": "grose<60"
+    },
+    {
+     "text": "Něco jiného.",
+     "do": "ucitele.ladicka"
+    }
+   ]
+  },
+  "ucitele.ladicka.dozvuk": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Když tě rána mine o vlas, vzduch ještě chvíli zní. Nauč se to chytit."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Za každý dokonalý úskok se ti vrátí celý uzel."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@ucitele_magie_dozvuk",
+     "kdyz": "grose>=90"
+    },
+    {
+     "text": "Na to nemám.",
+     "do": "@konec",
+     "kdyz": "grose<90"
+    },
+    {
+     "text": "Něco jiného.",
+     "do": "ucitele.ladicka"
+    }
+   ]
+  },
+  "ucitele.ladicka.hotovo": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Všechno, co umím naladit, na tobě zní."
+    },
+    {
+     "kdo": "ladicka",
+     "text": "Zbytek už musíš rozladit {sám|sama}."
+    }
+   ],
+   "do": "@konec"
+  },
+  "ucitele.ladicka.umis": {
+   "radky": [
+    {
+     "kdo": "ladicka",
+     "text": "Čistě. Zachvělo se mi to až v loktech."
+    }
+   ],
+   "do": "@konec"
+  }
+ }
+}

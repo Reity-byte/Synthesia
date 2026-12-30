@@ -59,7 +59,7 @@ export const NIGHT_START = { ohrada: TOWN.gate + 26, nocleh: TOWN.inn };
 /** Městečko za Ohradou. at = kde hrdina stojí v pixelech. */
 export const isAbout = ({ hours = [0, 1440] }, minutes) => minutes >= hours[0] && minutes < hours[1];
 export const citizen = f => ({ type: 'npc', kind: f.id, id: f.id, x: at(f.x), y: (f.y ?? TOWN.ground) / 16 - 1, facing: f.facing ?? -1, anim: f.anim,
-  use: f.place ? { text: f.place.text, event: 'misto' } : { text: 'Promluvit', event: 'mluv' }, place: f.place?.id });
+  use: { text: 'Promluvit', event: 'mluv' } });
 export function town({ start = TOWN.gate + 26, minutes = 420 } = {}) {
   const spot = (id, x, text, event) => ({ type: 'spot', id, x: at(x), y: 13, use: { text, event } });
   return {
@@ -69,7 +69,7 @@ export function town({ start = TOWN.gate + 26, minutes = 420 } = {}) {
       { type: 'player', x: at(start), y: 13 },
       spot('ohrada', TOWN.gate, 'Do Ohrady', 'cesta'),
       spot('studna', TOWN.well, 'Napít se', 'studna'),
-      ...[['trziste', TOWN.stall, 'Tržiště'], ['krcma', TOWN.tavern, 'Vejít']].map(([id, x, text]) => ({ ...spot(id, x, text, 'misto'), place: id, kind: id })),
+      ...[['trziste', TOWN.stall, 'Tržiště'], ['krcma', TOWN.tavern, 'Vejít'], ['kovarna', TOWN.forge, 'Do kovárny'], ['herna', TOWN.boat.door, 'Do herny']].map(([id, x, text]) => ({ ...spot(id, x, text, 'misto'), place: id, kind: id })),
       spot('branka', WICKET, 'Ven za zeď', 'stezka'),
       spot('velke-mesto', PORTAL, 'Do města', 'stezka'),
       spot('vyveska', TOWN.board, 'Přečíst', 'vyveska'),

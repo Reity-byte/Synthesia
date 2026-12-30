@@ -41,16 +41,21 @@ export class RenderPool {
     } catch { this.workers = null; }
   }
 
-  /** Renders the jobs in order of importance and hands each result to `done`. */
-  async run(jobs, done) {
+  /** Renders the jobs and hands each result to `done`. `rank(job)` is asked again before every job (lowest first), so what is wanted now can overtake. */
+  async run(jobs, done, rank = () => 0) {
     const queue = [...jobs];
+    queue.take = () => {
+      let best = 0, low = Infinity;
+      for (let i = 0; i < queue.length && low > 0; i++) { const r = rank(queue[i]); if (r < low) { low = r; best = i; } }
+      return queue.splice(best, 1)[0];
+    };
     if (this.workers) {
       await Promise.all(this.workers.map((w) => this.#drive(w, queue, done)));
     }
     // No workers, or some failed: finish here in short slices so the game keeps drawing.
     let t = performance.now();
     while (queue.length) {
-      const job = queue.shift();
+      const job = queue.take();
       done(job, renderJob(job));
       if (performance.now() - t > 8) { await new Promise((r) => setTimeout(r)); t = performance.now(); }
     }
@@ -60,7 +65,7 @@ export class RenderPool {
     return new Promise((resolve) => {
       let job = null, alive = worker.ready || false;
       const next = () => {
-        job = queue.shift();
+        job = queue.take();
         if (job) worker.postMessage({ id: 0, job }); else resolve();
       };
       const fail = () => { if (job) queue.unshift(job); job = null; clearTimeout(timer); worker.terminate(); this.workers = this.workers.filter((w) => w !== worker); resolve(); };

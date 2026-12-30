@@ -10,7 +10,7 @@ const fakeAudio = () => {
   const log = (k) => (...a) => { calls.push([k, ...a]); return { stop() {}, set() {} }; };
   return {
     calls, world: { rain: 0, crowd: 'calm' }, listener: { x: 0 }, ctx: { currentTime: 0 },
-    music: { track: null, play: log('music'), setLevel: log('level'), win: log('win'), stop: log('musicStop') },
+    music: { track: null, play: log('music'), setLevel: log('level'), win: log('win'), stop: log('musicStop'), level: 0 },
     ...Object.fromEntries(['play', 'reset', 'setPlace', 'setRain', 'setHealth', 'setMuffle', 'duck', 'die', 'rewind', 'wake', 'final'].map((k) => [k, log(k)])),
   };
 };
@@ -52,6 +52,29 @@ test('every event with a plausible payload maps to existing sounds', () => {
     list.forEach((f) => f({ who: 'f', target, move, critical, armored: critical, strength: 0.6, surface: 'mud', kind: 'zvon', cause: 'wall', mode, previous: 'paused', x: 1, y: 1, returnsLeft: 1, amount: 3 }, name));
   assert.ok(audio.calls.some(([k, l]) => k === 'level' && l === 3));
   check(audio);
+});
+
+test('creatures, spells and special weapons use their own sounds', () => {
+  const setup = (kind, def = {}) => {
+    const handlers = {}, audio = fakeAudio(), foe = { id: 'f', kind, hp: 50, maxHp: 100, awake: true, dead: false, def };
+    bindGame(audio, { bus: { on: (n, f) => { (handlers[n] ??= []).push(f); return () => {}; } }, game: { enemies: [foe], player: { x: 0, hp: 20, maxHp: 100 }, level: { ambience: 'les' } } });
+    const fire = (name, e = {}) => { audio.calls.length = 0; handlers[name].forEach((f) => f({ who: 'f', kind, x: 1, y: 1, ...e }, name)); check(audio); return audio.calls.map(([, n]) => n); };
+    return { audio, fire };
+  };
+  for (const kind of ['goblin', 'prakac', 'saman', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'svetlonos', 'mura', 'kostlivec']) {
+    const { fire } = setup(kind);
+    for (const [name, e] of [['enemy.alert'], ['telegraph', { move: 'x', kind: 'heavy' }], ['hit', { target: 'f', strength: 0.6 }], ['enemy.died']]) assert.ok(fire(name, e).some((n) => n.startsWith('mon.')), `${kind} ${name}`);
+  }
+  const people = setup('soudek'); assert.deepEqual(people.fire('enemy.alert'), ['jama']);
+  assert.ok(setup('drak', { nestvura: true }).fire('enemy.alert').includes('lov'), 'an unknown creature still gets a fight');
+  const calm = setup('goblin'); Object.assign(calm.audio.music, { track: 'lov', level: 3 });
+  assert.ok(!calm.fire('enemy.alert').includes('lov'), 'a weaker foe must not calm the music down');
+  const { fire } = setup('goblin');
+  for (const id of ['jiskra', 'koreny', 'ticho', 'krok']) assert.ok(fire('cast', { spell: id, form: 'tap' }).includes(`kouzlo.${id}`));
+  assert.ok(fire('cast', { spell: 'neznam', form: 'full' }).includes('kouzlo.slovo'));
+  for (const [name, e] of [['bolt.end', { how: 'hit' }], ['bolt.end', { how: 'wall' }], ['kamen.ton', { n: 3 }], ['reap', { strength: 1 }], ['ward.break'], ['spell.eat'], ['echo.burst'], ['blink'], ['enemy.pile'], ['enemy.rise'], ['burst.warn'], ['burst'], ['enemy.phase']]) assert.ok(fire(name, e).length || name === 'enemy.phase', name);
+  for (const move of ['kosa1', 'kosa2', 'kosa3', 'kosaDash', 'kosaAir']) assert.ok(fire('swing', { who: 'hero', move, strength: 0.5 }).includes('blade.swing.kosa'), move);
+  assert.ok(!fire('telegraph', { move: 'pul', kind: 'heavy' }).includes('bell.morning'), 'the morning bell belongs to the morning');
 });
 
 test('UI events and every wish have a sound', () => {

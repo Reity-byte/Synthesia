@@ -10,7 +10,11 @@
   "sliz": 20,
   "slizek": 3,
   "rudozrout": 60,
-  "hejkal": 110
+  "hejkal": 110,
+  "saman": 85,
+  "mura": 22,
+  "kostlivec": 30,
+  "sliz_jantar": 30
  },
  "korist": {
   "goblin": [
@@ -118,6 +122,64 @@
     0.06,
     1
    ]
+  ],
+  "saman": [
+   [
+    "krystal_many",
+    1,
+    1
+   ],
+   [
+    "peri",
+    1,
+    3
+   ],
+   [
+    "zub_goblini",
+    0.6,
+    1
+   ]
+  ],
+  "mura": [
+   [
+    "latka_hedvabi",
+    0.3,
+    1
+   ],
+   [
+    "krystal_many",
+    0.12,
+    1
+   ]
+  ],
+  "kostlivec": [
+   [
+    "ruda_zelezo",
+    0.6,
+    1
+   ],
+   [
+    "ruda_stribro",
+    0.25,
+    1
+   ],
+   [
+    "latka_platno",
+    0.4,
+    1
+   ]
+  ],
+  "sliz_jantar": [
+   [
+    "jantar",
+    0.85,
+    1
+   ],
+   [
+    "krystal_many",
+    0.12,
+    1
+   ]
   ]
  },
  "lup": {
@@ -167,6 +229,14 @@
   ],
   "hejkal": [
    "Hééééj!"
+  ],
+  "saman": [
+   "Hú. Kdo to cinká?",
+   "Zvonce říkaly, že přijdeš."
+  ],
+  "vudce": [
+   "Tohle je moje místo!",
+   "Nejdřív mě, pak je."
   ]
  },
  "jmena": {
@@ -176,7 +246,9 @@
   "prakac": "Goblin",
   "cepnik": "Sedlák",
   "kusnik": "Zběh",
-  "hejkal": "Hejkal"
+  "hejkal": "Hejkal",
+  "saman": "Šaman",
+  "vudce": "Vůdce"
  },
  "dialogy": {
   "nestvury.kruh": {
@@ -375,5 +447,39 @@
    ],
    "do": "@nestvury_gros"
   }
+ },
+ "divocina": {
+  "zivot": 0.55,
+  "rana": 0.5,
+  "strop": 1.8,
+  "utok": 1.14,
+  "telo": 130
+ },
+ "vudce": {
+  "sance": 0.28,
+  "zivot": 1.7,
+  "rana": 1.2,
+  "xp": 2
+ },
+ "kouzla": {
+  "koreny": [
+   "Hejkal zmlkl. Jeho kořeny teď čekají na mě.",
+   "S + C: kořeny pod nejbližším. Podržet: celá řada."
+  ],
+  "ticho": [
+   "Kameny domluvily. A to ticho po nich umím zopakovat.",
+   "V krytu C: ticho spolkne jednu ránu i všechno, co letí. Podržet: odhodí všechny kolem."
+  ],
+  "krok": [
+   "Šaman nezmizel. Jen byl dřív jinde. Vím jak.",
+   "Při úskoku C: ozvěna mě přenese za nepřítele. Na místě po mně to práskne."
+  ]
+ },
+ "kameny": {
+  "uvod": "Čtyři kameny. Každý drží jeden tón.",
+  "poslouchej": "Zpívají. Mám to po nich zopakovat.",
+  "spatne": "Tak to nebylo. Znovu.",
+  "text": "Dotknout se kamene",
+  "znacka": "Zpívající kameny"
  }
 }

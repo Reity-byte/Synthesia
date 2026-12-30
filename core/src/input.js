@@ -53,6 +53,8 @@ export class Input {
   buffered(action, window = 0.15) {
     return this.#pressedAt.has(action) && this.#time - this.#pressedAt.get(action) <= window;
   }
+  /** Seconds since an unconsumed press. */
+  waited(action) { return this.#time - (this.#pressedAt.get(action) ?? this.#time); }
   consume(action, window) {
     if (!this.buffered(action, window)) return false;
     this.#pressedAt.delete(action);

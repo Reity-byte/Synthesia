@@ -16,8 +16,9 @@ import { Easel } from '../game/easel.js';
 import { createCity } from '../game/scenes/city.js';
 import data from '../design/velke-mesto.json' with { type: 'json' };
 import brod from '../design/mestecko.json' with { type: 'json' };
+import navic from '../design/mesto-navic.json' with { type: 'json' };
 
-const NODES = { ...brod.dialogy, ...data.dialogy };
+const NODES = { ...brod.dialogy, ...navic.dialogy, ...data.dialogy };
 function visit(storage = memoryStorage()) {
   const game = new Game({ level: alley(), storage, seed: 5 }), input = new Input(), said = [];
   const ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };

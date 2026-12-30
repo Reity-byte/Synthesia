@@ -27,11 +27,12 @@ function strike(game, attacker, target) {
       // Not marked as hit: leaving the dodge inside the blow still hurts, except in one too long and wide to cross (`through`).
       if (m.through) a.hit.add(target.id);
       attacker.onResult?.('dodged');
-      if (!target.perfect) { target.perfect = true; target.readyT = 1.4; target.gainMana(MANA.dodge); game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
+      if (!target.perfect) { target.perfect = true; target.readyT = 1.4; if (target.arms.trait.odvetaUskok) target.riposteT = 1.4; target.gainMana(target.magic?.echo ? 1 : MANA.dodge); game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
       return;
     }
     if (target.invulnT > 0) return;
     a.hit.add(target.id);
+    if (target.ward) return swallowed(game, attacker, target, dir, at);
     if (target.state === 'guard' && target.facing === -dir && !m.unblockable) return guard(game, attacker, target, m, dir, at);
     a.landed = true;
     attacker.onResult?.('hit');
@@ -42,11 +43,21 @@ function strike(game, attacker, target) {
   hurtEnemy(game, attacker, target, a, dir, at);
 }
 
+/** The silence around the hero takes the blow, whatever it was, and is gone. */
+function swallowed(game, attacker, player, dir, at) {
+  player.ward = null; player.invulnT = 0.35; player.vx = dir * 60;
+  attacker.takePush(-dir, [90, 0]);
+  attacker.onResult?.('blocked');
+  game.freeze(0.08); game.slow(0.5, 0.18); game.camera.shake(0.2, dir);
+  game.bus.emit('ward.break', at);
+}
+
 function guard(game, attacker, player, m, dir, at) {
   player.guardIdle = 0;
   if (player.parryT > 0) {
     player.guard = Math.min(player.maxGuard, player.guard + 25);
     player.riposteT = 1.4;
+    if (player.arms.trait.pohotovost === 'vzdy') player.readyT = 1.4;
     player.sinceGuard = FEEL.parryCooldown;    // a good parry is ready again at once
     player.gainMana(MANA.parry);
     game.bus.emit('parry', at);
@@ -74,14 +85,15 @@ function guard(game, attacker, player, m, dir, at) {
 const steady = p => { const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
 
 function hurtPlayer(game, attacker, player, m, dir, at) {
-  if (steady(player) && player.hp > m.damage) {
-    player.hp -= m.damage; player.flash = 1; player.invulnT = 0.45;
+  const through = Math.round(m.damage * (player.arms.trait.tvrdy ?? 1));
+  if (steady(player) && player.hp > through) {
+    player.hp -= through; player.flash = 1; player.invulnT = 0.45;
     game.freeze(m.hitstop * 0.8); game.camera.shake(0.25, dir);
-    game.bus.emit('hit', { ...at, damage: m.damage, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: true });
+    game.bus.emit('hit', { ...at, damage: through, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: true });
     return;
   }
   player.hp = Math.max(0, player.hp - m.damage);
-  player.flash = 1; player.chargeLevel = 0; player.comboNext = null;
+  player.flash = 1; player.chargeLevel = 0; player.comboNext = null; player.chain = 0;
   player.facing = -dir;
   player.takePush(dir, m.knock);
   player.invulnT = m.stun + FEEL.hurtInvuln;
@@ -92,19 +104,23 @@ function hurtPlayer(game, attacker, player, m, dir, at) {
   if (player.hp <= 0) game.playerDefeated(attacker);
 }
 
+/** Trait of the weapon that struck: what the hero has made of it, or the plain one when it is no longer in hand. */
+const traitWith = (game, weapon) => !weapon ? null : weapon.druh === game.player.style ? game.player.arms.trait : WEAPONS[weapon.druh]?.trait ?? null;
+
 /** Damage multiplier from the way the weapon is used. */
 function traitOf(game, attacker, enemy, a, dir) {
-  const trait = WEAPONS[a.weapon?.druh]?.trait;
+  const trait = traitWith(game, a.weapon);
   if (!trait) return 1;
   if (trait.zezadu && enemy.facing === dir) return trait.zezadu;
   if (trait.spicka && attacker === game.player && Math.abs(enemy.x - attacker.x) - enemy.w / 2 >= trait.spicka.from - 8) return trait.spicka.by;
+  if (trait.sklizen && enemy.hp <= enemy.maxHp * trait.sklizen.under) return trait.sklizen.by;
   if (trait.rozjezd) return 1 + Math.min(trait.rozjezd.max, game.combo * trait.rozjezd.step);
   return 1;
 }
 
 /** The shield takes the blow. It wears down, and a charged heavy breaks through at once. */
 function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
-  const crush = WEAPONS[a.weapon?.druh]?.trait.drtic ?? 0;
+  const crush = traitWith(game, a.weapon)?.drtic ?? 0;
   enemy.guard -= m.poise * scale * (crush || 1);
   enemy.sinceHurt = 0;
   if (enemy.guard <= 0 || a.power >= 0.4 || crush && m.heavy) {
@@ -128,7 +144,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const weapon = a.weapon, trait = traitOf(game, attacker, enemy, a, dir);
   const scale = lerp(1, m.chargeScale ?? 1, a.power);
   const critical = enemy.state === 'stagger';
-  const crush = WEAPONS[weapon?.druh]?.trait.drtic ? 1.4 : 1;
+  const crush = traitWith(game, weapon)?.drtic ? 1.4 : 1;
   const read = critical || !enemy.def.learns ? 0 : familiar(enemy, game.study?.kindOf(a.name) ?? 'kouzla');      // a blow they know slides off
   const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy) ?? 1);
   const e = enemy.attack;
@@ -151,6 +167,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
+  if (enemy.state === 'pile') return;          // fell apart, but not for good
   if (enemy.dead) enemy.takePush(dir, [Math.max(200, push[0] * 1.3), -190]);
   else if (shotDown) { enemy.takePush(dir, [60, 40]); enemy.staggerNow('air', enemy.def.airFall); }
   else if (critical) enemy.takePush(dir, push, enemy.def.passive ? 0.15 : 0.6);

@@ -35,6 +35,12 @@ const ROOMS = {
   hull: { wet: 0.4, ir: { seconds: 0.9, decay: 0.15, bright: 2600, dark: 800, tail: 0.4, seed: 34, taps: [[0.006, 0.9, -0.6], [0.01, 0.8, 0.6], [0.019, 0.5, 0.2]] } },
   // the tavern: a low hall full of people
   hall: { wet: 0.4, ir: { seconds: 1.3, decay: 0.26, bright: 3200, dark: 900, tail: 0.5, seed: 55, taps: [[0.013, 0.8, -0.7], [0.021, 0.7, 0.8], [0.037, 0.4, -0.3]] } },
+  // open country: nothing to answer, only a late breath from the hills
+  field: { wet: 0.26, ir: { seconds: 1.9, decay: 0.42, bright: 2300, dark: 700, tail: 0.22, seed: 61, taps: [[0.12, 0.3, -0.8], [0.19, 0.25, 0.8], [0.31, 0.15, -0.3]] } },
+  // among trunks: many small soft echoes
+  wood: { wet: 0.36, ir: { seconds: 1.8, decay: 0.36, bright: 2800, dark: 800, tail: 0.4, seed: 62, taps: [[0.023, 0.5, -0.9], [0.037, 0.5, 0.7], [0.052, 0.4, -0.4], [0.071, 0.35, 0.9], [0.094, 0.25, -0.7]] } },
+  // underground and under the bridges
+  cavern: { wet: 0.55, ir: { seconds: 3, decay: 0.75, bright: 3200, dark: 700, tail: 0.75, seed: 63, taps: [[0.019, 0.7, 0.6], [0.044, 0.6, -0.7], [0.083, 0.5, 0.3], [0.14, 0.3, -0.4]] } },
   // nowhere: the moment between dying and waking
   void: { wet: 0.8, ir: { seconds: 4.5, decay: 1.5, bright: 2400, dark: 500, tail: 1, seed: 13, predelay: 0.04 } },
 };
@@ -98,36 +104,73 @@ export const PLACES = {
     beds: { hearth: () => 1, roof: (s) => s.rain * 0.7, tavernQuiet: (s) => (s.time > EVENING ? 0 : 1), tavernFull: (s) => (s.time > EVENING ? 1 : 0) },
     scatter: [['amb.ember', 3, 10, () => 0.7], ['amb.mug', 1.2, 5, (s) => (s.time > EVENING ? 1 : 0.35)], ['amb.bench', 5, 16, (s) => (s.time > EVENING ? 1 : 0.5)], ['amb.laugh', 4, 12, (s) => (s.time > EVENING ? 1 : 0)]],
   },
-  // Outdoors. Wind carries the plains, leaves the forest, water and timber the mine.
+  // Outdoors. Grass on the plains, crowns in the forest, bare wind in the rocks, the mountain itself in the mine.
   plane: {
-    room: 'yard', beds: { wind: (s) => 1.1 - s.rain * 0.4, rain: (s) => s.rain * 0.7 },
-    scatter: [['amb.bird', 1.2, 5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.timber', 7, 17, () => 0.9, 1066], ['amb.crow', 12, 34, (s) => (s.time > 0.4 ? 1 : 0.5)], ['amb.goose', 22, 60, (s) => (day(s) ? 0.5 : 0)], ['amb.cricket', 0.6, 2, (s) => (s.time > 0.72 && dry(s) ? 1 : 0)], ['amb.dog', 40, 100, () => 0.3, 60], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
+    room: 'field', beds: { grass: (s) => 1 - s.rain * 0.4, wind: () => 0.35, rain: (s) => s.rain * 0.7 },
+    scatter: [['amb.bird', 1.2, 5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.kukacka', 22, 60, (s) => (dry(s) && s.time < 0.5 ? 1 : 0)], ['amb.timber', 7, 17, () => 0.9, 1066], ['amb.crow', 12, 34, (s) => (s.time > 0.4 ? 1 : 0.5)], ['amb.goose', 22, 60, (s) => (day(s) ? 0.5 : 0)], ['amb.cricket', 0.6, 2, (s) => (s.time > 0.72 && dry(s) ? 1 : 0)], ['amb.dog', 40, 100, () => 0.3, 60], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)], ['amb.drip', 1, 4, (s) => s.rain]],
   },
   les: {
-    room: 'yard', beds: { wind: () => 0.75, hush: () => 1, rain: (s) => s.rain * 0.5 },
-    scatter: [['amb.bird', 1, 4.5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.timber', 6, 16, () => 0.7], ['amb.ember', 1, 4, () => 1, 586], ['amb.crow', 18, 46, () => 0.7], ['amb.owl', 9, 26, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3, (s) => (s.time > 0.75 && dry(s) ? 0.8 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+    room: 'wood', beds: { leaves: (s) => (s.time > NIGHT ? 0.6 : 1), rain: (s) => s.rain * 0.5 },
+    scatter: [['amb.bird', 1, 4.5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.datel', 9, 26, (s) => (dry(s) && day(s) ? 1 : 0)], ['amb.kukacka', 26, 70, (s) => (dry(s) && s.time < 0.6 ? 0.8 : 0)], ['amb.mraveniste', 4, 14, (s) => (s.time > DUSK ? 1 : 0.5)], ['amb.timber', 7, 18, () => 0.7], ['amb.ember', 1, 4, () => 1, 586], ['amb.crow', 18, 46, () => 0.7], ['amb.owl', 9, 26, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3, (s) => (s.time > 0.75 && dry(s) ? 0.8 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
   },
   kruh: {
-    room: 'stone', beds: { wind: () => 0.9, hush: () => 1, rain: (s) => s.rain * 0.6 },
-    scatter: [['amb.crow', 10, 28, () => 0.8], ['amb.owl', 14, 40, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3.5, (s) => (s.time > 0.75 && dry(s) ? 0.7 : 0)]],
+    room: 'stone', beds: { grass: () => 0.6, hush: () => 1, rain: (s) => s.rain * 0.6 },
+    scatter: [['amb.crow', 10, 28, () => 0.8], ['amb.owl', 14, 40, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3.5, (s) => (s.time > 0.75 && dry(s) ? 0.7 : 0)], ['amb.mraveniste', 9, 26, () => 0.6]],
   },
   skaly: {
     room: 'stone', beds: { wind: () => 1.3, rain: (s) => s.rain * 0.7 },
-    scatter: [['amb.crow', 7, 20, () => 1], ['amb.ember', 1, 4, () => 1, 1250], ['amb.laugh', 9, 26, () => 0.6, 1180], ['amb.timber', 9, 24, () => 0.7, 1330], ['amb.anvil', 26, 60, () => 0.5, 2010], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
+    scatter: [['amb.crow', 7, 20, () => 1], ['amb.kaminek', 6, 19, () => 0.8], ['amb.ember', 1, 4, () => 1, 1250], ['amb.laugh', 9, 26, () => 0.6, 1180], ['amb.timber', 9, 24, () => 0.7, 1330], ['amb.anvil', 26, 60, () => 0.5, 2010], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
   },
   stola: {
-    room: 'stone', beds: { hush: () => 1.5, stream: () => 0.3 },
-    scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.timber', 5, 15, () => 0.9], ['amb.ember', 4, 12, () => 0.4], ['amb.anvil', 34, 80, () => 0.4]],
+    room: 'cavern', beds: { cave: () => 1, stream: () => 0.3 },
+    scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.kaminek', 5, 16, () => 1], ['amb.timber', 7, 19, () => 0.9], ['amb.ember', 4, 12, () => 0.4], ['amb.anvil', 34, 80, () => 0.4]],
   },
   doupe: {
-    room: 'stone', beds: { hush: () => 1.3, hearth: () => 0.8 },
-    scatter: [['amb.ember', 0.8, 3, () => 1, 760], ['amb.drip', 1.5, 6, () => 0.7], ['amb.timber', 5, 14, () => 1], ['amb.mug', 6, 18, () => 0.6], ['amb.laugh', 10, 26, () => 0.45]],
+    room: 'cavern', beds: { cave: () => 0.6, hearth: () => 0.8 },
+    scatter: [['amb.ember', 0.8, 3, () => 1, 760], ['amb.drip', 1.5, 6, () => 0.7], ['amb.timber', 5, 14, () => 1], ['amb.mug', 6, 18, () => 0.6], ['mon.goblin.alert', 14, 34, () => 0.12], ['amb.kaminek', 9, 24, () => 0.7]],
+  },
+  // Inside the big city and Klika's shop.
+  klika: {
+    room: 'hull', beds: { hush: () => 1.2, rain: (s) => s.rain * 0.4 },
+    scatter: [['amb.tikot', 1, 1.0001, () => 1], ['amb.bench', 12, 30, () => 0.6], ['world.chime', 14, 34, () => 0.6], ['amb.cart', 30, 70, (s) => (day(s) ? 0.4 : 0)]],
+  },
+  burza: {
+    room: 'hall', beds: { exchange: () => 1 },
+    scatter: [['amb.scale', 3, 9, () => 0.7], ['amb.pero', 2, 6, () => 0.9], ['amb.quarrel', 8, 22, () => 0.7], ['amb.bench', 10, 26, () => 0.5]],
+  },
+  opisovna: {
+    room: 'hull', beds: { hush: () => 1, rain: (s) => s.rain * 0.4 },
+    scatter: [['amb.pero', 0.8, 2.8, () => 1], ['amb.tikot', 1, 1.0001, () => 0.7], ['amb.bench', 14, 36, () => 0.5], ['amb.cart', 24, 60, (s) => (day(s) ? 0.4 : 0)]],
+  },
+  karty: {
+    room: 'hull', beds: { hull: () => 0.8, tavernQuiet: () => 1 },
+    scatter: [['amb.karty', 5, 14, () => 1], ['amb.timber', 6, 16, () => 0.9], ['amb.mug', 8, 20, () => 0.6], ['amb.dice.far', 9, 24, () => 0.7]],
+  },
+  cech: {
+    room: 'hall', beds: { hearth: () => 1, tavernQuiet: () => 0.8, roof: (s) => s.rain * 0.6 },
+    scatter: [['amb.ember', 3, 10, () => 0.8], ['amb.mug', 4, 13, () => 0.8], ['amb.bench', 6, 18, () => 0.8], ['amb.straz', 16, 40, () => 0.5], ['amb.laugh', 16, 40, (s) => (s.time > EVENING ? 0.8 : 0.3)]],
+  },
+  hut: {
+    room: 'stone', beds: { furnace: () => 1.1, rain: (s) => s.rain * 0.4 },
+    scatter: [['amb.ember', 0.7, 3, () => 1], ['amb.trub', 8, 22, () => 0.9], ['amb.anvil', 10, 26, () => 0.5]],
+  },
+  stopovani: {
+    room: 'alley', beds: { wind: () => 0.3, stream: () => 0.3, rain: (s) => s.rain },
+    scatter: [['amb.drip', 1, 4, () => 0.8], ['amb.dog', 18, 46, () => 0.7], ['amb.shutter', 14, 36, () => 0.8], ['amb.owl', 20, 50, () => 0.8], ['amb.straz', 14, 36, () => 0.6]],
+  },
+  skorapky: {
+    room: 'cavern', beds: { stream: () => 0.7, crowdCalm: () => 0.3 },
+    scatter: [['amb.septani', 1.6, 5, () => 1], ['amb.drip', 1, 4, () => 0.8], ['amb.laugh', 14, 34, () => 0.4], ['amb.kelimek', 10, 26, () => 0.5]],
+  },
+  kapsari: {
+    room: 'field', beds: { market: () => 0.7, wind: () => 0.6 },
+    scatter: [['amb.bird', 3, 9, () => 0.7], ['amb.cart', 8, 22, () => 0.6], ['amb.crowd', 3, 9, () => 0.6], ['amb.hen', 9, 24, () => 0.5]],
   },
   // The big city: stone streets, six districts. Every one is recognised with closed eyes.
   hradby: {
     room: 'stone', beds: { rain: (s) => s.rain, wind: () => 0.6 },
     spots: [['crowdCalm', 1020, 120, 420, (s) => (day(s) ? 0.7 : 0.35)]],
-    scatter: [['amb.sparring', 3, 9, (s) => (day(s) ? 1 : 0.2), 660], ['amb.rope', 5, 14, () => 0.8], ['amb.crow', 14, 36, () => 0.7], ['amb.cart', 20, 50, (s) => (day(s) ? 0.7 : 0)], ['amb.crowd', 8, 20, () => 0.6, 1020], ['amb.dog', 26, 70, () => 0.7, 1740], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+    scatter: [['amb.sparring', 3, 9, (s) => (day(s) ? 1 : 0.2), 660], ['amb.straz', 9, 26, () => 0.9], ['amb.rope', 5, 14, () => 0.8], ['amb.crow', 14, 36, () => 0.7], ['amb.cart', 20, 50, (s) => (day(s) ? 0.7 : 0)], ['amb.crowd', 8, 20, () => 0.6, 1020], ['amb.dog', 26, 70, () => 0.7, 1740], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
   },
   trh: {
     room: 'yard', beds: { rain: (s) => s.rain, wind: () => 0.2 },
@@ -136,8 +179,8 @@ export const PLACES = {
   },
   kovarny: {
     room: 'stone', beds: { rain: (s) => s.rain * 0.8, wind: () => 0.2 },
-    spots: [['forge', 1300, 160, 700, () => 1.2], ['forge', 470, 60, 320, () => 0.8], ['stream', 930, 40, 260, () => 0.7]],
-    scatter: [['amb.anvil', 1.4, 4.5, (s) => (s.time < NIGHT ? 1 : 0.5)], ['amb.ember', 1, 4, () => 1, 1300], ['amb.timber', 8, 22, () => 0.8], ['amb.cart', 14, 36, () => 0.7], ['amb.drip', 1, 3, () => 0.6, 930]],
+    spots: [['furnace', 1300, 160, 700, () => 1.2], ['forge', 470, 60, 320, () => 0.8], ['stream', 930, 40, 260, () => 0.7]],
+    scatter: [['amb.anvil', 1.4, 4.5, (s) => (s.time < NIGHT ? 1 : 0.5)], ['amb.ember', 1, 4, () => 1, 1300], ['amb.timber', 8, 22, () => 0.8], ['amb.cart', 14, 36, () => 0.7], ['amb.trub', 9, 26, () => 1, 1300], ['amb.drip', 1, 3, () => 0.6, 930]],
   },
   vahy: {
     room: 'stone', beds: { rain: (s) => s.rain, wind: () => 0.35 },
@@ -149,7 +192,7 @@ export const PLACES = {
     scatter: [['amb.bird', 1.6, 6, (s) => (dry(s) && day(s) ? 1 : 0)], ['amb.rope', 9, 24, () => 0.8, 1180], ['amb.crow', 16, 40, () => 0.6, 1180], ['amb.timber', 12, 30, () => 0.5, 1300], ['amb.owl', 14, 36, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 0.8, 2.6, (s) => (s.time > DUSK && dry(s) ? 1 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
   },
   podbrodi: {
-    room: 'stone', beds: { stream: () => 0.9, hush: () => 0.9 },
+    room: 'cavern', beds: { stream: () => 0.9, hush: () => 0.9 },
     spots: [['tavernWall', 1000, 60, 300, () => 0.8]],
     scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.timber', 6, 16, () => 0.8, 760], ['amb.dice.far', 6, 16, () => 0.8, 1000], ['amb.laugh', 14, 34, () => 0.4], ['amb.frog', 5, 14, () => 0.5], ['amb.quarrel', 24, 60, () => 0.6]],
   },
@@ -158,8 +201,11 @@ export const PLACES = {
     scatter: [['amb.rope', 7, 18, () => 0.7], ['amb.timber', 9, 24, () => 0.6]],
   },
 };
-const INDOORS = { kovarna: 'kovarna', herna: 'herna', trziste: 'trziste', krcma: 'krcma' };
-const DOORS = new Set(['herna', 'krcma']);
+const INDOORS = new Set(['kovarna', 'herna', 'trziste', 'krcma', 'klika', 'burza', 'opisovna', 'karty', 'cech', 'hut', 'stopovani', 'skorapky', 'kapsari']);
+const DOORS = new Set(['herna', 'krcma', 'klika', 'burza', 'opisovna', 'karty']);
+const TRACK_OF = { karty: 'herna' };
+/** The level at which a street or a landscape goes to sleep. */
+const nightLevel = (track, time) => (track === 'mestecko' ? (time >= NIGHT ? 2 : time >= DUSK ? 1 : 0) : time >= DUSK && TRACKS[track].night ? 1 : 0);
 const CROWD_BED = { calm: 'crowdCalm', hot: 'crowdHot', angry: 'crowdAngry', hush: 'hush' };
 
 export class AudioEngine {
@@ -211,13 +257,20 @@ export class AudioEngine {
 
   // ---------- loading ----------
 
-  /** Everything needed for the given tracks and places first, then the rest. */
+  /** What to render next: where the hero stands and what plays there, then the sounds of every fight, then the rest. */
+  #rank({ kind, name, key }) {
+    if (kind === 'bed') { const p = PLACES[this.world.place]; return p && (name in p.beds || p.spots?.some(([b]) => b === name)) ? 0 : 5; }
+    if (kind === 'inst') return TRACKS[this.music.track]?.lanes.some((l) => l.inst === name) ? 2 : 6;
+    return key > 0 ? 7 : /^(ui|step|land|move|hero|combat|enemy)\./.test(name) ? 1 : PLACES[this.world.place]?.scatter?.some(([s]) => s === name) ? 3 : 4;
+  }
+
+  /** Renders everything; the order follows the game while it runs. */
   async load({ tracks = Object.keys(TRACKS), onProgress } = {}) {
     const inst = [...new Set(tracks.flatMap((t) => [...TRACKS[t].lanes.map((l) => l.inst), ...Object.keys(TRACKS[t].win || {})]))];
     const jobs = jobsFor({ sfx: Object.keys(SFX), beds: Object.keys(BEDS), instruments: inst })
       .filter((j) => !this.samples.has(`${j.kind}:${j.name}:${j.key}`));
     let done = 0;
-    await this.pool.run(jobs, (job, out) => { this.#store(job, out); onProgress?.(++done / jobs.length, job); });
+    await this.pool.run(jobs, (job, out) => { this.#store(job, out); onProgress?.(++done / jobs.length, job); }, (job) => this.#rank(job));
     this.ready = true;
   }
 
@@ -355,7 +408,7 @@ export class AudioEngine {
     }
   }
 
-  /** 'ulicka' | 'ohrada' | 'mestecko' | 'kovarna' | 'herna' | 'trziste' | 'krcma' | null. Fades between places. */
+  /** A key of PLACES, or null. Fades between places. */
   setPlace(place, fade = 1.5) {
     this.world.place = place;
     if (PLACES[place]) this.setRoom(PLACES[place].room, fade);
@@ -376,44 +429,44 @@ export class AudioEngine {
     const place = PLACES[this.world.place], want = new Map();
     if (place) for (const [bed, k] of Object.entries(place.beds)) want.set(bed, k(this.world));
     const spots = new Set();
-    for (const [bed, , , , k] of place?.spots ?? []) if (k(this.world) > 0) { spots.add(bed); want.set(bed, 1); }
+    (place?.spots ?? []).forEach(([bed, , , , k], i) => { if (k(this.world) > 0) { spots.add(`${bed}@${i}`); want.set(`${bed}@${i}`, 1); } }); // two forges in one street are two loops
     if (this.world.crowd) want.set(CROWD_BED[this.world.crowd], 1);
     for (const [bed, h] of this.beds) if (!want.get(bed)) { h.stop(fade); this.beds.delete(bed); }
     for (const [bed, k] of want) {
       if (k <= 0) continue;
-      if (this.beds.has(bed) && (spots.has(bed) || this.beds.get(bed).gain !== undefined)) { // one of the two is a spot
-        if (spots.has(bed) && this.beds.get(bed).gain !== undefined) continue;
-        this.beds.get(bed).stop(fade); this.beds.delete(bed);
-      }
+      const file = bed.split('@')[0];
+      if (spots.has(bed) && this.beds.get(bed)?.place === place) continue;
+      if (spots.has(bed) && this.beds.has(bed)) { this.beds.get(bed).stop(fade); this.beds.delete(bed); }
       if (this.beds.has(bed)) this.beds.get(bed).set({ gain: k }, fade / 3);
-      else if (this.samples.has(`bed:${bed}:0`)) {
-        const s = this.samples.get(`bed:${bed}:0`);
-        const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[bed].gain, bus: this.nodes.amb, send: 0.05, loop: true, fade, from: this.r() * 3 });
-        if (spots.has(bed)) { h.gain = 0; h.pan = 0; h.set({ gain: 0 }, 0.001); } else h.set({ gain: k }, fade / 3);
+      else if (this.samples.has(`bed:${file}:0`)) {
+        const s = this.samples.get(`bed:${file}:0`);
+        const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[file].gain, bus: this.nodes.amb, send: 0.05, loop: true, fade, from: this.r() * 3 });
+        if (spots.has(bed)) { h.place = place; h.gain = 0; h.pan = 0; h.set({ gain: 0 }, 0.001); } else h.set({ gain: k }, fade / 3);
         this.beds.set(bed, h);
       }
     }
   }
 
   /**
-   * Everything the town needs, safe to call every frame: compares the wish with what is playing and changes only the difference.
-   * inside: null | 'kovarna' | 'herna' | 'trziste' | 'krcma'.  x: the hero.  rain 0..1.  Time of day comes from setTime.
+   * Everything a place needs, safe to call every frame: compares the wish with what is playing and changes only the difference.
+   * street: the place outdoors, a key of PLACES.  inside: null or what the hero has walked into (INDOORS above).
+   * x: the hero.  rain 0..1.  Time of day comes from setTime.  fight: true while a fight has its own music.
    * suspicion: 0..1 at the dice table.  ambush: null | 'talk' | 'klin' | 'sojka' | 'won'.
    */
-  town({ inside = null, x, rain = 0, suspicion = 0, ambush = null } = {}) {
-    if (this.dying) return;
-    const { world, music } = this, place = INDOORS[inside] ?? 'mestecko', from = world.place;
+  town({ street = 'mestecko', inside = null, x, rain = 0, suspicion = 0, ambush = null, fight: busy = false } = {}) {
+    if (this.dying || !PLACES[street]) return;
+    const { world, music } = this, place = INDOORS.has(inside) ? inside : street, from = world.place;
     if (x !== undefined) this.listener.x = x;
     if (Math.abs(rain - world.rain) > 0.02 || (rain === 0 && world.rain !== 0)) this.setRain(rain);
     if (place !== from) {
-      if (DOORS.has(place) ? from === 'mestecko' : DOORS.has(from) && place === 'mestecko') this.play('world.door');
+      if (DOORS.has(place) ? from === street : DOORS.has(from) && place === street) this.play('world.door');
       this.setPlace(place, 0.9);
     }
     const fight = place === 'mestecko' && { talk: 1, klin: 2, sojka: 3 }[ambush];
     const [track, level] = fight ? ['most', fight]
-      : place === 'mestecko' ? ['mestecko', world.time >= NIGHT ? 2 : world.time >= DUSK ? 1 : 0]
       : place === 'herna' ? ['herna', suspicion > 0.55 ? 1 : 0]
-      : place === 'krcma' ? ['krcma', world.time > EVENING ? 1 : 0] : [place, 0];
+      : place === 'krcma' ? ['krcma', world.time > EVENING ? 1 : 0] : [TRACK_OF[place] ?? place, nightLevel(TRACK_OF[place] ?? place, world.time)];
+    if (busy && !fight) { this.ambush = ambush; return; }
     if (music.track !== track) music.play(track, { level, fade: fight ? 0.5 : 1.4 });
     else music.setLevel(level, fight ? 'beat' : 'bar');
     if (ambush === 'won' && this.ambush !== 'won') music.win();
@@ -422,8 +475,8 @@ export class AudioEngine {
 
   /** Loops with an address get louder and turn towards their place as the hero walks. */
   #spots(tc = 0.12) {
-    for (const [bed, x, half, reach, k] of PLACES[this.world.place]?.spots ?? []) {
-      const h = this.beds.get(bed); if (!h) continue;
+    for (const [i, [bed, x, half, reach, k]] of (PLACES[this.world.place]?.spots ?? []).entries()) {
+      const h = this.beds.get(`${bed}@${i}`); if (!h) continue;
       const d = x - this.listener.x, near = clamp(1 - Math.max(0, Math.abs(d) - half) / reach, 0, 1) ** 2;
       const gain = Math.round(k(this.world) * near * 200) / 200, pan = clamp((Math.sign(d) * Math.max(0, Math.abs(d) - half)) / 260, -0.75, 0.75);
       if (gain === h.gain && Math.abs(pan - h.pan) < 0.01) continue;

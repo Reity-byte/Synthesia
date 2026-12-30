@@ -72,3 +72,10 @@ Potřebujete-li háček v mých souborech, napište mi, co má umět. Nepřidáv
 ## 7. Průchod bránou (pro texty)
 
 Hrdina má Kubátův papír, ale prázdný. Dovnitř platí až s podpisem někoho, koho město uzná: od pána, od cechu, nebo od někoho, kdo umí psát jako pán. Vede k němu víc cest podle toho, jak hráč žil. Hodnoty `propustka`: `zvon`, `hromek`, `razitko` (vlastní zásluhou) a `padelek` (od Kliky, za peníze; stráž ve městě o tom občas poví své).
+
+## 8. Kdo co obsadil po druhé vlně (2026-12-30)
+
+- `ring` a `straznice`: zápasy v Jámě a noční obchůzka, `game/city/more.js`, texty `design/mesto-navic.json`. Tamtéž sedmý pramen (kašna na trhu x 800, mříž v Podbrodí x 330).
+- `hut`: Velká huť, `game/items/smelter.js`. Skořápky (Podbrodí x 1220) a kapsáři (trh x 2160): `game/trades/`.
+- Učitelé: `game/teachers/`, na Hradbách x 1300, v Podbrodí x 1640, v Kovárnách x 900 a ve Zvonici x 900.
+- Všechny dveře ve městě jsou obsazené. Kdo přidává další věc, přidá bod v `places.js`.

@@ -7,6 +7,10 @@ import { castPose } from './spells.js';
 const out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3, smooth = k => k * k * (3 - 2 * k), q12 = v => Math.floor((v % 1 + 1) % 1 * 12) / 12;
 const P = POSES, HITS = { // nápřah, zásah
   light1: [P.windup, P.hit], light2: [P.hook0, P.cross], light3: [P.hook0, P.hook1], dashLight: [P.hook0, P.heavy1], airLight: [P.up, P.air], heavy: [() => P.heavy0(0), P.heavy1], slam: [P.slam0, P.slam1],
+  // naučené: ždímání (od země vzhůru), rameno, facka hřbetem ruky
+  pestiKonec: [() => ({ ...P.hook0(), hy: -4, hx: 0, lean: 7, hf: [-4, 11], hb: [7, 3], hd: [2, 3], f: [9, 0] }), () => ({ ...P.hook1(), hy: -14, hx: 4, lean: 0, hf: [9, -15], hb: [-6, 6], hd: [1, -2], f: [7, 0], b: [-6, -3], wide: 2 })],
+  pestiUskok: [() => ({ ...P.dodge(.5), lean: 10 }), () => ({ ...P.heavy1(), hy: -6, hx: 7, lean: 13, hf: [2, 5], hb: [-5, 6], hd: [4, 3], f: [14, 0], b: [-13, 0], hem: -9 })],
+  pestiOdveta: [() => ({ ...P.windup(), lean: 2, hf: [-7, -5], hb: [9, -4], hem: 4 }), () => ({ ...P.hit(), hy: -9, hx: 5, lean: 4, hf: [16, -5], hb: [-6, 3], hem: -8, wide: 2 })],
 };
 /** Póza v okamžiku dotyku. V zásahové pauze musí být vidět pěst na soupeři, ne nápřah. */
 export const contactPose = move => HITS[move]?.[1]();
@@ -34,6 +38,7 @@ export function heroPose(v) {
 const TRACE = {
   light1: { d: [-4, -14, 31, -17, 3.6] }, light2: { d: [-2, -20, 33, -18, 4.2] }, dashLight: { d: [-20, -15, 36, -16, 5] }, heavy: { d: [-12, -17, 43, -16, 8] },
   light3: { c: [5, -21], r: 22, y: 1, a: [1.9, -1.25], w: 7 }, airLight: { c: [3, -17], r: 23, y: .95, a: [-1.7, .95], w: 6 }, slam: { d: [5, -50, 9, -2, 7] },
+  pestiKonec: { c: [6, -23], r: 23, y: 1.2, a: [2.0, -1.3], w: 9 }, pestiUskok: { d: [-34, -17, 28, -17, 13] }, pestiOdveta: { c: [4, -21], r: 28, y: .5, a: [-2.8, .2], w: 8 },
 };
 /** shape = vlastní tvar stopy místo tabulky, ramp = barvy aury od tmavé po žhavou, tier = její síla. */
 export function swoosh(move, age, life, put, { shape, ramp = null, tier = 0, steel = false } = {}) {

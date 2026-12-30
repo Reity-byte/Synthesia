@@ -1,0 +1,895 @@
+{
+ "verze": 1,
+ "poznamka": "Tři věci navíc ve velkém městě: zápasy v Jámě (jama), noční obchůzka (hlidka) a sedmý pramen (pramen). {a|b} = on|ona.",
+ "ceny": {
+  "podfuk": 30,
+  "hlidka": 16,
+  "zatcena": 12,
+  "podil": 25,
+  "kluk": 4,
+  "hrabe": 10,
+  "rozbocka": 25,
+  "nahoru": 45
+ },
+ "jama": {
+  "od": 1080,
+  "souperi": [
+   "soudek",
+   "udice",
+   "mnisek"
+  ],
+  "xp": {
+   "soudek": 60,
+   "udice": 75,
+   "mnisek": 95
+  },
+  "zahajeni": {
+   "soudek": "Duní to? To jsem já.",
+   "udice": "Hele, bere!",
+   "mnisek": "…"
+  },
+  "utek": "Sázka propadla. Dav si to bude pamatovat."
+ },
+ "hlidka": {
+  "od": 1200,
+  "kolo": [
+   [
+    "hradby",
+    1700,
+    "Obchůzka: hradby"
+   ],
+   [
+    "trh",
+    1520,
+    "Obchůzka: Velký trh"
+   ],
+   [
+    "vahy",
+    1300,
+    "Obchůzka: Váhy"
+   ]
+  ],
+  "klid": [
+   "Na hradbách klid. Jen vítr zkouší kliky.",
+   "Trh spí. I holubi drží hlídku na jedné noze.",
+   "Na Váhách svítí jen čísla. Zpátky k Brůně."
+  ]
+ },
+ "hlasky": {
+  "pit": "Studená. Jako by mi někdo umyl i záda.",
+  "pit_malo": "Voda. Obyčejná, ale dobrá.",
+  "pit_dost": "Dneska už jsem {pil|pila}. Pramen není hospoda."
+ },
+ "jmena": {
+  "spunt": "Špunt",
+  "soudek": "Soudek",
+  "udice": "Udice",
+  "mnisek": "Mníšek",
+  "lasicka": "Lasička",
+  "kluk": "Kluk s houskou",
+  "hrabe": "Hrabě z Hrabětic"
+ },
+ "znacky": {
+  "jama": [
+   "podbrodi",
+   408,
+   "Jáma",
+   "hvezda"
+  ],
+  "mriz": [
+   "podbrodi",
+   330,
+   "Sedmý pramen",
+   "hvezda"
+  ]
+ },
+ "dialogy": {
+  "jama.spunt": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Jáma. Po šestý se bije, do šesti se o tom jen kecá.",
+     "kdyz": "!jama_vecer"
+    },
+    {
+     "kdo": "spunt",
+     "text": "Dneska jsi u mě skončil{|a}. Kdo hraje na obě strany, nemá žádnou.",
+     "kdyz": "jama_vecer&&jama_zrada"
+    },
+    {
+     "kdo": "spunt",
+     "text": "Už je po všem. Lidi maj prázdný kapsy a plný oči.",
+     "kdyz": "jama_vecer&&jama_dost&&!jama_zrada"
+    },
+    {
+     "kdo": "spunt",
+     "text": "Dneska čeká {jama_souper}. Jen pěsti, žádný železo. Vyhraješ, dám dvakrát.",
+     "kdyz": "jama_lze"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kdo se tu bije?",
+     "do": "jama.kdo"
+    },
+    {
+     "text": "Pět grošů na sebe.",
+     "do": "@jama_boj_5",
+     "kdyz": "jama_lze&&grose>=5"
+    },
+    {
+     "text": "Dvacet grošů na sebe.",
+     "do": "@jama_boj_20",
+     "kdyz": "jama_lze&&grose>=20"
+    },
+    {
+     "text": "Padesát. Celej večer.",
+     "do": "@jama_boj_50",
+     "kdyz": "jama_lze&&grose>=50"
+    },
+    {
+     "text": "Ty chceš ještě něco.",
+     "do": "jama.podfuk",
+     "kdyz": "jama_podfuk"
+    },
+    {
+     "text": "Jen koukám.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "jama.kdo": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Soudek byl bednář. Pak spadl do vlastní práce a už nevylezl."
+    },
+    {
+     "kdo": "spunt",
+     "text": "Udice chytá ryby i lidi. Ryby pouští."
+    },
+    {
+     "kdo": "spunt",
+     "text": "Mníšek utekl ze Zvonice. Deset let mlčel, teď to říká rukama."
+    }
+   ],
+   "do": "@konec"
+  },
+  "jama.podfuk": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Pst. Všichni sázej na tebe. To je pro mě drahý."
+    },
+    {
+     "kdo": "spunt",
+     "text": "Lehni si. Hezky, ať to bolí i je. Třicet grošů, bokem."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dobře. Lehnu si.",
+     "do": "@jama_lehnu"
+    },
+    {
+     "text": "Já neležím.",
+     "do": "jama.neleze"
+    }
+   ]
+  },
+  "jama.neleze": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Hrdost. Tý je tu dole málo. Asi proto, že se nedá jíst."
+    }
+   ],
+   "do": "@konec"
+  },
+  "jama.vyhra": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "A je to! Vyplácím. Pomalu, ať si toho užiju aspoň já.",
+     "kdyz": "!jama_podvedl"
+    },
+    {
+     "kdo": "spunt",
+     "text": "Měl jsi ležet! Víš, kolik jsem na to vsadil?",
+     "kdyz": "jama_podvedl&&!zena"
+    },
+    {
+     "kdo": "spunt",
+     "text": "Měla jsi ležet! Víš, kolik jsem na to vsadil?",
+     "kdyz": "jama_podvedl&&zena"
+    }
+   ],
+   "do": "@jama_konec"
+  },
+  "jama.prohra": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Dejchá. Kdo vsadil, že nedejchá, prohrál."
+    },
+    {
+     "kdo": "spunt",
+     "text": "Vodu máš v kýblu. Groše mám já."
+    }
+   ],
+   "do": "@konec"
+  },
+  "jama.lezel": {
+   "radky": [
+    {
+     "kdo": "spunt",
+     "text": "Krása. Ta ruka na čele! Jedna bába brečela."
+    },
+    {
+     "kdo": "spunt",
+     "text": "Třicet. A teď kulhej, dokud tě někdo vidí."
+    }
+   ],
+   "do": "@konec"
+  },
+  "hlidka.dvere": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Přes den mám lidí dost. V noci mám lidí, co maj strach.",
+     "kdyz": "!hlidka_noc"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dneska už jsi {odchodil|odchodila} svoje. Jdi spát, vypadáš jako já.",
+     "kdyz": "hlidka_noc&&hlidka_hotovo"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Lucernu máš? Tak proč stojíš tady?",
+     "kdyz": "hlidka_jde"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Chybí mi noha na obchůzku. Teda dvě. Hradby, trh, Váhy a zpátky.",
+     "kdyz": "hlidka_volna"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Tak co venku?",
+     "kdyz": "hlidka_zpet"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Půjdu já.",
+     "do": "hlidka.beru",
+     "kdyz": "hlidka_volna"
+    },
+    {
+     "text": "Klid všude.",
+     "do": "@hlidka_klid",
+     "kdyz": "hlidka_zpet&&hlidka_pripad==nic"
+    },
+    {
+     "text": "Lasička je ve sklepě.",
+     "do": "@hlidka_zatcena",
+     "kdyz": "hlidka_pripad==zatcena&&hlidka_zpet"
+    },
+    {
+     "text": "Lasička utekla.",
+     "do": "@hlidka_utekla",
+     "kdyz": "hlidka_pripad==pustena&&hlidka_zpet"
+    },
+    {
+     "text": "Nikoho jsem {neviděl|neviděla}.",
+     "do": "@hlidka_lez",
+     "kdyz": "hlidka_pripad==podil&&hlidka_zpet"
+    },
+    {
+     "text": "Kluk ukradl housku. Nechte ho.",
+     "do": "@hlidka_kluk",
+     "kdyz": "hlidka_pripad==kluk_pusten&&hlidka_zpet"
+    },
+    {
+     "text": "Kluk už má večeři. Ode mě.",
+     "do": "@hlidka_kluk_chleba",
+     "kdyz": "hlidka_pripad==kluk_chleba&&hlidka_zpet"
+    },
+    {
+     "text": "{Potkal|Potkala} jsem hraběte z Hrabětic.",
+     "do": "@hlidka_hrabe",
+     "kdyz": "hlidka_pripad==hrabe&&hlidka_zpet"
+    },
+    {
+     "text": "Kolik se platí?",
+     "do": "hlidka.kolik"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "hlidka.kolik": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Šestnáct grošů za kolečko. Zlodějku navíc za dvanáct."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Za pravdu nic. Tu beru jako samozřejmost, a pak se divím."
+    }
+   ],
+   "do": "@konec"
+  },
+  "hlidka.beru": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Tady lucerna. Když něco cvakne, je to zámek. Když někdo cvakne, jsou to zuby."
+    }
+   ],
+   "do": "@hlidka_beru"
+  },
+  "hlidka.lasicka": {
+   "radky": [
+    {
+     "kdo": "lasicka",
+     "text": "…Tohle je můj zámek. Zapomněla jsem k němu klíč. A dům."
+    },
+    {
+     "kdo": "lasicka",
+     "text": "Hele, lucerna. Ty jsi od Brůny? Domluvíme se."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdeš se mnou.",
+     "do": "@hlidka_boj"
+    },
+    {
+     "text": "Kolik máš v pytli?",
+     "do": "hlidka.lasicka.podil"
+    },
+    {
+     "text": "Zmiz. A nic neber.",
+     "do": "@hlidka_pustit"
+    }
+   ]
+  },
+  "hlidka.lasicka.podil": {
+   "radky": [
+    {
+     "kdo": "lasicka",
+     "text": "Padesát. Půlka tvoje a ty jsi {neviděl|neviděla} nic. Lucerny kouřej."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kouřej strašně.",
+     "do": "@hlidka_podil"
+    },
+    {
+     "text": "Ne. Jdeš se mnou.",
+     "do": "@hlidka_boj"
+    }
+   ]
+  },
+  "hlidka.lasicka.vyhra": {
+   "radky": [
+    {
+     "kdo": "lasicka",
+     "text": "Dobrý, dobrý! Sklep znám. Mám tam svoji cihlu."
+    }
+   ],
+   "do": "@hlidka_chycena"
+  },
+  "hlidka.lasicka.ko": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Našli tě na dlažbě. Lucernu ti vzala, boty nechala. Slušná holka."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Za snahu neplatím. Ale postel v cele byla zadarmo."
+    }
+   ],
+   "do": "@konec"
+  },
+  "hlidka.kluk": {
+   "radky": [
+    {
+     "kdo": "kluk",
+     "text": "Já nic! Ta houska tu ležela! V krámě! Za oknem!"
+    },
+    {
+     "kdo": "kluk",
+     "text": "…Ségra má hlad. Já taky, ale já to umím."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Utíkej, než mě to přejde.",
+     "do": "@hlidka_kluk_pustit"
+    },
+    {
+     "text": "Na. Kup zejtra dvě. (4 groše)",
+     "do": "@hlidka_kluk_dat",
+     "kdyz": "grose>=4"
+    }
+   ]
+  },
+  "hlidka.hrabe": {
+   "radky": [
+    {
+     "kdo": "hrabe",
+     "text": "Dobrý člověče! Který z těch domů je můj? Všechny vypadají najatě."
+    },
+    {
+     "kdo": "hrabe",
+     "text": "Hrabě z Hrabětic. Ano, existuju. Sám tomu někdy nevěřím."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Hrabě z Hrabětic. Mám v kapse jeho podpis. Nikdy ho {nepsal|nepsala} on.",
+     "kdyz": "propustka==padelek"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ten s modrou střechou.",
+     "do": "@hlidka_hrabe_domu"
+    },
+    {
+     "text": "Podepsal jste mi propustku.",
+     "do": "hlidka.hrabe.podpis",
+     "kdyz": "propustka==padelek"
+    }
+   ]
+  },
+  "hlidka.hrabe.podpis": {
+   "radky": [
+    {
+     "kdo": "hrabe",
+     "text": "Já? Ukažte. …Krásný podpis. Hezčí než můj."
+    },
+    {
+     "kdo": "hrabe",
+     "text": "Víte co? Od dneška se tak podepisuju. Takže je pravý."
+    }
+   ],
+   "do": "@hlidka_hrabe_domu"
+  },
+  "hlidka.zprava.klid": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Klid. To slovo jsem neslyšela od jara."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Šestnáct. A lucernu polož, kde stála."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.zatcena": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Lasička! Tu honím dva roky. Její cihlu jsme nechali volnou."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dvacet osm. A zejtra tě budou na trhu zdravit. Nebo ne."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.utekla": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Utekla. Jasně. Oni všichni utíkaj, když se jim uhne z cesty."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Aspoň nelžeš. Šestnáct."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.lez": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Nikoho. A ten rozbitej zámek na Váhách udělal vítr."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dneska neplatím. Myslím, že už zaplaceno máš."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.kluk": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Housku. Nahlášeno, zapsáno, ztraceno. Mám tu psa, ten žere spisy."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Šestnáct."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.kluk_chleba": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Tak ty platíš zlodějům. To dělá i Rada, jen líp oblečená."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Šestnáct. A čtyři za tu housku. Neříkej to dál."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "hlidka.zprava.hrabe": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "…Počkej. On EXISTUJE?"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Šestnáct. Já si musím sednout."
+    }
+   ],
+   "do": "@hlidka_vyplata"
+  },
+  "pramen.kasna": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Šest rybích hlav plive vodu. Sedmá, ta nahoře, má sucho v puse.",
+     "kdyz": "!pramen_nahore"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Všech sedm hlav teče. Ta nahoře se tváří, že nikdy nepřestala.",
+     "kdyz": "pramen_nahore"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Napít se.",
+     "do": "@pramen_pit"
+    },
+    {
+     "text": "Sáhnout do suché hlavy.",
+     "do": "pramen.hlava",
+     "kdyz": "pramen==0"
+    },
+    {
+     "text": "Jít dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "pramen.hlava": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Uvnitř táhne studený vzduch. A zdola je slyšet voda. Ne tady. Hluboko."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Pod mostama to někdo musí vědět. Někdo, kdo žije na vodě."
+    }
+   ],
+   "do": "@pramen_1"
+  },
+  "pramen.kapr": {
+   "radky": [
+    {
+     "kdo": "kapr",
+     "text": "Sedmej? Ten neviděli nahoře. My jo. Teče za mříží, kousek od schodů."
+    },
+    {
+     "kdo": "kapr",
+     "text": "Tu noc to dole prasklo a voda si vybrala nás. Od tý doby děcka nestůňou."
+    },
+    {
+     "kdo": "kapr",
+     "text": "Mříž zamkli slévači. A já ti nic neřek, já jsem ryba."
+    }
+   ],
+   "do": "@pramen_2"
+  },
+  "pramen.struska": {
+   "radky": [
+    {
+     "kdo": "struska",
+     "text": "Klíč od mříže? Mám. Zamykala jsem ji já, aby tam někdo nespad."
+    },
+    {
+     "kdo": "struska",
+     "text": "Je tam šoupě. Nahoru, nebo dolů. Obojí najednou neudrží.",
+     "kdyz": "!pramen_rozb"
+    },
+    {
+     "kdo": "struska",
+     "text": "Leda bych ti ulila rozbočku. Pětadvacet za kov. Práci mám zadarmo, já nespím."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ulejte ji. (25 grošů)",
+     "do": "@pramen_rozbocka",
+     "kdyz": "grose>=25"
+    },
+    {
+     "text": "Stačí klíč.",
+     "do": "@pramen_3"
+    }
+   ]
+  },
+  "pramen.struska.pozdeji": {
+   "radky": [
+    {
+     "kdo": "struska",
+     "text": "Tak co, ta rozbočka? Forma stydne a já s ní."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ulejte ji. (25 grošů)",
+     "do": "@pramen_rozbocka",
+     "kdyz": "grose>=25"
+    },
+    {
+     "text": "Ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "pramen.mriz": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Za mříží teče pramen. Čistej, studenej, uprostřed vší tý špíny.",
+     "kdyz": "pramen<=3"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Zamčeno. Na zámku je vylitej zvonek. Slévači.",
+     "kdyz": "pramen<=2"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Šoupě má dvě polohy. Nahoru do kašny, nebo dolů k lidem.",
+     "kdyz": "pramen==3"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Pramen teče dál tady. Na mříži visí šest hrníčků.",
+     "kdyz": "pramen==4&&pramen_dole"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Za mříží je sucho. Na zdi zůstala čára, kam až sahala voda.",
+     "kdyz": "pramen==4&&!pramen_dole"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pustit vodu nahoru do kašny.",
+     "do": "@pramen_nahoru",
+     "kdyz": "pramen==3"
+    },
+    {
+     "text": "Nechat ji dole a šoupě zlomit.",
+     "do": "@pramen_dolu",
+     "kdyz": "pramen==3"
+    },
+    {
+     "text": "Nasadit rozbočku.",
+     "do": "@pramen_oba",
+     "kdyz": "pramen==3&&pramen_rozb"
+    },
+    {
+     "text": "Napít se.",
+     "do": "@pramen_pit",
+     "kdyz": "pramen_dole"
+    },
+    {
+     "text": "Jít.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "pramen.konec.nahoru": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Šoupě povolilo. Voda zahučela nahoru a tady zbylo ticho."
+    },
+    {
+     "kdo": "kapr",
+     "text": "…Tak. Zas jsme dole."
+    },
+    {
+     "kdo": "mysl",
+     "text": "V kapse mám pětačtyřicet grošů od Rady. Za obnovu památky."
+    }
+   ],
+   "do": "@konec"
+  },
+  "pramen.konec.dolu": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Klika praskla. Nahoru už ta voda nikdy nepůjde."
+    },
+    {
+     "kdo": "kapr",
+     "text": "Neviděl jsem to. Ale kdybys {chtěl|chtěla} někam jet, tak u mě neplatíš."
+    }
+   ],
+   "do": "@konec"
+  },
+  "pramen.konec.oba": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Rozbočka zapadla. Půlka vody zpívá nahoru, půlka zůstala."
+    },
+    {
+     "kdo": "kapr",
+     "text": "Kov z Kováren v podbrodský zdi. To sis {vymyslel|vymyslela} ty? U mě neplatíš."
+    }
+   ],
+   "do": "@konec"
+  }
+ },
+ "slyset": [
+  {
+   "id": "r-nahoru",
+   "misto": "trh",
+   "x": 830,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Sedm! Teče jich sedm!",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestan",
+     "text": "A dole prej nemaj co pít.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Dole? Jaký dole?",
+     "s": 1.8
+    }
+   ],
+   "kdyz": "rec==pramen_nahoru"
+  },
+  {
+   "id": "r-dolu",
+   "misto": "podbrodi",
+   "x": 300,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Voda zůstala. Někdo zlomil šoupě.",
+     "s": 2.4
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Pánbůh mu zaplať. My nemáme čím.",
+     "s": 2.3
+    }
+   ],
+   "kdyz": "rec==pramen_dolu"
+  },
+  {
+   "id": "r-oba",
+   "misto": "trh",
+   "x": 830,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Teče i sedmej. Jen napůl.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Tak je aspoň jeden pramen spravedlivej.",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "rec==pramen_oba"
+  },
+  {
+   "id": "r-jama",
+   "misto": "podbrodi",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Všichni tři v jednom večeru. Pěstma.",
+     "s": 2.5
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Špunt prej brečel. Štěstím ne.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "rec==jama_mistr"
+  },
+  {
+   "id": "r-lezel",
+   "misto": "podbrodi",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Ten pád byl divnej.",
+     "s": 1.9
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Já na něj vsadil i boty.",
+     "s": 2.0
+    }
+   ],
+   "kdyz": "rec==jama_lezel"
+  },
+  {
+   "id": "r-lasicka",
+   "misto": "vahy",
+   "x": 1300,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Chytli Lasičku! Holejma rukama.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A kdo mi teď bude krást ty ošklivý vázy?",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "rec==hlidka_zatcena"
+  },
+  {
+   "id": "r-hrabe",
+   "misto": "vahy",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Hrabě z Hrabětic prej není výmysl.",
+     "s": 2.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "To je zklamání. Jako výmysl byl lepší.",
+     "s": 2.5
+    }
+   ],
+   "kdyz": "rec==hlidka_hrabe"
+  }
+ ]
+}

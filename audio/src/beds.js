@@ -74,6 +74,21 @@ export const BEDS = {
   tavernWall: { gain: 0.3, render: () => bed(10, 18, [{ type: 'lp', f: 240, amp: 0.3, depth: 0.3 }], (s, len) => { // the same evening through a door
     babble(120, 95, 230, ['a', 'o', 'uh'], 0.6)(s, len); s.filter('lp', 420).filter('lp', 600);
   }) },
+  // Outdoors and the big city.
+  leaves: { gain: 0.2, render: () => bed(11, 20, [{ type: 'bp', f: 3400, q: 0.4, amp: 0.42, depth: 0.75 }, { type: 'bp', f: 900, q: 0.5, amp: 0.3, depth: 0.6 }], (s, len) => { // gusts run through the crowns one after another
+    for (let i = 0; i < 6; i++) { const t = s.r() * (len - 2.6); s.swell(t, s.rand(1.4, 2.5), { f: 1700, peakF: 4200, q: 0.5, amp: s.rand(0.3, 0.7), peak: 0.45 }); }
+  }) },
+  grass: { gain: 0.17, render: () => bed(10, 21, [{ type: 'bp', f: 2300, q: 0.4, amp: 0.34, depth: 0.8 }, { type: 'lp', f: 380, amp: 0.55, depth: 0.6 }], (s, len) => {
+    for (let i = 0; i < 5; i++) s.swell(s.r() * (len - 2.2), s.rand(1.1, 2.1), { f: 1200, peakF: 3000, q: 0.5, amp: s.rand(0.3, 0.6), peak: 0.4 });
+  }) },
+  cave: { gain: 0.3, render: () => bed(12, 22, [{ type: 'lp', f: 130, amp: 1.1, depth: 0.5 }, { type: 'bp', f: 310, q: 3, amp: 0.22, depth: 0.7 }], (s, len) => { // the mountain breathes and now and then lets a pebble go
+    for (let i = 0; i < 3; i++) { let t = s.r() * (len - 1.5); for (let k = 0; k < 6; k++) { s.modes(t, [[s.rand(700, 1500), 0.3, 0.012]], 0.5 * 0.8 ** k); t += s.rand(0.05, 0.2); } }
+  }) },
+  furnace: { gain: 0.26, render: () => bed(8, 23, [{ type: 'lp', f: 170, amp: 1.2, depth: 0.25 }, { type: 'bp', f: 520, q: 0.6, amp: 0.36, depth: 0.45 }], crackle(12, 0.7)) },
+  exchange: { gain: 0.15, render: () => bed(9, 24, [{ type: 'bp', f: 800, q: 0.5, amp: 0.2, depth: 0.3 }], (s, len) => { // everybody shouts a number, nobody listens
+    babble(150, 120, 330, ['a', 'e', 'i', 'o', 'a'], 0.45)(s, len);
+    for (let i = 0; i < 26; i++) s.noise(s.r() * (len - 0.2), { a: 0.006, d: 0.03, f: 3200, q: 0.6, amp: 0.3 * s.r() });
+  }) },
   drag: { gain: 0.5, render: () => bed(4, 8, [
     { type: 'lp', f: 420, amp: 0.9, depth: 0.35 }, { type: 'bp', f: 1500, q: 0.8, amp: 0.22, depth: 0.5 },
   ], (s, len) => { // iron catching on stones

@@ -1,3 +1,4 @@
+import { SCHOOLS } from '../data/schools.js';
 import { WEAPONS } from '../data/weapons.js';
 import { Actor, GRAVITY } from './actor.js';
 import { MANA, installCasting } from './magic.js';
@@ -10,14 +11,17 @@ export const FEEL = {
   jump: 290, coyote: 0.10, jumpBuffer: 0.13, cutGravity: 2.3, fallGravity: 1.35, apexGravity: 0.55, apexSpeed: 42,
   maxFall: 370, fastFall: 460,
   dodgeSpeed: 300, dodgeTime: 0.25, dodgeInvuln: [0.02, 0.21], dodgeCooldown: 0.22,
-  attackBuffer: 0.22, comboMemory: 0.28, airHits: 3,
-  chargeTime: 0.65, chargeMin: 0.10,
+  attackBuffer: 0.22, finishBuffer: 0.45, comboMemory: 0.28, airHits: 3,
+  chargeTime: 0.65, chargeMin: 0.10, tap: 0.24,     // tap: a heavy let go sooner than this may finish a series
   parryWindow: 0.15, parryCooldown: 0.35, guardMax: 100, guardRegen: 32, guardRegenDelay: 0.9,
   hurtInvuln: 0.6,
 };
 
 /** Bare hands, in the same shape as an entry of WEAPONS. */
 const FISTS = { first: 'light1', dash: 'dashLight', air: 'airLight', heavy: 'heavy', slam: 'slam', charge: FEEL.chargeTime, run: 1, dodge: FEEL.dodgeCooldown, trait: {} };
+/** The same arms in the hands of somebody who has mastered them. */
+const MASTERED = new Map();
+const mastered = (style, arms) => { if (!MASTERED.has(style)) MASTERED.set(style, { ...arms, trait: { ...arms.trait, ...SCHOOLS[style].mistr } }); return MASTERED.get(style); };
 
 export class Player extends Actor {
   constructor(game, x, y, hp) {
@@ -29,16 +33,23 @@ export class Player extends Actor {
     this.comboNext = null; this.comboT = 0;
     this.chargeLevel = 0; this.perfect = false;
     this.mana = this.magic?.max ?? 0;
+    this.spell = 'jiskra'; this.ward = null;   // the spell being said, the silence that swallows one blow
     this.riposteT = 0; this.readyT = 0;        // after a parry, after a perfect dodge
     this.focus = null;                         // where the camera looks while the hero is away for a flash
     this.flashes = 0;
+    this.chain = 0; this.finisher = 0;         // light blows of this series that landed; let go sooner than this and the charge is a finisher
   }
 
   /** How the hero fights now: a weapon from data/weapons.js, or fists. */
-  get arms() { return WEAPONS[this.game.heroWeapon?.druh] ?? FISTS; }
+  get arms() { const { style } = this, arms = WEAPONS[style] ?? FISTS; return this.learned('mistr') ? mastered(style, arms) : arms; }
+  get armed() { return this.style !== 'pesti'; }
+  /** Kind of the weapon in hand, or 'pesti'. */
+  get style() { const druh = this.game.heroWeapon?.druh; return WEAPONS[druh] ? druh : 'pesti'; }
+  /** What a teacher has taught the hero for this style (data/schools.js), or null. */
+  learned(lesson) { const { style } = this; return this.game.heroMods.skills?.[style]?.includes(lesson) ? SCHOOLS[style]?.[lesson] ?? null : null; }
 
   startAttack(name, power = 0) {
-    const weapon = this.arms === FISTS ? null : this.game.heroWeapon;
+    const weapon = this.armed ? this.game.heroWeapon : null;
     super.startAttack(name, power);
     this.attack.weapon = weapon; this.rate = weapon?.rychlost ?? 1;
     this.technique?.begin?.(this, this.attack);
@@ -65,9 +76,9 @@ export class Player extends Actor {
   }
   view(alpha) {
     const a = this.attack;
-    return { ...super.view(alpha), weapon: this.arms === FISTS ? null : this.game.heroWeapon, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
+    return { ...super.view(alpha), weapon: this.armed ? this.game.heroWeapon : null, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
       blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
-      mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null };
+      mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
   }
 
   update(dt, input) {
@@ -81,7 +92,7 @@ export class Player extends Actor {
     this.sinceGuard += dt;
     this.guardIdle += dt;
     if (this.guardIdle > FEEL.guardRegenDelay) this.guard = Math.min(this.maxGuard, this.guard + FEEL.guardRegen * dt);
-    if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.comboNext = null;
+    if (this.comboT > 0 && (this.comboT -= dt) <= 0) { this.comboNext = null; if (this.state !== 'attack') this.chain = 0; }
     this.gainMana(MANA.perSecond * dt);
     if (this.onGround) { this.airDodge = true; this.airHits = 0; }
     this[`_${this.state}`](dt, input);
@@ -98,6 +109,7 @@ export class Player extends Actor {
 
   _attack(dt, input) {
     const a = this.attack, m = a.move;
+    if (a.landed && !a.counted) { a.counted = true; this.chain = m.heavy || !this.onGround ? 0 : this.chain + 1; }
     const cancellable = a.phase === 'recovery' && a.t >= m.cancel;
     // A dodge gets you out of anything except the blow itself; a jump only out of a blow that landed.
     if (a.phase !== 'active' && !m.dive && this.tryDodge(input)) return this.fall(dt, input);
@@ -135,8 +147,10 @@ export class Player extends Actor {
     this.friction(1100, dt);
     const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
     if (letGo || this.stateT >= this.arms.charge + 0.8) {
+      const end = this.stateT <= this.finisher && this.learned('konec');
+      this.chain = 0;
       // A quick tap counts as no charge at all.
-      this.startAttack(this.arms.heavy, clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
+      if (end) this.startAttack(end); else this.startAttack(this.arms.heavy, clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
       this.chargeLevel = 0;
     }
     this.fall(dt, input);
@@ -145,11 +159,16 @@ export class Player extends Actor {
   _dodge(dt, input) {
     const k = this.stateT / FEEL.dodgeTime;
     this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
+    if (this.tryMagic(input, 'krok')) return this.fall(dt, input);
     if (this.stateT > 0.09) {
       if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
-        this.endDodge(); this.startAttack(this.arms.dash);
+        const { odveta, odvetaUskok } = this.arms.trait, answer = odvetaUskok && this.riposteT > 0;
+        if (answer) this.riposteT = 0;
+        this.endDodge(); this.startAttack(answer ? odveta : this.arms.dash);
         return this.fall(dt, input);
       }
+      const out = this.onGround && !(this.arms.trait.pohotovost && this.readyT > 0) && this.learned('uskok');
+      if (out && input.consume('heavy', FEEL.attackBuffer)) { this.endDodge(); this.chain = 0; this.startAttack(out); return this.fall(dt, input); }
       if (this.tryJump(input)) { this.dodgeCd = this.arms.dodge; return this.fall(dt, input); }
     }
     if (k >= 1) this.endDodge();
@@ -158,7 +177,7 @@ export class Player extends Actor {
 
   _guard(dt, input) {
     this.friction(1500, dt);
-    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input)) return this.fall(dt, input);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryMagic(input, 'ticho')) return this.fall(dt, input);
     if (input.axis && Math.abs(this.vx) < 20) this.facing = input.axis;
     if (!input.held('guard') && this.stateT > 0.12) this.setState('free');
     this.fall(dt, input);
@@ -222,12 +241,14 @@ export class Player extends Actor {
   }
 
   tryAttack(input, next = this.comboNext) {
-    if (input.consume('heavy', FEEL.attackBuffer)) {
+    // Slow weapons take their time to recover, so a finisher waits for them longer.
+    const waited = input.waited('heavy');
+    if (input.consume('heavy', this.chain >= 2 && this.learned('konec') ? FEEL.finishBuffer : FEEL.attackBuffer)) {
       if (input.axis) this.facing = input.axis;
       this.comboNext = null;
       if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack(this.arms.slam); }
       else if (this.arms.trait.pohotovost && this.readyT > 0) { this.readyT = 0; this.emit('charge.full'); this.startAttack(this.arms.heavy, 1); }
-      else { this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
+      else { this.finisher = this.chain >= 2 && !(waited > FEEL.tap && input.held('heavy')) ? Math.max(FEEL.chargeMin + 0.03, FEEL.tap - waited) : 0; this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
       return true;
     }
     if (!this.onGround && this.airHits >= FEEL.airHits) return false;

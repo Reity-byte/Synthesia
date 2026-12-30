@@ -26,7 +26,7 @@ export const cech = {
   },
   sitOf(w, bench) { const spots = bench.mista ?? [-24, -8, 8, 24].map(d => bench.x + d); benchOf(w.run).slice(0, spots.length).forEach((id, i) => { this.waiting.push(id); w.add({ id: seat(id), kind: id, x: spots[i], y: bench.y, facing: i % 2 ? -1 : 1, anim: 'bench', text: PEOPLE[id].jmeno }); }); },
   use(w, p) {
-    if (p.id === 'cech') { const hall = new Hall({ game: w.game, ui: w.story.ui, story: w.story, sound: (n, o) => w.story.sound(n, o), stage: w.story.hooks.stage?.(), done: () => hall.done() }); return w.open(hall); }     // done doplní příběh při otevření
+    if (p.id === 'cech') { const hall = new Hall({ game: w.game, ui: w.story.ui, story: w.story, sound: (n, o) => w.story.sound(n, o), stage: w.story.hooks.stage?.(), done: () => hall.done() }); hall.where = 'cech'; return w.open(hall); }     // done doplní příběh při otevření
     if (p.id === 'lavice') return w.say('hrdina', this.waiting.length ? data.hlasky.lavice : data.hlasky.lavice_prazdna, 2.8);
     if (p.id === 'cedule') return this.boardOf(w);
     if (p.id.startsWith('cech_ceka_')) { this.who = p.kind; load(benchNodes(w.run, p.kind)); w.talk(START); }

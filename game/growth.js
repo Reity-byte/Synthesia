@@ -1,7 +1,8 @@
 // Úrovně bez stropu a skryté vlohy. Čísla jsou z design/prvni-cast.json.
 import { inForm } from '../art/look.js';
 import { bodyOfRun } from './work/drill.js';
-import { magicOf } from './magic.js';
+import { knownSpells, magicOf } from './magic.js';
+import { skillsOf, tuned } from './teachers/skills.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
@@ -16,7 +17,7 @@ export function heroMods(run) {
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
-  mods.magic = magicOf(run);
+  mods.magic = tuned(run, magicOf(run)); mods.skills = skillsOf(run);
   return mods;
 }
 /** Přičte XP, vrátí počet nových úrovní. */
@@ -40,7 +41,7 @@ export function whoState(run) {
   const t = run.today, gift = giftOf(run), stage = run.knowledge.includes('vloha_jmeno') ? 2 : run.knowledge.includes('vloha_naznak') ? 1 : 0;
   const stats = { sila: 1, telo: 1, hbitost: 1, um: 1, jazyk: 1, ...t.stats };
   return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null,
-    points: t.points ?? 0, stats, blessing: null,
+    points: t.points ?? 0, stats, spells: knownSpells(run), blessing: null,
     gifts: [stage && gift ? { stage, name: gift.nazev, effect: `${gift.efekt[0].toUpperCase()}${gift.efekt.slice(1)}.`, hint: gift.napoveda } : { stage: 0 }, { stage: 0 }] };
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */

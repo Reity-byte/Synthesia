@@ -93,7 +93,7 @@ export class Hunt {
   }
   #lay(b) { b.laid = true; b.done = true; const { w } = this; w.today.ulov[b.id] = 1; this.#carcass(b.kind, b.x, b.facing, b.quality, b.id); w.story.reward(Math.round(b.spec.xp * [0, .7, 1, 1.3][b.quality])); this.f.dirty = .3; }
   #carcass(kind, x, facing, quality, id) { const small = KINDS[kind].zivot === 1; this.w.add({ id: `sber-kus-${id}`, kind: 'mrsina', zver: kind, x, facing, quality, text: `${small ? 'Sebrat' : 'Stáhnout'}: ${KINDS[kind].nazev.toLowerCase()}`, hold: small ? undefined : 1.1 }); }
-  use(prop) { const { f, w } = this; for (const { id, n, jakost } of lootOf(prop.zver, prop.quality)) for (let i = 0; i < n; i++) f.drop(id, jakost, prop.px + f.rnd(-8, 8), prop.py - 8); w.remove(prop.id); f.sound('world.pickup'); f.burst(prop.px, prop.py - 5, 8, FUR[prop.zver], 60); }
+  use(prop) { const { f, w } = this; for (const { id, n, jakost } of lootOf(prop.zver, prop.quality)) for (let i = 0; i < n; i++) f.drop(id, jakost, prop.px + f.rnd(-8, 8), prop.py - 8); w.remove(prop.id); w.run.today.minutes += KINDS[prop.zver].minut; f.sound('world.pickup'); f.burst(prop.px, prop.py - 5, 8, FUR[prop.zver], 60); }
   won(id) { const b = this.beasts.find(q => q.boar?.id === id); if (!b) return false; const e = b.boar; b.done = true; this.w.today.ulov[b.id] = 1; this.f.later(.55, () => { e.taken = true; this.#carcass('kanec', e.x, e.facing, b.torn || b.hp === b.spec.zivot ? 1 : 2, b.id); this.f.dirty = .1; }); this.w.story.reward(b.spec.xp); return true; }
 
   #arrow(a, dt) {
@@ -111,7 +111,7 @@ export class Hunt {
   /** Pěstí nebo zbraní zblízka: platí, ale kůže tím utrpí. */
   #fists(p) {
     const { hitbox: box, attack } = p; if (!box) { this.struck = null; return; } if (this.struck?.attack !== attack) this.struck = { attack, hit: new Set() };
-    for (const b of this.beasts) if (b.alive && !b.boar && !this.struck.hit.has(b) && overlap(box, b.box)) { this.struck.hit.add(b); const blunt = !['mec', 'katana', 'obourucak', 'dyky', 'kopi', 'sekera'].includes(this.w.game.heroWeapon?.druh); this.strikeBeast(b, { where: .4, power: 1, from: p.x, blunt }); }
+    for (const b of this.beasts) if (b.alive && !b.boar && !this.struck.hit.has(b) && overlap(box, b.box)) { this.struck.hit.add(b); const blunt = !['mec', 'katana', 'obourucak', 'dyky', 'kopi', 'sekera', 'kosa'].includes(this.w.game.heroWeapon?.druh); this.strikeBeast(b, { where: .4, power: 1, from: p.x, blunt }); }
   }
   leave() { this.f.memo.sipy = (this.f.memo.sipy ?? 0) + this.arrows.filter(a => a.stuck && Math.abs(a.x - this.f.lastX) < 200).length; }
 

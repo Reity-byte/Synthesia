@@ -123,6 +123,8 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Kreslí se přes `drawFoe`. Pravidla čitelnosti jsou stejná jako v Ohradě, sdílené pomůcky `track`, `trail`, `glint`, `flinch` jsou v `motion.js`. Importujte je odtamtud, ne z `foes.js`, jinak vznikne kruh.
 - Každý má jednu věc, podle které se pozná na dálku: hrnec a uši, lebka a prak, talíř místo tváře s lucernou, cep, kuše, ruda na zádech, les na ramenou.
 - Goblini nosí ukradené lidské věci. Bandité jsou obyčejní lidé, kterým něco vzali.
+- Šaman, noční můra a Kostlivec jsou v `nightfolk.js`. Vůdce smečky (`leader`) nese vlaječku, jinak se kresbou neliší.
+- Hrdinova kouzla (`koreny` s `mine`, `ticho`, `ozvena`) svítí X1 a X2. Jantarový sliz je oranžový a po smrti se nafukuje; čárkovaný oblouk ukazuje dosah výbuchu.
 - Kdo padá po svém a nemá se položit na bok, patří do `FALLS_OWN_WAY` ve `foes.js`.
 
 ## Magie (`spells.js`)
@@ -136,6 +138,7 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Každá zbraň má vlastní postoj (`HOLD`) a vlastní pózy i stopu pro každý úder (`A` v `arms.js`). Stopa má tvar podle zbraně: katana tenký řez, obouručák široký srp, kopí klín.
 - Aura jen od epic: osm ramp v `AURA`, sílu dává `TIER` (epic záblesk při úderu, výš větší a trvalejší záře). Barví zbraň, stopu, letící řez, kameny i zásah. Bez aury je stopa ocelová.
 - Rumělka patří hrdinovi, proto ji má jen aura `kleta`. Cizí zelená (X1, X2) zůstává magii, `jed` má obyčejnou zelenou.
+- Druhý tvar (`vzhled.tvar`) má vlastní předlohu ve `VARIANTS`. Musí být poznat už z obrysu: plamenec vlnou, trojzubec hroty, zobák špicí. Stejný obrys má kus na ponku, ve výhni, v kádi i v ruce.
 - `drawWeaponIcon(druh, vzhled, aura, t, rarita)` vrací `Pix` 64 × 64 pro menu a batoh.
 
 ## Krajina za městem (`scenes/nature.js`, `plains.js`, `forest.js`, `rocks.js`)
