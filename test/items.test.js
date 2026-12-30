@@ -95,3 +95,8 @@ test('nové texty mají kam vést a vejdou se na obrazovku', () => {
   const all = { ...vydelky.dialogy, ...data.dialogy }; for (const [id, n] of Object.entries(data.dialogy)) for (const go of [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean)) assert.ok(go[0] === '@' || go in all, `${id} -> ${go}`);
   for (const m of Object.values(MATERIALS)) assert.ok(measure(`${m.popis} Hledej: ${m.kde}.`) < 460, m.nazev);
 });
+test('žhavý kus má tvar toho, co se kuje', async () => {
+  const { hotShape } = await import('../game/items/hotiron.js'), seen = new Set();
+  for (const id of [...Object.keys(TYPES), ...Object.keys(vydelky.kovarna.veci)]) { const s = hotShape(id); assert.ok(s.pix.d.some(Boolean), id); if (id !== 'kudla') { const key = s.pix.d.join(); assert.ok(!seen.has(key), id); seen.add(key); } }
+  assert.ok(hotShape('helma').stand && hotShape('zbroj').stand);
+});
