@@ -41,8 +41,8 @@ function begin(w, kind, style, lesson, fun = false) {
   Object.assign(S, { kind, style, lesson, foe: e, count: 0, need: spar ? 1 : SPELL_IDS.includes(lesson) ? 2 : data.opakovat, quiet: 0, spar, fun });
   if (spar) {
     const { tough, might } = outfit({ mods: game.heroMods, weapon: game.heroWeapon });
-    e.zone = { id: 'lekce', left: t.kruh[0], right: t.kruh[1], top: 0, bottom: 9999, closed: true, lockCamera: false }; e.hp = e.maxHp = Math.round(e.maxHp * tough); e.might = might * .8; e.warning = { extra: .15, attacks: 3 };
-  } else { e.def = { ...e.def, passive: true }; w.say(kind, data.navod[lesson], 6); }
+    e.zone = { id: 'lekce', left: t.kruh[0], right: t.kruh[1], top: 0, bottom: 9999, closed: true, lockCamera: false }; e.hp = e.maxHp = Math.round(e.maxHp * tough); e.might = might * (e.def.strict ?? 1); e.warning = { extra: .15, attacks: 3 };
+  } else { e.def = { ...e.def, passive: true }; e.hp = e.maxHp = 200; w.say(kind, data.navod[lesson], 6); }
   if (SCHOOLS[style]) Object.assign(TRIAL, { style, lesson });
   story.applyMods(); game.save();
 }
@@ -146,10 +146,10 @@ export const ucitele = {
     const on = S.kind === v.kind && !v.prop, armed = on && S.style in SCHOOLS;
     paintFoe(easel, { ...v, mirror: armed ? { druh: S.style === 'pesti' ? null : S.style } : null, talking: w.story.barkState?.who === v.kind || v.anim === 'talk' || v.talking }); return true;
   },
-  /** Kolikrát to už sedlo: háčky křídou nad učitelem. */
+  /** Kolikrát to už sedlo: háčky křídou na zemi pod učitelem. */
   paint(easel, w, layer) {
     if (layer !== 'front' || !S.foe || S.spar) return;
-    for (let i = 0; i < S.need; i++) { const x = easel.wx(S.foe.x) + (i - (S.need - 1) / 2) * 11, y = S.foe.y - 62, done = i < S.count; for (const [a, b] of [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]]) { easel.put(x + a, y + b + 1, C.P1, FRONT); easel.put(x + a, y + b, done ? C.F4 : C.B1, FRONT); if (done) easel.put(x + a, y + b - 1, C.F3, FRONT); } }
+    for (let i = 0; i < S.need; i++) { const x = easel.wx(S.foe.x) + (i - (S.need - 1) / 2) * 11, y = S.foe.y + 9, done = i < S.count; for (const [a, b] of [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]]) { easel.put(x + a, y + b + 1, C.P1, FRONT); easel.put(x + a, y + b, done ? C.F4 : C.B1, FRONT); if (done) easel.put(x + a, y + b - 1, C.F3, FRONT); } }
   },
 };
 const { dialogy, jmena, hlasy, vyska, vars, numbers, go, ...body } = ucitele;
