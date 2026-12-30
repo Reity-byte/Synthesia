@@ -64,7 +64,7 @@ function visit() {
 const quests = v => { const w = v.story.wilds, s = w.systems.find(q => q.id === 'cech'); return s.ukoly({ run: v.game.run }); };
 test('magická mapa: nabídka bez cechu, lovy s cechem, výprava s časem; ptát se nic nemění', () => {
   const v = visit(); v.go('trh', 1420); assert.deepEqual(quests(v).map(q => q.place), ['trh']); R.found(v.game.run, 'x'); const g = R.guildOf(v.game.run); for (const id of ['boris', 'milka']) g.lide.push({ id, nalada: 60, zkus: 0, uspechy: {}, spolu: 0, od: 1 }); R.catchUp(v.game.run);
-  const before = JSON.stringify(v.game.run); const list = quests(v); assert.equal(JSON.stringify(v.game.run), before); assert.ok(list.some(q => q.id.startsWith('lov:')));
+  const before = JSON.stringify(v.game.run); const list = quests(v); assert.equal(JSON.stringify(v.game.run), before); assert.ok(list.some(q => q.id.startsWith('lov:'))); for (const q of list.filter(q => q.id.startsWith('lov:'))) { assert.equal(q.place, 'trh'); assert.match(q.text, /^Kam: /); }
   assert.ok(R.send(v.game.run, list.find(q => q.id.startsWith('lov:')).id, ['boris', 'milka'])); const t = quests(v).find(q => q.druh === 'vyprava'); assert.ok(t.do > t.od && t.lide.length === 2);
   for (const q of [...list, t]) { assert.ok(NODES[q.place], q.place); assert.ok(q.nazev.length <= 28, q.nazev); assert.doesNotMatch(q.nazev + q.text, /\{|undefined/); }
 });
