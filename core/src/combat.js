@@ -134,7 +134,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   if (m.hover && !attacker.onGround) attacker.vy = m.hover;
   game.addCombo();
   game.freeze(m.hitstop * lerp(1, 1.5, a.power)); game.camera.shake(strength * 0.55, dir);
-  game.bus.emit('hit', { ...at, damage, strength, critical, armored, weapon: weapon?.druh ?? null, special: trait > 1.2 });
+  game.bus.emit('hit', { ...at, damage, strength, critical, armored, weapon: weapon ?? null, special: trait > 1.2 });
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
