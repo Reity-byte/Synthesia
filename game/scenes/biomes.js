@@ -2,7 +2,8 @@
 import { C } from '../../art/palette.js';
 import { LAYER } from '../../art/light.js';
 import { bayer } from '../../art/pix.js';
-import { CAMP, EYES, FIRE, circle, forest } from '../../art/scenes/forest.js';
+import { depths } from '../../art/scenes/depths.js';
+import { CAMP, EYES, FIRE, circle, forest, oldwood } from '../../art/scenes/forest.js';
 import { MILL, plains } from '../../art/scenes/plains.js';
 import { FALLS, HIDEOUT, LAMPS, POT, TORCHES, den, mine, rocks } from '../../art/scenes/rocks.js';
 import { VH, VW } from '../easel.js';
@@ -52,6 +53,35 @@ export const BIOMES = {
         lights(night, deep) { const all = [{ x: wx(FIRE), y: ground(FIRE) - 8, r: 34 + 40 * night + Math.sin(S.t * 9) * 2 }]; if (deep > .3) for (const [x, y, p] of bugs) if (Math.sin(S.t * 1.6 + p * 3) > .1) { const X = x + Math.sin(S.t * .5 + p) * 20, Y = y + Math.sin(S.t * .9 + p * 2) * 9; if (seen(X)) all.push({ x: wx(X), y: Y, r: 9 }); } return all; },
         /** Sluneční pruhy mezi stromy. */
         levels(lvl, day) { if (day < .3 || S.rain) return; for (const x0 of [120, 640, 900, 1240, 1560, 2040, 2540, 2800]) { const at = x0 - S.cam + Math.sin(S.t * .15 + x0) * 5; if (at < -150 || at > VW + 120) continue; for (let y = 34; y < 226; y++) { const a = at - (y - 34) * .42, w = 17 + y * .07; for (let i = 0; i < w; i++) { const x = a + i | 0; if (x < 0 || x >= VW) continue; const e = Math.min(i, w - i, (226 - y) * .2); if (bayer[(y & 3) * 4 + (x & 3)] < e * 2 * day) { const q = y * VW + x; if (lvl[q] < 2) lvl[q] = 2; } } } } },
+      };
+    };
+    return art;
+  },
+  hvozd(place, ground) {
+    const art = oldwood(place, ground);
+    art.life = kit => {
+      const { S, h, put, seen, rnd, wind, wx } = kit, motes = Array.from({ length: 34 }, () => ({ x: rnd(0, 540), y: rnd(40, 215), p: rnd(0, 6) })), bugs = Array.from({ length: 22 }, () => [rnd(0, place.width), rnd(140, 205), rnd(0, 6)]);
+      return {
+        step() { for (const m of motes) { m.p += .02; m.y += .16 + Math.sin(m.p) * .12; m.x += wind(m.x + S.cam) * .5 + Math.cos(m.p * .7) * .2; if (m.y > 218 || m.x > 540) { m.y = rnd(20, 90); m.x = rnd(-20, 480); } } },
+        front() { for (const m of motes) if (Math.sin(m.p * 3) > -.2) put(m.x + S.cam, m.y, Math.sin(m.p * 3) > .6 ? B5 : V5); },
+        lights(night) { return bugs.filter(([x, , p]) => Math.sin(S.t * 1.3 + p * 3) > .1 && seen(x)).map(([x, y, p]) => ({ x: wx(x + Math.sin(S.t * .5 + p) * 22), y: y + Math.sin(S.t * .9 + p * 2) * 9, r: 8 + night * 3 })); },
+        levels(lvl, day) { if (day < .3 || S.rain) return; for (let x0 = 180; x0 < place.width; x0 += 430) { const at = x0 - S.cam + Math.sin(S.t * .12 + x0) * 5; if (at < -150 || at > VW + 120) continue; for (let y = 40; y < 226; y++) for (let i = 0, w = 11 + y * .05, a = at - (y - 40) * .4; i < w; i++) { const x = a + i | 0; if (x < 0 || x >= VW) continue; const e = Math.min(i, w - i, (226 - y) * .2); if (bayer[(y & 3) * 4 + (x & 3)] < e * 2 * day) { const q = y * VW + x; if (lvl[q] < 2) lvl[q] = 2; } } } },
+      };
+    };
+    return art;
+  },
+  /** Patra dolů: každý důl dýchá jinak. */
+  dul(place) {
+    const art = depths(place), { look } = art;
+    art.life = kit => {
+      const { S, h, put, wx, seen, add, R, rnd, easel } = kit, tiny = look.hot ? [F2, F3] : look.ice ? [A4, B5] : look.roots ? [look.amber ? F3 : V5, B4] : [B1, B2];
+      return {
+        step() {
+          if (R() > (look.hot ? .8 : .9)) add(S.cam + rnd(0, VW), h.y - rnd(look.hot ? 0 : 30, look.hot ? 40 : 130), rnd(-.15, .15), look.hot ? -rnd(.3, .9) : rnd(.05, .3), tiny[R() * 2 | 0], 100, look.hot ? -.002 : 0, look.hot);
+          for (const [x, y] of art.lamps) if (R() > .996 && seen(x)) add(x, y + 6, 0, .2, look.hot ? F2 : A3, 70, .08, look.hot);
+        },
+        back() { for (const g of art.glow) if (g.w && seen(g.x)) for (let i = -g.w; i <= g.w; i++) { const d = 4 * Math.sqrt(1 - (i / g.w) ** 2); for (let j = 0; j < d; j++) { const k = Math.sin(i * .4 + S.t * 1.3) + Math.sin(i * .17 - S.t * .8 + j); put(g.x + i, g.y - 4 + j, j < 1 ? F1 : k > .7 ? F4 : k > -.5 ? F3 : F2, LAYER.RAW); } } },
+        lights() { return [...art.lamps.map(([x, y], n) => ({ x: wx(x), y: y - easel.rise, r: 60 + Math.sin(S.t * (look.ice ? .9 : 4) + n * 2) * 3, plain: Boolean(look.ice || look.roots && !look.amber) })), ...art.glow.map((g, n) => ({ x: wx(g.x), y: g.y - easel.rise, r: (g.w ? 30 + g.w : 26) + Math.sin(S.t * 2 + n) * 3 }))].filter(l => l.y > -90 && l.y < VH + 90 && l.x > -90 && l.x < VW + 90); },
       };
     };
     return art;

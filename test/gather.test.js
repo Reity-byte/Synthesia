@@ -72,7 +72,7 @@ test('kdo kope za leskem, má čistou rudu; kdo buší naslepo, shodí strop', (
 test('bez sekery se nekácí, s ní strom padne, dřevo je v batohu a pařez zůstane, než doroste', () => {
   const g = outdoors('les', { x: beside('les', 'strom', 2) }); g.tap('interact'); assert.equal(g.f.job, null); assert.equal(g.story.barkState.text, data.hlasky.bez_sekery);
   g.w.memo.sekera = 1; g.run(.3); g.tap('interact'); g.run(.5); assert.equal(g.f.job?.kind, 'strom'); fell(g); const tree = g.f.labour.trees[2]; assert.ok(tree.fell.done); assert.equal(tree.fell.dir, -1); const { hp } = g.p; g.run(4); assert.ok(tree.stump); assert.equal(g.p.hp, g.p.maxHp > hp ? g.p.hp : hp, 'stál na bezpečné straně');
-  const { run } = g.game; for (let i = 0; i < 400 && g.f.drops.length; i++) { const d = g.f.drops[0]; g.p.x += Math.sign(d.x - g.p.x) * 2; g.run(1 / 60); } assert.equal(countOf(run, 'drevo_briza'), 3); assert.equal(stackOf(run, 'drevo_briza')[0], 0);
+  const { run } = g.game; for (let i = 0; i < 400 && g.f.drops.length; i++) { const d = g.f.drops[0]; g.p.x += Math.sign(d.x - g.p.x) * 2; g.run(1 / 60); } assert.equal(countOf(run, 'drevo_briza'), data.stromy.briza.kusu); assert.equal(stackOf(run, 'drevo_briza')[0], 0);
   const back = day => { run.today.day = day; g.story.wilds.go('plane'); g.run(.3); g.story.wilds.go('les', 500); g.run(.3); return g.f.labour.trees[2].stump; };
   assert.equal(back(3), true); assert.equal(back(2 + data.doroste), false);
 });
@@ -114,7 +114,7 @@ test('výkup: cena podle jakosti, co se shání je dražší, zakázka platí je
 });
 test('první řeč dá luk i sekeru a každý rozhovor někam vede', () => {
   const g = outdoors('plane', { x: 420 }); g.tap('interact'); assert.equal(g.ui.talk.start, 'sber.rohlena.poprve'); g.story.go('@sber_luk'); assert.equal(g.w.memo.sipy, data.luk.sipu); assert.ok(!g.game.locked); g.run(.2); g.tap('interact'); assert.equal(g.ui.talk.start, 'sber.rohlena.rec');
-  const known = ['@sber_luk', '@sber_sipy', '@sber_sekera', '@sber_zakazka', '@sber_prodej_rohlena', '@sber_prodej_parez', '@sber_konec'];
+  const known = ['@sber_luk', '@sber_sipy', '@sber_sekera', '@sber_zakazka', '@sber_prodej_rohlena', '@sber_prodej_parez', '@sber_konec', '@sber_vim_doly', '@sber_vim_hvozd'];
   for (const [id, n] of Object.entries(data.dialogy)) { const out = [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean); assert.ok(out.length, id); for (const o of out) assert.ok(o[0] === '@' ? known.includes(o) : data.dialogy[o], `${id} -> ${o}`); assert.ok(!n.volby || n.volby.some(v => !v.kdyz)); for (const r of n.radky) assert.ok(data.jmena[r.kdo]); }
 });
 test('texty: písmo je umí a vejdou se', () => {
