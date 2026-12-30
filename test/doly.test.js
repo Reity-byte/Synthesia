@@ -43,15 +43,17 @@ test('tři doly po deseti patrech, každé má dveře nahoru i dolů a čím ní
 test('každým patrem se dá dojít od žebříku k díře dolů a zase vylézt', () => {
   for (const p of FLOOR) {
     const go = (from, to) => {
-      const game = new Game({ level: wildLevel(p.id, from), storage: memoryStorage(), seed: 1 }), input = new Input(); game.newRun('normal'); game.loadLevel(wildLevel(p.id, from)); const h = game.player, hold = new Set(), set = (k, on) => { if (on && !hold.has(k)) { hold.add(k); input.press(k); } if (!on && hold.has(k)) { hold.delete(k); input.release(k); } }; let stuck = 0, last = h.x; const climb = to.y < from.y;
+      const game = new Game({ level: wildLevel(p.id, from), storage: memoryStorage(), seed: 1 }), input = new Input(); game.newRun('normal'); game.loadLevel(wildLevel(p.id, from)); const h = game.player, hold = new Set(), set = (k, on) => { if (on && !hold.has(k)) { hold.add(k); input.press(k); } if (!on && hold.has(k)) { hold.delete(k); input.release(k); } }; let stuck = 0, last = h.x, aim = to.x, jump = false; const climb = to.y < from.y;
       for (let i = 0; i < 120 * 90; i++) {
         if (Math.abs(h.x - to.x) < 14 && Math.abs(h.y - to.y) < 6) return true;
-        const level = l => 224 + l * 272, at = Math.max(0, Math.ceil((h.y - 224) / 272 - .02)), goal = (to.y - 224) / 272; let aim = to.x, jump = false;
-        if (goal > at) { const s = p.sachty.find(q => q[2] === at); aim = (s[0] + s[1]) / 2; }
-        else if (!climb && h.y < level(at) - 20 && h.onGround && h.onOneway) { const s = p.sachty.find(q => h.x > q[0] - 8 && h.x < q[1] + 8); if (s) aim = h.x > (s[0] + s[1]) / 2 ? s[0] + 24 : s[1] - 24; }
-        else if (climb && (goal < at || h.y < level(at) - 40 && p.sachty.some(q => h.x > q[0] && h.x < q[1]))) {        // leze vzhůru: z lávky na lávku, z poslední ven
-          const up = goal < at ? at - 1 : at, s = p.sachty.find(q => q[2] === up) ?? p.sachty[0], rungs = p.ledges.filter(l => l.x0 >= s[0] && l.x1 <= s[1] && l.id.startsWith(`lavka-${s[2]}-`)).sort((a, b) => b.y - a.y), next = rungs.find(l => l.y < h.y - 4);
-          if (next) { aim = (next.x0 + next.x1) / 2; jump = h.onGround && (h.x > s[0] - 4 && h.x < s[1] + 4); } else { aim = to.x > (s[0] + s[1]) / 2 ? s[1] + 30 : s[0] - 30; jump = h.onGround; }
+        if (h.onGround) {                                                     // cíl se vybírá jen ze země, ve skoku se k němu letí
+          const at = Math.max(0, Math.ceil((h.y - 224) / 272 - .02)), goal = Math.round((to.y - 224) / 272), here = p.sachty.find(q => h.onOneway && h.x > q[0] - 8 && h.x < q[1] + 8);
+          jump = false; aim = to.x;
+          if (here) {                                                          // na lávce: na další lávku ve směru cesty, z poslední ven
+            const rungs = p.ledges.filter(l => l.x0 >= here[0] && l.x1 <= here[1] && Math.abs(l.y - h.y) < 60), next = rungs.find(l => climb ? l.y < h.y - 4 : l.y > h.y + 4), mid = (here[0] + here[1]) / 2;
+            aim = next ? (next.x0 + next.x1) / 2 : climb ? ((goal < at ? p.sachty.find(q => q[2] === at - 1)[0] : to.x) > mid ? here[1] + 30 : here[0] - 30) : h.x > mid ? here[0] + 24 : here[1] - 24; jump = climb;
+          } else if (goal > at) { const s = p.sachty.find(q => q[2] === at); aim = (s[0] + s[1]) / 2; }
+          else if (goal < at) { const s = p.sachty.find(q => q[2] === at - 1), first = p.ledges.filter(l => l.x0 >= s[0] && l.x1 <= s[1]).sort((a, b) => b.y - a.y).find(l => l.y < h.y - 4); aim = (first.x0 + first.x1) / 2; jump = Math.abs(aim - h.x) < 30; }
         }
         const d = aim - h.x; set('left', d < -3); set('right', d > 3); if (i % 24 === 0) { stuck = Math.abs(h.x - last) < 2 && Math.abs(d) > 12 ? stuck + 1 : 0; last = h.x; } if (stuck && h.onGround) jump = true;
         set('jump', jump && h.onGround || hold.has('jump') && h.vy < 0); game.step(input);

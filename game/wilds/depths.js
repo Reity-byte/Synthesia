@@ -34,7 +34,7 @@ function maze(dul, patro) {
   const rock = [[0, cols - 1, 0, 2], [0, 1, 0, rows - 1], [cols - 2, cols - 1, 0, rows - 1], [0, cols - 1, rows - 3, rows - 1]], ledges = [], ores = [], foes = [], sachty = [], steps = [], holes = [];
   for (let k = 0; k < deep - 1; k++) {                               // komíny se střídají ze strany na stranu, aby se chodbou muselo projít
     const right = (k % 2 === 0) !== flip, main = right ? cols - int(14, 20) : int(8, 13), other = r() > .55 && deep === 2 ? Math.round(cols / 2) + int(-6, 2) : null, list = [main, other].filter(c => c !== null).sort((a, b) => a - b); let at = 0;
-    holes.push(list); for (const c of list) { rock.push([at, c - 1, FLOOR + k * LEVEL, FLOOR + 3 + k * LEVEL]); at = c + HOLE; const x0 = c * T, x1 = x0 + HOLE * T, base = (FLOOR + (k + 1) * LEVEL) * T; sachty.push([x0, x1, k]); for (let i = 0; i < 5; i++) { const y = base - 45 * (i + 1); ledges.push({ id: `lavka-${k}-${c}-${i}`, x0: i & 1 ? x1 - 46 : x0 + 4, x1: i & 1 ? x1 - 4 : x0 + 46, y, surface: 'wood' }); } }
+    holes.push(list); for (const c of list) { rock.push([at, c - 1, FLOOR + k * LEVEL, FLOOR + 3 + k * LEVEL]); at = c + HOLE; const x0 = c * T, x1 = x0 + HOLE * T, base = (FLOOR + (k + 1) * LEVEL) * T; sachty.push([x0, x1, k]); for (let i = 0; i < 6; i++) { const y = Math.round(base - LEVEL * T * (i + 1) / 6); ledges.push({ id: `lavka-${k}-${c}-${i}`, x0: i & 1 ? x1 - 46 : x0 + 4, x1: i & 1 ? x1 - 4 : x0 + 46, y, surface: 'wood' }); } }
     rock.push([at, cols - 1, FLOOR + k * LEVEL, FLOOR + 3 + k * LEVEL]);
   }
   const start = flip ? cols - 6 : 5, end = (deep % 2 === 1) === flip ? 5 : cols - 6, doors = [[0, start], [deep - 1, end]];
