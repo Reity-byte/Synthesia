@@ -4,14 +4,16 @@ import { moodAt } from '../art/scenes/sky.js';
 import { citizen, isAbout } from './levels.js';
 import { parseLevel } from '../core/src/level.js';
 import { check } from '../ui/src/dialogue.js';
+import { SYSTEMS } from './wilds/systems.js';
 import { nickname } from './growth.js';
 
+const MINE = new Set(SYSTEMS.flatMap(s => Object.keys(s.dialogy ?? {})));
 const values = run => ({ prezdivka: nickname(run), navraty: run.deaths, grose: run.today.coins });
 const put = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 /** Doplní do rozhovorů přezdívku a čísla. */
 export function fill(nodes, run, more) {
   const v = { ...values(run), ...more };
-  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, /^(mesto|lapka|vyzva)\./.test(id) ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
+  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, /^(mesto|lapka|vyzva)\./.test(id) || MINE.has(id) ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
 }
 const partOfDay = minutes => ({ noc: 'noc', soumrak: 'vecer' })[moodAt(minutes)] ?? 'den';
 /** Každý třetí den dopoledne prší. Den se opakuje stejně, proto o počasí rozhoduje jen číslo dne. */

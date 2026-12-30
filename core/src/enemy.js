@@ -27,6 +27,7 @@ export class Enemy extends Actor {
 
   update(dt) {
     this.tickTimers(dt);
+    if (this.game.level.heights) this.floor = this.game.level.ground(this.x);
     this.sinceHurt += dt;
     this.hopCd = Math.max(0, this.hopCd - dt);
     for (const [k, v] of this.cooldowns) this.cooldowns.set(k, v - dt);
