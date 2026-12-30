@@ -62,6 +62,7 @@ import data from '../design/predmety.json' with { type: 'json' };
 import vydelky from '../design/vydelky.json' with { type: 'json' };
 import { Smithy } from '../game/work/smithy.js';
 import { Satchel } from '../game/items/satchel.js';
+import { Assemble, stepsOf } from '../game/items/assemble.js';
 import { measure } from '../ui/src/font.js';
 
 function smithy(r) {
@@ -72,6 +73,12 @@ function smithy(r) {
 function work({ s, go }) {
   for (let i = 0; i < 60 * 120 && !s.piece; i++) go(1 / 60);
   for (let i = 0; i < 60 * 120 && s.piece && !s.piece.done; i++) { const q = s.piece; if (q.heating) { if (q.heat > .95) q.hold(false); } else if (q.heat < .42) q.hold(true); else if (q.due !== null && q.due <= .012) s.hit(q.part.heavy); go(1 / 60); }
+}
+/** Složí kus: díly usadí v ose, řemen pustí na konci. */
+function assemble({ s, go }) {
+  for (let i = 0; i < 60 * 8 && !(s.panel instanceof Assemble); i++) go(1 / 60); const a = s.panel; assert.ok(a instanceof Assemble);
+  for (let i = 0; i < 60 * 40 && a.step; i++) { if (a.step === 'omotka') { if (!a.held) s.press('interact', true); else if (a.wind >= .96) s.press('interact', false); } else if (a.miss < 2) s.press('interact', true); go(1 / 60); }
+  assert.equal(a.step, null); assert.equal(a.score, 1);
 }
 test('pět mistrovských kusů dá Hromkovo kladivo, čtyři ještě ne', () => {
   const r = run(); Object.assign(r.today, { minutes: 600 }); r.today.flags.hromek = true; const k = smithy(r);
@@ -84,7 +91,7 @@ test('vlastní kus: návrh, kování, kalení, oblečení a prodej', () => {
   for (const part of s.panel.parts.slice(1)) { s.panel.part = s.panel.parts.indexOf(part); for (let i = 0; i < 30; i++) s.panel.buy(); }
   assert.deepEqual(missing(r, s.panel.plan), []); assert.ok(r.today.coins < 500); s.panel.forge(); assert.equal(s.panel, null); assert.deepEqual(materials(r), []);
   work(k); for (let i = 0; i < 600 && s.quench?.heat > data.kaleni.zar; i++) go(1 / 60); assert.ok(s.quench); s.dunk(); assert.equal(s.quench.score, 1);
-  go(3); assert.equal(itemsOf(r).length, 1); go(1.5); s.panel.action('interact'); assert.equal(s.panel, null); assert.equal(heroWeapon(r).druh, 'mec');
+  assemble(k); go(1.5); assert.equal(itemsOf(r).length, 1); assert.equal(itemsOf(r)[0].kvalita > .95, true); go(1.5); s.panel.action('interact'); assert.equal(s.panel, null); assert.equal(heroWeapon(r).druh, 'mec');
   const was = r.today.coins; s.toSale(); s.panel.use(); assert.ok(r.today.coins > was); assert.equal(heroWeapon(r), null);
 });
 test('batoh ukáže všechno a prázdný nespadne', () => {
@@ -99,4 +106,11 @@ test('žhavý kus má tvar toho, co se kuje', async () => {
   const { hotShape } = await import('../game/items/hotiron.js'), seen = new Set();
   for (const id of [...Object.keys(TYPES), ...Object.keys(vydelky.kovarna.veci)]) { const s = hotShape(id); assert.ok(s.pix.d.some(Boolean), id); if (id !== 'kudla') { const key = s.pix.d.join(); assert.ok(!seen.has(key), id); seen.add(key); } }
   assert.ok(hotShape('helma').stand && hotShape('zbroj').stand);
+});
+test('skládání: chyba jen sníží známku, přetažený řemen povolí a nic se nezasekne', () => {
+  let score = null; for (const typ of Object.keys(TYPES)) assert.ok(stepsOf(planFor(typ)).length >= 1, typ);
+  const a = new Assemble({ sound() {} }, planFor('mec'), v => { score = v; }), go = t => { for (let i = 0; i < t * 60; i++) a.update(1 / 60); };
+  go(.5); while (a.miss < 12) go(1 / 60); a.action('light'); assert.equal(a.slips, 1); assert.equal(a.step, 'rukojet');
+  while (a.miss > 2) go(1 / 60); a.action('light'); assert.equal(a.step, 'omotka'); go(.3); a.action('light'); go(3); assert.equal(a.slips, 2); assert.equal(a.held, false); a.release('light');
+  a.action('light'); go(.2); a.release('light'); assert.equal(a.step, 'omotka', 'brzké puštění nevadí'); a.action('light'); while (a.wind < .97) go(1 / 60); a.release('light'); go(1.2); assert.ok(score > .7 && score < 1); assert.equal(a.back(), false);
 });

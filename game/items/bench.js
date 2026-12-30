@@ -6,7 +6,7 @@ import { inForm } from '../../art/look.js';
 import { Pix, bayer, rng } from '../../art/pix.js';
 import { drawText, measure } from '../../ui/src/font.js';
 import { Lettering } from '../../ui/src/lettering.js';
-import { PAL, clamp } from '../../ui/src/palette.js';
+import { PAL } from '../../ui/src/palette.js';
 import { VH, VW } from '../easel.js';
 import { BW, drawBig, itemPix, materialPix } from './art.js';
 import { MATERIALS, TYPES, addMaterial, countOf, hasSeen, rarityOf, stackOf } from './bag.js';
@@ -131,7 +131,7 @@ export class Bench {
   }
 }
 
-/** Hotový kus poprvé na světle: díly dojdou k sobě, vyskočí jméno a rarita. */
+/** Hotový kus poprvé na světle: otřes, vyskočí jméno a rarita. */
 export class Reveal {
   constructor(place, item, done) {
     Object.assign(this, { place, item, done, t: 0, rang: false }); const r = this.rarity = rarityOf(item), trait = traitOf(item);
@@ -143,9 +143,9 @@ export class Reveal {
   back() { if (this.t > 1.2) this.done(false); }
   point(x, y, click) { return this.t > 1.2; }
   paint(easel) {
-    paintBoard(easel, this.t); const put = plot(easel), k = clamp(this.t / .55), aura = this.rang ? auraColors(this.item) : null;
+    paintBoard(easel, this.t); const put = plot(easel), aura = this.rang ? auraColors(this.item) : null;
     if (this.rang) { const R = (this.t - .55) * 420; if (R < 460) for (let a = 0; a < 500; a++) if ((a * 7) % 5 < 3) put(240 + Math.cos(a) * R, 116 + Math.sin(a) * R * .6, a % 2 ? F4 : F3); }
-    drawBig((x, y, c) => put(LEFT + x, TOP + 14 + y, c), this.item, { apart: (1 - k) ** 2 * 1.6, t: this.t, aura, power: auraPower(this.rarity) });
+    drawBig((x, y, c) => put(LEFT + x, TOP + 14 + y, c), this.item, { t: this.t, aura, power: auraPower(this.rarity) });
   }
   draw(ctx) {
     if (!this.rang) return; const t = this.t - .55; this.title.draw(ctx, { write: t / .4 });

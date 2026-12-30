@@ -64,5 +64,5 @@ export function heroWeapon(run) {
 /** Vzhled zbraně z jejích dílů: { kov, rukojet, latka, ozdoba } */
 export function lookOf({ dily }) {
   const v = id => id ? MATERIALS[id].v ?? null : null;
-  return { kov: v(dily.cepel), rukojet: v(dily.rukojet), latka: v(dily.latka), ozdoba: v(dily.ozdoba) };
+  return { kov: v(dily.cepel), rukojet: v(dily.rukojet), latka: v(dily.latka), ozdoba: v(dily.ozdoba), omotka: dily.omotka ?? null };
 }

@@ -17,6 +17,7 @@ import items from '../../design/predmety.json' with { type: 'json' };
 import { TYPES, addItem, equip, itemsOf } from '../items/bag.js';
 import { MASTERWORKS, finished, gather } from '../items/plan.js';
 import { Bench, Reveal } from '../items/bench.js';
+import { Assemble } from '../items/assemble.js';
 import { Satchel } from '../items/satchel.js';
 import { drawDip, drawHot, hangs, hotShape } from '../items/hotiron.js';
 import { drawPegs, drawPonk } from '../items/smithyart.js';
@@ -88,20 +89,24 @@ export class Smithy extends Place {
     const q = this.quench; if (!q || q.done || q.t < .25) return; const off = q.heat - QUENCH.zar, miss = Math.abs(off) / QUENCH.okno; q.done = true; q.score = miss <= 1 ? 1 : Math.max(0, 1 - (miss - 1) * .5);
     this.sound('work.quench'); if (miss > 1) this.sound('work.hammer.dull'); this.say('kovar', miss <= 1 ? SAID.akorat : off > 0 ? SAID.brzo : SAID.pozde, 2); q.dip = 0;
     for (let i = 0; i < 60; i++) this.add(AT.water + this.rnd(-8, 8), G - 26, this.rnd(-18, 18), this.rnd(-75, -20), i % 3 ? A4 : A3, this.rnd(.6, 1.7), -20);
-    this.later(1.5, () => this.reveal(Math.max(0, Math.min(1, q.forged * .82 + q.score * .18))));
+    this.later(1.5, () => this.assemble(q.forged * .74 + q.score * .14));
+  }
+  /** Vychladlý kov odnese na ponk a složí ho s ostatními díly. */
+  assemble(base) {
+    this.quench = null; this.walk(PONK - 6, () => { this.held.clear(); this.sound('ui.open'); this.panel = new Assemble(this, this.own.plan, score => this.reveal(Math.max(0, Math.min(1, base + score * .12)))); });
   }
   reveal(quality) {
     const { plan, pure } = this.own, made = addItem(this.run, finished(plan, quality, { pure, day: this.today.day })); this.quench = null; this.own = null; this.work.dnes++; this.spend(items.minut_za_vlastni);
     this.save();
     this.panel = new Reveal(this, made, take => { if (take) { equip(this.run, made.id); this.ctx.story.applyMods?.(); this.sound('world.pickup'); } this.save(); this.shut(); this.say('kovar', SAID.vlastni[made.rarita], 3); this.ctx.story.reward?.(Math.round(40 + 25 * Math.max(0, ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythical', 'godly'].indexOf(made.rarita))), 2.4); });
   }
-  back() { if (!this.panel) return false; this.panel.back(); return true; }
+  back() { return this.panel ? this.panel.back() !== false : false; }
   point(...a) { return this.panel?.point(...a) ?? false; }
 
   // --- ovládání: stejná tlačítka jako v souboji ---
   press(name, down) {
     const { piece } = this;
-    if (this.panel) { if (down) this.panel.action(name); return; }
+    if (this.panel) { if (down) this.panel.action(name); else this.panel.release?.(name); return; }
     if (this.quench) { if (down && ['light', 'heavy', 'interact', 'guard'].includes(name)) this.dunk(); return; }
     if (piece) {
       if (name === 'guard') { if (down && !piece.done) this.sound('work.bellows'); return piece.hold(down); }

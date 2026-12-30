@@ -22,8 +22,24 @@ const taper = (p, x0, x1, half, [d, s, m, l], { curve = 0, tip = 30, single = fa
     if (!single && !fuller && left > tip * .4) p.px(x, c, l);
   }
 };
-const bar = (p, x0, x1, half, [d, s, m, l], grain = true) => { for (let x = x0; x <= x1; x++) { const o = grain ? Math.sin(x * .07) * .8 : 0; for (let y = -half; y <= half; y++) p.px(x, Y + y + o, y < -half + 1.5 ? l : y > half - 2 ? d : grain && (x * 3 + y * 17 | 0) % 23 < 2 ? s : y > half * .3 ? s : m); } };
-const wrap = (p, x0, x1, half, [d, s, m, l], cross) => { for (let x = x0; x <= x1; x++) for (let y = -half; y <= half; y++) { const a = cross ? Math.min((x + y + 400) % 12, (x - y + 400) % 12) : (x + y * .7 + 400) % 9; p.px(x, Y + y, a < 1.3 ? d : y < -half + 2 ? l : y > half - 2 ? s : a > (cross ? 4 : 6.4) ? s : m); } };
+/** Rukojeť i omotávka jdou po stejné křivce, takže kůže nikde nepřečnívá ani neodstává. h = půl tloušťky, belly = o kolik je uprostřed plnější. */
+const grip = (x0, x1, h, belly = 0) => { const g = x => h + belly * Math.sin(Math.max(0, Math.min(1, (x - x0) / (x1 - x0))) * Math.PI); return Object.assign(g, { x0, x1 }); };
+const GRIPS = { mec: grip(34, 87, 5, 1.4), katana: grip(18, 95, 6, .6), obourucak: grip(24, 105, 6, 1.2), dyky: grip(96, 142, 5, 1), kopi: grip(6, 250, 4), sekera: grip(18, 326, 5), kladivo: grip(22, 324, 6) };
+const bar = (p, x0, x1, g, [d, s, m, l]) => { for (let x = x0; x <= x1; x++) { const half = Math.round(g(x)); for (let y = -half; y <= half; y++) { const vein = (y === 1 || y === -half + 3) && Math.sin(x * .11 + y * 2) + Math.sin(x * .037 + y) > .5; p.px(x, Y + y, y < -half + 1 ? l : y > half - 2 ? d : vein ? s : y > half * .3 ? s : m); } } };
+/** Omotávka: celý počet závitů mezi dvěma převázanými konci, o bod širší než dřevo pod ní. wind 0..1 = kolik je už namotáno. */
+const wrap = (p, x0, x1, g, [d, s, m, l], { cross = false, wind = 1 } = {}) => {
+  const span = x1 - x0 - 4, turn = cross ? 10 : span / Math.max(2, Math.round(span / 8)), end = x0 + (x1 - x0) * wind;
+  for (let x = x0; x <= end; x++) {
+    const tie = x < x0 + 3 || x > x1 - 3, half = Math.round(g(x)) + 1, u = x - x0 - 2;
+    for (let y = -half; y <= half; y++) {
+      if (tie) { p.px(x, Y + y, x === x0 + 1 || x === x1 - 1 ? y < 0 ? l : m : d); continue; }
+      const k = cross ? Math.min(((u + y) % turn + turn) % turn, ((u - y) % turn + turn) % turn) : ((u + y * .55) % turn + turn) % turn, seam = k < 1.1;
+      if (seam && Math.abs(y) === half) continue;                                      // závity jsou na okraji oblé
+      p.px(x, Y + y, seam ? d : y < -half + 2 ? l : y > half - 2 ? d : y > half * .35 || k > turn - (cross ? 0 : 2) ? s : m);
+    }
+  }
+  if (wind > 0 && wind < 1) for (let i = 0; i < 26; i++) for (let w = 0; w < 4; w++) p.px(end + i * .5 + w * .7, Y + g(end) + i + Math.sin(i * .3) * 1.5, w === 0 ? l : w === 3 ? d : m);   // volný konec řemene
+};
 const knob = (p, x, r, [d, s, m, l]) => { p.disc(x, Y, r, d); p.disc(x - .5, Y - .5, r - 1.3, s); p.disc(x - 1, Y - 1.5, r - 3, m); p.rect(x - r * .5, Y - r * .55, 2, 2, l); };
 const block = (p, pts, [d, s, m, l]) => { p.poly(pts, m); const ys = pts.map(q => q[1]), top = Math.min(...ys), bot = Math.max(...ys); for (let y = top | 0; y <= bot; y++) for (let x = 0; x < BW; x++) if (p.get(x, y) === m) { if (!p.get(x, y - 1)) { p.px(x, y, l); p.px(x, y + 1, l); } else if (!p.get(x, y + 1) || !p.get(x, y + 2)) p.px(x, y, d); else if (y > (top + bot) / 2 + 2) p.px(x, y, s); } };
 const ribbon = (p, x, y, [d, s, m, l], t, len = 58) => { for (let i = 0; i < len; i++) { const X = x - i * .62, o = y + i * .62 + Math.sin(i * .16 - t * 2.2) * (i * .08), w = i > len - 7 ? (i % 4) + 1 : 5; for (let j = 0; j < w; j++) p.px(X, o + j, j === 0 ? l : Math.sin(i * .16 - t * 2.2) > .3 ? s : j > 3 ? d : m); } };
@@ -36,13 +52,13 @@ const crest = (p, id, x, y, plat) => { const c = TONE[plat] ?? TONE.ruda_zelezo;
 const blade = { mec: [98, 330, 11], obourucak: [112, 346, 16], katana: [96, 336, 8] };
 /** Díly podle typu: co se nakreslí a kde má díl popisek [x, y] a jak se při rozložení odsune. */
 const SHAPES = {
-  mec: { cepel: (p, c) => { taper(p, 98, 330, 11, c, { tip: 38, fuller: true }); block(p, [[86, Y - 24], [92, Y - 27], [99, Y - 22], [97, Y], [99, Y + 22], [92, Y + 27], [86, Y + 24], [88, Y]], c); knob(p, 26, 9, c); }, rukojet: (p, c) => bar(p, 34, 87, 5, c), omotka: (p, c) => wrap(p, 44, 78, 6, c), hang: [26, Y + 8], tie: [84, Y + 6] },
-  katana: { cepel: (p, c) => { taper(p, 104, 338, 9, c, { curve: 17, tip: 26, single: true }); block(p, [[96, Y - 15], [103, Y - 15], [105, Y], [103, Y + 15], [96, Y + 15], [94, Y]], c); }, rukojet: (p, c) => { bar(p, 18, 95, 6, c); p.rect(16, Y - 5, 3, 11, c[1]); }, omotka: (p, c) => wrap(p, 26, 90, 7, c, true), hang: [20, Y + 6], tie: [92, Y + 8] },
-  obourucak: { cepel: (p, c) => { taper(p, 116, 350, 17, c, { tip: 46, fuller: true }); block(p, [[104, Y - 34], [112, Y - 36], [118, Y - 26], [115, Y], [118, Y + 26], [112, Y + 36], [104, Y + 34], [107, Y]], c); p.poly([[118, Y - 17], [134, Y - 27], [138, Y - 16]], c[2]); p.poly([[118, Y + 17], [134, Y + 27], [138, Y + 16]], c[1]); knob(p, 14, 11, c); }, rukojet: (p, c) => bar(p, 24, 105, 6, c), omotka: (p, c) => { wrap(p, 32, 62, 7, c); wrap(p, 70, 99, 7, c); }, hang: [14, Y + 10], tie: [102, Y + 8] },
-  dyky: { cepel: (p, c) => pair(p, q => { taper(q, 150, 262, 8, c, { tip: 44 }); block(q, [[142, Y - 13], [148, Y - 13], [151, Y], [148, Y + 13], [142, Y + 13]], c); }), rukojet: (p, c) => pair(p, q => { bar(q, 96, 142, 5, c); q.disc(95, Y, 6, c[1]); q.disc(94, Y - 1, 3, c[3]); }), omotka: (p, c) => pair(p, q => wrap(q, 106, 136, 6, c)), hang: [254, Y + 28], tie: [86, Y - 18] },
-  kopi: { cepel: (p, c) => { const [d, s, m, l] = c; for (let x = 262; x <= 346; x++) { const u = (x - 262) / 84, w = u < .3 ? 5 + u * 32 : (1 - u) * 20.7; for (let y = -w; y <= w; y++) p.px(x, Y + y, Math.abs(y) < 1 ? l : y < -w + 1.5 ? l : y < 0 ? m : y > w - 1.5 ? d : s); } bar(p, 244, 264, 6, c, false); }, rukojet: (p, c) => bar(p, 6, 250, 4, c), omotka: (p, c) => { wrap(p, 112, 156, 5, c); wrap(p, 206, 226, 5, c); }, hang: [238, Y + 4], tie: [234, Y + 4] },
-  sekera: { cepel: (p, c) => { block(p, [[272, Y + 8], [275, Y - 10], [264, Y - 24], [246, Y - 36], [252, Y - 45], [290, Y - 50], [328, Y - 45], [334, Y - 36], [314, Y - 24], [305, Y - 10], [308, Y + 8], [298, Y + 24], [290, Y + 30], [282, Y + 24]], c); for (let x = 248; x <= 332; x++) { const y = Y - 50 + ((x - 290) / 42) ** 2 * 7; p.rect(x, y, 1, 4, c[3]); p.px(x, y + 6, c[0]); } p.rect(276, Y - 8, 28, 1, c[0]); p.rect(276, Y + 7, 28, 1, c[0]); }, rukojet: (p, c) => { bar(p, 18, 326, 5, c); p.disc(18, Y, 7, c[1]); p.disc(17, Y - 1, 4, c[2]); }, omotka: (p, c) => wrap(p, 34, 92, 6, c), hang: [18, Y + 6], tie: [262, Y + 5] },
-  kladivo: { cepel: (p, c) => { block(p, [[232, Y - 34], [240, Y - 40], [304, Y - 40], [312, Y - 34], [312, Y + 26], [304, Y + 32], [240, Y + 32], [232, Y + 26]], c); for (const x of [244, 298]) { p.rect(x, Y - 38, 2, 68, c[0]); p.rect(x + 2, Y - 38, 1, 68, c[3]); } for (const [a, b] of [[256, -26], [288, -26], [256, 18], [288, 18]]) { p.disc(a, Y + b, 3, c[0]); p.px(a - 1, Y + b - 1, c[3]); } }, rukojet: (p, c) => { bar(p, 22, 232, 6, c); bar(p, 313, 324, 6, c); }, omotka: (p, c) => { wrap(p, 32, 84, 7, c); }, hang: [28, Y + 6], tie: [224, Y + 6] },
+  mec: { cepel: (p, c) => { taper(p, 98, 330, 11, c, { tip: 38, fuller: true }); block(p, [[86, Y - 24], [92, Y - 27], [99, Y - 22], [97, Y], [99, Y + 22], [92, Y + 27], [86, Y + 24], [88, Y]], c); knob(p, 26, 9, c); }, rukojet: (p, c) => bar(p, 34, 87, GRIPS.mec, c), omotka: (p, c, o) => wrap(p, 37, 84, GRIPS.mec, c, o), hang: [26, Y + 8], tie: [84, Y + 6] },
+  katana: { cepel: (p, c) => { taper(p, 104, 338, 9, c, { curve: 17, tip: 26, single: true }); block(p, [[96, Y - 15], [103, Y - 15], [105, Y], [103, Y + 15], [96, Y + 15], [94, Y]], c); }, rukojet: (p, c) => { bar(p, 18, 95, GRIPS.katana, c); p.rect(15, Y - 6, 5, 13, c[1]); p.rect(16, Y - 5, 2, 5, c[2]); }, omotka: (p, c, o) => wrap(p, 21, 92, GRIPS.katana, c, { ...o, cross: true }), hang: [20, Y + 6], tie: [92, Y + 8] },
+  obourucak: { cepel: (p, c) => { taper(p, 116, 350, 17, c, { tip: 46, fuller: true }); block(p, [[104, Y - 34], [112, Y - 36], [118, Y - 26], [115, Y], [118, Y + 26], [112, Y + 36], [104, Y + 34], [107, Y]], c); p.poly([[118, Y - 17], [134, Y - 27], [138, Y - 16]], c[2]); p.poly([[118, Y + 17], [134, Y + 27], [138, Y + 16]], c[1]); knob(p, 14, 11, c); }, rukojet: (p, c) => bar(p, 24, 105, GRIPS.obourucak, c), omotka: (p, c, o) => wrap(p, 28, 101, GRIPS.obourucak, c, o), hang: [14, Y + 10], tie: [102, Y + 8] },
+  dyky: { cepel: (p, c) => pair(p, q => { taper(q, 150, 262, 8, c, { tip: 44 }); block(q, [[142, Y - 13], [148, Y - 13], [151, Y], [148, Y + 13], [142, Y + 13]], c); }), rukojet: (p, c) => pair(p, q => { bar(q, 96, 142, GRIPS.dyky, c); q.disc(95, Y, 7, c[1]); q.disc(94, Y - 1, 4, c[3]); }), omotka: (p, c, o) => pair(p, q => wrap(q, 104, 139, GRIPS.dyky, c, o)), hang: [254, Y + 28], tie: [86, Y - 18] },
+  kopi: { cepel: (p, c) => { const [d, s, m, l] = c; for (let x = 262; x <= 346; x++) { const u = (x - 262) / 84, w = u < .3 ? 5 + u * 32 : (1 - u) * 20.7; for (let y = -w; y <= w; y++) p.px(x, Y + y, Math.abs(y) < 1 ? l : y < -w + 1.5 ? l : y < 0 ? m : y > w - 1.5 ? d : s); } bar(p, 244, 264, () => 6, c); }, rukojet: (p, c) => bar(p, 6, 250, GRIPS.kopi, c), omotka: (p, c, o) => wrap(p, 104, 168, GRIPS.kopi, c, o), hang: [238, Y + 4], tie: [234, Y + 4] },
+  sekera: { cepel: (p, c) => { block(p, [[272, Y + 8], [275, Y - 10], [264, Y - 24], [246, Y - 36], [252, Y - 45], [290, Y - 50], [328, Y - 45], [334, Y - 36], [314, Y - 24], [305, Y - 10], [308, Y + 8], [298, Y + 24], [290, Y + 30], [282, Y + 24]], c); for (let x = 248; x <= 332; x++) { const y = Y - 50 + ((x - 290) / 42) ** 2 * 7; p.rect(x, y, 1, 4, c[3]); p.px(x, y + 6, c[0]); } p.rect(276, Y - 8, 28, 1, c[0]); p.rect(276, Y + 7, 28, 1, c[0]); }, rukojet: (p, c) => { bar(p, 18, 326, GRIPS.sekera, c); p.disc(18, Y, 8, c[1]); p.disc(17, Y - 1, 5, c[2]); }, omotka: (p, c, o) => wrap(p, 27, 98, GRIPS.sekera, c, o), hang: [18, Y + 6], tie: [262, Y + 5] },
+  kladivo: { cepel: (p, c) => { block(p, [[232, Y - 34], [240, Y - 40], [304, Y - 40], [312, Y - 34], [312, Y + 26], [304, Y + 32], [240, Y + 32], [232, Y + 26]], c); for (const x of [244, 298]) { p.rect(x, Y - 38, 2, 68, c[0]); p.rect(x + 2, Y - 38, 1, 68, c[3]); } for (const [a, b] of [[256, -26], [288, -26], [256, 18], [288, 18]]) { p.disc(a, Y + b, 3, c[0]); p.px(a - 1, Y + b - 1, c[3]); } }, rukojet: (p, c) => { bar(p, 22, 232, GRIPS.kladivo, c); bar(p, 313, 324, GRIPS.kladivo, c); }, omotka: (p, c, o) => wrap(p, 27, 98, GRIPS.kladivo, c, o), hang: [28, Y + 6], tie: [224, Y + 6] },
   zbroj: { plat: (p, c) => { block(p, [[136, 18], [152, 12], [164, 22], [180, 26], [196, 22], [208, 12], [224, 18], [230, 50], [220, 84], [204, 98], [156, 98], [140, 84], [130, 50]], c); for (const s of [-1, 1]) { block(p, [[180 + s * 48, 14], [180 + s * 62, 14], [180 + s * 82, 28], [180 + s * 84, 46], [180 + s * 58, 40]], c); p.line(180 + s * 60, 28, 180 + s * 80, 36, c[0]); } p.rect(179, 28, 1, 68, c[0]); p.rect(180, 28, 1, 68, c[3]); for (const y of [66, 80]) for (let x = 138; x < 222; x++) p.px(x, y + Math.abs(x - 180) * -.12, c[0]); }, podsivka: (p, c) => { block(p, [[142, 8], [160, 4], [170, 16], [190, 16], [200, 4], [218, 8], [226, 40], [216, 104], [144, 104], [134, 40]], c); for (let x = 146; x < 216; x += 7) p.line(x, 98, x + 1, 103, c[0]); }, hang: [209, 90], len: 5, spread: { ozdoba: [-62, 0] }, tie: [216, 20] },
   helma: { plat: (p, c) => { for (let y = 18; y < 88; y++) { const w = y < 54 ? Math.sqrt(1 - ((54 - y) / 37) ** 2) * 40 : 40 - (y - 54) * .16; for (let x = -w; x <= w; x++) p.px(180 + x, y, x < -w + 2 ? c[0] : x < -w * .3 ? c[2] : x < w * .1 ? c[3] : x > w - 5 ? c[0] : x > w * .5 ? c[1] : c[2]); } p.rect(150, 52, 60, 7, P1); p.rect(176, 52, 9, 36, c[1]); p.rect(178, 50, 3, 38, c[3]); for (const s of [-1, 1]) p.poly([[180 + s * 5, 62], [180 + s * 22, 62], [180 + s * 14, 88], [180 + s * 5, 88]], P1); for (let x = 142; x <= 218; x += 9) { p.disc(x, 47, 1.6, c[0]); p.px(x - 1, 46, c[3]); } }, podsivka: (p, c) => { block(p, [[142, 78], [218, 78], [228, 96], [220, 108], [140, 108], [132, 96]], c); for (let x = 140; x < 222; x += 8) p.line(x, 100, x + 1, 106, c[0]); }, crest: [180, 35], spread: { ozdoba: [30, 0] }, tie: [180, 18] },
 };
@@ -54,22 +70,24 @@ const CHARCOAL = P1, layer = new Pix(BW, BH);
 
 /**
  * Nakreslí kus do put(x, y, c). own(part) = má hráč surovinu? Co nemá, je jen obrys uhlem.
+ * place = { díl: null (ještě leží stranou) | { at: [x, y], wind } } pro skládání: díl na cestě a pod ním uhlem, kam patří.
  * apart 0..1 rozložení; look = [tmavá, hlavní, světlá] aury jako indexy barev. Vrací { part: [x, y, w, h] } pro výběr.
  */
-export function drawBig(put, { typ, dily }, { own = () => true, apart = 0, t = 0, aura = null, power = 0 } = {}) {
+export function drawBig(put, { typ, dily }, { own = null, apart = 0, t = 0, aura = null, power = 0, place = null } = {}) {
   const shape = SHAPES[typ], boxes = {}, solid = aura ? new Uint8Array(BW * BH) : null;
   for (const part of Object.keys(dily).sort((a, b) => ORDER[a] - ORDER[b])) {
+    if (place && place[part] === null || !own && !dily[part]) continue;      // hotový kus nemá žádné „tady mohlo něco být“
     const id = dily[part], tone = id ? TONE[id] : [B2, B2, B2, B2]; layer.clear();
     if (part === 'ozdoba') { const [hx, hy] = shape.crest ?? shape.hang; if (!id) layer.disc(hx, hy + (shape.crest ? 0 : 16), 6, B2); else if (shape.crest) crest(layer, id, hx, hy, dily.plat); else trinket(layer, id, hx, hy, t, shape.len); }
     else if (part === 'latka') { if (typ === 'helma') plume(layer, tone, t, Boolean(id)); else if (typ === 'zbroj') cape(layer, tone, t, Boolean(id)); else ribbon(layer, ...shape.tie, tone, id ? t : 0, id ? 58 : 34); }
-    else shape[part](layer, tone);
-    const have = id && own(part); if (have) layer.outline(P1);
-    const [dx, dy] = (shape.spread?.[part] ?? SPREAD[part]).map(v => Math.round(v * apart * (typ === 'dyky' && part === 'omotka' ? .3 : 1))); let x0 = BW, y0 = BH, x1 = 0, y1 = 0;
+    else shape[part](layer, tone, place?.[part]);
+    const have = id && (!own || own(part)); if (have) layer.outline(P1);
+    const moved = place?.[part]?.at, [dx, dy] = moved ?? (shape.spread?.[part] ?? SPREAD[part]).map(v => Math.round(v * apart * (typ === 'dyky' && part === 'omotka' ? .3 : 1))); let x0 = BW, y0 = BH, x1 = 0, y1 = 0;
     for (let y = 1; y < BH - 1; y++) for (let x = 1; x < BW - 1; x++) {
       const i = y * BW + x, c = layer.d[i]; if (!c) continue; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      if (have) { put(x + dx, y + dy, c); if (solid) solid[i] = 1; continue; }
+      if (have) { put(x + (typ === 'dyky' && y > Y && moved && part === 'rukojet' ? -dx : dx), y + dy, c); if (solid) solid[i] = 1; if (!moved || !(dx || dy)) continue; }
       const rim = !layer.d[i - 1] || !layer.d[i + 1] || !layer.d[i - BW] || !layer.d[i + BW];
-      if (rim ? (x * 7 + y * 13) % 11 > (id ? 1 : 5) : id && (x + y) % 7 === 0 && (x * 5 + y) % 9 > 3) put(x + dx, y + dy, CHARCOAL);
+      if (rim ? (x * 7 + y * 13) % 11 > (id ? 1 : 5) : id && (x + y) % 7 === 0 && (x * 5 + y) % 9 > 3) put(x + (moved ? 0 : dx), y + (moved ? 0 : dy), CHARCOAL);
     }
     boxes[part] = [x0 + dx, y0 + dy, x1 - x0, y1 - y0];
   }

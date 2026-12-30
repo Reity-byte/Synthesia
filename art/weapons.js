@@ -11,6 +11,13 @@ export const METAL = {
 };
 /** [tmavá, základ, světlá] */
 export const GRIP = { drevo: [W1, W2, W3], kuze: [W1, W3, W4], tmava: [P2, P3, P4], kost: [B2, B3, B4] };
+/** Omotávka podle suroviny: stejná kůže jako na ponku. [tmavá, základ, světlá] */
+export const WRAP = {
+  kuze_zajic: [B2, B3, B4], kuze_srnec: [W3, W4, W5], kuze_kanec: [P2, W1, W2], kozesina_vlci: [P2, B1, B2],
+  latka_platno: [B3, B4, B5], latka_goblini: [V2, V3, V5], latka_modra: [A1, A2, A3], latka_hedvabi: [W5, F4, B5],
+};
+/** Které sloupce předlohy omotávka kryje; zbytek je holé dřevo. */
+const WRAPPED = { mec: [4, 9], katana: [1, 11], obourucak: [3, 15], dyky: [1, 5], kopi: [22, 33], sekera: [3, 10], kladivo: [3, 10] };
 export const CLOTHS = { bila: [B3, B4, B5], zelena: [V2, V3, V4], modra: [A1, A2, A3], zluta: [W4, W5, F4], hneda: [W1, W2, W3], seda: [B1, B2, B3] };
 export const CHARM = { pirko: [A2, A4], zub: [B3, B5], kamen: [F1, F3], mince: [W4, F4] };
 /** Aura od tmavé po žhavou. Rumělka jen v kletbě hrdinovy zbraně, cizí zelená nikde. */
@@ -112,7 +119,11 @@ const SAYA = { at: [2, 2], bend: u => -(((u - 2) / 15) ** 2) * .62, rows: ['.xx.
 const N = 150, O = 75, buf = new Pix(N, N), back = new Pix(N, N);
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
-function colors(vzhled, aura, t, hot) {
+function colors(vzhled, aura, t, hot, druh) {
+  const c = WRAP[vzhled?.omotka], span = WRAPPED[druh], base = metalOf(vzhled, aura, t, hot); if (!c || !span) return base;
+  const x = ART[druh].at[0]; return (ch, u, v) => { const k = 'gGH'.indexOf(ch), i = Math.floor(u + x + .5); return k >= 0 && i >= span[0] && i <= span[1] ? (i - span[0]) % 3 === 2 ? c[0] : c[Math.max(1, k)] : base(ch, u, v); };
+}
+function metalOf(vzhled, aura, t, hot) {
   const m = METAL[vzhled?.kov] ?? METAL.zelezo, g = GRIP[vzhled?.rukojet] ?? GRIP.drevo, o = CHARM[vzhled?.ozdoba];
   const map = { m: m[0], M: m[1], L: m[2], E: m[3], x: m[0], X: m[1], g: g[0], G: g[1], H: g[2], o: o ? o[1] : m[0] };
   if (!aura) return (ch, u) => hot && (ch === 'L' || ch === 'M') && Math.abs(u - hot * 60) < 4 ? B5 : map[ch];     // obyčejná čepel jen bleskne
@@ -149,13 +160,13 @@ function ribbon(p, x, y, vzhled, t, sway, len = 11) {
  * sheath, saya: katana v pochvě a úhel pochvy, t, sway, hot 0..1 = právě seká }
  */
 export function drawWeapon(w, { a = 0, len = 1, flip = false, sheath = false, saya = null, hip = [0, 0], t = 0, sway = 0, hot = 0, off = false, only = false } = {}) {
-  const p = off ? back : buf, art = ART[w.druh], aura = auraOf(w), paint = colors(w.vzhled, aura, t, hot); p.clear();
+  const p = off ? back : buf, art = ART[w.druh], aura = auraOf(w), paint = colors(w.vzhled, aura, t, hot, w.druh); p.clear();
   const pommel = -art.at[0] * (w.druh === 'kopi' ? -.7 : 1), px = O + Math.cos(a) * pommel * len, py = O + Math.sin(a) * pommel * len;
   if (!off && !sheath && !only) ribbon(p, px, py, w.vzhled, t, sway, w.druh === 'dyky' ? 7 : 11);
   if (saya !== null) {
     const g = [P1, P2, P3], X = O + hip[0], Y = O + hip[1];
     plot(p, SAYA, X, Y, saya, 1, true, ch => ch === 'x' ? (METAL[w.vzhled?.kov] ?? METAL.zelezo)[1] : ch === 'X' ? (METAL[w.vzhled?.kov] ?? METAL.zelezo)[2] : g['gGH'.indexOf(ch)]);
-    if (sheath) { const c = Math.cos(saya), s = Math.sin(saya), G = GRIP[w.vzhled?.rukojet] ?? GRIP.drevo; for (let i = 1; i < 12; i++) { p.disc(X - c * i, Y - s * i, 1.3, i & 1 ? G[1] : G[0]); } p.disc(X - c * 1.5, Y - s * 1.5, 2.3, (METAL[w.vzhled?.kov] ?? METAL.zelezo)[1]); }
+    if (sheath) { const c = Math.cos(saya), s = Math.sin(saya), G = WRAP[w.vzhled?.omotka] ?? GRIP[w.vzhled?.rukojet] ?? GRIP.drevo; for (let i = 1; i < 12; i++) { p.disc(X - c * i, Y - s * i, 1.3, i & 1 ? G[1] : G[0]); } p.disc(X - c * 1.5, Y - s * 1.5, 2.3, (METAL[w.vzhled?.kov] ?? METAL.zelezo)[1]); }
     if (sheath) ribbon(p, X - Math.cos(saya) * 12, Y - Math.sin(saya) * 12, w.vzhled, t, sway, 8);
   }
   if (!sheath && !only) plot(p, art, O, O, a, len, flip, paint);
@@ -180,7 +191,7 @@ const icon = new Pix(64, 64);
 /** Celá zbraň bez hrdiny, 64 x 64, hrotem vpravo nahoru. Pro batoh a menu. */
 export function drawWeaponIcon(druh, vzhled = {}, aura = null, t = 0, rarita = 'epic') {
   const w = { druh, vzhled, aura, rarita }, art = ART[druh], a = -.785, mid = (art.rows[0].length / 2 - art.at[0]); icon.clear();
-  const x = 32 - Math.cos(a) * mid, y = 32 - Math.sin(a) * mid, look = auraOf(w), paint = colors(vzhled, look, t, 0);
+  const x = 32 - Math.cos(a) * mid, y = 32 - Math.sin(a) * mid, look = auraOf(w), paint = colors(vzhled, look, t, 0, druh);
   if (druh === 'dyky') plot(icon, art, 42, 44, -2.42, 1, true, paint);
   plot(icon, art, druh === 'dyky' ? 22 : x, druh === 'dyky' ? 44 : y, druh === 'dyky' ? -.72 : a, 1, false, paint);
   icon.outline(P1);
