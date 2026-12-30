@@ -33,7 +33,6 @@ export class TownLife {
 
   update(dt) {
     const { story } = this, { game } = story, { today } = game.run, { x, y } = game.player;
-    if (today.minutes < 420 || today.minutes > 1434) today.minutes = 1434;           // po půlnoci čeká noc, dokud si hrdina nelehne
     if ((this.clock -= dt) <= 0) { this.clock = 1; this.#shifts(today.minutes); }
     if (this.queue) return this.#speak(dt);
     if ((this.wait -= dt) > 0 || story.barkState) return;

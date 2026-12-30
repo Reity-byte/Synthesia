@@ -7,7 +7,7 @@ import { parseLevel } from './level.js';
 import { Input } from './input.js';
 import { approach } from './physics.js';
 import { FEEL, Player } from './player.js';
-import { SaveStore, createRun, die, memoryStorage, returnsLeft, startNextDay } from './save.js';
+import { SaveStore, createRun, die, memoryStorage, returnsLeft, startNextDay, tickDay } from './save.js';
 
 export const STEP = 1 / 120;
 const DYING = 1.5, RETURNING = 1.7, KNOCKED_OUT = 1.8;
@@ -247,7 +247,7 @@ export class Game {
     this.bodies = this.bodies.filter(b => !b.gone);
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.breakCombo();
     if (this.mode === 'play') {
-      this.run.today.minutes = (this.run.today.minutes + dt) % 1440;
+      this.run.today.minutes = tickDay(this.run.today.minutes, dt);
       if (!this.player.focus) this.updateZones();
       if (this.player.y > this.level.height + 60) { this.player.hp = 0; this.playerDefeated(); }
     }
