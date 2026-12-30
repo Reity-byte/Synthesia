@@ -9,6 +9,7 @@ import { Lettering } from '../../ui/src/lettering.js';
 import { PAL } from '../../ui/src/palette.js';
 import { VH, VW } from '../easel.js';
 import { BW, drawBig, itemPix, materialPix } from './art.js';
+import { effectsIn } from './ores.js';
 import { MATERIALS, TYPES, addMaterial, countOf, hasSeen, rarityOf, shapeOf, stackOf } from './bag.js';
 import { forecast, kindName, missing, nameOf, needs, optionsFor, planFor, planOf, rarityName, statLines, traitOf, traitsFrom } from './plan.js';
 
@@ -53,7 +54,9 @@ export class Bench {
   get run() { return this.place.run; }
   get parts() { return ['typ', 'tvar', ...Object.keys(TYPES[this.plan.typ].dily)]; }
   get slot() { return this.parts[this.part]; }
-  get options() { return this.slot === 'typ' ? KINDS : this.slot === 'tvar' ? Object.keys(TYPES[this.plan.typ].tvary) : optionsFor(this.plan.typ, this.slot); }
+  get options() { return this.slot === 'typ' ? KINDS : this.slot === 'tvar' ? Object.keys(TYPES[this.plan.typ].tvary) : this.#known(optionsFor(this.plan.typ, this.slot)); }
+  /** Co hrdina ještě neviděl, z toho jsou na ponku jen dvě nejbližší: tušení, ne seznam. */
+  #known(list) { let blind = 2; const pick = this.plan.dily[this.slot]; return list.filter(id => !id || id === pick || hasSeen(this.run, id) || blind-- > 0); }
   get choice() { return this.slot === 'typ' ? this.plan.typ : this.slot === 'tvar' ? this.plan.tvar ?? 'zaklad' : this.plan.dily[this.slot]; }
   #title() { const s = nameOf(this.plan); if (s !== this.named) { this.named = s; this.title = Lettering.text(s, 240, 12, 2, 'center'); this.written = 0; } }
   #changed() { this.run.keep.navrh = { typ: this.plan.typ, tvar: this.plan.tvar ?? null, dily: { ...this.plan.dily } }; this.note = null; this.#title(); this.grow = 0; }
@@ -119,15 +122,16 @@ export class Bench {
     for (const [s, c] of [[lead, PAL.text[2]], [a, rarityColor(low)], [mid, PAL.text[2]], [b, rarityColor(high)]]) { text(s, x, 33, c); x += measure(s) + 2; }
     const name = slot === 'typ' ? 'Co to bude' : slot === 'tvar' ? 'Jaký tvar' : TYPES[plan.typ].dily[slot].nazev; text(name, 240, ROW - 27, PAL.hemp[3], { align: 'center' });
     this.options.forEach((id, i) => { if (slot === 'typ' || slot === 'tvar' || !id) return; const X = this.#x(i), n = countOf(run, id); if (n && X > 14 && X < 466) text(String(n), X + 11, ROW + 5, id === this.choice ? PAL.text[3] : PAL.text[2], { align: 'right' }); });
-    const id = this.choice, seen = slot === 'typ' || slot === 'tvar' || !id || hasSeen(run, id); let head, body, extra = [];
+    const id = this.choice, seen = slot === 'typ' || slot === 'tvar' || !id || hasSeen(run, id); let head, body, extra = [], deed = '';
     if (slot === 'typ') { head = TYPES[id].nazev; body = TYPES[id].popis; }
     else if (slot === 'tvar') { const s = shapeOf(plan); head = s.nazev; body = s.popis; extra = statLines(s.staty ?? {}); }
     else if (!id) { head = 'Nic'; body = 'Obejde se to i bez toho.'; }
     else { const m = MATERIALS[id], need = needs(plan)[id], have = countOf(run, id); head = seen ? `${m.nazev}: chce to ${need}, máš ${have}` : `Něco, co jsi ještě neviděl{|a}. Chce to ${need}.`; body = seen ? m.popis : 'Hromek o tom jednou mluvil.'; if (have < need) body += ` Hledej: ${m.kde}.`;
-      if (seen) { extra = TYPES[plan.typ].misto === 'zbran' ? statLines(m.staty ?? {}) : []; if (m.znak) extra = [{ text: `${m.znak === 'cursed' ? 'prokletí' : 'požehnání'}: ${traitsFrom(id).map(q => q.nazev).join(', ').replace(/, ([^,]*)$/, ' nebo $1')}`, good: m.znak === 'holy' }]; } }
+      if (seen) { extra = TYPES[plan.typ].misto === 'zbran' ? statLines(m.staty ?? {}) : []; if (m.znak) extra = [{ text: `${m.znak === 'cursed' ? 'prokletí' : 'požehnání'}: ${traitsFrom(id).map(q => q.nazev).join(', ').replace(/, ([^,]*)$/, ' nebo $1')}`, good: m.znak === 'holy' }]; if (m.efekt) deed = `${m.efekt.nazev}: ${TYPES[plan.typ].misto === 'zbran' ? m.efekt.zbran : m.efekt.zbroj}`; } }
     text(inForm(head), 240, 212, PAL.text[3], { align: 'center' });
     const say = this.note && this.note.t < 4 ? this.note.text : inForm(body); text(say, 240, 225, this.note && this.note.t < 4 ? PAL.hemp[3] : PAL.text[2], { align: 'center' });
-    if (extra.length) text(extra.map(e => e.text).join(', '), 240, 238, PAL.stone[7], { align: 'center' });
+    if (deed) text(inForm(deed), 240, 236, PAL.lamp.fire[2], { align: 'center' });
+    if (extra.length) text(extra.map(e => e.text).join(', '), 240, deed ? 246 : 238, PAL.stone[7], { align: 'center' });
     const buy = slot !== 'typ' && slot !== 'tvar' && MATERIALS[id]?.hromek && !this.has(id) ? `   F koupit za ${MATERIALS[id].hromek}` : '';
     text(`↑ ↓ díl   ← → z čeho${buy}   E ${missing(run, plan).length ? 'zapamatovat' : 'kovat'}   Esc zpět`, 240, 256, PAL.text[2], { align: 'center' });
   }
@@ -138,7 +142,7 @@ export class Reveal {
   constructor(place, item, done) {
     Object.assign(this, { place, item, done, t: 0, rang: false }); const r = this.rarity = rarityOf(item), trait = traitOf(item);
     this.title = Lettering.text(item.jmeno, 240, 14, 3, 'center'); this.kind = kindName(r, item);
-    this.lines = [statLines(item.staty).map(s => s.text).join('   '), ...trait ? [`${trait.nazev}. ${inForm(trait.text)}`] : []];
+    this.lines = [statLines(item.staty).map(s => s.text).join('   '), ...trait ? [`${trait.nazev}. ${inForm(trait.text)}`] : [], ...effectsIn(item).map(e => `${e.nazev}. ${inForm(e.text)}`)];
   }
   update(dt) { this.t += dt; if (this.t > .55 && !this.rang) { this.rang = true; this.place.sound(`kov.odhaleni.${this.item.znak === 'cursed' ? 'proklete' : this.item.znak === 'holy' ? 'svate' : ['mythical', 'godly'].includes(this.rarity.id) ? 'bozske' : this.rarity.aura || this.rarity.id === 'rare' ? 'vzacne' : 'bezne'}`); } }
   action(name) { if (this.t < 1.2) return; if (name === 'interact' || name === 'light') this.done(true); else if (name === 'down' || name === 'guard') this.done(false); }
@@ -152,7 +156,7 @@ export class Reveal {
   draw(ctx) {
     if (!this.rang) return; const t = this.t - .55; this.title.draw(ctx, { write: t / .4 });
     drawText(ctx, this.kind, 240, 44, rarityColor(this.rarity), { align: 'center', k: 2 });
-    this.lines.flatMap(l => lines(l, 430)).forEach((l, i) => { if (t > .4 + i * .15) drawText(ctx, l, 240, 194 + i * 14, i ? PAL.hemp[3] : PAL.text[3], { align: 'center' }); });
+    this.lines.flatMap(l => lines(l, 430)).forEach((l, i, all) => { if (t > .4 + i * .15) drawText(ctx, l, 240, 194 + i * (all.length > 4 ? 11 : 14), i ? PAL.hemp[3] : PAL.text[3], { align: 'center' }); });
     if (this.t > 1.2) drawText(ctx, 'E vzít si   S do batohu', 240, 254, PAL.text[2], { align: 'center' });
   }
 }
