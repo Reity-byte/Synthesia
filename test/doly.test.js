@@ -86,7 +86,7 @@ test('koš jezdí jen tam, kde už hrdina byl', () => {
   g.tap('jump'); g.run(.1); g.tap('light'); g.run(2); assert.equal(g.w.id, 'koreni-1'); assert.ok(Math.abs(g.p.x - DEPTHS['koreni-1'].kos.x) < 12); assert.ok(!doly.busy()); assert.ok(STATIONS.every(n => DEPTHS[`sluj-${n}`].kos));
 });
 test('mapa ukáže povrch, ne třicet pater, a hra se v patře uloží', () => {
-  const g = under('sluj-2'); g.story.wilds.map.seen.push('plane', 'skaly'); const sheet = g.story.wilds.sheet(); assert.ok(!sheet.places.some(p => NODES[p.id].patro)); assert.equal(sheet.here.place, 'skaly'); assert.ok(sheet.here.k > 0 && sheet.here.k < 1); assert.equal(g.game.run.today.flags.venek.place, 'sluj-2'); assert.ok(g.story.wilds.resumeLevel());
+  const g = under('sluj-2'); g.story.wilds.map.seen.push('plane', 'skaly'); const sheet = g.story.wilds.sheet(); assert.ok(!sheet.places.some(p => NODES[p.id].patro > 1)); assert.equal(sheet.here.place, 'sluj-2'); assert.ok(sheet.here.k > 0 && sheet.here.k < 1); assert.equal(g.game.run.today.flags.venek.place, 'sluj-2'); assert.ok(g.story.wilds.resumeLevel());
   for (const q of sber.ukoly(g.w)) assert.ok(PLACES[q.place] && !/[{}]/.test(q.text)); for (const p of Object.values(PLACES)) assert.ok(p.nalezy.every(id => MATERIALS[id]) && p.nebezpeci);
 });
 test('vykopaná žíla v patře dá rudu a druhý den je pořád prázdná', () => {

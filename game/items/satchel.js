@@ -4,6 +4,7 @@ import { C } from '../../art/palette.js';
 import { inForm } from '../../art/look.js';
 import { Pix, bayer, rng } from '../../art/pix.js';
 import { drawText } from '../../ui/src/font.js';
+import { effectsIn } from './ores.js';
 import { Lettering } from '../../ui/src/lettering.js';
 import { PAL } from '../../ui/src/palette.js';
 import { VH, VW } from '../easel.js';
@@ -73,14 +74,15 @@ export class Satchel {
     if (!q) { text(this.sell ? 'Nic vlastního na prodej nemáš.' : 'Prázdný. Zatím.', 240, 100, PAL.text[3], { align: 'center', k: 2 }); text('Esc zpět', 240, 256, PAL.text[2], { align: 'center' }); return; }
     if (this.row === 0) {
       const r = rarityOf(q), trait = traitOf(q), worn = equipped(this.run, TYPES[q.typ].misto)?.id === q.id; this.title.draw(ctx, {}); text(kindName(r, q), 240, 34, rarityColor(r), { align: 'center' });
-      const words = [statLines(q.staty).map(s => s.text).join('   '), ...trait ? [inForm(trait.text)] : []].flatMap(l => lines(l, 420)); words.forEach((l, i) => text(l, 240, 150 - (words.length - 1 - i) * 11 - 4, i ? PAL.hemp[3] : PAL.text[3], { align: 'center' }));
+      const words = [statLines(q.staty).map(s => s.text).join('   '), ...trait ? [inForm(trait.text)] : [], ...effectsIn(q).map(e => inForm(e.text))].flatMap(l => lines(l, 420)); words.forEach((l, i) => text(l, 240, (words.length > 3 ? 151 : 146) - (words.length - 1 - i) * (words.length > 3 ? 10 : 11), i ? PAL.hemp[3] : PAL.text[3], { align: 'center' }));
       text(this.sell ? `← → vybrat   E prodat za ${inflect(worthCoins(q))}   Esc zpět` : `šipky vybrat   E ${worn ? 'odložit' : 'vzít si'}   Esc zavřít`, 240, 256, PAL.text[2], { align: 'center' });
     } else {
       const kinds = Object.values(TYPES).flatMap(t => Object.values(t.dily)).filter(d => d.druh.includes(q.druh)).map(d => d.nazev.toLowerCase()), uses = [...new Set(kinds)], want = this.run.keep.navrh ? needs(planOf(this.run))[q.id] : 0;
       text(q.nazev, 240, 46, PAL.text[3], { align: 'center', k: 2 }); text(inForm(q.popis), 240, 70, PAL.text[2], { align: 'center' });
       text(q.stack.map((n, i) => n ? `${n} ks, ${data.jakost.nazvy[i]} po ${inflect(priceOf(q.id, i + 1))}` : '').filter(Boolean).join('   '), 240, 90, PAL.hemp[3], { align: 'center' });
-      text(uses.length ? `Do kování: ${uses.join(', ')}.` : 'Jen na prodej.', 240, 106, PAL.text[2], { align: 'center' }); const stats = statLines(q.staty ?? {}); if (stats.length) text(stats.map(s => s.text).join('   '), 240, 120, PAL.stone[7], { align: 'center' });
-      if (want) text(q.n >= want ? 'Na tvůj návrh je toho dost.' : `Tvůj návrh chce ${want}. Ještě ${want - q.n}.`, 240, 136, PAL.lamp.fire[2], { align: 'center' });
+      text(uses.length ? `Do kování: ${uses.join(', ')}.` : 'Jen na prodej.', 240, 106, PAL.text[2], { align: 'center' }); const stats = statLines(q.staty ?? {}); if (stats.length) text(stats.map(s => s.text).join('   '), 240, 118, PAL.stone[7], { align: 'center' });
+      if (q.efekt) { const same = q.efekt.zbran === q.efekt.zbroj; text(same ? inForm(q.efekt.zbran) : `Zbraň: ${inForm(q.efekt.zbran)}`, 240, 130, PAL.hemp[3], { align: 'center' }); if (!same) text(`Zbroj: ${inForm(q.efekt.zbroj)}`, 240, 141, PAL.hemp[3], { align: 'center' }); }
+      if (want) text(q.n >= want ? 'Na tvůj návrh je toho dost.' : `Tvůj návrh chce ${want}. Ještě ${want - q.n}.`, 240, q.efekt ? 153 : 136, PAL.lamp.fire[2], { align: 'center' });
       text('šipky vybrat   Esc zavřít', 240, 256, PAL.text[2], { align: 'center' });
     }
   }

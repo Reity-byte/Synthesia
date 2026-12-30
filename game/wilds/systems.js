@@ -8,6 +8,7 @@ import { arena } from '../arena/index.js';
 import { ucitele, uciteleVeMeste } from '../teachers/index.js';
 import { hlidka, jama, pramen } from '../city/more.js';
 import { hut } from '../items/smelter.js';
+import { kresba, kresbaVeMeste } from './mapmaker.js';
 import { mesto } from '../city/index.js';
 
 export const SYSTEMS = [
@@ -16,6 +17,7 @@ export const SYSTEMS = [
   doly,
   monsters,
   ucitele,
+  kresba,
   // systémy velkého města (mesto: true) sem, před mesto: to je poslední a zavírá dveře, které nikdo neobsadil
   prace,
   cech,
@@ -25,5 +27,6 @@ export const SYSTEMS = [
   hlidka,
   pramen,
   hut,
+  kresbaVeMeste,
   mesto,
 ];

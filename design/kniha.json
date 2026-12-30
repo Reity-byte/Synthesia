@@ -1,0 +1,704 @@
+{
+ "verze": 1,
+ "poznamka": "Kniha vysvětlivek (H, nebo Pauza). Kapitoly skládá game/book.js: suroviny, výrobu, kouzla, lov, místa a cech bere samo z ostatních dat. Tady jsou jen slova navíc. Kdo přidá nepřítele, místo nebo člověka, dopíše řádek do popisy podle id; bez něj se ukážou aspoň čísla.",
+ "kapitoly": [
+  [
+   "jak",
+   "Jak na to"
+  ],
+  [
+   "cisla",
+   "Co znamená co"
+  ],
+  [
+   "zbrane",
+   "Zbraně a zbroj"
+  ],
+  [
+   "suroviny",
+   "Suroviny"
+  ],
+  [
+   "nepratele",
+   "Nepřátelé"
+  ],
+  [
+   "kouzla",
+   "Kouzla"
+  ],
+  [
+   "lov",
+   "Lov a těžba"
+  ],
+  [
+   "mista",
+   "Místa"
+  ],
+  [
+   "lide",
+   "Lidé"
+  ],
+  [
+   "cech",
+   "Cech"
+  ]
+ ],
+ "slova": {
+  "napoveda": "← → kapitola   ↑ ↓ heslo   Esc zavřít",
+  "dal": "Enter: číst dál",
+  "zivot": "Život",
+  "zkusenosti": "Zkušenosti",
+  "padne": "Padne z něj",
+  "kde": "Kde",
+  "cena": "Cena",
+  "kovani": "Do kování",
+  "da": "Přidá",
+  "jenprodej": "Jen na prodej.",
+  "aura": "Aura od epické výš",
+  "neseno": "Mám",
+  "casti": "Skládá se z",
+  "tvary": "Tvary",
+  "slitina": "Taví se z",
+  "sklizen": "Dá",
+  "nastroj": "Zabere",
+  "vede": "Vede odtud",
+  "roste": "Roste a leží tu",
+  "behaji": "Běhá tu",
+  "ucitel": "Učí",
+  "odmena": "Odměna",
+  "potreba": "Potřeba"
+ },
+ "jak": [
+  {
+   "id": "zaklad",
+   "nazev": "První kroky",
+   "text": [
+    "A D chodí, mezerník skáče. E promluví nebo použije, co je nejblíž.",
+    "Esc zavře oči: tam je Co dál, batoh i ovládání. Tahle kniha se otevře i klávesou H."
+   ]
+  },
+  {
+   "id": "souboj",
+   "nazev": "Souboj",
+   "text": [
+    "Levé tlačítko je rychlý úder, kolečko nebo R těžký. Těžký zesílí, když ho podržíš.",
+    "Pravé tlačítko nebo F kryje. Kryt unese jen něco, pak praskne. Shift uhne a na chvilku tě nic netrefí."
+   ]
+  },
+  {
+   "id": "odraz",
+   "nazev": "Odražení",
+   "text": [
+    "Zvedni kryt až těsně před ránou. Odrazíš ji, soupeř se zapotácí a chvíli jde bít zadarmo.",
+    "Před ranou se soupeři zableskne ruka. Bílý záblesk jde krýt i odrazit. Před oranžovým musíš uhnout."
+   ]
+  },
+  {
+   "id": "smrt",
+   "nazev": "Smrt a návrat",
+   "text": [
+    "Umřít znamená probudit se zase to samé ráno. Co se ten den stalo, se nestalo. Peníze i věci jsou jako ráno.",
+    "Zůstane, co víš: kouzla, techniky, mapa a kdo jak bije. V normální hře jsou návraty tři, v lehké do třiceti let bez omezení."
+   ]
+  },
+  {
+   "id": "urovne",
+   "nazev": "Úrovně a body",
+   "text": [
+    "Zkušenosti dávají souboje, práce, lov, kácení i kopání. Každá úroveň přidá zdraví a sílu a jeden volný bod.",
+    "Bod přidáš v pauze na stránce Kdo jsem. Povýšení tě i uzdraví."
+   ]
+  },
+  {
+   "id": "leceni",
+   "nazev": "Jak se uzdravit",
+   "text": [
+    "Vyspat se, umýt se v korytě v Ohradě, nebo povýšit. V souboji se zatím léčit nedá.",
+    "Svaté zbraně a některé prokleté vracejí život během boje."
+   ]
+  },
+  {
+   "id": "den",
+   "nazev": "Den a noc",
+   "text": [
+    "Den běží, i když jen chodíš. Práce, lov a zakázky berou hodiny. Obchody mají zavírací dobu.",
+    "Po setmění vylézají noční můry a na mostě číhají lapkové. Nový den začne jen spánkem."
+   ]
+  },
+  {
+   "id": "mapa",
+   "nazev": "Mapa a červená nit",
+   "text": [
+    "Prázdný papír dá Kubát u městské brány. M ho rozloží.",
+    "Vyber místo a potvrď ho. Červená nit tě tam dovede. Za každé nově nakreslené místo Kubát zaplatí.",
+    "U navštíveného místa stojí, co se tam najde. Lebky říkají, jak je nebezpečné. Patra dolů visí vedle vchodu jako žebřík."
+   ]
+  },
+  {
+   "id": "magicka_mapa",
+   "nazev": "Magická mapa",
+   "text": [
+    "Ukazuje všechny úkoly. Plamínek je úkol, který už máš, otazník ten, co se dá vzít. Postavičky jsou lidé z cechu na cestě.",
+    "Na mapě ji Q rozbalí jako seznam. Enter tě k úkolu nechá vést nití.",
+    "Siena ve Zvonici ji prodá za 140 grošů. Nebo ji nakreslí plochý kámen v Kamenném kruhu za krystal many a jantar."
+   ]
+  },
+  {
+   "id": "doly",
+   "nazev": "Doly s patry",
+   "text": [
+    "Dolů se leze dírou, nahoru po žebříku. Čím níž, tím tvrdší nestvůry a vzácnější ruda.",
+    "V 5. a 10. patře sedí strážce. Za ním leží nejlepší žíly a cesta dál se otevře, až padne.",
+    "Koš stojí v 1., 3., 6., 8. a 10. patře. Sveze tě do každé zastávky, kde už jsi jednou {byl|byla}."
+   ]
+  },
+  {
+   "id": "zily",
+   "nazev": "Jak kopat žíly",
+   "text": [
+    "Bij tam, kde se zablesklo. Horká ruda pálí, když mineš, bouřková kopne a magnetovec ti krumpáč přitáhne jinam.",
+    "Křehké krystaly rozdrtí silná rána. Žíla se obnoví za 2 dny, strom za 3."
+   ]
+  },
+  {
+   "id": "mesto",
+   "nazev": "Jak do velkého města",
+   "text": [
+    "Papír musí někdo podepsat. Stačí jeden: Zvon, když je to spojenec, Hromek za tři dobré kusy, Kubát za celou mapu.",
+    "Nebo Klika. Ten podpis je falešný a stojí 40 grošů."
+   ]
+  },
+  {
+   "id": "lidi",
+   "nazev": "Jak posílat lidi na zakázky",
+   "text": [
+    "Ve velkém městě na Velkém trhu je Dům převozníků. Tam u Vydry založíš cech.",
+    "Lidé k najmutí sedí na lavici kousek vedle. Zakázky leží na stole v domě: vyber práci, vyber lidi, a jdou sami.",
+    "Další zakázku denně dá vývěska žoldnéřů na Hradbách."
+   ]
+  },
+  {
+   "id": "kovani",
+   "nazev": "Jak si ukovat vlastní zbraň",
+   "text": [
+    "Pracuj v kovárně v Dolním Brodě. Po pěti mistrovských kusech ti Hromek dá kladivo.",
+    "Na ponku pak vybereš druh, tvar a z čeho bude každá část. Co chybí, seženeš venku, u Kliky nebo ve Velké huti.",
+    "Rozžhavený kus zakal, až bude jako zralá třešeň."
+   ]
+  },
+  {
+   "id": "penize",
+   "nazev": "Jak přijít k penězům",
+   "text": [
+    "Dolní Brod: kovárna, tržiště, pochůzky, kostky. Venku: zvěř a kámen kupuje Rohlena, dřevo Pařez.",
+    "Velké město: burza, banka, vlastní podnik, opisovna, karty, Kolbiště, zápasy v Jámě a noční hlídka."
+   ]
+  },
+  {
+   "id": "nosit",
+   "nazev": "Batoh a výměna zbraní",
+   "text": [
+    "B otevře batoh. Co je převázané provázkem, to máš na sobě. Q vymění zbraň bez otevírání.",
+    "Batoh se při smrti vrátí na ráno."
+   ]
+  },
+  {
+   "id": "uceni",
+   "nazev": "Učitelé",
+   "text": [
+    "Každý styl má svého učitele a tři lekce: konec řady, úder z úskoku a mistrovskou.",
+    "Naučené zůstane i po smrti. Kdo co učí, najdeš v kapitole Lidé."
+   ]
+  }
+ ],
+ "cisla": [
+  {
+   "id": "sila",
+   "nazev": "Síla",
+   "text": [
+    "O kolik víc zdraví úder vezme."
+   ]
+  },
+  {
+   "id": "otres",
+   "nazev": "Otřes",
+   "text": [
+    "Jak rychle rána rozhodí rovnováhu soupeře. Kdo ji ztratí, zapotácí se a nebrání se."
+   ]
+  },
+  {
+   "id": "rychlost",
+   "nazev": "Rychlost",
+   "text": [
+    "O kolik rychleji zbraň seká."
+   ]
+  },
+  {
+   "id": "kryt",
+   "nazev": "Kryt",
+   "text": [
+    "Kolik ran unese, než praskne."
+   ]
+  },
+  {
+   "id": "um",
+   "nazev": "Um a Jazyk",
+   "text": [
+    "Um: kladivo odpustí víc a kouzla jsou silnější.",
+    "Jazyk: lež se prodá líp a cech dostane lepší cenu."
+   ]
+  },
+  {
+   "id": "jakost",
+   "nazev": "Jakost surovin",
+   "text": [
+    "Chatrná, dobrá a čistá. Čistá je dražší a kus z ní vyjde o něco lepší.",
+    "Zvíře trefené šípem a dobře vedený krumpáč dají čistší kusy."
+   ]
+  },
+  {
+   "id": "rarita",
+   "nazev": "Vzácnost",
+   "text": [
+    "Rozhoduje, z čeho kus je a jak dobře ho ukováš. Od nejhorší po nejlepší:"
+   ]
+  },
+  {
+   "id": "aura",
+   "nazev": "Aura",
+   "text": [
+    "Od epické výš zbraň při úderu svítí. Barvu určí kov nebo ozdoba."
+   ]
+  },
+  {
+   "id": "proklete",
+   "nazev": "Prokleté",
+   "text": [
+    "Vznikne z prokletého střepu, mince mrtvého nebo zlé oceli. Něco dá a něco si vezme. Může to být:"
+   ]
+  },
+  {
+   "id": "svate",
+   "nazev": "Svaté",
+   "text": [
+    "Vznikne se svěceným zvonkem, pečetí nebo svěceným stříbrem. Nestvůry ho nemají rády. Může to být:"
+   ]
+  },
+  {
+   "id": "vlohy",
+   "nazev": "Skryté vlohy",
+   "text": [
+    "Jednu máš od začátku. Pozná se až cestou. Může to být:"
+   ]
+  }
+ ],
+ "zbrane": {
+  "pesti": [
+   "Holé ruce",
+   "Rychlé a poctivé. Tři údery, třetí odhodí. Zesílí je učitelka a trénink."
+  ],
+  "mec": [
+   "Dva seky a bodnutí. Těžký úder pošle vpřed letící řez.",
+   "Po odražení je první rána odveta a bolí víc."
+  ],
+  "katana": [
+   "Krátké řezy z pochvy. Těžký úder je blesk k soupeři a hned zpátky.",
+   "Po úskoku na poslední chvíli je těžký hned nabitý."
+  ],
+  "obourucak": [
+   "Dvě obrovské rány. Těžký úder je skok a gilotina.",
+   "Rozmach nic nepřeruší, ale rány při něm bolí."
+  ],
+  "dyky": [
+   "Pět drobných ran a úskok skoro hned znovu. Těžký tě přenese soupeři za záda.",
+   "Do zad bolí o polovinu víc."
+  ],
+  "kopi": [
+   "Drží soupeře od těla. Těžký úder je skok a střemhlavý pád.",
+   "Nejvíc bolí hrotem, tedy zdálky."
+  ],
+  "sekera": [
+   "Rozjíždí se: každý další zásah v řadě bolí víc. Těžký úder je kolotoč, se kterým se dá chodit."
+  ],
+  "kladivo": [
+   "Nejpomalejší. Láme rovnováhu i štíty. Těžký úder pošle ze země řadu kamenů."
+  ],
+  "kosa": [
+   "Široké oblouky na celou skupinu. Těžký úder všechny zahákne a přitáhne.",
+   "Kdo má málo života, toho bolí víc."
+  ],
+  "zbroj": [
+   "Přidá zdraví. Podle materiálu i něco navíc."
+  ],
+  "helma": [
+   "Přidá zdraví a trochu krytu podle materiálu."
+  ]
+ },
+ "nepratele": {
+  "jira": [
+   "Jíra Špalek",
+   "Ohrada, první soupeř.",
+   "Velký, pomalý a slušný. Před ranou se dlouho napřahuje: kryj, nebo uhni a vrať mu to."
+  ],
+  "vrana": [
+   "Vrána",
+   "Ohrada, po Jírovi.",
+   "Rychlá a lže tělem. Nečekej na první pohyb, čekej na druhý."
+  ],
+  "zvon": [
+   "Vavřinec Zvon",
+   "Ohrada, pán kruhu.",
+   "Nosí srdce zvonu na řetězu. Před oranžovým zábleskem uhni, kryt nepomůže. V půlce života zrychlí."
+  ],
+  "vorar": [
+   "Matouš Bidlo",
+   "Ohrada, výzva po Zvonovi.",
+   "Dlouhé bidlo drží odstup. Zblízka neví, co s ním."
+  ],
+  "jiskra": [
+   "Rozárka Jiskra",
+   "Ohrada, druhá výzva.",
+   "Kejklířka. Kuželky jí jde odrazit zpátky, před ohněm uhni."
+  ],
+  "rytir": [
+   "Rytíř Bořek",
+   "Ohrada, třetí výzva.",
+   "Za štítem ho zepředu skoro nic netrefí. Těžké údery štít unaví, zezadu žádný nemá."
+  ],
+  "goblin": [
+   "Goblin Hrnec",
+   "Pláně, les, štola i doupě.",
+   "Hlavu má v hrnci. Sám je slabý, ale nechodí sám."
+  ],
+  "prakac": [
+   "Goblin Prakáč",
+   "Les, kruh a doupě.",
+   "Hází kameny zdálky. Doběhni k němu dřív než k ostatním."
+  ],
+  "svetlonos": [
+   "Světlonoš",
+   "Kamenný kruh, později doupě.",
+   "Nese světlo, které nehřeje. U něj začíná magie."
+  ],
+  "saman": [
+   "Skřetí šaman",
+   "Hluboko v doupěti.",
+   "Mizí a objevuje se jinde. Kdo ho porazí, odkouká od něj Ozvěnu."
+  ],
+  "cepnik": [
+   "Vyhnaný sedlák",
+   "Zubaté skály, tábor.",
+   "Cep má dlouhý rozmach. Uhni dovnitř, ne ven."
+  ],
+  "kusnik": [
+   "Zběh s kuší",
+   "Zubaté skály, tábor.",
+   "Šipku jde odrazit. Než natáhne, máš chvíli čas."
+  ],
+  "sliz": [
+   "Sliz",
+   "Pláně, les a štola.",
+   "Po smrti se rozpadne na dva menší. Nech si místo."
+  ],
+  "slizek": [
+   "Slizek",
+   "Zbude po slizu.",
+   "Jedna rána stačí."
+  ],
+  "sliz_jantar": [
+   "Jantarový sliz",
+   "Les, skály a hlouběji ve štole.",
+   "Když umře, nadme se a za vteřinu bouchne. Uteč. Skoro vždycky po něm zbude jantar."
+  ],
+  "mura": [
+   "Noční můra",
+   "Po setmění venku, ve štole i přes den.",
+   "Létá a padá shora. Trefená ve vzduchu spadne a zůstane ležet."
+  ],
+  "kostlivec": [
+   "Kostlivec",
+   "Kamenný kruh v noci, spodek štoly.",
+   "Po první smrti vstane. Dobij ho, dokud leží."
+  ],
+  "rudozrout": [
+   "Rudožrout",
+   "Spodní patro štoly.",
+   "Žere rudu a má ji i na zádech. Rozběh nech narazit do zdi."
+  ],
+  "hejkal": [
+   "Hejkal",
+   "Šeptavý les, jen v noci.",
+   "Největší v lese. Kdo ho porazí, odkouká od něj Kořání."
+  ],
+  "kanec": [
+   "Kanec",
+   "Šeptavý les.",
+   "Neutíká. Když se rozběhne, stoupni si za strom a nech ho narazit."
+  ],
+  "klin": [
+   "Klín",
+   "Most v Dolním Brodě, po deváté večer.",
+   "Lapka. Bije jako Jíra, jen bez omluvy. Přijde, když neseš moc peněz nebo dluh."
+  ],
+  "sojka": [
+   "Sojka",
+   "Most v Dolním Brodě, po deváté večer.",
+   "Chodí s Klínem a obchází tě zezadu. Písek do očí pomůže utéct."
+  ],
+  "lasicka": [
+   "Lasička",
+   "Velké město v noci, při obchůzce.",
+   "Zlodějka. Uteče ti, když ji necháš dýchat."
+  ],
+  "soudek": [
+   "Soudek",
+   "Jáma v Podbrodí, od šesti večer.",
+   "První zápas. Těžký a pomalý."
+  ],
+  "udice": [
+   "Udice",
+   "Jáma v Podbrodí, od šesti večer.",
+   "Druhý zápas. Rychlá, láká tě k sobě."
+  ],
+  "mnisek": [
+   "Mníšek",
+   "Jáma v Podbrodí, od šesti večer.",
+   "Třetí zápas. Nemluví a ví proč."
+  ],
+  "verej": [
+   "Dora Veřej",
+   "Kolbiště na Hradbách.",
+   "Nosí dveře místo štítu. Těžká rána je otevře, do zdi narazí sama."
+  ],
+  "cvik": [
+   "Oldřich Cvik",
+   "Kolbiště na Hradbách.",
+   "Bije přesně jako hodiny. Kdo pozná takt, ten ho odrazí."
+  ],
+  "kotva": [
+   "Ctibor Kotva",
+   "Kolbiště na Hradbách.",
+   "Potápěč s kotvou. Dosáhne daleko, ale dlouho ji tahá zpátky."
+  ],
+  "ozvena": [
+   "Ozvěna",
+   "Kolbiště na Hradbách, poslední.",
+   "Nosí stejnou zbraň jako ty a čte tě nejrychleji ze všech. Měň, co děláš."
+  ]
+ },
+ "kouzla": {
+  "uzly": [
+   "Uzly na niti",
+   "Kouzla stojí uzly. Vracejí se, když tvoje rány dopadají, nejvíc za odražení.",
+   "Kouzlo vybírá to, co zrovna děláš. Krátké stisknutí je malé, podržení řekne celé slovo a stojí víc."
+  ],
+  "jiskra": [
+   "C",
+   "Letící světlo. Celé slovo prorazí štít a letí skrz všechny.",
+   "Od Světlonoše v Kamenném kruhu."
+  ],
+  "koreny": [
+   "S + C",
+   "Kořeny pod nejbližším soupeřem ho podrží. Celé slovo zvedne celou řadu.",
+   "Od Hejkala v lese, nebo za peníze u Ladičky ve Zvonici."
+  ],
+  "ticho": [
+   "V krytu C",
+   "Spolkne jednu ránu i všechno, co letí. Celé slovo odhodí všechny kolem.",
+   "Od zpívajících kamenů v kruhu, nebo u Ladičky."
+  ],
+  "krok": [
+   "Při úskoku C",
+   "Přenese tě za nepřítele a na starém místě to práskne.",
+   "Od Skřetího šamana v doupěti, nebo u Ladičky."
+  ]
+ },
+ "mista": {
+  "ohrada": "Kruh na souboje, Zvonův dům a cvičení: kláda přidá svaly, hrazda výšku. Sem chodí vyzyvatelé.",
+  "mestecko": "Kovárna, tržiště, herna, krčma, Klikova zastavárna a nocleh. Brankou se jde ven, bránou do velkého města.",
+  "plane": "Rohlena půjčí luk a kupuje zvěř. Učí tu Bába Valcha a Anděla Násada. Dobré místo na první lov.",
+  "les": "Pařez půjčí sekeru a kupuje dřevo. V noci tu chodí Hejkal, za soumraku někdy bílý jelen.",
+  "kruh": "Tady začíná magie. Plochý kámen umí nakreslit mapu úkolů. V zemi je díra do doupěte, otevře se jen zespodu.",
+  "skaly": "Tábor banditů, první žíly a pohozený krumpáč. Na konci je vchod do štoly.",
+  "stola": "Dvě patra. Nahoře měď a železo, dole stříbro, modrá žíla a rudožrout.",
+  "doupe": "Goblini, šaman a nejvzácnější ruda. Jde sem jen ten, kdo už něco vydrží.",
+  "hradby": "Setník Brůna, vývěska žoldnéřů, Mistr Jílek a vchod do Kolbiště. Po osmé večer noční hlídka.",
+  "trh": "Hostinec, Dům převozníků pro cech, lavice s lidmi k najmutí a stánek na prodej.",
+  "kovarny": "Velká huť taví slitiny a prodává vzácné zboží. Učí tu Běta Bucharová.",
+  "vahy": "Burza, banka a Kolík, který prodává podniky.",
+  "zvonice": "Opisovna, věž s výhledem na celé město, Ladička, která učí kouzla, a Siena, která kreslí magické mapy.",
+  "podbrodi": "Pod mosty: karty v Domě Sedmi, Nitka se zakázkami, Jáma, Palcovy skořápky, Šídlo a převoz domů.",
+  "kolbiste": "Soupeři se učí, co děláš. Znaky na tabuli ukazují, co už znají. Měň styl a zase to zapomenou.",
+  "hvozd": "Nejhustší les: borovice, javory, tisy, stromy po blesku a železníky. Vede sem pěšina se šipkou na konci Šeptavého lesa.",
+  "hlubina-1": "Hlubina, deset pater pod štolou. Nahoře cín a olovo, níž síra, magnetovec a krevel, od 6. patra žár, sopečná a dračí ruda.",
+  "koreni-1": "Kořeny, deset pater pod vyvráceným obrem ve hvozdu. Mechová, rtuťová, manová, opálová a úplně dole sluneční ruda.",
+  "sluj-1": "Mrazivá sluj, deset pater, vchod je trhlina nahoře ve skalách. Sůl, led, bouřková, měsíční a hvězdná ruda. Nejtěžší důl."
+ },
+ "lide": [
+  {
+   "id": "dura",
+   "nazev": "Důra",
+   "text": [
+    "Ohrada. Ukáže, jak se bije, a nosí vzkazy od vyzyvatelů."
+   ]
+  },
+  {
+   "id": "hromek",
+   "nazev": "Hromek",
+   "text": [
+    "Dolní Brod, kovárna. Dá práci, po pěti mistrovských kusech kladivo a za tři dobré podpis do města."
+   ]
+  },
+  {
+   "id": "klika",
+   "nazev": "Klika",
+   "text": [
+    "Dolní Brod, zastavárna. Zbraně, zbroj, ozdoby, měšec s dvojitým dnem a falešný podpis."
+   ]
+  },
+  {
+   "id": "kubat",
+   "nazev": "Kubát",
+   "text": [
+    "Dolní Brod, městská brána. Dá papír na mapu a platí za nová místa."
+   ]
+  },
+  {
+   "id": "licha",
+   "nazev": "Lichá",
+   "text": [
+    "Dolní Brod, herna. Kostky a půjčka deset grošů. Vrací se patnáct."
+   ]
+  },
+  {
+   "id": "pytlik",
+   "nazev": "Pytlík",
+   "text": [
+    "Dolní Brod, tržiště. Zboží, jehož cena se třikrát denně mění. Zprávy jsou pravda jen někdy."
+   ]
+  },
+  {
+   "id": "rohlena",
+   "nazev": "Rohlena",
+   "text": [
+    "Pláně za zdí. Půjčí luk, kupuje maso, kůže, parohy a rudu."
+   ]
+  },
+  {
+   "id": "parez",
+   "nazev": "Pařez",
+   "text": [
+    "Šeptavý les. Půjčí sekeru, kupuje dřevo a každý den má zakázku navíc."
+   ]
+  },
+  {
+   "id": "vydra",
+   "nazev": "Vydra",
+   "text": [
+    "Velký trh, Dům převozníků. U ní se zakládá a vede cech."
+   ]
+  },
+  {
+   "id": "bruna",
+   "nazev": "Setník Brůna",
+   "text": [
+    "Hradby. Čte propustky a vypráví, co se děje. Dává noční hlídku."
+   ]
+  },
+  {
+   "id": "havlova",
+   "nazev": "Havlová",
+   "text": [
+    "Velký trh, hostinec U Sedmi. Nocleh za osm grošů."
+   ]
+  },
+  {
+   "id": "kapr",
+   "nazev": "Kapr",
+   "text": [
+    "Podbrodí. Převeze tě za tři groše zpátky do Dolního Brodu."
+   ]
+  },
+  {
+   "id": "vazka",
+   "nazev": "Vážka",
+   "text": [
+    "Váhy, burza. Zprávy jsou někdy lež, ověřit je se vyplatí."
+   ]
+  },
+  {
+   "id": "truhlova",
+   "nazev": "Truhlová",
+   "text": [
+    "Váhy, banka. Uložené peníze nikdo neukradne. Nesplacená půjčka vezme podnik."
+   ]
+  },
+  {
+   "id": "kolik",
+   "nazev": "Kolík",
+   "text": [
+    "Váhy, pozemky. Prodává stánek, dílnu a sklad."
+   ]
+  },
+  {
+   "id": "nitka",
+   "nazev": "Nitka",
+   "text": [
+    "Podbrodí, temný kout. Zakázky na lidi. Jak skončí, je na tobě."
+   ]
+  },
+  {
+   "id": "palec",
+   "nazev": "Palec",
+   "text": [
+    "Podbrodí. Skořápky. Po pěti výhrách můžeš stůl vést."
+   ]
+  },
+  {
+   "id": "jitka",
+   "nazev": "Drábka Jitka",
+   "text": [
+    "Velký trh. Chytání kapsářů dalekohledem. Poctivé a přes den."
+   ]
+  }
+ ],
+ "cech": [
+  {
+   "id": "zalozit",
+   "nazev": "Založení",
+   "text": [
+    "Velké město, Velký trh, Dům převozníků. Promluv s Vydrou. Na dluh to jde taky, půlka odměn pak chvíli mizí."
+   ]
+  },
+  {
+   "id": "najmout",
+   "nazev": "Najmout lidi",
+   "text": [
+    "Čekají na lavici na Velkém trhu, každý den jiní. Platíš hned dvě denní mzdy a pak každý den.",
+    "Každý umí něco nejlíp: boj, stopování, nebo řeči. K tomu má jednu přednost, jednu vadu a jedno přání."
+   ]
+  },
+  {
+   "id": "poslat",
+   "nazev": "Poslat na zakázku",
+   "text": [
+    "U stolu v domě vyber papír a k němu až tři lidi. Odhad ti řekne, jak to vypadá. Vrátí se za pár hodin.",
+    "Nebezpečná práce může někoho zabít natrvalo."
+   ]
+  },
+  {
+   "id": "prani",
+   "nazev": "Přání a věrnost",
+   "text": [
+    "Zeptej se v domě, co kdo doopravdy chce. Komu přání splníš, ten už neodejde."
+   ]
+  },
+  {
+   "id": "spolu",
+   "nazev": "Vzít někoho ven",
+   "text": [
+    "Jeden člen může jít s tebou za zeď a bije se. Po třech ranách si sedne, umřít tam nemůže."
+   ]
+  }
+ ]
+}

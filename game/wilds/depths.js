@@ -6,7 +6,7 @@ export const FLOORS = 10, BOSS = [5, 10], STATIONS = [1, 3, 6, 8, 10];
 /** sachty: [zleva, zprava, z kolikáté chodby dolů]. nad = místo, odkud se do dolu leze, o = o kolik je těžší než Hlubina; map = kde vchod leží na papíru. */
 export const MINES = {
   hlubina: { name: 'Hlubina', nad: 'stola', o: 0, ambience: 'stola', map: [600, 410] },
-  koreni: { name: 'Kořeny', nad: 'hvozd', o: 2, ambience: 'doupe', map: [300, 110] },
+  koreni: { name: 'Kořeny', nad: 'hvozd', o: 2, ambience: 'doupe', map: [180, 100] },
   sluj: { name: 'Mrazivá sluj', nad: 'skaly', o: 4, ambience: 'stola', map: [200, 410] },
 };
 const T = 16, LEVEL = 17, FLOOR = 14, HOLE = 7;                     // výška patra chodby, řádek podlahy, šířka komínu v dlaždicích

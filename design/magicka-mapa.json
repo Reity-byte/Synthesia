@@ -1,0 +1,153 @@
+{
+ "verze": 1,
+ "poznamka": "Dvě cesty k magické mapě: Siena ve Zvonici ji prodá, plochý kámen v Kamenném kruhu ji nakreslí za suroviny.",
+ "cena": 140,
+ "suroviny": {
+  "krystal_many": 1,
+  "jantar": 1
+ },
+ "siena": {
+  "place": "zvonice",
+  "x": 1430
+ },
+ "kamen": {
+  "place": "kruh",
+  "x": 700
+ },
+ "jmena": {
+  "siena": "Siena"
+ },
+ "hlasky": {
+  "kresli": [
+   "Inkoust leze sám. A ví víc než já.",
+   "Tady všude po mně někdo něco chce."
+  ],
+  "koupeno": "Svítí to. Trochu to šimrá."
+ },
+ "dialogy": {
+  "kresba.siena": {
+   "radky": [
+    {
+     "kdo": "siena",
+     "text": "Nestůj mi ve světle. Kreslím město dřív, než ho zase přestaví.",
+     "kdyz": "!magicka_mapa"
+    },
+    {
+     "kdo": "siena",
+     "text": "Kubátův papír? Poctivej. Ale hloupej. Neví, kdo na tebe čeká.",
+     "kdyz": "!magicka_mapa"
+    },
+    {
+     "kdo": "siena",
+     "text": "Tak co, šimrá? To přejde. Nebo si zvykneš.",
+     "kdyz": "magicka_mapa"
+    }
+   ],
+   "volby": [
+    {
+     "text": "A tvůj to ví?",
+     "do": "kresba.siena.umi",
+     "kdyz": "!magicka_mapa"
+    },
+    {
+     "text": "Kresli. Sto čtyřicet grošů.",
+     "do": "@kresba_koupit",
+     "kdyz": "!magicka_mapa&&grose>=140"
+    },
+    {
+     "text": "Dá se to pořídit levněji?",
+     "do": "kresba.siena.kamen",
+     "kdyz": "!magicka_mapa"
+    },
+    {
+     "text": "Jdu dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "kresba.siena.umi": {
+   "radky": [
+    {
+     "kdo": "siena",
+     "text": "Můj inkoust poslouchá. Kdo po tobě něco chce, toho nakreslí."
+    },
+    {
+     "kdo": "siena",
+     "text": "I tvoje lidi na cestách. Uvidíš, jak se loudaj."
+    },
+    {
+     "kdo": "siena",
+     "text": "Sto čtyřicet grošů. Kreslím ti to do toho Kubátova, ať nepláče."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Tady máš. Kresli.",
+     "do": "@kresba_koupit",
+     "kdyz": "grose>=140"
+    },
+    {
+     "text": "Tolik nemám.",
+     "do": "kresba.siena.kamen",
+     "kdyz": "grose<140"
+    },
+    {
+     "text": "Rozmyslím si to.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "kresba.siena.kamen": {
+   "radky": [
+    {
+     "kdo": "siena",
+     "text": "Inkoust beru v kamenném kruhu. Je tam plochej kámen, co pije."
+    },
+    {
+     "kdo": "siena",
+     "text": "Polož na něj papír, krystal many a jantar. Zbytek udělá sám."
+    },
+    {
+     "kdo": "siena",
+     "text": "Neříkej to nikomu. Z něčeho žít musím."
+    }
+   ],
+   "do": "@kresba_vi"
+  },
+  "kresba.kamen": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Plochý kámen. V rýhách zaschlo něco, co ještě svítí.",
+     "kdyz": "!magicka_mapa"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Chce papír, krystal many a jantar. Prsty to vědí dřív než hlava.",
+     "kdyz": "!magicka_mapa&&!kresba_ma"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Krystal i jantar mám. A papír taky.",
+     "kdyz": "kresba_ma"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kámen je napitý. Mapu už mám.",
+     "kdyz": "magicka_mapa"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Položit papír, krystal a jantar.",
+     "do": "@kresba_kamen",
+     "kdyz": "kresba_ma"
+    },
+    {
+     "text": "Nechat být.",
+     "do": "@konec"
+    }
+   ]
+  }
+ }
+}
