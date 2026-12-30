@@ -14,6 +14,13 @@ const step = (v, n = 12) => Math.floor(v * n) / n, clamp = (v, a, b) => Math.max
 const SNAPPY = new Set(['run', 'dodge', 'airDodge', 'hurt', 'parry', 'sit']);
 const LINGER = 7;                                        // kolik kroků po úderu ještě visí stopa
 
+/** Druhý sek: červená ozvěna rány, o kousek výš a obráceně, ať je poznat, že sekla podruhé. */
+export function drawSecondCut(easel, { shown: v, x, y, facing, age, weapon }) {
+  if (age < 0) return; const a = armed(v), ground = y - easel.drop;
+  swoosh(v.anim, 1 + age * 60 * .6, LINGER, (i, j, c) => { const h = -20 - (j + 20) * .8; easel.put(easel.wx(x) + (i + 3) * facing, Math.min(ground + h, ground + 1), c, 3); }, { shape: a, ramp: auraOf(weapon)?.ramp ?? RED });
+}
+const RED = [C.P2, C.R1, C.R2, R3], armed = v => v.weapon ? armTrail(v) : undefined;
+
 /** Hrdina s pamětí: přechody mezi pózami, nit na zápěstí, hadr a vlasy, které dobíhají za tělem. */
 export class HeroArt {
   constructor() { this.reset(); }

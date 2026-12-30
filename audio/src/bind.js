@@ -117,6 +117,7 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
     if (game.heroWeapon?.aura && /Heavy|3|5|Slam|Odveta|Konec|Uskok/.test(e.move)) audio.play('aura.flare', { x: e.x });
   });
   on('swing', (e) => steelOf(e.move) ? null : audio.play(MOVE_SOUND[e.move]?.[1] ?? (HEAVY.has(e.move) ? 'combat.swing.heavy' : 'combat.swing.light'), e));
+  on('second.cut', (e) => { const steel = steelOf(e.move); audio.play(steel ? steel[0] : 'combat.swing.light', { x: e.x, strength: .5, gain: .7, pitch: (steel?.[2] ?? 1) * 1.3 }); });
   on('telegraph', (e) => {
     const own = MOVE_SOUND[e.move]?.[0];
     if (own) { audio.play(own, { x: e.x }); return; }
