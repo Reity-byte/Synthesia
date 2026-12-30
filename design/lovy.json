@@ -22,7 +22,7 @@
  "obory": { "prace": "ruční práce" },
  "deska": {
   "vyber": "Kam půjdou?",
-  "asi": "asi {n}× {co}", "mozna": "{co}, když budou mít štěstí",
+  "asi": "asi {n}x {co}", "mozna": "{co}, když budou mít štěstí",
   "trida": "třída {t}", "venku": "Na cestě: {kdo}, {kdy}.", "hotovo": "Dnes už tam byli.",
   "patro": "{n}. patro", "neznam": "Tam jsem ještě nebyl{|a}. Cestu si najdou.",
   "zabrano": "Chtějí ho i {kdo}. Bude to závod.", "pomoc": "Dnes pomáhají {kdo}.",

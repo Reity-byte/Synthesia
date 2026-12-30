@@ -23,6 +23,7 @@ import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
+import { DEPTHS } from './wilds/depths.js';
 import { bookOf } from './book.js';
 import { aimsOf } from './aims.js';
 import { hints, purse } from './work/place.js';
@@ -35,12 +36,12 @@ const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Ar
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null],
-  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])) };
+  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), hvozd: ['les', 'les', null], ...Object.fromEntries(Object.values(DEPTHS).map(p => [p.id, [p.ambience, p.ambience, null]])) };
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
 /** Místa pod širým nebem, kde je slyšet déšť. */
-const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice']);
+const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'hvozd', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice']);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
 /** how: storage = kam se ukládá, ready = co udělat po spuštění (ukázky jednotlivých částí). */
@@ -171,6 +172,7 @@ export function start(canvas, how = {}) {
   }, true);
   const swap = new Swap(game, () => story.applyMods());
   addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && ui.screen === 'hud' && !overlay.busy && !story.activity && swap.next()) sound('katana.sheath'); });
+  addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'Tab') && ui.screen === 'map' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.action('list', state); } });
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'book' ? act('back') : openBook(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });

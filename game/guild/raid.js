@@ -39,7 +39,7 @@ export const raid = {
     if (!who.startsWith(`${ID}.`)) return false; const q = now(w); if (!q) return true; q.padlo.push(who); const left = foes(w).filter(e => e.id !== who).length, job = huntOf(q.job); w.story.reward(Math.round(6 + (ENEMIES[job.kind].hp ?? 100) / 8), 1.4);
     if (left) { w.game.save(); w.say('mysl', put(T.druhy, { n: left }), 1.4); return true; }
     const r = endLead(w.run, true); w.unmark('lov'); w.story.wilds.setGoal(null); this.over = true; w.sound('world.chime'); w.story.reward(Math.round(20 + job.narok * 9), 2.4);
-    if (r.grose) w.sound('world.coin.gain'); const got = r.korist.map(([id, n]) => `${n}× ${nameOf(id)}`).join(', '); w.story.later(1.2, () => w.say('mysl', put(T.hotovo, { grose: `${inflect(r.grose)}.`, korist: got ? ` ${got}.` : '' }), 4.5));
+    if (r.grose) w.sound('world.coin.gain'); const got = r.korist.map(([id, n]) => `${n}x ${nameOf(id)}`).join(', '); w.story.later(1.2, () => w.say('mysl', put(T.hotovo, { grose: `${inflect(r.grose)}.`, korist: got ? ` ${got}.` : '' }), 4.5));
     const m = this.mates.find(q => !q.out); if (m) w.story.later(6, () => { if (w.story.playing) w.say(m.who, PEOPLE[m.who].dobre, 2.8); }); w.game.save(); return true;
   },
   /** Hrdinu někdo srazil, ale nechal žít: lov končí a lidé jdou domů. */

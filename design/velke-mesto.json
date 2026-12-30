@@ -4,12 +4,9 @@
  "mapa": {
   "rub": "Velké město",
   "lic": "Krajina",
-  "otoc": "← → ↑ ↓ prohlížet   Enter: otočit papír   Esc složit"
+  "otoc": "šipky prohlížet   Enter: otočit papír   Esc složit"
  },
- "brod": [
-  48,
-  186
- ],
+ "brod": [70, 345],
  "ceny": {
   "nocleh": 8,
   "padelek": 40,
@@ -1116,12 +1113,12 @@
    "radky": [
     {
      "kdo": "mestanka",
-     "text": "Prej {obešel|obešla} celej svět. Šest míst!",
+     "text": "Prej {obešel|obešla} celej svět. Sedm míst!",
      "s": 2.7
     },
     {
      "kdo": "mestan",
-     "text": "To je všech šest?",
+     "text": "To je všech sedm?",
      "s": 1.8
     }
    ],

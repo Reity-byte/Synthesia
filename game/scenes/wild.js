@@ -7,7 +7,7 @@ import { WATER_PX } from '../../art/scenes/paint.js';
 import { cloudShade, createAir } from '../../art/scenes/air.js';
 import { drawSky } from '../../art/scenes/sky.js';
 import { grass } from '../../art/scenes/nature.js';
-import { PLACES } from '../wilds/places.js';
+import { SITES } from '../wilds/places.js';
 import { wildLevel } from '../wilds/levels.js';
 import { parseLevel } from '../../core/src/level.js';
 import { BIOMES } from './biomes.js';
@@ -17,7 +17,7 @@ const { P1, W4, W5, A2, A3, V4 } = C;
 const DAY = { dopoledne: 1, poledne: 1, odpoledne: 1 };
 
 export function createWild(easel, id) {
-  const { fb, depth, fin } = easel, place = PLACES[id], ground = parseLevel(wildLevel(id)).ground, H = place.height ?? 270;
+  const { fb, depth, fin } = easel, place = SITES[id], ground = parseLevel(wildLevel(id)).ground, H = place.height ?? 270;
   const art = BIOMES[place.biome](place, ground), R = rng(id.length * 131 + place.width), rnd = (a, b) => a + R() * (b - a);
   const S = { t: 0, cam: 0, sky: { from: 'dopoledne', to: 'dopoledne', k: 1 }, calm: false, rain: 0, noise() {} }, h = { x: 0, y: 0, vx: 0, ground: true, low: true };
   const air = place.dark ? null : createAir({ ground: 224, width: place.width, chimneys: art.chimneys ?? [] });

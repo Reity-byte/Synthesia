@@ -43,8 +43,26 @@ export function forest(place, ground) {
   place.ledges.reduce((all, l) => { const n = +l.id.split('-')[1]; (all[n] ??= []).push(l); return all; }, []).forEach((ls, n) => { const x = ls[0].x1 + 8; giantTree(main, x, g(x), n, ls); });
   for (const [x, q, s] of [[60, 18, 2], [310, 12, 3], [780, 14, 5], [1010, 11, 7], [1510, 14, 9], [1816, 12, 10], [2290, 15, 12], [2480, 12, 13], [2830, 20, 14]]) { bush(main, x, g(x) + 3, q, s); }
   for (const [x, s] of [[330, 1], [452, 1], [1040, 2], [1046, 1], [1560, 1], [1752, 2], [2340, 1], [2446, 2], [2590, 1]]) mushroom(main, x, g(x) + 1, s);
+  { const x = place.exits.find(e => e.id === 'hvozd').x, y = g(x); for (const [s, l] of [[-1, 7], [1, -9]]) trunk(main, x + s * 25, 96, g(x + s * 25) + 3, 9, { seed: x + s, lean: l * s * -2, tones: [P1, P2, W1, W2] }); for (let i = -24; i <= 24; i++) for (let j = 0; j < 62 - (i / 24) ** 2 * 26; j++) main.px(x + i, y + 1 - j, j > 58 - (i / 24) ** 2 * 26 ? V2 : j < 6 - Math.abs(i) * .15 ? W2 : (i * 3 + j) % 17 === 0 ? V1 : P2); crown(main, x, y - 66, 34, 11, 71, [V1, V2, V3, V4, V4]); main.line(x + 33, y + 1, x + 33, y - 27, W2, 3); main.poly([[x + 22, y - 30], [x + 44, y - 30], [x + 50, y - 25], [x + 44, y - 20], [x + 22, y - 20]], W4); main.rect(x + 26, y - 26, 13, 1, P1); }
   const front = new Pix(w * 1.3 + 700 | 0, 270); for (let x = 90; x < front.w; x += 210 + r() * 190) for (let k = -5; k <= 5; k++) for (let i = 0; i < 40; i++) { const u = i / 40; front.disc(x + k * 9 * u, 276 - Math.sin(u * 2) * (22 - Math.abs(k) * 2.2), 1.6 * (1 - u) + .6, P1); }
   return { main, front, layers: [{ pix: far, k: .2, x: 0, depth: 'DEEP' }, { pix: mid, k: .45, x: 0, depth: 'FAR' }, { pix: near, k: .72, x: 0, depth: 'MID' }], grass: { height: 7, tones: [V2, V3, V4], flowers: [[B5, B3]] }, dust: [V3, W2] };
+}
+
+// ---- Starý hvozd: kmeny širší než dveře, světlo jen v pruzích, pod nohama mech ----
+export function oldwood(place, ground) {
+  const w = place.width, main = new Pix(w, 270), r = rng(131), g = x => Math.round(ground(x)), T = [P1, P2, V1, V2];
+  const far = standing(1500, 51, 60, 200, [V2, V2, V3, V3], [V2, V2, V3, V3, V4], 74), mid = standing(2100, 63, 96, 212, [V1, V1, V2, V3], [V1, V2, V2, V3, V3], 62), near = standing(2900, 77, 190, 218, [P2, V1, V1, V2], [P2, V1, V1, V2, V3], 44);
+  soil(main, ground, w, 270, 19, { rim: V5, turf: V4, under: V2, body: P3, deep: P2, stone: [B1, B2] });
+  for (let k = 0; k < 40; k++) { const x = 40 + k * 80 + r() * 40; fern(main, x, g(x) + 2, .8 + r() * .7); }
+  for (const [x, len] of [[980, 90], [1950, 70], [2600, 84]]) { const y = g(x + len / 2) - 5; for (let i = 0; i < len; i++) for (let j = -9; j < 9; j++) main.px(x + i, y + j + Math.sin(i * .09) * 1.6, j < -6 ? V5 : j < -3 && i % 9 < 7 ? V4 : j > 5 ? P2 : (i * 3 + j * 7) % 13 === 0 ? P2 : W1); main.disc(x + len, y, 9, W3); main.disc(x + len, y, 6, W2); main.disc(x + len, y, 3, W4); for (const o of [14, 24, 40]) mushroom(main, x + o, y - 8); }
+  place.ledges.reduce((all, l) => { const n = +l.id.split('-')[1]; (all[n] ??= []).push(l); return all; }, []).forEach((ls, n) => { const x = ls[0].x1 + 8; giantTree(main, x, g(x), n + 9, ls); });
+  // vchod do Kořenů: vyvrácený obr, pod ním díra
+  const x = place.exits.find(e => e.id === 'koreni').x, y = g(x); trunk(main, x + 44, -4, y + 3, 40, { seed: 5, lean: 26, tones: T.map((c, i) => [P2, W1, W2, W3][i]) }); crown(main, x + 60, 10, 60, 30, 5, [V1, V1, V2, V3, V4]);
+  for (let i = -30; i <= 30; i++) for (let j = 0; j < 46 * Math.sqrt(1 - (i / 30) ** 2); j++) main.px(x + i, y + 2 - j, P1); for (let k = 0; k < 9; k++) { const a = -1.5 + k * .37; let X = x + 42 - k * 3, Y = y - 58 + Math.abs(k - 4) * 3; for (let i = 0; i < 64; i++) { X += Math.sin(a) * 1.15 - .55; Y += .95; if (Y > y + 3) break; main.disc(X, Y, 3.4 - i * .035, i % 7 ? W2 : W1); main.px(X - 2, Y - 1, W4); } }
+  for (const s of [-1, 1]) main.rect(x + s * 7 - 1, y - 24, 3, 25, W3); for (let j = 4; j < 24; j += 7) main.rect(x - 6, y - j, 13, 2, W5); for (const o of [-36, 34, 52]) mushroom(main, x + o, g(x + o) + 1, 2);
+  for (let k = 0; k < 14; k++) { const q = 70 + k * 226 + r() * 60; if (Math.abs(q - x) > 70) bush(main, q, g(q) + 3, 11 + r() * 8, k + 50, [V1, V2, V3, V4, V4]); }
+  const front = new Pix(w * 1.3 + 700 | 0, 270); for (let q = 90; q < front.w; q += 190 + r() * 170) for (let k = -5; k <= 5; k++) for (let i = 0; i < 40; i++) { const u = i / 40; front.disc(q + k * 9 * u, 276 - Math.sin(u * 2) * (25 - Math.abs(k) * 2.2), 1.6 * (1 - u) + .6, P1); }
+  return { main, front, layers: [{ pix: far, k: .24, x: 0, depth: 'DEEP' }, { pix: mid, k: .48, x: 0, depth: 'FAR' }, { pix: near, k: .74, x: 0, depth: 'MID' }], grass: { height: 9, tones: [V2, V3, V4], flowers: [[B5, B3]] }, dust: [V3, W2] };
 }
 
 // ---- Kamenný kruh: osm kamenů na vršku, čtyři ještě nesou překlady ----

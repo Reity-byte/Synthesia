@@ -1,0 +1,171 @@
+{
+ "verze": 1,
+ "poznamka": "Úkoly pro magickou mapu. druh: ukol = už ho hrdina má, nabidka = dá se vzít. kdyz = podmínka jako v rozhovorech (proměnné game/aims.js factsOf). Systémy přidávají své přes ukoly(w), viz design/venek-rozhrani.md.",
+ "ukoly": [
+  {
+   "id": "vyzva",
+   "druh": "ukol",
+   "nazev": "Souboj v Ohradě",
+   "text": "Vyzyvatel stojí v kruhu a čeká na mě.",
+   "place": "ohrada",
+   "x": 470,
+   "kdyz": "vyzva_ceka"
+  },
+  {
+   "id": "balicek",
+   "druh": "ukol",
+   "nazev": "Balíček pro muže v koutě",
+   "text": "Donést do krčmy a neptat se, co v něm je.",
+   "place": "mestecko",
+   "x": 1860,
+   "kdyz": "balicek==nese"
+  },
+  {
+   "id": "dluh",
+   "druh": "ukol",
+   "nazev": "Dluh u kostek",
+   "text": "V herně chtějí zpátky {dluh_text}.",
+   "place": "mestecko",
+   "x": 1676,
+   "kdyz": "dluh>0"
+  },
+  {
+   "id": "dluh_banka",
+   "druh": "ukol",
+   "nazev": "Dluh v bance",
+   "text": "Truhlová má dobrou paměť a ještě lepší knihy.",
+   "place": "vahy",
+   "x": 450,
+   "kdyz": "bdluh>0"
+  },
+  {
+   "id": "pramen_1",
+   "druh": "ukol",
+   "nazev": "Sedmý pramen",
+   "text": "Zeptat se Kapra, kam zmizela voda.",
+   "place": "podbrodi",
+   "x": 716,
+   "kdyz": "pramen==1"
+  },
+  {
+   "id": "pramen_2",
+   "druh": "ukol",
+   "nazev": "Klíč od mříže",
+   "text": "Klíč od mříže nad pramenem má Struska.",
+   "place": "kovarny",
+   "x": 1190,
+   "kdyz": "pramen==2"
+  },
+  {
+   "id": "pramen_3",
+   "druh": "ukol",
+   "nazev": "Kam poteče voda",
+   "text": "Otevřít mříž a rozhodnout to za celé město.",
+   "place": "podbrodi",
+   "x": 330,
+   "kdyz": "pramen==3"
+  },
+  {
+   "id": "dopis",
+   "druh": "ukol",
+   "nazev": "Dopis pro Sestru Ticho",
+   "text": "Odevzdat ho ve Zvonici. Odpověď asi nebude dlouhá.",
+   "place": "zvonice",
+   "x": 420,
+   "kdyz": "dopis==1"
+  },
+  {
+   "id": "zakazka",
+   "druh": "ukol",
+   "nazev": "Zakázka od Nitky",
+   "text": "Rozhodnout, co s člověkem, kterého mi ukázala.",
+   "place": "podbrodi",
+   "x": 1480,
+   "kdyz": "zak"
+  },
+  {
+   "id": "podpis",
+   "druh": "ukol",
+   "nazev": "Podpis na papír",
+   "text": "Bez podpisu mě Kubát bránou nepustí.",
+   "place": "mestecko",
+   "x": 2304,
+   "kdyz": "papir&&!propustka"
+  },
+  {
+   "id": "brana",
+   "druh": "ukol",
+   "nazev": "Projít branou",
+   "text": "Podpis mám. Kubát mi ji zvedne.",
+   "place": "mestecko",
+   "x": 2304,
+   "kdyz": "propustka&&!vpusten"
+  },
+  {
+   "id": "kresleni",
+   "druh": "ukol",
+   "nazev": "Ukázat mapu Kubátovi",
+   "text": "Zaplatí za každé místo, které ještě neviděl.",
+   "place": "mestecko",
+   "x": 2376,
+   "kdyz": "mapa_novych>0"
+  },
+  {
+   "id": "mistr",
+   "druh": "ukol",
+   "nazev": "Pět mistrovských kusů",
+   "text": "U Hromka na trámu jich visí {mistr_n} z 5.",
+   "place": "mestecko",
+   "x": 1102,
+   "kdyz": "hromek&&!kladivo"
+  },
+  {
+   "id": "kruh",
+   "druh": "ukol",
+   "nazev": "Světlo, které nehřeje",
+   "text": "Někdo ho nosí po kamenném kruhu.",
+   "place": "kruh",
+   "x": 800,
+   "kdyz": "!kouzlo"
+  },
+  {
+   "id": "hlidka_nabidka",
+   "druh": "nabidka",
+   "nazev": "Noční obchůzka",
+   "text": "Brůna dnes v noci hledá někoho s lucernou.",
+   "place": "hradby",
+   "x": 352,
+   "konec": "dnes v noci",
+   "kdyz": "vpusten&&hlidka_volna"
+  },
+  {
+   "id": "jama",
+   "druh": "nabidka",
+   "nazev": "Zápas v Jámě",
+   "text": "Špunt má na večer soupeře. Jen pěsti.",
+   "place": "podbrodi",
+   "x": 408,
+   "konec": "dnes večer",
+   "kdyz": "vpusten&&jama_lze"
+  },
+  {
+   "id": "zakazka_nabidka",
+   "druh": "nabidka",
+   "nazev": "Nitka má práci",
+   "text": "Takovou, o které se mluví šeptem.",
+   "place": "podbrodi",
+   "x": 1480,
+   "konec": "večer",
+   "kdyz": "vpusten&&zak_volno&&vecer"
+  },
+  {
+   "id": "kovarna",
+   "druh": "nabidka",
+   "nazev": "Pomocník do kovárny",
+   "text": "Berou každého, kdo unese kladivo.",
+   "place": "mestecko",
+   "x": 1102,
+   "kdyz": "!hromek"
+  }
+ ]
+}

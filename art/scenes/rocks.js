@@ -3,7 +3,7 @@ import { C } from '../palette.js';
 import { Pix, rng } from '../pix.js';
 import { moss } from './paint.js';
 import { boulder, bush, hillLayer, jag, pine, soil } from './nature.js';
-const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, A1, A2, A3, S1, S2, D1, D2, F3 } = C;
+const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, A1, A2, A3, S1, S2, D1, D2, F3, A4 } = C;
 export const HIDEOUT = 1180, MOUTH = 2010;
 const mod = (a, b) => ((a % b) + b) % b;
 const hash = (a, b, s) => { const n = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
@@ -11,7 +11,7 @@ const cells = new Map();
 /** Střepy si pamatujeme: velká štola by se jinak počítala vteřinu. */
 const cellsOf = s => { let m = cells.get(s); if (!m) { m = new Float32Array(65536 * 3); for (let a = 0; a < 256; a++) for (let c = 0; c < 256; c++) { const i = (a << 8 | c) * 3, A = a > 127 ? a - 256 : a, D = c > 127 ? c - 256 : c; m[i] = hash(A, D, s); m[i + 1] = .1 + m[i] * .8; m[i + 2] = .1 + hash(D, A, s + 3) * .8; } cells.set(s, m); } return m; };
 /** Lomená stěna: nepravidelné střepy, každý nakloněný jinak. Světlo zleva shora chytá jen některé hrany. tones = [spára, stín, tělo, světlo, hrana] */
-function facet(x, y, s, [d, l, b, h, e]) {
+export function facet(x, y, s, [d, l, b, h, e]) {
   const u = (x + y * .35) / 27, v = (y - x * .12) / 21, a = Math.floor(u), c = Math.floor(v), mem = cellsOf(s); let m = 9, n = 9, M = 0, vx = 0, vy = 0, wx = 0, wy = 0;
   for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const o = ((a + i & 255) << 8 | c + j & 255) * 3, k = mem[o], px = a + i + mem[o + 1], py = c + j + mem[o + 2], dx = Math.abs(px - u), dy = Math.abs(py - v), q = dx * .8 + dy + (dx > dy ? dx : dy) * .5; if (q < m) { n = m; wx = vx; wy = vy; m = q; M = k; vx = px; vy = py; } else if (q < n) { n = q; wx = px; wy = py; } }
   const edge = n - m, lit = (wx - vx) * .8 + (wy - vy); if (edge < .07) return M > .35 ? d : l; if (edge < .16 && lit < -.25) return M > .45 ? e : h; if (edge < .2 && lit > .3) return l;
@@ -19,7 +19,7 @@ function facet(x, y, s, [d, l, b, h, e]) {
 }
 function cliff(p, x0, x1, top, g, seed, tones) { for (let x = x0; x < x1; x++) { const edge = Math.min(x - x0, x1 - 1 - x), t = Math.round(top + Math.max(0, 26 - edge) ** 1.3 * .75 + jag(x * 1.9, seed) * 9 + 5); for (let y = t; y < g(x) + 5; y++) p.px(x, y, y === t ? tones[4] : facet(x * 1.5, y * .62 + x * .22, seed, tones)); } }
 const shelf = (p, l, tones) => { for (let x = l.x0; x < l.x1; x++) { const d = 9 + Math.sin(x * .4) * 2 + Math.min(6, Math.min(x - l.x0, l.x1 - x) * .5); for (let j = 0; j < d; j++) p.px(x, l.y + j, j < 1 ? B5 : j < 3 ? tones[4] : j > d - 3 ? P3 : facet(x, l.y + j, 3, tones)); } };
-const plank = (p, l, s = 0) => { for (let x = l.x0; x < l.x1; x++) { p.px(x, l.y, W5); p.rect(x, l.y + 1, 1, 3, (x - l.x0 + s) % 15 === 0 ? P1 : W3); p.px(x, l.y + 4, W1); } for (let x = l.x0 + 7; x < l.x1; x += 15) p.px(x, l.y + 2, B2); };
+export const plank = (p, l, s = 0) => { for (let x = l.x0; x < l.x1; x++) { p.px(x, l.y, W5); p.rect(x, l.y + 1, 1, 3, (x - l.x0 + s) % 15 === 0 ? P1 : W3); p.px(x, l.y + 4, W1); } for (let x = l.x0 + 7; x < l.x1; x += 15) p.px(x, l.y + 2, B2); };
 const ROCK = [P3, B1, B2, B2, B3];
 export function rocks(place, ground) {
   const w = place.width, main = new Pix(w, 270), g = x => Math.round(ground(x)), L = id => place.ledges.find(l => l.id === id);
@@ -28,11 +28,13 @@ export function rocks(place, ground) {
   cliff(main, 482, 612, 120, g, 2, ROCK); cliff(main, 586, 724, 84, g, 5, ROCK); cliff(main, 690, 752, 142, g, 6, ROCK); cliff(main, 1562, 1682, 130, g, 7, ROCK); cliff(main, 1656, 1796, 92, g, 9, ROCK); cliff(main, 1770, 1836, 158, g, 3, ROCK);
   soil(main, ground, w, 270, 21, { rim: B4, turf: B2, under: B1, body: P3, deep: P2, stone: [B1, B3] }, x => x > 760 && x < 1460 ? 1 : 0);
   for (let i = 0; i < 4; i++) shelf(main, L(`rimsa-${i}`), ROCK); for (const [x, y] of [[530, 132], [640, 96], [1610, 142], [1700, 104]]) moss(main, x, y, 30, x);
-  mouth(main, g(MOUTH)); hideout(main, g, L);
+  mouth(main, g(MOUTH)); hideout(main, g, L); crevice(main, place.exits.find(e => e.id === 'sluj'));
   for (const [x, h, s] of [[70, 96, 2], [150, 74, 3], [736, 66, 4], [1500, 90, 6], [1884, 72, 8]]) pine(main, x, g(x) + 3, h, s); for (const [x, q, s] of [[330, 11, 3], [900, 9, 4], [1462, 12, 6], [1930, 9, 7]]) bush(main, x, g(x) + 2, q, s, [V1, V2, V3, V4, V4]);
   for (const [x, bw, h] of [[210, 36, 22], [440, 22, 13], [806, 40, 26], [835, 20, 11], [1010, 26, 15], [1540, 30, 18], [1824, 34, 22], [2130, 60, 44]]) boulder(main, x, g(x) + 3, bw, h, x, [P4, B1, B2, B4]);
   return { main, layers: [{ pix: far, k: .1, x: 0, depth: 'DEEP' }, { pix: mid, k: .26, x: 0, depth: 'FAR' }, { pix: near, k: .6, x: 0, depth: 'MID' }], grass: { height: 5, tones: [V2, V3, V4], step: 4, skip: x => Math.sin(x * .017) < .1 || Math.abs(x - MOUTH) < 40 }, dust: [B3, B2], shade: cam => [[MOUTH - 20 - cam, g(MOUTH) - 40, 40, 40]] };
 }
+/** Trhlina, ze které táhne zima. */
+function crevice(p, { x, y }) { for (let j = 0; j < 40; j++) { const q = 13 * Math.sqrt(1 - (j / 41) ** 2) + jag(j * 3, 4) * 3, o = Math.sin(j * .12) * 4; for (let i = -q - 3; i <= q + 3; i++) p.px(x + i + o, y - 1 - j, Math.abs(i) > q ? j % 5 ? A2 : A4 : Math.abs(i) > q - 3 ? A1 : P1); } for (let k = -3; k <= 3; k++) { const l = 5 + (k * 7 & 7); for (let j = 0; j < l; j++) p.px(x + k * 4 + 3, y - 38 + Math.abs(k) * 5 + j, j > l - 2 ? B5 : A4); } for (let i = -22; i < 23; i++) if (Math.sin(i * .7) > -.6) p.px(x + i, y - 1, i & 1 ? B5 : A4); }
 function mouth(p, g) { // ústí štoly: skála, trámy a koleje ven
   const x = MOUTH; for (let i = -110; i < 150; i++) { const t = 96 + Math.abs(i + 14) ** 1.25 * .22 + jag(i, 4) * 13; for (let y = t | 0; y < g + 3; y++) p.px(x + i, y, y < t + 2 ? B4 : facet((x + i) * 1.5, y * .62 + i * .2, 11, ROCK)); }
   for (let i = -23; i <= 23; i++) for (let y = g - 54 + Math.abs(i) ** 2 * .012; y < g + 2; y++) p.px(x + i, y, Math.abs(i) > 17 && (y + i) % 5 ? P2 : P1);
@@ -67,6 +69,7 @@ export function mine(place) {
   for (const [v, g] of [[372, 224], [1610, 224], [1180, 496]]) { main.poly([[v - 15, g - 19], [v + 16, g - 19], [v + 12, g - 5], [v - 11, g - 5]], W2); main.line(v - 16, g - 19, v + 16, g - 19, B3, 2); main.line(v - 5, g - 17, v - 3, g - 6, W4); main.disc(v - 8, g - 3, 3.4, P1); main.disc(v + 8, g - 3, 3.4, P1); main.disc(v - 8, g - 3, 1.6, B2); main.disc(v + 8, g - 3, 1.6, B2); }
   for (let i = -20; i <= 20; i++) for (let y = 172 + i * i * .02; y < 225; y++) main.px(76 + i, y, y < 178 + i * i * .02 || Math.abs(i) > 17 ? A2 : y > 206 + Math.sin(i * .3) * 3 ? V4 : A3); beam(76, 164, 224, 26);   // světlo zvenku
   for (const [x, y] of LAMPS) { let t = y; while (!at(x, t - 1) && t > 0) t--; main.line(x, t, x, y - 7, P4); main.rect(x - 3, y - 7, 7, 2, B2); main.rect(x - 3, y - 5, 1, 8, B1); main.rect(x + 3, y - 5, 1, 8, B1); main.rect(x - 3, y + 3, 7, 2, B2); main.rect(x - 2, y - 5, 5, 8, F3); }
+  { const { x, y } = place.exits.find(e => e.id === 'hlubina'); for (let i = -23; i <= 23; i++) for (let j = 0; j < 15; j++) if (Math.abs(i) < 23 - Math.max(0, j - 9) * 1.6) main.px(x + i, y + j, P1); for (const s of [-1, 1]) { main.rect(x + s * 25 - 3, y - 7, 7, 13, W2); main.rect(x + s * 25 - 3, y - 7, 7, 2, W5); main.rect(x + s * 7 - 1, y - 21, 3, 34, W3); main.line(x + s * 25, y - 6, x + s * 3, y - 62, W2, 3); main.line(x + s * 25 - 1, y - 6, x + s * 3 - 1, y - 62, W4); } for (let j = -17; j < 12; j += 8) main.rect(x - 6, y + j, 13, 2, W4); main.disc(x, y - 60, 6, B1); main.disc(x, y - 60, 3, B3); main.line(x, y - 54, x, y - 22, W5); }   // sestup do Hlubiny pod trojnožkou
   return { main, void: P1, layers: [{ pix: wall, k: .5, ky: .7, x: 0, depth: 'NEAR' }], dust: [B2, B1] };
 }
 

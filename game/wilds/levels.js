@@ -10,7 +10,7 @@ export function wildLevel(id, { x, y } = {}) {
   for (const [x0, x1, y0, y1] of place.rock ?? []) for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) grid[j][i] = '#';
   const row = py => py === undefined ? {} : { y: py / 16 - 1 };       // bez výšky stojí na kopci
   return {
-    id, place: id, wild: true, name: place.name, ambience: place.ambience, legend: LEGEND, rows: grid.map(r => r.join('')),
+    id, place: id, floor: place.patro, wild: true, name: place.name, ambience: place.ambience, legend: LEGEND, rows: grid.map(r => r.join('')),
     terrain: place.terrain, terrainSurface: place.surface ?? (place.biome === 'skaly' || place.dark ? 'stone' : 'dirt'), ledges: place.ledges, zones: place.zones,
     entities: [
       { type: 'player', x: at(x ?? 80), ...row(y ?? (place.terrain ? undefined : 224)) },

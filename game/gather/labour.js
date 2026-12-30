@@ -7,17 +7,27 @@ import data from '../../design/sber.json' with { type: 'json' };
 import { CREAK, Fell } from './fell.js';
 import { Dig } from './dig.js';
 import { WORDS, stable } from './field.js';
+import { oresOf } from '../wilds/depths.js';
 
+/** Které žíly jsou ve tmě vidět zdálky. */
+const GLOW = { sopecna: 40, draci: 46, slunecni: 52, manova: 34, opal: 30, blesk: 26, mesicni: 38, hvezdna: 40, srdce: 58, zebro: 34, sirna: 22 };
 const FALL = .62, LIE = 1.1, STEP_IN = 95, SWING = .42, HIT = .3 * SWING;
-const WOOD = { briza: [C.B5, C.W5], jasan: [C.W5, C.W4], dub: [C.W4, C.W3], tis: [C.S3, C.S2] };
-const stand = tree => ({ briza: 27, jasan: 28, dub: 31, tis: 29 })[tree.kind];
+const WOOD = { borovice: [C.W4, C.W5], javor: [C.W5, C.S4], ohorely: [C.P2, C.F2], zeleznik: [C.P3, C.B1], briza: [C.B5, C.W5], jasan: [C.W5, C.W4], dub: [C.W4, C.W3], tis: [C.S3, C.S2] };
+const stand = tree => ({ borovice: 28, javor: 29, ohorely: 28, zeleznik: 32, briza: 27, jasan: 28, dub: 31, tis: 29 })[tree.kind];
+
+/** Co v žíle pod zemí je: losuje se podle patra. Dokud ji nikdo nevykope, zůstává stejná; po obnově může být jiná. */
+export function oreAt(place, spot, key, dug = 0) {
+  if (spot.best) { const list = data.poklady[place.patro][place.dul]; return list[+spot.id.split('-')[1] % list.length]; }
+  const list = oresOf(place.dul, place.patro).filter(([kind]) => data.zily[kind].rank <= Math.max(spot.rank, 1 + (place.patro > 3) + (place.patro > 6))), all = list.reduce((n, [, w]) => n + w, 0); let roll = stable(`${key}|${dug}`) % 1000 / 1000 * all;
+  for (const [kind, weight] of list) if ((roll -= weight) < 0) return kind; return list[0][0];
+}
 
 export class Labour {
   constructor(field) {
     this.f = field; const { w } = field, { memo } = w; memo.stromy ??= {}; memo.zily ??= {}; this.swing = null;
-    const kinds = data.zeme[w.id] ?? [], ores = data.rudy[w.id] ?? [];
+    const kinds = data.zeme[w.id] ?? [], ores = data.rudy[w.id] ?? [], renew = kind => data.zily[kind].obnovi ?? data.obnovi;
     this.trees = w.spots('strom').map((s, i) => { const key = `${w.id}.${s.id}`, cut = memo.stromy[key]; return { key, id: s.id, kind: kinds[i % kinds.length], seed: stable(key) % 97, x: s.x, y: s.y, stump: cut !== undefined && w.day - cut < data.doroste, fell: null, fall: 0, shake: 0 }; });
-    this.veins = w.spots('ruda').map((s, i) => { const key = `${w.id}.${s.id}`, kind = ores[i % ores.length], dug = memo.zily[key]; return { key, id: s.id, kind, seed: stable(key) % 97, x: s.x, y: s.y, empty: dug !== undefined && w.day - dug < (kind === 'hvezdna' ? data.hvezdna_obnovi : data.obnovi), dig: null, shake: 0 }; });
+    this.veins = w.spots('ruda').map((s, i) => { const key = `${w.id}.${s.id}`, dug = memo.zily[key], kind = w.place.patro ? oreAt(w.place, s, key, dug) : ores[i % ores.length]; return { key, id: s.id, kind, seed: stable(key) % 97, x: s.x, y: s.y, empty: dug !== undefined && w.day - dug < renew(kind), dig: null, shake: 0 }; });
     for (const t of this.trees) if (!t.stump) this.#offer(t, 'strom', data.stromy[t.kind].nazev, 'Kácet');
     for (const v of this.veins) { if (!v.empty) this.#offer(v, 'zila', data.zily[v.kind].nazev, 'Kopat'); w.mark({ id: v.id, x: v.x, y: w.place.height ? v.y : undefined, label: data.zily[v.kind].nazev, icon: 'ruda', known: false }); }
     if (w.id === 'skaly' && !memo.krumpac) w.add({ id: 'sber-krumpac', kind: 'krumpac', x: this.veins[0].x - 40, text: 'Vzít krumpáč', anim: 'sit' });
@@ -69,7 +79,7 @@ export class Labour {
       this.mouse ??= w.aim?.y;
     }
     if (this.swing) { const s = this.swing, was = s.t; s.t += dt; if (was < HIT && s.t >= HIT) this.#land(s); if (s.t >= SWING) this.swing = null; }
-    if (this.tug && (this.tug.t -= dt) <= 0) this.tug = null;
+    if (this.tug && (this.tug.t -= dt) <= 0) this.tug = null; if (this.zap && (this.zap.t -= dt) <= 0) this.zap = null;
     for (const t of this.trees) { t.shake *= Math.max(0, 1 - dt * 9); if (t.fell && !t.stump) this.#tree(t, dt); }
     for (const v of this.veins) { v.shake *= Math.max(0, 1 - dt * 9); if (v.dig && !v.empty && (this.job?.thing === v || v.dig.warning)) { if (v.dig.warning && Math.random() < dt * 60) f.bit(this.roof.x + f.rnd(-46, 46), this.roof.y, 0, f.rnd(20, 60), [C.B1, C.B3, C.V4][Math.random() * 3 | 0], 1.6, 260); if (v.dig.update(dt) === 'zaval') this.#cave(); } }
   }
@@ -88,14 +98,23 @@ export class Labour {
     const x = thing.x + job.side * 14, y = thing.y - LEVELS[s.how], spec = data.zily[thing.kind], clean = r.result === 'cisty';
     f.sound(clean ? 'sber.krumpac' : 'sber.krumpac.tupy', x); thing.shake = clean ? 1.2 : .6; f.burst(x, y, clean ? 11 : 4, clean ? [ORES[thing.kind][2], ORES[thing.kind][1], C.F4] : [C.B1, C.V3], clean ? 120 : 60, job.side); if (clean) { f.game.freeze(.04); f.game.camera.shake(s.heavy ? .3 : .14, -job.side); }
     if (r.piece) { f.sound('sber.kousek', x); f.drop(spec.ruda, r.piece.jakost, x, y, job.side * f.rnd(20, 60), -140); f.w.story.reward(spec.xp); }
+    this.#nature(spec.povaha, clean, s.heavy, x, y);
     if (r.warn) { f.sound('sber.sypani', x); f.w.say('hrdina', WORDS.strop, 1.1); this.stop(); }
     if (thing.dig.done) this.#empty(thing);
+  }
+  /** Některé rudy se brání: horká pálí, bouřková kopne, magnetovec drží krumpáč, křehkou rozdrtí silná rána. */
+  #nature(kind, clean, heavy, x, y) {
+    const { f, w } = this, tell = word => { const { keep } = w, told = keep.povahy ??= {}; if ((told[word] = (told[word] ?? 0) + 1) < 4) w.say('hrdina', WORDS[word], 2.2); };
+    if (kind === 'zar' && !clean) { f.burst(x, y, 16, [C.F2, C.F3, C.F4], 150, this.job.side); f.sound('sber.zar', x); f.hero.hp = Math.max(1, f.hero.hp - 4); f.hero.flash = .6; tell('popalil'); }
+    if (kind === 'blesk' && !clean) { const { side } = this.job; f.burst(x, y, 14, [C.A4, C.B5, C.F4], 190, side, 60); f.sound('sber.blesk', x); this.zap = { x, y, t: .22 }; this.stop(); f.hurt(8, side, 'zila'); tell('proud'); }
+    if (kind === 'krehka' && heavy) { f.burst(x, y, 12, [C.B5, C.A4, C.B3], 160); f.sound('sber.krehka', x); tell('krehka'); }
+    if (kind === 'tah') tell('tah');
   }
   #withdraw(thing) { this.w.remove(`sber-${thing.id}`); }
   #empty(v) {
     const { f, w } = this; v.empty = true; f.memo.zily[v.key] = w.day; f.memo.zil = (f.memo.zil ?? 0) + 1; this.#withdraw(v);
     if (data.zily[v.kind].rank === 3 && w.random() < .3) f.later(.4, () => { f.drop('krystal_many', 2, v.x, v.y - 24); w.say('hrdina', WORDS.krystal, 2.6); });
-    f.burst(v.x, v.y - 26, 22, [C.B1, C.V3, ORES[v.kind][1]], 130); w.run.today.minutes += 20; f.later(.3, () => { if (this.job?.thing === v) this.stop(); }); f.dirty = .3;
+    f.burst(v.x, v.y - 26, 22, [C.B1, C.V3, ORES[v.kind][1]], 130); w.run.today.minutes += 12; if (v.kind === 'srdce' || v.kind === 'zebro') w.say('hrdina', WORDS.poklad, 3.2); f.later(.3, () => { if (this.job?.thing === v) this.stop(); }); f.dirty = .3;
   }
   #ceiling(x, y) { let top = y - 40; while (top > y - 170 && !this.f.solid(x, top)) top -= 8; return Math.max(top + 4, y - 170); }
   #cave() { const { f, roof } = this; f.sound('sber.zaval', roof.x); f.game.camera.shake(.6); f.loud = 1.5; for (let i = 0; i < 9; i++) f.fallRock(roof.x + (i - 4) * 10 + f.rnd(-4, 4), roof.y, Math.abs(i - 4) * .04 + f.rnd(0, .12)); }
@@ -107,7 +126,7 @@ export class Labour {
     if ((t.lie = (t.lie ?? 0) + dt) < LIE) return;
     const spec = data.stromy[t.kind], { dir } = fell; t.stump = true; f.memo.stromy[t.key] = w.day; f.memo.pokaceno = (f.memo.pokaceno ?? 0) + 1;
     for (let i = 0; i < spec.kusu; i++) { const x = t.x + dir * (26 + i * 22); f.drop(spec.drevo, fell.jakost, x, w.place.height ? t.y - 8 : w.ground(x) - 8, dir * f.rnd(-14, 14), -90 - i * 12); f.burst(x, w.ground(x) - 6, 6, WOOD[t.kind], 80); }
-    if ((t.kind === 'dub' || t.kind === 'tis') && w.random() < .3) { f.drop('jantar', 2, t.x, t.y - 6); w.say('hrdina', WORDS.jantar, 2.4); }
+    if (['dub', 'tis', 'borovice'].includes(t.kind) && w.random() < .3) { f.drop('jantar', 2, t.x, t.y - 6); w.say('hrdina', WORDS.jantar, 2.4); }
     w.story.reward(Math.round(spec.xp * (.6 + fell.quality * .6))); w.run.today.minutes += spec.minut; f.dirty = .3;
   }
   #crash(t) {
@@ -139,15 +158,20 @@ export class Labour {
     }
     for (const v of this.veins) {
       if (!w.visible(v.x, 60)) continue; const busy = this.job?.thing === v && v.dig;
-      drawVein(put, v.kind, v.seed, v.x, v.y, { empty: v.empty, spot: busy ? v.dig.spot : null, glow: busy ? v.dig.glow : 0, cracks: v.dig?.cracks, shake: v.shake > .3 ? Math.round(Math.sin(f.t * 60)) : 0, t: f.t });
+      drawVein(put, v.kind, v.seed, v.x, v.y, { empty: v.empty, spot: busy ? v.dig.spot : null, glow: busy ? v.dig.glow : 0, cracks: v.dig?.cracks, shake: v.shake > .3 ? Math.round(Math.sin(f.t * 60)) : 0, t: f.t, host: w.place.dul });
       if (busy && !v.empty) { const y = v.y - LEVELS[v.dig.aim], x = v.x + this.job.side * 32; for (let i = 0; i < 4; i++) for (const k of [-1, 1]) { put(x - this.job.side * i, y + k * (4 - i) , C.B5, 3); put(x - this.job.side * i, y + k * (5 - i), C.P1, 3); } }
     }
   }
+  /** Výboj z bouřkové žíly do krumpáče. */
+  paintFront(put) { const z = this.zap; if (!z) return; const p = this.f.hero; let x = z.x, y = z.y; for (let i = 0; i < 26; i++) { const k = i / 26; x = z.x + (p.x - z.x) * k + Math.sin(i * 2.7 + z.t * 90) * 4; y = z.y + (p.y - 18 - z.y) * k + Math.cos(i * 1.9 + z.t * 70) * 5; put(x, y, C.B5, 3); put(x + 1, y, C.F4, 3); } }
   figure(easel, view) {
     if (view.kind === 'strom' || view.kind === 'zila') return true; if (view.kind !== 'krumpac') return false;
     drawPick(easel, view.x, view.y - 8, .35, 1); return true;
   }
-  lights() { const v = this.job?.kind === 'zila' && this.job.thing; return v ? [{ x: v.x, y: v.y - LEVELS[v.dig.spot], r: 26 + v.dig.glow * 20, plain: true }] : []; }
+  lights() {
+    const v = this.job?.kind === 'zila' && this.job.thing, out = v ? [{ x: v.x, y: v.y - LEVELS[v.dig.spot], r: 26 + v.dig.glow * 20, plain: true }] : [];
+    if (this.w.place.dark) for (const q of this.veins) { const r = GLOW[q.kind]; if (r && !q.empty && this.w.visible(q.x, r)) out.push({ x: q.x, y: q.y - 24, r: r + Math.sin(this.f.t * 2 + q.seed) * 3, plain: !['zar'].includes(data.zily[q.kind].povaha) }); } return out;      // vzácné žíly svítí samy
+  }
   get hints() {
     const { job } = this; if (job?.kind === 'strom') return job.thing.fell.stuck ? [['A D', 'vypáčit sekeru']] : [['Levé', 'shora'], ['Kolečko, R', 'zdola'], [job.thing.fell.side < 0 ? 'D' : 'A', 'obejít kmen'], [job.thing.fell.side < 0 ? 'A' : 'D', 'odejít']];
     return job?.kind === 'zila' ? [['W S', 'kam'], ['Levé', 'kopnout'], ['Kolečko, R', 'vší silou'], [job.side < 0 ? 'A' : 'D', 'odejít']] : null;

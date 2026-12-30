@@ -60,7 +60,7 @@ export function reportText(run, z) {
   const T = data.zpravy, L = LOV.zpravy, one = (s, id) => suited(put(s, { kdo: first(id) }), id);
   if (z.druh === 'odchod') return [one(T.odchod, z.lide[0])];
   if (z.druh === 'predbehli') return [put(CIZI.zpravy.predbehli, { nazev: guildOf(run).jmeno, koho: CIZI.koho[z.kdo], grose: inflect(z.grose) })];
-  const job = jobOf(z.job), got = (z.korist ?? []).map(([id, n]) => `${n}× ${nameOf(id)}`).join(', '), stuff = job.druh === 'surovina', home = z.grose ? `Domů: ${inflect(z.grose)}.` : '';
+  const job = jobOf(z.job), got = (z.korist ?? []).map(([id, n]) => `${n}x ${nameOf(id)}`).join(', '), stuff = job.druh === 'surovina', home = z.grose ? `Domů: ${inflect(z.grose)}.` : '';
   const head = stuff ? inForm(put(L[z.vysledek], { misto: siteOf(job.misto).jmeno, korist: got ? `Domů: ${got}.` : L.nic })) : put(T[z.vysledek], { zakazka: job.nazev, grose: home, korist: got ? ` ${home ? 'A' : 'Domů:'} ${got}.` : '' });
   return [head.trim(), z.zabrano && put(z.prvni ? L.zabrano : L.prohrano, { kdo: CIZI.cechy[z.zabrano].jmeno }), z.zranen && one(T.zranen, z.zranen), z.padl && one(T.padl, z.padl), z.vada && z.grose && T.zmizelo].filter(Boolean);
 }
