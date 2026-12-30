@@ -1,7 +1,6 @@
 // Hromkův ponk: tady si hrdina rozvrhne, co ukuje. Žádné okno s políčky, jen deska, uhel a věci položené na ní.
 // Co má, leží na desce doopravdy. Co nemá, je zatím jen nakreslené uhlem.
-import data from '../../design/predmety.json' with { type: 'json' };
-import { AURAS } from '../../art/weapons-auras.js';
+import { AURAS } from './auras.js';
 import { C } from '../../art/palette.js';
 import { inForm } from '../../art/look.js';
 import { Pix, bayer, rng } from '../../art/pix.js';
@@ -11,13 +10,14 @@ import { PAL, clamp } from '../../ui/src/palette.js';
 import { VH, VW } from '../easel.js';
 import { BW, drawBig, itemPix, materialPix } from './art.js';
 import { MATERIALS, TYPES, addMaterial, countOf, hasSeen, rarityOf, stackOf } from './bag.js';
-import { forecast, missing, nameOf, needs, optionsFor, planFor, planOf, rarityName, statLines, traitOf } from './plan.js';
+import { forecast, kindName, missing, nameOf, needs, optionsFor, planFor, planOf, rarityName, statLines, traitOf } from './plan.js';
 
 const { P1, P2, P3, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F3, F4 } = C;
 const LEFT = (480 - BW) / 2, TOP = 46, ROW = 187, STEP = 27, KINDS = Object.keys(TYPES);
 export const auraColors = item => item?.aura ? AURAS[item.aura].map(n => C[n]) : null;
+export const auraPower = rarity => Math.max(0, ['epic', 'legendary', 'mythical', 'godly'].indexOf(rarity.id)) / 3;
 export const rarityColor = r => PAL_OF(r.barva);
-const PAL_OF = name => ({ B2: PAL.text[1], V5: PAL.stone[7], A2: PAL.water[5], D1: '#cb8c87', F3: PAL.lamp.fire[2], F4: PAL.lamp.fire[3], B5: PAL.text[3] })[name];
+const PAL_OF = name => ({ B2: PAL.text[2], V5: PAL.stone[7], A2: PAL.water[5], D1: '#cb8c87', F3: PAL.lamp.fire[2], F4: PAL.lamp.fire[3], B5: PAL.text[3] })[name];
 
 let board = null;
 /** Deska: prkna, spáry, spálená kola od kelímků, zářezy. */
@@ -121,7 +121,7 @@ export class Bench {
     const id = this.choice, seen = slot === 'typ' || !id || hasSeen(run, id); let head, body, extra = [];
     if (slot === 'typ') { head = TYPES[id].nazev; body = TYPES[id].popis; }
     else if (!id) { head = 'Nic'; body = 'Obejde se to i bez toho.'; }
-    else { const m = MATERIALS[id], need = needs(plan)[id], have = countOf(run, id); head = `${seen ? m.nazev : 'Něco, co jsi ještě neviděl{|a}'}: ${Math.min(have, 99)} z ${need}`; body = seen ? m.popis : 'Hromek o tom jednou mluvil.'; if (have < need) body += ` Hledej: ${m.kde}.`;
+    else { const m = MATERIALS[id], need = needs(plan)[id], have = countOf(run, id); head = seen ? `${m.nazev}: chce to ${need}, máš ${have}` : `Něco, co jsi ještě neviděl{|a}. Chce to ${need}.`; body = seen ? m.popis : 'Hromek o tom jednou mluvil.'; if (have < need) body += ` Hledej: ${m.kde}.`;
       if (seen) { extra = TYPES[plan.typ].misto === 'zbran' ? statLines(m.staty ?? {}) : []; if (m.znak) extra = [{ text: m.znak === 'cursed' ? 'prokletý kus: něco dá a něco vezme' : 'svatý kus: pálí nestvůry', good: m.znak === 'holy' }]; } }
     text(inForm(head), 240, 212, PAL.text[3], { align: 'center' });
     const say = this.note && this.note.t < 4 ? this.note.text : inForm(body); text(say, 240, 225, this.note && this.note.t < 4 ? PAL.hemp[3] : PAL.text[2], { align: 'center' });
@@ -135,7 +135,7 @@ export class Bench {
 export class Reveal {
   constructor(place, item, done) {
     Object.assign(this, { place, item, done, t: 0, rang: false }); const r = this.rarity = rarityOf(item), trait = traitOf(item);
-    this.title = Lettering.text(item.jmeno, 240, 14, 3, 'center'); this.kind = `${rarityName(r, item.typ)}${item.znak ? item.znak === 'cursed' ? ', prokleto' : ', posvěceno' : ''}`;
+    this.title = Lettering.text(item.jmeno, 240, 14, 3, 'center'); this.kind = kindName(r, item);
     this.lines = [statLines(item.staty).map(s => s.text).join('   '), ...trait ? [`${trait.nazev}. ${inForm(trait.text)}`] : []];
   }
   update(dt) { this.t += dt; if (this.t > .55 && !this.rang) { this.rang = true; this.place.sound('work.hammer', { pitch: 1.2 }); this.place.sound(this.rarity.aura ? 'hero.levelup' : 'ui.confirm', { delay: .12 }); } }
@@ -145,7 +145,7 @@ export class Reveal {
   paint(easel) {
     paintBoard(easel, this.t); const put = plot(easel), k = clamp(this.t / .55), aura = this.rang ? auraColors(this.item) : null;
     if (this.rang) { const R = (this.t - .55) * 420; if (R < 460) for (let a = 0; a < 500; a++) if ((a * 7) % 5 < 3) put(240 + Math.cos(a) * R, 116 + Math.sin(a) * R * .6, a % 2 ? F4 : F3); }
-    drawBig((x, y, c) => put(LEFT + x, TOP + 14 + y, c), this.item, { apart: (1 - k) ** 2 * 1.6, t: this.t, aura });
+    drawBig((x, y, c) => put(LEFT + x, TOP + 14 + y, c), this.item, { apart: (1 - k) ** 2 * 1.6, t: this.t, aura, power: auraPower(this.rarity) });
   }
   draw(ctx) {
     if (!this.rang) return; const t = this.t - .55; this.title.draw(ctx, { write: t / .4 });

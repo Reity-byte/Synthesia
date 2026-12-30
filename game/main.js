@@ -15,6 +15,7 @@ import { createAudio, bindGame, uiSound } from '../audio/src/index.js';
 import { Easel, Screen } from './easel.js';
 import { alley } from './levels.js';
 import { Overlay } from './overlay.js';
+import { armorOf } from './items/index.js';
 import { rainAt } from './town-life.js';
 import { SYSTEMS } from './wilds/systems.js';
 import { Stage } from './stage.js';
@@ -106,6 +107,7 @@ export function start(canvas) {
       case 'ui:say': speaker = data.who; if (speaker !== 'mysl') { const [voice, pitch] = VOICES[speaker] ?? [speaker, 1]; sound(`talk.${voice}`, { pitch }); } return;
       case 'ui:pause': return pause();
       case 'ui:resume': return game.resume();
+      case 'ui:bag': game.resume(); ui.show('hud'); return story.openBag();
       case 'ui:quit': return toMenu();
       case 'ui:mapClose': ui.show('hud'); return game.resume();
       case 'ui:goal': story.wilds.setGoal(data.goal); return;
@@ -137,6 +139,7 @@ export function start(canvas) {
   let padPolling = false, pointer = null, mouse = null;
   const act = action => {
     if (overlay.ending) { if (action === 'confirm' && overlay.ready) { overlay.clear(); story.nextMorning('ohrada'); } return; }
+    if (action === 'back' && ui.screen === 'hud' && !overlay.busy && story.activity?.back?.()) return;     // Esc nejdřív zavře to, co je rozložené
     if (ui.screen !== 'hud' || action === 'back') ui.action(action, state);
   };
   // Zachytává se dřív než v jádru: klávesa patří tomu, co bylo na obrazovce při stisku.
@@ -148,14 +151,16 @@ export function start(canvas) {
     if (!e.repeat || action !== 'confirm' && action !== 'back') act(action);
   }, true);
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
+  addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });
   addEventListener('keyup', e => held.delete(e.code), true);
   input.on((action, down) => { if (story.activity && ui.screen === 'hud' && !overlay.busy && action !== 'pause') story.activity.action?.(action, down); });
   input.on((action, down) => { if (!padPolling || !UI_PAD[action]) return; if (UI_PAD[action] === 'confirm') down && ui.screen !== 'hud' ? held.add('pad') : held.delete('pad'); if (down) act(UI_PAD[action]); });
   const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 270 / r.height]; };
-  canvas.addEventListener('pointermove', e => { mouse = at(e); pointer = ui.screen === 'hud' ? null : ui.hover(...at(e), state); canvas.style.cursor = ui.screen === 'hud' && !overlay.ending ? 'none' : pointer ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointermove', e => { mouse = at(e); const hands = ui.screen === 'hud' && story.activity?.back && (story.activity.panel || story.activity.satchel); pointer = hands ? story.activity.point(...mouse) : ui.screen === 'hud' ? null : ui.hover(...at(e), state); canvas.style.cursor = ui.screen === 'hud' && !overlay.ending && !hands ? 'none' : pointer ? 'pointer' : 'default'; });
   canvas.addEventListener('pointerdown', e => {
     canvas.focus();
     if (overlay.ending) return act('confirm');
+    if (ui.screen === 'hud' && !e.button && !overlay.busy) story.activity?.point?.(...at(e), true);
     if (ui.screen === 'hud' || e.button) return;
     const p = at(e);
     if (!ui.hover(...p, state) && ui.screen !== 'returning') return;
@@ -178,7 +183,7 @@ export function start(canvas) {
 
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
-    wear(game.run?.keep.look, story.body);
+    wear(game.run?.keep.look, story.body, armorOf(game.run));
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
     stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
     stage.effects.force = Math.min(1, game.settings.shake);

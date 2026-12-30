@@ -1007,5 +1007,95 @@
   }
  },
  "minut_za_vlastni": 120,
- "vykup": 0.7
+ "vykup": 0.7,
+ "kaleni": {
+  "zar": 0.54,
+  "okno": 0.085,
+  "chladne": 0.2
+ },
+ "dialogy": {
+  "kovar.kladivo": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Pět kusů, za který bych se nestyděl. Visej támhle, ať je vidím."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Tohle je moje první kladivo. Nic na něm není. Proto na něm poznáš každou chybu."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je lehčí, než vypadá. Násadu má vyhlazenou od cizí dlaně."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Odteď si u mě můžeš kovat svoje. Ponk je pod oknem. Rozvrhni si to a sežeň, co chybí."
+    }
+   ],
+   "do": "@zpet"
+  },
+  "kovar.ponk": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Uhel, deska, hlava. Co máš, to polož. Co nemáš, to si nakresli."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Železo, jasan a kůži ti prodám. Všechno lepší je venku za zdí."
+    }
+   ],
+   "do": "@ponk"
+  },
+  "kovar.dost.vlastni": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Pro dnešek dost. Unavená ruka kazí železo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jen si něco rozvrhnu.",
+     "do": "@ponk"
+    },
+    {
+     "text": "Prodám ti, co jsem ukoval{|a}.",
+     "kdyz": "kusu>=1",
+     "do": "@vykup"
+    },
+    {
+     "text": "Dobře, zítra.",
+     "do": "@zpet"
+    }
+   ]
+  }
+ },
+ "hlasky": {
+  "mistr": [
+   "Tohle si pověsím. První z pěti.",
+   "Druhej. Neusni na tom.",
+   "Třetí. Začínáš mě štvát.",
+   "Čtvrtej. Ještě jeden, a promluvíme si."
+  ],
+  "kalit": "Do vody, až bude jak zralá třešeň.",
+  "brzo": "Moc brzo! Slyšíš, jak praská?",
+  "pozde": "Pozdě. Zůstane měkká.",
+  "akorat": "Slyšíš? Zpívá.",
+  "vlastni": {
+   "common": "No. Drží to pohromadě.",
+   "uncommon": "Tohle má tvář. Tvoji.",
+   "rare": "S tímhle bych šel do hradeb.",
+   "epic": "Ono to svítí. Nesahej na to!",
+   "legendary": "Tohle… tohle jsem viděl jednou. Za sklem.",
+   "mythical": "Zavři dveře. A nikomu ani slovo.",
+   "godly": "Já už nemám, co tě učit."
+  },
+  "vykup": [
+   "Vezmu ji. Nerad, ale vezmu.",
+   "Za tohle dám slušný peníze.",
+   "Dobrá ruka. Tady máš."
+  ]
+ }
 }

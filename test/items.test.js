@@ -57,3 +57,41 @@ test('jména se skloňují', () => {
   assert.equal(inGender('Stříbrn', 'f'), 'Stříbrná'); assert.equal(inGender('Noční', 'm'), 'Noční');
   assert.equal(nameOf(planFor('katana')), 'Měděná katana'.replace('Měděná', inGender(MATERIALS[planFor('katana').dily.cepel].prid, 'f'))); assert.equal(nameOf(planFor('dyky')), 'Železné dýky');
 });
+// --- celá kovárna bez prohlížeče ---
+import data from '../design/predmety.json' with { type: 'json' };
+import vydelky from '../design/vydelky.json' with { type: 'json' };
+import { Smithy } from '../game/work/smithy.js';
+import { Satchel } from '../game/items/satchel.js';
+import { measure } from '../ui/src/font.js';
+
+function smithy(r) {
+  const told = [], game = { run: r, heroMods: {}, player: {}, settings: {}, save() {} };
+  const s = new Smithy({ game, run: r, stage: null, sound() {}, story: { reward() {}, applyMods() {} }, ui: { screen: 'hud', show() {}, talk() {} }, save() {}, close() {} });
+  s.talk = id => told.push(id); return { s, told, go: t => { for (let i = 0; i < t * 60; i++) s.update(1 / 60); } };
+}
+function work({ s, go }) {
+  for (let i = 0; i < 60 * 120 && !s.piece; i++) go(1 / 60);
+  for (let i = 0; i < 60 * 120 && s.piece && !s.piece.done; i++) { const q = s.piece; if (q.heating) { if (q.heat > .95) q.hold(false); } else if (q.heat < .42) q.hold(true); else if (q.due !== null && q.due <= .012) s.hit(q.part.heavy); go(1 / 60); }
+}
+test('pět mistrovských kusů dá Hromkovo kladivo, čtyři ještě ne', () => {
+  const r = run(); Object.assign(r.today, { minutes: 600 }); r.today.flags.hromek = true; const k = smithy(r);
+  for (let i = 1; i <= 5; i++) { r.today.minutes = 600; r.today.prace.dnes = 0; k.s.start('hrebiky'); work(k); k.go(5); assert.equal(r.today.prace.mistr.length, i); assert.equal(k.s.ownForge, i === 5); }
+  assert.ok(k.told.includes('kovar.kladivo'));
+});
+test('vlastní kus: návrh, kování, kalení, oblečení a prodej', () => {
+  const r = run(); r.today.minutes = 600; Object.assign(r.today.flags, { hromek: true, hromkovo_kladivo: true, ponk: true }); r.today.coins = 500; const k = smithy(r), { s, go } = k; go(1);
+  s.toBench(); go(6); assert.ok(s.panel); s.panel.forge(); assert.ok(s.panel.note, 'bez surovin se nekove');
+  for (const part of s.panel.parts.slice(1)) { s.panel.part = s.panel.parts.indexOf(part); for (let i = 0; i < 30; i++) s.panel.buy(); }
+  assert.deepEqual(missing(r, s.panel.plan), []); assert.ok(r.today.coins < 500); s.panel.forge(); assert.equal(s.panel, null); assert.deepEqual(materials(r), []);
+  work(k); for (let i = 0; i < 600 && s.quench?.heat > data.kaleni.zar; i++) go(1 / 60); assert.ok(s.quench); s.dunk(); assert.equal(s.quench.score, 1);
+  go(3); assert.equal(itemsOf(r).length, 1); go(1.5); s.panel.action('interact'); assert.equal(s.panel, null); assert.equal(heroWeapon(r).druh, 'mec');
+  const was = r.today.coins; s.toSale(); s.panel.use(); assert.ok(r.today.coins > was); assert.equal(heroWeapon(r), null);
+});
+test('batoh ukáže všechno a prázdný nespadne', () => {
+  const r = run(), open = () => new Satchel({ run: r, sound() {}, save() {}, onClose() {} }), empty = open(); for (const a of ['left', 'down', 'jump', 'interact']) empty.action(a);
+  for (const id in MATERIALS) addMaterial(r, id); const b = open(); assert.equal(b.rows.slice(1).flat().length, Object.keys(MATERIALS).length); for (let i = 0; i < 5; i++) b.action('down'); assert.ok(b.chosen);
+});
+test('nové texty mají kam vést a vejdou se na obrazovku', () => {
+  const all = { ...vydelky.dialogy, ...data.dialogy }; for (const [id, n] of Object.entries(data.dialogy)) for (const go of [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean)) assert.ok(go[0] === '@' || go in all, `${id} -> ${go}`);
+  for (const m of Object.values(MATERIALS)) assert.ok(measure(`${m.popis} Hledej: ${m.kde}.`) < 460, m.nazev);
+});

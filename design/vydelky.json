@@ -162,6 +162,16 @@
      "do": "@kovat_nuz"
     },
     {
+     "text": "Něco vlastního.",
+     "kdyz": "vlastni",
+     "do": "@ponk"
+    },
+    {
+     "text": "Prodám ti, co jsem ukoval{|a}.",
+     "kdyz": "kusu>=1",
+     "do": "@vykup"
+    },
+    {
      "text": "Dneska nic.",
      "do": "@zpet"
     }
@@ -189,11 +199,15 @@
    "radky": [
     {
      "kdo": "kovar",
-     "text": "Od zítřka tu máš svoje kladivo. To, co visí u dveří."
+     "text": "Od zítřka tě pustím i k nožům."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Vidíš ty prázdný hřebíky na trámu? Až na nich bude viset pět mistrovských, promluvíme si o kladivu."
     },
     {
      "kdo": "mysl",
-     "text": "Něco, co je moje. Zvláštní pocit."
+     "text": "O mém kladivu. Zvláštní pocit."
     }
    ],
    "do": "@zpet"

@@ -45,6 +45,8 @@ const adjective = (stem, typ) => gender(typ) === 'pl' && !stem.endsWith('í') ? 
 export const nameOf = ({ typ, dily }) => `${adjective(MATERIALS[SOURCE.map(s => dily[s]).find(Boolean)].prid, typ)} ${SPOKEN[typ] ?? TYPES[typ].nazev.toLowerCase()}`;
 /** 'Epická', 'Obyčejný' podle rodu věci. */
 export const rarityName = (rarity, typ) => adjective(rarity.nazev, typ);
+/** „Vzácný, prokletý“ v rodě kusu. */
+export const kindName = (rarity, item) => rarityName(rarity, item.typ) + (item.znak ? `, ${adjective(item.znak === 'cursed' ? 'proklet' : 'posvěcen', item.typ)}` : '');
 
 /** Vlastnost prokletého nebo svatého kusu. Závisí na návrhu a dni, takže se po návratu ze smrti opakuje. */
 function signFor(plan, day) {

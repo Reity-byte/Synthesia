@@ -53,7 +53,7 @@ const CHARCOAL = P1, layer = new Pix(BW, BH);
  * Nakreslí kus do put(x, y, c). own(part) = má hráč surovinu? Co nemá, je jen obrys uhlem.
  * apart 0..1 rozložení; look = [tmavá, hlavní, světlá] aury jako indexy barev. Vrací { part: [x, y, w, h] } pro výběr.
  */
-export function drawBig(put, { typ, dily }, { own = () => true, apart = 0, t = 0, aura = null } = {}) {
+export function drawBig(put, { typ, dily }, { own = () => true, apart = 0, t = 0, aura = null, power = 0 } = {}) {
   const shape = SHAPES[typ], boxes = {}, solid = aura ? new Uint8Array(BW * BH) : null;
   for (const part of Object.keys(dily).sort((a, b) => ORDER[a] - ORDER[b])) {
     const id = dily[part], tone = id ? TONE[id] : [B2, B2, B2, B2]; layer.clear();
@@ -70,15 +70,15 @@ export function drawBig(put, { typ, dily }, { own = () => true, apart = 0, t = 0
     }
     boxes[part] = [x0 + dx, y0 + dy, x1 - x0, y1 - y0];
   }
-  if (solid) glow(put, solid, aura, t);
+  if (solid) glow(put, solid, aura, t, power);
   return boxes;
 }
 /** Záře běží po obrysu a místy se odtrhne. Není to kruh kolem věci. */
-function glow(put, solid, [dark, main, light], t) {
+function glow(put, solid, [dark, main, light], t, power) {
   for (let x = 2; x < BW - 2; x++) for (let y = 4; y < BH - 1; y++) if (solid[y * BW + x] && !solid[(y - 1) * BW + x]) {
-    const n = Math.sin(x * .13 - t * 5) + Math.sin(x * .31 + t * 3.1), h = 2 + Math.max(0, n) * 4; for (let j = 1; j <= h; j++) if (!solid[(y - j) * BW + x] && y - j >= 0) put(x, y - j, j === 1 ? light : j < h * .6 ? main : dark);
+    const n = Math.sin(x * .13 - t * 5) + Math.sin(x * .31 + t * 3.1), h = 2 + power * 2 + Math.max(0, n) * (4 + power * 6); for (let j = 1; j <= h; j++) if (!solid[(y - j) * BW + x] && y - j >= 0) put(x, y - j, j === 1 ? light : j < h * .6 ? main : dark);
   }
-  for (let i = 0; i < 14; i++) { const k = (t * .7 + i * .37) % 1, x = (i * 73 + 40) % BW, y = Y - 12 - k * 34; if ((i * 5 + (t | 0)) % 3) put(x + Math.sin(t * 3 + i) * 3, y, k < .4 ? light : k < .7 ? main : dark); }
+  for (let i = 0; i < 14 + power * 30; i++) { const k = (t * .7 + i * .37) % 1, x = (i * 73 + 40) % BW, y = Y - 12 - k * 34; if ((i * 5 + (t | 0)) % 3) put(x + Math.sin(t * 3 + i) * 3, y, k < .4 ? light : k < .7 ? main : dark); }
 }
 function plume(p, [d, s, m, l], t, full) { for (let i = 0; i < 46; i++) { const a = i / 46, x = 180 - a * 58, y = 14 - Math.sin(a * 2.4) * 11 + a * a * 46 + Math.sin(i * .2 - t * 2) * a * 3; for (let j = 0; j < (full ? 9 : 7) * (1 - a * .5); j++) p.px(x, y + j, j < 2 ? l : (i + j) % 5 === 0 ? d : j > 5 ? s : m); } }
 function cape(p, [d, s, m, l], t) { for (let y = 16; y < 114; y++) { const u = (y - 16) / 98, w = 30 + u * 26, o = Math.sin(y * .06 - t * 1.6) * u * 4; for (const side of [-1, 1]) for (let i = 0; i < w * .5; i++) { const x = 180 + side * (46 + i) + o; p.px(x, y + (y > 108 ? i % 3 : 0), i % 8 < 1 ? d : i % 8 < 3 ? s : i % 8 > 6 ? l : m); } } }
