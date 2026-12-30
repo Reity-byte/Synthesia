@@ -81,6 +81,13 @@ export const GROUPS = [
     ['kov.odhaleni.bozske', 'Hotovo: božský kus', 'Má to být odměna za hodiny práce.'], ['kov.odhaleni.proklete', 'Hotovo: prokletý kus'], ['kov.odhaleni.svate', 'Hotovo: svatý kus'],
     ['blade.swing.kosa', 'Švih kosy'], ['blade.reap', 'Kosa zahákla'], ['hut.mech', 'Měch v huti'], ['hut.vsadit', 'Kov do kelímku'], ['hut.lit', 'Lití kovu'], ['hut.hotovo', 'Hotový ingot'], ['hut.rozlito', 'Rozlitý kov'],
   ] },
+  { id: 'rudy', title: 'Účinky rud', items: [
+    ['ruda.zazeh', 'Oheň vzplál', 'Hraje přes ránu. Není toho moc?'], ['ruda.horeni', 'Soupeř hoří'], ['ruda.zmrazeni', 'Led ztuhl'], ['ruda.blesk', 'Blesk'], ['ruda.jiskra', 'Malý blesk'], ['ruda.ozvena', 'Cín zní dál'], ['ruda.uskok', 'Rána po úskoku'],
+    ['ruda.vybuch', 'Výbuch'], ['ruda.krev', 'Krev vrací život'], ['ruda.hora', 'Srdce hory sílí'], ['ruda.stit', 'Štít hory'],
+  ] },
+  { id: 'doly', title: 'Doly s patry', items: [
+    ['dul.vytah', 'Klec se rozjela'], ['dul.vytah.stop', 'Klec dosedla'], ['dul.zebrik', 'Žebřík'], ['dul.brana', 'Brána na další patro'], ['dul.patro', 'Nové patro'], ['dul.truhla', 'Truhla'], ['dul.zila', 'Vzácná žíla'],
+  ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
     ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.anvil.near', 'Kovadlina zblízka'], ['amb.goose', 'Husa'], ['world.chime', 'Zvonky u zámečníka'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],

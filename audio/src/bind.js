@@ -148,6 +148,8 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('burst.warn', (e) => audio.play('mon.jantar.warn', { x: e.x }));
   on('burst', (e) => audio.play('mon.jantar.burst', { x: e.x }));
   on('kamen.ton', (e) => audio.play(`kruh.ton.${Math.max(0, Math.min(3, e.n | 0))}`, { x: e.x }));
+  // What the ores in the hero's gear do. 'chlad' repeats and 'mech' is a slow trickle of health: both stay silent.
+  on('ore', (e) => { if (SFX[`ruda.${e.kind}`]) audio.play(`ruda.${e.kind}`, { x: e.x, delay: e.kind === 'ozvena' ? 0.05 : 0 }); });
   on('reap', (e) => audio.play('blade.reap', { x: e.x, strength: e.strength }));
   on('coins', (e) => audio.play('world.coin.gain', { x: e.x, delay: 0.5 }));
   on('enemy.alert', (e) => {
