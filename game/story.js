@@ -11,6 +11,7 @@ import * as work from './work/index.js';
 import { SYSTEMS } from './wilds/systems.js';
 import { bindGear, openSatchel, wearGear } from './items/index.js';
 import { Wilds } from './wilds/index.js';
+import { wildLevel } from './wilds/levels.js';
 import { Ambush } from './work/ambush.js';
 import { CHALLENGERS, Challenge } from './challenge.js';
 import vyzvy from '../design/vyzvy.json' with { type: 'json' };
@@ -56,7 +57,7 @@ export class Story {
       if (game.enemies.some(e => e.kind === 'zvon')) { learn(this.run, 'zabil_zvon'); if (game.outcome !== 'wiped') game.store.save(this.run); }
       this.#clear();
     });
-    on('return.begin', () => { const inTown = this.flags.stage === 'mesto'; game.loadLevel(inTown ? this.#townDef() : alley()); this.sitting = !inTown; ui.show('returning', { ...this.#returns(), first: this.run.deaths === 1 }); });
+    on('return.begin', () => { const inTown = this.flags.stage === 'mesto'; game.loadLevel(inTown ? this.#homeDef() : alley()); this.sitting = !inTown; ui.show('returning', { ...this.#returns(), first: this.run.deaths === 1 }); });
     on('return.end', () => { this.#hold(); this.applyMods(); });
     on('run.wiped', () => { this.#clear(); ui.show('returning', { returnsLeft: 0, over: true }); });
   }
@@ -81,7 +82,7 @@ export class Story {
     const { stage } = this.flags;
     if (stage === 'konec') { this.game.continueRun(); return this.nextMorning('ohrada'); }   // první část skončila, hraje se dál ránem
     delete this.flags.vyzva_boj;                     // rozdělaný souboj s vyzyvatelem začne znovu
-    if (stage === 'mesto') { this.game.loadLevel(this.wilds.resumeLevel() ?? this.#townDef()); this.game.continueRun(); this.applyMods(); this.wilds.sync(); return this.#hud(); }
+    if (stage === 'mesto') { this.game.loadLevel(this.wilds.resumeLevel() ?? this.#homeDef()); this.game.continueRun(); this.applyMods(); this.wilds.sync(); return this.#hud(); }
     if (!stage || stage === 'cesta') this.game.loadLevel(alley()); else this.game.loadLevel(this.#yardDef(), { wake: stage !== 'tutorial' });
     this.game.continueRun();
     if (stage && stage !== 'cesta' && stage !== 'tutorial') this.game.loadWorld({ wake: true });
@@ -247,6 +248,10 @@ export class Story {
 
   // --- městečko ------------------------------------------------------------
 
+  /** Kde hrdina spal, tam začíná ráno a tam ho vrátí i smrt. */
+  #homeDef() { const at = this.flags.spal === 'ctvrt' && this.flags.spal_kde; return at ? wildLevel(at.place, { x: at.x }) : this.#townDef(); }
+  /** Prospí noc ve velkém městě. */
+  sleepAt(place, x) { this.flags.spal_kde = { place, x }; this.nextMorning('ctvrt'); }
   #townDef() { return town({ start: NIGHT_START[this.flags.spal], minutes: this.run.today.minutes }); }
   /** Prospí noc. where = kde: podle toho ráno začne den a tam ho vrátí i smrt. */
   nextMorning(where) {
@@ -257,7 +262,7 @@ export class Story {
       Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined }); delete flags.vyzva_boj; delete flags.venek;
       this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
       const before = bodyOfRun(this.run), grown = grow(this.run);
-      game.run.today.minutes = 420; game.loadLevel(this.#townDef()); game.sleep();
+      game.run.today.minutes = 420; game.loadLevel(this.#homeDef()); game.sleep();
       this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
       if (grown) this.#stretch(before, grown);
     });

@@ -1,6 +1,7 @@
 // Krajina za městem: šest míst, jejich tvar, cesty a body, kam ostatní systémy rozmisťují stromy, rudu, zvěř a nepřátele.
 // Smlouva pro ostatní vlákna: design/venek-rozhrani.md. Souřadnice jsou pixely světa.
 import { TOWN } from '../../art/scenes/town.js';
+import { CITY, PORTAL } from '../city/places.js';
 
 const spots = (kind, list) => list.map(([x, more], i) => ({ id: `${kind}-${i}`, kind, x, ...more }));
 /** Obří strom: tři větve nad sebou, na každou se dá doskočit z té předchozí. */
@@ -70,10 +71,12 @@ export const PLACES = {
 export const WICKET = 2376;
 /** Město a Ohrada z pohledu mapy: jen cesty a kde leží na papíru. */
 export const HOMELAND = {
-  mestecko: { id: 'mestecko', name: 'Dolní Brod', width: TOWN.w, map: [72, 142], exits: [{ id: 'branka', to: 'plane', x: WICKET }, { id: 'ohrada', to: 'ohrada', x: TOWN.gate }] },
+  mestecko: { id: 'mestecko', name: 'Dolní Brod', width: TOWN.w, map: [72, 142], exits: [{ id: 'branka', to: 'plane', x: WICKET }, { id: 'ohrada', to: 'ohrada', x: TOWN.gate }, { id: 'velke-mesto', to: 'hradby', x: PORTAL }] },
   ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [41, 190], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
 };
-export const NODES = { ...HOMELAND, ...PLACES };
+/** Všechna místa, kde běží systémy: krajina za zdí i čtvrti města. */
+export const SITES = { ...PLACES, ...CITY };
+export const NODES = { ...HOMELAND, ...SITES };
 
 /** Kudy z místa `from` do `to`: první východ na nejkratší cestě, nebo null. open(exit) = dá se tudy projít? */
 export function wayTo(from, to, open = () => true) {

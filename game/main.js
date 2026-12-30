@@ -18,6 +18,7 @@ import { Overlay } from './overlay.js';
 import { armorOf } from './items/index.js';
 import { rainAt } from './town-life.js';
 import { SYSTEMS } from './wilds/systems.js';
+import { CITY } from './city/places.js';
 import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
@@ -31,7 +32,7 @@ const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Ar
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null],
-  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe'].map(id => [id, [id, id, null]])) };
+  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])) };
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
@@ -76,7 +77,7 @@ export function start(canvas) {
     const stageName = game.run?.today.flags.stage, id = stage.inWild ? game.level.place : stage.inAlley ? 'ulicka' : stage.inTown ? 'mestecko' : 'ohrada', [where, track, crowd] = SOUND_OF[id];
     stage.crowd = 'klid';
     quietly(a => {
-      a.setPlace(where); a.setRain(id === 'mestecko' || id === 'plane' || id === 'les' || id === 'kruh' || id === 'skaly' ? townRain() : id !== 'ulicka' ? 0 : stageName ? .7 : 1); a.setCrowd(crowd);
+      a.setPlace(where); a.setRain(['mestecko', 'plane', 'les', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice'].includes(id) ? townRain() : id !== 'ulicka' ? 0 : stageName ? .7 : 1); a.setCrowd(crowd);
       a.music.play(track, { level: stageName === 'tutorial' ? 1 : 0 });
     });
   }
@@ -110,6 +111,7 @@ export function start(canvas) {
       case 'ui:resume': return game.resume();
       case 'ui:bag': game.resume(); ui.show('hud'); return story.openBag();
       case 'ui:quit': return toMenu();
+      case 'ui:mapFlip': return ui.show('map', story.wilds.sheet(data.rub));
       case 'ui:mapClose': ui.show('hud'); return game.resume();
       case 'ui:goal': story.wilds.setGoal(data.goal); return;
       case 'ui:settings': return ui.show('pause', { page: 'settings' });
@@ -239,7 +241,7 @@ export function start(canvas) {
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
-      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy && !story.wilds.each((q, w) => q.busy?.(w))) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); if (ui.screen === 'hud' && !overlay.busy) story.wilds.each((q, w) => { q.overlay?.(w, ctx); }); }
+      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy && !story.wilds.eachHere((q, w) => q.busy?.(w))) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); if (ui.screen === 'hud' && !overlay.busy) story.wilds.eachHere((q, w) => { q.overlay?.(w, ctx); }); }
       overlay.draw(ctx);
     });
   }
