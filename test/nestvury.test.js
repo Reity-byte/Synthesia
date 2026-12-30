@@ -86,3 +86,50 @@ test('jiskra: ťuknutí stojí uzel, celé slovo tři, bez uzlů nic, a rány je
   const n = p.mana; p.gainMana(1); assert.ok(p.mana > n); assert.ok(SPELLS.jiskra.full.move.damage < 60);
   const w = outside('kruh', 100); w.input.press('magic'); w.run(.5); w.input.release('magic'); assert.notEqual(w.game.player.state, 'cast');
 });
+
+// ---- další kouzla, nové nestvůry, vůdci a kameny ----
+import { learnSpell, knownSpells, SPELL_IDS } from '../game/magic.js';
+import { toughness } from '../game/wilds/nestvury.js';
+/** Pole v kruhu s jedním nepřítelem a hrdinou, který umí daná kouzla. */
+function field(kind, gap = 60, spells = SPELL_IDS) {
+  const v = outside('kruh', 330, { magic: true }); v.game.run.keep.kouzla = spells.filter(s => s !== 'jiskra'); v.story.applyMods(); const p = v.game.player; p.mana = v.game.heroMods.magic.max; p.facing = 1;
+  const e = kind && new Enemy(v.game, { id: `${kind}.x`, kind, px: p.x + gap, py: v.game.level.ground(p.x + gap) }); v.game.enemies = e ? [e] : []; v.game.actors = [p, ...v.game.enemies]; if (e) e.system = 'nestvury';
+  const seen = []; for (const n of ['cast', 'ward.break', 'spell.eat', 'echo.burst', 'enemy.pile', 'enemy.rise', 'burst.warn', 'burst', 'blink', 'kamen.ton', 'hit']) v.game.bus.on(n, q => seen.push({ n, ...q }));
+  return { ...v, p, e, seen, calm() { if (e) { e.think = 99; e.awake = true; } }, tap(k, s = .05) { v.input.press(k); v.run(s); v.input.release(k); } };
+}
+const has = (v, n) => v.seen.some(q => q.n === n);
+test('kořání: dolů a C, slovo pošle řadu a každého zasáhne jednou', () => {
+  const v = field('cepnik', 90); v.calm(); const hp = v.e.hp; v.input.press('down'); v.tap('magic'); v.input.release('down'); v.run(.8, v.calm); assert.equal(v.seen.find(q => q.n === 'cast')?.spell, 'koreny'); assert.ok(v.e.hp < hp);
+  const w = field('hejkal', 90); w.calm(); w.input.press('down'); w.tap('magic', 1.2); w.input.release('down'); w.run(1.2, w.calm); assert.equal(w.seen.find(q => q.n === 'cast')?.form, 'full'); assert.equal(w.seen.filter(q => q.n === 'hit' && q.target === w.e.id).length, 1);
+});
+test('ticho: v krytu spolkne jednu ránu a střelu, slovo odhodí', () => {
+  const v = field('cepnik', 34), hp = v.p.hp; v.input.press('guard'); v.run(.2, v.calm); v.e.strike('cep'); v.tap('magic'); v.input.release('guard'); v.run(.2); assert.equal(v.seen.find(q => q.n === 'cast')?.spell, 'ticho'); assert.ok(v.p.ward); v.run(.9);
+  assert.equal(v.p.hp, hp); assert.ok(has(v, 'ward.break')); assert.ok(!v.p.ward);
+  const w = field('prakac', 130); w.input.press('guard'); w.run(.2, w.calm); w.tap('magic'); w.input.release('guard'); w.game.throwAt({ x: w.p.x + 70, y: w.p.y - 14, speed: 260, kind: 'kamen', owner: w.e, move: WILD_MOVES.prak ?? Object.values(WILD_MOVES).find(m => m.throw) }); w.run(.5, w.calm); assert.ok(has(w, 'spell.eat'));
+});
+test('ozvěna: při úskoku přenese za nepřítele a na místě to praskne', () => {
+  const v = field('cepnik', 60), side = Math.sign(v.e.x - v.p.x); v.calm(); v.input.press('right'); v.tap('dodge', .02); v.tap('magic', .03); v.input.release('right'); v.run(.1, v.calm);
+  assert.equal(v.seen.find(q => q.n === 'cast')?.spell, 'krok'); assert.notEqual(Math.sign(v.e.x - v.p.x), side); v.run(1, v.calm); assert.ok(has(v, 'echo.burst'));
+});
+test('kdo kouzlo neumí, tomu klávesy dál dělají jiskru', () => {
+  const v = field(null, 0, ['jiskra']); v.input.press('down'); v.tap('magic'); v.input.release('down'); v.run(.4); assert.equal(v.seen.find(q => q.n === 'cast')?.spell, 'jiskra');
+  const run = { keep: {}, today: { flags: {} } }; assert.equal(learnSpell(run, 'ticho'), false); assert.ok(learnSpell(run)); assert.ok(learnSpell(run, 'ticho')); assert.equal(learnSpell(run, 'ticho'), false); assert.deepEqual(knownSpells(run), ['jiskra', 'ticho']);
+});
+test('Kostlivec jednou vstane, jantarový sliz bouchne, můra létá', () => {
+  const v = field('kostlivec', 60); v.e.hurtBy(999, v.p); assert.equal(v.e.state, 'pile'); assert.ok(!v.e.dead); v.run(3.2); assert.ok(has(v, 'enemy.rise')); v.e.hurtBy(999, v.p); assert.ok(v.e.dead);
+  const w = field('sliz_jantar', 40), hp = w.p.hp; w.kill(w.e); w.run(2.5); assert.ok(has(w, 'burst.warn') && has(w, 'burst')); assert.ok(w.p.hp < hp);
+  const m = field('mura', 200); m.run(1); assert.ok(m.game.level.ground(m.e.x) - m.e.y > 15);
+});
+test('vůdce smečky má víc života a divočina tuhne jen zčásti', () => {
+  const none = toughness({ heroMods: { damage: 1, maxHp: 100 } }), rich = toughness({ heroMods: { damage: 1.4, maxHp: 215, guardCut: .8 }, heroWeapon: { poskozeni: 1.58, rychlost: 1.08 } }); assert.deepEqual(none, { hp: 1, might: 1 }); assert.ok(rich.hp > 1.4 && rich.hp <= 1.8 && rich.hp < 1.4 * 1.58 / 1.14); assert.ok(rich.might <= 1.8);
+  let leaders = 0; for (let day = 1; day <= 12; day++) { const v = outside('skaly', 300); v.today.day = day; v.story.wilds.go('stola'); v.run(.4); for (const e of v.game.enemies) if (e.leader) { leaders++; assert.ok(e.maxHp > WILD_ENEMIES[e.kind].hp); assert.ok(!['saman', 'svetlonos', 'hejkal'].includes(e.kind)); } } assert.ok(leaders >= 1 && leaders < 10, `${leaders}`);
+});
+test('Hejkal naučí kořání, šaman ozvěnu, ale jen toho, kdo zná jiskru', () => {
+  for (const [place, kind, spell] of [['les', 'hejkal', 'koreny'], ['doupe', 'saman', 'krok']]) { const v = outside(place, undefined, { minutes: 1200, magic: true }), e = v.foe(kind); assert.ok(e, kind); v.kill(e); v.run(4); assert.ok(knownSpells(v.game.run).includes(spell)); assert.ok(v.game.heroMods.magic.known.includes(spell)); assert.ok(free(v)); }
+  const w = outside('les', 90, { minutes: 1200 }); w.kill(w.foe('hejkal')); w.run(4); assert.deepEqual(knownSpells(w.game.run), []); assert.ok(!outside('doupe').foe('saman'));
+});
+test('zpívající kameny: zahrají, spletená melodie začne znovu, správná naučí ticho', () => {
+  const v = outside('kruh', 60, { magic: true }), tones = []; v.game.bus.on('kamen.ton', e => tones.push(e.n)); v.game.enemies = []; v.game.actors = [v.game.player]; const touch = n => { v.game.use(v.game.props.find(p => p.id === `kamen-${n}`)); v.run(.3); };
+  assert.equal(v.game.props.filter(p => p.kind === 'zpivajici').length, 4); touch(0); v.run(5); const tune = tones.slice(1); assert.equal(tune.length, 4); assert.equal(new Set(tune).size, 4);
+  touch(tune[1]); v.run(5); assert.deepEqual(tones.slice(-4), tune); for (const n of tune) touch(n); v.run(3); assert.ok(knownSpells(v.game.run).includes('ticho')); assert.ok(!v.game.props.some(p => p.kind === 'zpivajici')); assert.ok(free(v));
+});
