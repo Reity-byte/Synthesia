@@ -1,3 +1,4 @@
+import { WEAPONS } from '../data/weapons.js';
 import { FEEL } from './player.js';
 import { clamp, lerp, overlap } from './physics.js';
 
@@ -23,7 +24,7 @@ function strike(game, attacker, target) {
       // Not marked as hit: leaving the dodge inside the blow still hurts, except in one too long and wide to cross (`through`).
       if (m.through) a.hit.add(target.id);
       attacker.onResult?.('dodged');
-      if (!target.perfect) { target.perfect = true; game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
+      if (!target.perfect) { target.perfect = true; target.readyT = 1.4; game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
       return;
     }
     if (target.invulnT > 0) return;
@@ -42,6 +43,7 @@ function guard(game, attacker, player, m, dir, at) {
   player.guardIdle = 0;
   if (player.parryT > 0) {
     player.guard = Math.min(player.maxGuard, player.guard + 25);
+    player.riposteT = 1.4;
     player.sinceGuard = FEEL.parryCooldown;    // a good parry is ready again at once
     game.bus.emit('parry', at);
     game.freeze(0.11); game.slow(0.35, 0.3); game.camera.shake(0.35, dir);
@@ -63,7 +65,16 @@ function guard(game, attacker, player, m, dir, at) {
   } else { game.camera.shake(0.18, dir); game.bus.emit('block', at); }
 }
 
+/** A big weapon already on its way: the blow hurts, but does not stop it. */
+const steady = p => { const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
+
 function hurtPlayer(game, attacker, player, m, dir, at) {
+  if (steady(player) && player.hp > m.damage) {
+    player.hp -= m.damage; player.flash = 1; player.invulnT = 0.45;
+    game.freeze(m.hitstop * 0.8); game.camera.shake(0.25, dir);
+    game.bus.emit('hit', { ...at, damage: m.damage, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: true });
+    return;
+  }
   player.hp = Math.max(0, player.hp - m.damage);
   player.flash = 1; player.chargeLevel = 0; player.comboNext = null;
   player.facing = -dir;
@@ -76,11 +87,22 @@ function hurtPlayer(game, attacker, player, m, dir, at) {
   if (player.hp <= 0) game.playerDefeated(attacker);
 }
 
+/** Damage multiplier from the way the weapon is used. */
+function traitOf(game, attacker, enemy, a, dir) {
+  const trait = WEAPONS[a.weapon?.druh]?.trait;
+  if (!trait) return 1;
+  if (trait.zezadu && enemy.facing === dir) return trait.zezadu;
+  if (trait.spicka && attacker === game.player && Math.abs(enemy.x - attacker.x) - enemy.w / 2 >= trait.spicka.from - 8) return trait.spicka.by;
+  if (trait.rozjezd) return 1 + Math.min(trait.rozjezd.max, game.combo * trait.rozjezd.step);
+  return 1;
+}
+
 /** The shield takes the blow. It wears down, and a charged heavy breaks through at once. */
 function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
-  enemy.guard -= m.poise * scale;
+  const crush = WEAPONS[a.weapon?.druh]?.trait.drtic ?? 0;
+  enemy.guard -= m.poise * scale * (crush || 1);
   enemy.sinceHurt = 0;
-  if (enemy.guard <= 0 || a.power >= 0.4) {
+  if (enemy.guard <= 0 || a.power >= 0.4 || crush && m.heavy) {
     enemy.guard = enemy.def.shield.max;
     game.freeze(0.12); game.camera.shake(0.5, dir);
     game.bus.emit('guardBreak', at);
@@ -93,25 +115,26 @@ function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
 }
 
 function hurtEnemy(game, attacker, enemy, a, dir, at) {
-  const m = a.move, mods = game.heroMods;
+  const m = a.move.last && a.hits === (a.count ?? a.move.hits) ? { ...a.move, ...a.move.last } : a.move, mods = game.heroMods;
+  const weapon = a.weapon, trait = traitOf(game, attacker, enemy, a, dir);
   const scale = lerp(1, m.chargeScale ?? 1, a.power);
   const critical = enemy.state === 'stagger';
-  const damage = Math.round(m.damage * scale * mods.damage * (a.name === 'heavy' ? mods.heavy : 1) * (critical ? 1.5 : 1));
+  const damage = Math.round(m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy) ?? 1));
   const e = enemy.attack;
   // armor: true = the whole blow, a number = from that share of the wind-up on.
   const armored = Boolean(e?.move.armor) && e.phase !== 'recovery'
     && (e.move.armor === true || e.phase === 'active' || enemy.windup >= e.move.armor);
   const strength = clamp(damage / 28, 0.15, 1);
-  if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale, dir, at);
+  if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale * (weapon?.vydrz ?? 1), dir, at);
 
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);
   enemy.pressure++;
-  if (!critical) enemy.poise -= m.poise * scale;
+  if (!critical) enemy.poise -= m.poise * scale * (weapon?.vydrz ?? 1);
   if (m.hover && !attacker.onGround) attacker.vy = m.hover;
   game.addCombo();
   game.freeze(m.hitstop * lerp(1, 1.5, a.power)); game.camera.shake(strength * 0.55, dir);
-  game.bus.emit('hit', { ...at, damage, strength, critical, armored });
+  game.bus.emit('hit', { ...at, damage, strength, critical, armored, weapon: weapon?.druh ?? null, special: trait > 1.2 });
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
