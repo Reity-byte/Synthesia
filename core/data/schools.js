@@ -17,6 +17,7 @@ export const SCHOOLS = {
   kopi:      { konec: 'kopiKonec', uskok: 'kopiUskok', mistr: { spicka: { from: 38, by: 1.5 } } },
   sekera:    { konec: 'sekeraKonec', uskok: 'sekeraUskok', mistr: { rozjezd: { step: 0.07, max: 0.6 } } },
   kladivo:   { konec: 'kladivoKonec', uskok: 'kladivoUskok', mistr: { drtic: 4 } },
+  kosa:      { konec: 'kosaKonec', uskok: 'kosaUskok', mistr: { sklizen: { under: 0.55, by: 1.6 } } },
 };
 
 /** Fields as in moves.js and weapons.js. */
@@ -49,4 +50,7 @@ export const SCHOOL_MOVES = {
   // Kladivo: zvon, rána zdola kolmo vzhůru; vlečená hlava podrazí a odhodí
   kladivoKonec:{ startup: 0.20, active: 0.11, recovery: 0.46, cancel: 0.31, box: { x: -2, y: -62, w: 44, h: 62 }, damage: 27, poise: 74, lunge: 100, knock: [50, -340], stun: 0.70, hitstop: 0.18, armor: true, heavy: true },
   kladivoUskok:{ startup: 0.12, active: 0.13, recovery: 0.36, cancel: 0.22, box: { x: 0, y: -20, w: 46, h: 20 }, damage: 21, poise: 56, lunge: 280, knock: [310, -70], stun: 0.48, hitstop: 0.14, armor: true, heavy: true },
+  // Kosa: snop, kruh při zemi vyhodí všechny kolem naráz; podsek z úskoku je strhne k hrdinovi
+  kosaKonec:   { startup: 0.15, active: 0.15, recovery: 0.38, cancel: 0.23, box: { x: -58, y: -18, w: 116, h: 18 }, damage: 20, poise: 32, lunge: 30, knock: [30, -280], stun: 0.62, hitstop: 0.12, armor: 0.5, heavy: true },
+  kosaUskok:   { startup: 0.08, active: 0.13, recovery: 0.30, cancel: 0.14, box: { x: 4, y: -26, w: 66, h: 20 }, damage: 17, poise: 24, lunge: 210, knock: [-190, -40], stun: 0.58, hitstop: 0.09, heavy: true, next: 'kosa2' },
 };

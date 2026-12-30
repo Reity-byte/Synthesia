@@ -7,7 +7,7 @@ import { PLATES } from './arena.js';
 const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const HEAD = { verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, sliz_jantar: 26, slizek: 16, saman: 40, mura: 34, kostlivec: 42, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
-const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'ticho', 'krok', 'vybuch', 'zablesk', 'hul', 'strmhlav', 'vypad', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
+const HEAVY = new Set(['pestiKonec', 'pestiUskok', 'pestiOdveta', 'light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'ticho', 'krok', 'vybuch', 'zablesk', 'hul', 'strmhlav', 'vypad', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
 const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani', 'pruvan', 'petlice', 'pulnoc', 'kyvadlo', 'virnik', 'vlec', 'ozKolo', 'ozBlesk']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
 
 export class Effects {
@@ -77,13 +77,13 @@ export class Effects {
   }
   /** Zásah zbraní: čepel nechá řez, hrot bod, sekera štěpiny, kladivo prstenec. Od epické výš v barvě aury. */
   #cut(e, x, y, dir, s) {
-    const aura = auraOf(e.weapon), [, a1, a2, a3] = aura?.ramp ?? [0, W5, F4, B5], { druh } = e.weapon, big = HEAVY.has(e.move) || /Heavy|Slam|Odveta/.test(e.move) || s > .75, r = 17 + s * 14 + (aura ? aura.tier * 2 : 0);
+    const aura = auraOf(e.weapon), [, a1, a2, a3] = aura?.ramp ?? [0, W5, F4, B5], { druh } = e.weapon, big = HEAVY.has(e.move) || /Heavy|Slam|Odveta|Konec|Uskok/.test(e.move) || s > .75, r = 17 + s * 14 + (aura ? aura.tier * 2 : 0);
     const sparks = (n, pow, up = 1.4) => { for (let i = 0; i < n + (aura ? aura.tier * 2 : 0); i++) this.spark(x, y, dir * rnd(.6, pow), rnd(-up, .7), [a3, a2, a1][i % 3], rnd(8, 16)); };
     if (e.critical) this.mark('cross', x, y, dir, r + 4, a3, a2, 10);
     if (druh === 'kladivo') { this.mark('fan', x, y, dir, r + 6, a3, a2, 10); this.mark('ring', x, y, dir, 14 + s * 22, a3, a1, 11); sparks(9, 5, 3); this.kick(e.target, dir, 8); }
     else if (druh === 'kopi') { this.mark('wedge', x, y, dir, r * 1.35, a3, a2, 8); if (e.special) this.mark('ring', x, y, dir, 11, a3, a2, 8); sparks(4, 5, .8); }
     else {
-      const tilt = { 1: .7, 2: -.75, 3: .55, 4: -.05, 5: .8 }[e.move.at(-1)] ?? (/Heavy/.test(e.move) ? -.35 : /Slam|Air/.test(e.move) ? 1.1 : .1), fat = { dyky: 2, katana: 2.4, mec: 3, sekera: 4.6, obourucak: 5, kosa: 3.6 }[druh] ?? 3;
+      const tilt = { 1: .7, 2: -.75, 3: .55, 4: -.05, 5: .8 }[e.move.at(-1)] ?? (/Heavy|Konec/.test(e.move) ? -.35 : /Slam|Air/.test(e.move) ? 1.1 : .1), fat = { dyky: 2, katana: 2.4, mec: 3, sekera: 4.6, obourucak: 5, kosa: 3.6 }[druh] ?? 3;
       this.mark('slash', x, y, dir, r * (druh === 'katana' ? 1.5 : druh === 'dyky' ? .85 : 1.2), a3, a2, druh === 'katana' && big ? 13 : 9, { tilt: druh === 'dyky' ? rnd(-1, 1) : tilt, fat });
       if (druh === 'dyky' && e.special) this.mark('slash', x, y, dir, r * .8, a3, a1, 8, { tilt: rnd(-1.4, 1.4), fat: 1.6 });
       if (druh === 'sekera') for (let i = 0; i < 6; i++) this.add(x, y, dir * rnd(.4, 2.8), -rnd(.8, 3), i % 2 ? a2 : W4, rnd(18, 32), .15, 2);
@@ -96,7 +96,7 @@ export class Effects {
   #swing(e) {
     const s = this.seen.get(e.who); if (!s) return;
     const f = s.facing, x = s.x, y = s.y;
-    if (s.team === 'hero') { if ((['heavy', 'light3', 'dashLight'].includes(e.move) || /(Dash|3|4|5|Heavy)$/.test(e.move)) && s.onGround) for (let i = 0; i < 4; i++) this.puff(x - f * rnd(6, 12), y, -f * rnd(.4, 1.6), -rnd(.1, .5), rnd(1.4, 2.6)); return; }
+    if (s.team === 'hero') { if ((['heavy', 'light3', 'dashLight'].includes(e.move) || /(Dash|3|4|5|Heavy|Konec|Uskok)$/.test(e.move)) && s.onGround) for (let i = 0; i < 4; i++) this.puff(x - f * rnd(6, 12), y, -f * rnd(.4, 1.6), -rnd(.1, .5), rnd(1.4, 2.6)); return; }
     if (e.move === 'lopata') for (let i = 0; i < 13; i++) this.add(x + f * rnd(0, 22), y - 1, f * rnd(.6, 2.6), -rnd(1.4, 4), i % 3 ? W4 : W2, rnd(24, 40), .16, i % 3 ? 1 : 2);
     if (e.move === 'rozmach') for (let i = 0; i < 12; i++) this.spark(x + f * rnd(-20, 50), y - 3, f * rnd(1.4, 3.6), -rnd(.2, 1.4), i & 1 ? F4 : F3, rnd(8, 16), .1);
     if (e.move === 'srdce') this.later.push({ t: 4, do: () => { const X = x + f * 47; this.ridge(X, y, 11, 3.6); this.mark('crack', X, y, 0, 20, B5, W5, 10); for (let i = 0; i < 18; i++) this.add(X, y - 2, rnd(-2.6, 2.6), -rnd(1.4, 4.8), i % 3 ? W3 : W5, rnd(30, 54), .17, i % 3 ? 2 : 1); } });

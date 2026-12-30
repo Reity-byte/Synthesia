@@ -128,13 +128,42 @@ const A = {
   kosaHeavy: { charge: w({ hy: -7, hx: -3, lean: -5, f: [10, 0], b: [-9, 0], hf: [-8, -6], wa: -2.75, grip: 9, hd: [0, 1], hem: 4, wide: 1 }),
     s: [[.8, w({ hy: -6, hx: -4, lean: -8, f: [11, 0], b: [-10, 0], hf: [-9, -9], wa: -2.9, grip: 9, hd: [-1, 0], hem: 6, wide: 2 })]], reap: true, a: null, r: [[.45, deep({ hy: -6, hf: [-7, 3], lean: 0, wa: .05, wl: -1, grip: 9, wide: 3 })]], trail: { d: [0, -8, 96, -10, 9] } },
   kosaSlam: drop('kosa'),
+
+  // --- Naučené od učitelů (core/data/schools.js). blows = [nápřah, zásah] každé rány, trails = stopa každé rány
+  mecKonec: { s: [[.7, coil({ hf: [-6, -10], hb: [6, 2], wa: -2.4, lean: -5 })]], a: null,
+    blows: [[coil({ hf: [-6, -10], wa: -2.4 }), deep({ hf: [14, 8], hb: [-9, 0], wa: .75 })], [hit({ hy: -6, lean: 9, hf: [-4, 9], hb: [7, 3], wa: 2.3 }), deep({ hy: -9, lean: 5, hf: [16, -8], hb: [-10, 3], wa: -.75, wide: 2 })]],
+    trails: [{ c: [6, -21], r: 36, y: 1, a: [-2.3, .85], w: 10 }, { c: [6, -21], r: 38, y: 1, a: [2.3, -.85], w: 13 }] },
+  mecUskok: { s: [[.6, coil({ hy: -6, lean: 7, hf: [-9, 4], hb: [6, 4], wa: .05, wl: -1 })]], a: [[.45, w({ hy: -7, hx: 2, lean: 2, f: [9, 0], b: [-9, 0], hf: [15, 1], hb: [-9, -1], wa: .02, wl: 1, hem: -8, wide: 4 })], [1, w({ hy: -7, lean: -1, f: [9, 0], b: [-9, 0], hf: [-12, 3], hb: [8, 0], wa: .02, wl: -1, hem: 7, wide: 4 })]],
+    trail: { c: [0, -16], r: 40, y: .28, a: [3.14, -3.0], w: 9 } },
+  katanaKonec: { s: [[1, coil({ hy: -5, hx: -4, lean: 10, hf: [0, 8], hb: [-4, 7], in: 1, sa: 3.2, f: [11, 0], b: [-11, 0], hd: [3, 3] })]], a: null, r: [[.35, deep({ hy: -7, hx: 6, hf: [16, 1], hb: [-6, 6], wa: .3 })], [.75, w({ hf: [3, 8], hb: [-3, 7], in: 1, sa: 2.9 })]],
+    blows: [[coil({ hy: -6, lean: 9, hf: [0, 8], hb: [-4, 7], wa: 2.2 }), deep({ hf: [15, -7], hb: [-6, 6], wa: -.8 })], [hit({ hf: [4, -11], hb: [-6, 6], wa: -2.2 }), deep({ hf: [14, 7], hb: [-6, 6], wa: .7 })], [coil({ lean: 8, hf: [-5, 3], hb: [5, 4], wa: .03, wl: -1 }), deep({ hy: -6, hx: 7, hf: [18, -2], hb: [-9, 5], wa: 0, wide: 2 })]],
+    trails: [{ c: [6, -19], r: 36, y: 1, a: [1.6, -.9], w: 5 }, { c: [6, -20], r: 36, y: 1, a: [-1.9, .8], w: 5 }, { d: [-20, -18, 66, -18, 7] }] },
+  katanaUskok: { s: [[.5, coil({ hy: -3, lean: 11, hf: [1, 8], hb: [-4, 8], in: 1, sa: 3.2, f: [12, 0], b: [-12, 0], hd: [4, 4] })]], a: [[.35, deep({ hy: -3, hx: 6, lean: 12, hf: [17, 7], hb: [-8, 5], wa: .06, f: [16, 0], b: [-13, 0], hd: [5, 4] })]], r: [[.4, deep({ hy: -4, hx: 5, lean: 10, hf: [15, 5], wa: -.4 })]], trail: { d: [-34, -7, 60, -7, 6] } },
+  obourucakKonec: { s: [[.5, coil({ hy: -7, hx: -4, lean: -6, hf: [-9, 1], wa: -.12, wl: -1, grip: 8, wide: 2 })], [1, coil({ hy: -5, hx: -5, lean: -9, hf: [-11, 1], wa: -.12, wl: -1, grip: 8, wide: 2, hd: [-2, 2] })]], a: [[.45, deep({ hy: -5, hx: 7, hf: [16, 0], wa: -.08, wl: 1, grip: 8, wide: 5 })]], r: [[.5, deep({ hy: -6, hf: [14, -2], wa: -.4, grip: 8, wide: 2 })]], trail: { c: [4, -20], r: 55, y: .22, a: [3.1, -.2], w: 22 } },
+  obourucakUskok: { s: [[1, coil({ hy: -5, lean: 11, hf: [-6, 8], wa: 2.9, grip: 8, wide: 1, hd: [3, 3] })]], a: [[.5, tall({ hy: -13, hx: 4, hf: [9, -11], wa: -1.35, grip: 8, wide: 4, hd: [1, -2] })]], r: [[.45, tall({ hf: [5, -11], wa: -1.7, grip: 8 })]], trail: { c: [5, -20], r: 52, y: 1, a: [2.6, -1.4], w: 18 } },
+  dykyKonec: { s: [[.8, coil({ hy: -6, lean: 4, hf: [3, -10], hb: [-1, -8], wa: -1.9, wb: 1.9, wide: 2 })]], a: [[.4, deep({ hf: [16, 3], hb: [16, -3], wa: .5, wb: -.5 })]], r: [[.6, airy({ hy: -13, lean: -6, f: [10, -5], b: [2, -7], hf: [9, -2], hb: [5, 0], wa: -.6, wb: -.2, hem: 7 })]],
+    trail: { c: [8, -18], r: 27, y: 1, a: [-1.7, .55], w: 7, twin: { c: [8, -18], r: 27, y: 1, a: [1.7, -.55], w: 7 } } },
+  dykyUskok: { s: [[1, coil({ hy: -4, lean: 10, hf: [-6, 4], hb: [-8, 3], wa: 2.7, wb: 2.9 })]], a: null,
+    blows: [[coil({ lean: 9, hf: [-4, 5], hb: [2, 4], wa: 2.6, wb: 1.4 }), deep({ hf: [16, -5], hb: [-3, 3], wa: -.6, wb: 1.8 })], [hit({ hf: [8, -6], hb: [-4, 4], wa: -1.4, wb: 2.4 }), deep({ hf: [-2, 4], hb: [17, 0], wa: 1.6, wb: 0 })], [hit({ hf: [-2, -9], hb: [-4, -8], wa: -2.2, wb: -2.3 }), deep({ hf: [15, 6], hb: [13, 8], wa: .8, wb: 1 })]],
+    trails: [{ c: [6, -17], r: 26, y: 1, a: [1.2, -.9], w: 5 }, { d: [0, -18, 42, -18, 5] }, { c: [6, -19], r: 28, y: 1, a: [-1.8, .95], w: 6 }] },
+  kopiKonec: { s: [[1, coil({ hy: -5, hx: -3, lean: 4, hf: [-5, 8], wa: .16, wl: -.9, grip: 10, wide: 1, hd: [2, 3] })]], a: [[.45, deep({ hy: -3, hf: [15, 9], wa: .1, wl: 1, grip: 10, wide: 3, hd: [4, 4] })]], r: [[.4, deep({ hy: -4, hf: [13, 7], wa: -.1, grip: 11 })]], trail: { c: [2, -5], r: 60, y: .12, a: [3.0, -.05], w: 9 } },
+  kopiUskok: { s: [[1, coil({ hx: -3, lean: 9, hf: [-3, 5], wa: -.02, grip: 13, f: [12, 0], b: [-12, 0] })]], a: [[.25, deep({ hx: 8, lean: 11, hf: [18, 0], wa: -.02, grip: 14, f: [17, 0], b: [-14, 0] })]], trail: { d: [-40, -17, 80, -17, 8] } },
+  sekeraKonec: { s: [[.7, tall({ hf: [-1, -12], wa: -2.4, grip: 6, lean: -4 })]], a: [[.35, deep({ hf: [17, 3], wa: .35, grip: 6 })], [1, coil({ hy: -5, hx: -5, lean: -8, f: [12, 0], b: [-8, 0], hf: [1, 3], wa: .15, grip: 6, hd: [-1, 2] })]], r: [[.4, coil({ hx: -3, lean: -5, hf: [-3, 2], wa: -.4, grip: 6 })]], trail: { c: [6, -20], r: 38, y: 1, a: [-2.3, .5], w: 11 } },
+  sekeraUskok: { s: [[1, tall({ hy: -14, hf: [-4, -13], wa: -2.8, grip: 7, lean: 2, f: [9, -4], b: [-9, 0], hem: -4 })]], a: [[.4, deep({ hy: -4, hx: 6, lean: 12, hf: [14, 9], wa: .5, grip: 7, wide: 3 })]], r: [[.4, deep({ hy: -4, hx: 5, lean: 11, hf: [13, 9], wa: .5, grip: 7 })]], trail: { c: [7, -23], r: 40, y: 1, a: [-2.7, .75], w: 15 } },
+  kladivoKonec: { s: [[1, coil({ hy: -4, hx: -3, lean: 8, hf: [-7, 9], wa: 2.7, grip: 8, wide: 1, hd: [2, 4] })]], a: [[.5, tall({ hy: -14, hx: 5, lean: -4, hf: [9, -13], wa: -1.3, grip: 8, wide: 4, hd: [1, -3] })]], r: [[.5, tall({ hf: [4, -13], wa: -1.9, grip: 8, lean: -6 })]], trail: { c: [5, -22], r: 42, y: 1, a: [2.5, -1.4], w: 19 } },
+  kladivoUskok: { s: [[1, coil({ hy: -5, lean: 11, hf: [-8, 7], wa: .1, wl: -1, grip: 8 })]], a: [[.45, deep({ hy: -4, hx: 6, hf: [15, 7], wa: .12, wl: 1, grip: 8, wide: 3 })]], r: [[.5, deep({ hy: -5, hf: [13, 5], wa: -.3, grip: 8 })]], trail: { c: [2, -8], r: 43, y: .2, a: [3.1, -.1], w: 14 } },
+  kosaKonec: { s: [[1, coil({ hy: -4, hx: -3, lean: 5, hf: [-10, 7], wa: .12, wl: -1, grip: 9, wide: 2, hd: [1, 3] })]], a: [[.4, deep({ hy: -4, hf: [15, 7], wa: .12, wl: 1, grip: 9, wide: 5 })], [1, w({ hy: -9, lean: -3, f: [9, 0], b: [-9, 0], hf: [-9, -2], wa: -.35, wl: -1, grip: 9, wide: 5, hem: 8 })]], r: [[.45, tall({ hf: [-3, -8], wa: -2.3, grip: 9 })]], trail: { c: [0, -9], r: 58, y: .18, a: [3.14, -3.0], w: 12 } },
+  kosaUskok: { s: [[1, coil({ hy: -5, lean: 9, hf: [6, 2], wa: -.5, grip: 9 })]], a: [[.3, deep({ hf: [18, 3], wa: .08, wl: 1, grip: 9, wide: 2 })], [1, coil({ hy: -5, hx: -5, lean: -8, f: [12, 0], b: [-9, 0], hf: [-3, 3], wa: .1, wl: 1, grip: 9, hd: [-1, 2] })]], trail: { d: [76, -14, 6, -12, 9] } },
 };
 export const ARM_MOVES = A;
+/** Údery z několika ran nemají jednu pózu zásahu, každá rána má svou. */
+const many = m => Boolean(m.again || m.reap || m.blows);
 
 const FLURRY = [['hf', 1, 0], ['hb', -4, 0], ['hf', 5, .3], ['hb', 0, -.3]];
 /** Údery z několika ran: každá rána má vlastní pózu podle pořadí. */
 function repeated(v, phase, k) {
-  const n = (v.hit ?? 1) - 1;
+  const n = (v.hit ?? 1) - 1, { blows } = A[v.anim];
+  if (blows) { const [wind, strike] = blows[n % blows.length]; return phase === 'active' ? blend(wind, strike, out(k * 3)) : blend(blows[(n + blows.length - 1) % blows.length][1], wind, out(k * 1.6)); }
   if (v.anim === 'kosaHeavy') { // hod ostří vpřed, škubnutí zpátky, otočka přes všechny, které přitáhla
     const cast = deep({ hy: -5, hx: 6, lean: 10, hf: [17, 3], wa: .12, wl: 1, grip: 9, wide: 3 }), yank = coil({ hy: -5, hx: -5, lean: -9, hf: [-3, 2], wa: .22, wl: 1, grip: 9, wide: 1, f: [12, 0], b: [-9, 0], hd: [-1, 2] }), wide = deep({ hy: -6, hf: [15, 2], wa: .02, wl: 1, grip: 9, wide: 5 }), past = w({ hy: -6, lean: 0, f: [10, 0], b: [-10, 0], hf: [-7, 3], wa: .05, wl: -1, grip: 9, wide: 4, hem: 8 });
     return n === 0 ? cast : phase === 'active' ? k < .5 ? blend(yank, wide, out(k * 2)) : blend(wide, past, smooth(k * 2 - 1)) : blend(cast, yank, out(k * 1.6));
@@ -183,18 +212,18 @@ export function armPose(v) {
   if (v.anim === 'charge') { const q = A[`${kind}Heavy`].charge, c = v.charge ?? 0, j = c >= 1 ? Math.sin((v.t || 0) * 70) * .7 : 0; return { ...blend(stance({ ...v, anim: 'idle', fight: true }, kind), q, out(.35 + c)), hx: q.hx * Math.min(1, .4 + c) + j }; }
   if (!m || !v.phase) return stance(v, kind);
   const fight = { ...v, anim: v.onGround === false ? 'fall' : 'idle', fight: true };
-  if ((m.again || m.reap) && (v.phase === 'active' || v.phase === 'startup' && (v.hit ?? 1) > 1)) return repeated(v, v.phase, k);
+  if (many(m) && (v.phase === 'active' || v.phase === 'startup' && (v.hit ?? 1) > 1)) return repeated(v, v.phase, k);
   if (v.phase === 'startup') { // skoky trvají, dokud je hrdina ve vzduchu
     const u = v.anim === 'obourucakHeavy' ? (v.leapt ? .3 + Math.min(.7, clamp((v.vy + 290) / 580, 0, 1) * .7) : k * .22) : k;
     return track(m.s, u, m.charge ?? null, true);
   }
-  const last = m.again || m.reap ? repeated(v, 'active', 1) : m.s.at(-1)[1];
+  const last = many(m) ? repeated(v, 'active', 1) : m.s.at(-1)[1];
   if (v.phase === 'active') return track(m.a, k, last, true);
-  const from = m.again || m.reap ? last : m.a.at(-1)[1], tail = m.r ?? [], end = tail.at(-1)?.[0] ?? .3, settle = tail.at(-1)?.[1] ?? from;
+  const from = many(m) ? last : m.a.at(-1)[1], tail = m.r ?? [], end = tail.at(-1)?.[0] ?? .3, settle = tail.at(-1)?.[1] ?? from;
   return k <= end ? track(tail.length ? tail : [[.3, from]], k, from) : blend(settle, stance(fight, kind), smooth((k - end) / (1 - end)));
 }
 /** Póza dotyku pro zásahovou pauzu. */
-export const armContact = v => { const m = A[v.anim]; return !m ? null : m.again || m.reap ? repeated(v, 'active', v.anim !== 'dykyHeavy' ? .5 : 1) : m.a[0][1]; };
+export const armContact = v => { const m = A[v.anim]; return !m ? null : many(m) ? repeated(v, 'active', v.anim !== 'dykyHeavy' && !m.blows ? .5 : 1) : m.a[0][1]; };
 /** Stopa úderu; několikaranné mají pro každou ránu jinou. */
-export const armTrail = v => v.anim === 'dykyHeavy' ? { d: [[2, -19, 42, -21, 5], [2, -23, 42, -24, 5], [0, -12, 42, -19, 5], [0, -25, 42, -18, 5]][((v.hit ?? 1) - 1) % 4] } : v.anim === 'kosaHeavy' && (v.hit ?? 1) > 1 ? { c: [2, -15], r: 58, y: .3, a: [3.1, -2.7], w: 15 } : A[v.anim]?.trail ?? null;
+export const armTrail = v => A[v.anim]?.trails ? A[v.anim].trails[((v.hit ?? 1) - 1) % A[v.anim].trails.length] : v.anim === 'dykyHeavy' ? { d: [[2, -19, 42, -21, 5], [2, -23, 42, -24, 5], [0, -12, 42, -19, 5], [0, -25, 42, -18, 5]][((v.hit ?? 1) - 1) % 4] } : v.anim === 'kosaHeavy' && (v.hit ?? 1) > 1 ? { c: [2, -15], r: 58, y: .3, a: [3.1, -2.7], w: 15 } : A[v.anim]?.trail ?? null;
 export const heldBehind = q => q.wl < 0 || Math.abs(q.wa) > 2;

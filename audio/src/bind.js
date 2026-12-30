@@ -18,7 +18,7 @@ const MOVE_SOUND = {
   valeni: ['enemy.attack', 'combat.fence'], krystaly: ['enemy.attack', 'zvon.wave'], hejkani: ['boss.roar', 'boss.roar'], koreny: ['enemy.attack', 'combat.slam'], kruh: ['world.chime', 'zvon.wave'], bludicky: ['world.chime', 'world.item.float'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
-const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit']);
+const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit', 'pestiKonec', 'pestiUskok', 'pestiOdveta']);
 
 /** Zvuk zbraní: [švih, zásah, výška]. Velké rány mají vlastní dvojici. */
 const STEEL = { mec: ['blade.swing', 'blade.hit', 1], katana: ['blade.swing', 'blade.hit', 1.15], dyky: ['blade.swing', 'blade.hit', 1.4], kopi: ['blade.swing', 'blade.hit', 0.92],
@@ -53,9 +53,9 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('swing', (e) => {
     const steel = e.who === 'hero' && steelOf(e.move);
     if (!steel) return;
-    if (e.move !== 'katanaHeavy') audio.play(/Heavy|Slam/.test(e.move) && !e.move.startsWith('dyky') ? 'blade.swing.big' : steel[0], { x: e.x, strength: e.strength, pitch: steel[2] });
-    if (/^katana(1|4|Dash)$/.test(e.move)) audio.play('katana.draw', { x: e.x });
-    if (game.heroWeapon?.aura && /Heavy|3|5|Slam|Odveta/.test(e.move)) audio.play('aura.flare', { x: e.x });
+    if (e.move !== 'katanaHeavy') audio.play(/Heavy|Slam|(?<!katana)Konec/.test(e.move) && !e.move.startsWith('dyky') ? 'blade.swing.big' : steel[0], { x: e.x, strength: e.strength, pitch: steel[2] });
+    if (/^katana(1|4|Dash|Konec|Uskok)$/.test(e.move)) audio.play('katana.draw', { x: e.x });
+    if (game.heroWeapon?.aura && /Heavy|3|5|Slam|Odveta|Konec|Uskok/.test(e.move)) audio.play('aura.flare', { x: e.x });
   });
   on('swing', (e) => steelOf(e.move) ? null : audio.play(MOVE_SOUND[e.move]?.[1] ?? (HEAVY.has(e.move) ? 'combat.swing.heavy' : 'combat.swing.light'), e));
   on('telegraph', (e) => {

@@ -248,7 +248,7 @@ export class Player extends Actor {
       this.comboNext = null;
       if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack(this.arms.slam); }
       else if (this.arms.trait.pohotovost && this.readyT > 0) { this.readyT = 0; this.emit('charge.full'); this.startAttack(this.arms.heavy, 1); }
-      else { this.finisher = this.chain >= 2 ? Math.max(FEEL.chargeMin + 0.03, FEEL.tap - waited) : 0; this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
+      else { this.finisher = this.chain >= 2 && !(waited > FEEL.tap && input.held('heavy')) ? Math.max(FEEL.chargeMin + 0.03, FEEL.tap - waited) : 0; this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
       return true;
     }
     if (!this.onGround && this.airHits >= FEEL.airHits) return false;

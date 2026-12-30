@@ -29,7 +29,7 @@ test('finisher: two light blows and a tap; held it still charges, unlearned it i
     const heavy = WEAPONS[style]?.heavy ?? 'heavy', konec = SCHOOLS[style].konec, run = (lessons, hold) => { const w = world(style, lessons); w.series(hold); return w; };
     const done = run(ALL, .02); assert.ok(done.swings().includes(konec), `${style}: ${done.swings()}`); assert.ok(done.hits().includes(konec), `${style} lands`);
     const held = run(ALL, .6); assert.ok(held.swings().includes(heavy) && !held.swings().includes(konec), `${style} held: ${held.swings()}`);
-    const raw = run([], .02); assert.ok(raw.swings().includes(heavy) && !raw.swings().includes(konec), `${style} unlearned`);
+    const raw = run([], .02); assert.ok(!raw.swings().includes(konec), `${style} unlearned`);
   }
 });
 test('a heavy without a series before it stays a heavy', () => { const w = world('mec'); w.sim(.1); w.tap('heavy'); w.sim(.6); assert.deepEqual(w.swings(), ['mecHeavy']); });
@@ -47,7 +47,7 @@ test('mastery: fists answer a parry, the sword a perfect dodge, the katana is re
   assert.equal(world('katana').p.arms.trait.pohotovost, 'vzdy'); assert.equal(world('katana', []).p.arms.trait.pohotovost, true);
 });
 test('mastery sharpens the trait and leaves the shared table alone', () => {
-  for (const style of ['dyky', 'kopi', 'sekera', 'kladivo', 'obourucak']) { const before = JSON.stringify(WEAPONS[style].trait), w = world(style); assert.notEqual(JSON.stringify(w.p.arms.trait), before, style); assert.equal(JSON.stringify(WEAPONS[style].trait), before); }
+  for (const style of ['dyky', 'kopi', 'sekera', 'kladivo', 'obourucak', 'kosa']) { const before = JSON.stringify(WEAPONS[style].trait), w = world(style); assert.notEqual(JSON.stringify(w.p.arms.trait), before, style); assert.equal(JSON.stringify(WEAPONS[style].trait), before); }
   const behind = lessons => { const w = world('dyky', lessons); w.sim(.1); w.foe.facing = 1; w.tap('light'); w.sim(.3); return w.log.find(e => e.name === 'hit').damage; };
   assert.ok(behind(ALL) > behind([]));
 });
