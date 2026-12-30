@@ -9,8 +9,8 @@ import { Lettering } from '../../ui/src/lettering.js';
 import { PAL } from '../../ui/src/palette.js';
 import { VH, VW } from '../easel.js';
 import { BW, drawBig, itemPix, materialPix } from './art.js';
-import { MATERIALS, TYPES, addMaterial, countOf, hasSeen, rarityOf, stackOf } from './bag.js';
-import { forecast, kindName, missing, nameOf, needs, optionsFor, planFor, planOf, rarityName, statLines, traitOf } from './plan.js';
+import { MATERIALS, TYPES, addMaterial, countOf, hasSeen, rarityOf, shapeOf, stackOf } from './bag.js';
+import { forecast, kindName, missing, nameOf, needs, optionsFor, planFor, planOf, rarityName, statLines, traitOf, traitsFrom } from './plan.js';
 
 const { P1, P2, P3, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F3, F4 } = C;
 const LEFT = (480 - BW) / 2, TOP = 46, ROW = 187, STEP = 27, KINDS = Object.keys(TYPES);
@@ -51,18 +51,18 @@ export class Bench {
     this.plan = planOf(place.run); this.#title();
   }
   get run() { return this.place.run; }
-  get parts() { return ['typ', ...Object.keys(TYPES[this.plan.typ].dily)]; }
+  get parts() { return ['typ', 'tvar', ...Object.keys(TYPES[this.plan.typ].dily)]; }
   get slot() { return this.parts[this.part]; }
-  get options() { return this.slot === 'typ' ? KINDS : optionsFor(this.plan.typ, this.slot); }
-  get choice() { return this.slot === 'typ' ? this.plan.typ : this.plan.dily[this.slot]; }
+  get options() { return this.slot === 'typ' ? KINDS : this.slot === 'tvar' ? Object.keys(TYPES[this.plan.typ].tvary) : optionsFor(this.plan.typ, this.slot); }
+  get choice() { return this.slot === 'typ' ? this.plan.typ : this.slot === 'tvar' ? this.plan.tvar ?? 'zaklad' : this.plan.dily[this.slot]; }
   #title() { const s = nameOf(this.plan); if (s !== this.named) { this.named = s; this.title = Lettering.text(s, 240, 12, 2, 'center'); this.written = 0; } }
-  #changed() { this.run.keep.navrh = { typ: this.plan.typ, dily: { ...this.plan.dily } }; this.note = null; this.#title(); this.grow = 0; }
+  #changed() { this.run.keep.navrh = { typ: this.plan.typ, tvar: this.plan.tvar ?? null, dily: { ...this.plan.dily } }; this.note = null; this.#title(); this.grow = 0; }
   #tell(text) { this.note = { text: inForm(text), t: 0 }; }
 
   pick(id) {
     if (id === this.choice) return;
-    if (this.slot === 'typ') { this.plan = planFor(id, this.plan); this.apart = 0; } else this.plan.dily[this.slot] = id;
-    this.place.sound('step.wood', { gain: .5, pitch: 1.3 }); this.#changed();
+    if (this.slot === 'typ') { this.plan = planFor(id, this.plan); this.apart = 0; } else if (this.slot === 'tvar') { this.plan.tvar = id === 'zaklad' ? null : id; this.apart = 0; } else this.plan.dily[this.slot] = id;
+    this.place.sound('kov.vyber'); this.#changed();
   }
   move(d) { const n = this.parts.length; this.part = (this.part + d + n) % n; this.grow = 0; this.note = null; this.place.sound('ui.move'); }
   action(name) {
@@ -73,7 +73,7 @@ export class Bench {
   }
   /** Základní materiál má Hromek na skladě. Koupí jen to, co do návrhu chybí. */
   buy() {
-    const id = this.choice, price = MATERIALS[id]?.hromek; if (this.slot === 'typ' || !price) return this.#tell(id ? 'Tohle Hromek neprodává.' : 'Není co kupovat.');
+    const id = this.choice, price = MATERIALS[id]?.hromek; if (this.slot === 'typ' || this.slot === 'tvar' || !price) return this.#tell(id ? 'Tohle Hromek neprodává.' : 'Není co kupovat.');
     if (countOf(this.run, id) >= needs(this.plan)[id]) return this.#tell('Toho už máš dost.');
     if (this.run.today.coins < price) { this.place.sound('ui.deny'); return this.#tell('Na to nemáš.'); }
     this.place.pay(-price); addMaterial(this.run, id); this.place.save();
@@ -101,10 +101,11 @@ export class Bench {
   paint(easel) {
     paintBoard(easel, this.t); const put = plot(easel);
     this.boxes = drawBig((x, y, c) => put(LEFT + x, TOP + y, c), this.plan, { own: part => this.has(this.plan.dily[part]), apart: this.apart, t: this.t });
-    const box = this.boxes[this.slot]; if (box) { const [x, y, w, h] = box; ringAround(put, LEFT + x + w / 2, TOP + y + h / 2, w / 2 + 9, h / 2 + 8, B5, this.grow, this.part); }
+    const box = this.boxes[this.slot === 'tvar' ? this.plan.dily.plat ? 'plat' : 'cepel' : this.slot]; if (box) { const [x, y, w, h] = box; ringAround(put, LEFT + x + w / 2, TOP + y + h / 2, w / 2 + 9, h / 2 + 8, B5, this.grow, this.part); }
     this.options.forEach((id, i) => {
       const x = Math.round(this.#x(i)); if (x < 14 || x > 466) return; const on = id === this.choice, y = ROW - (on ? 2 : 0);
       if (this.slot === 'typ') blitTo(put, itemPix({ typ: id, dily: id === this.plan.typ ? this.plan.dily : planFor(id, this.plan).dily }), x - 13, y - 13);
+      else if (this.slot === 'tvar') blitTo(put, itemPix({ ...this.plan, tvar: id }), x - 13, y - 13);
       else if (id === null) { for (let k = -5; k <= 5; k++) { put(x + k, y + k, P1); put(x + k, y - k, P1); } }
       else if (!hasSeen(this.run, id)) blitTo(put, materialPix(id), x - 9, y - 9, 2);
       else blitTo(put, materialPix(id), x - 9, y - 9, countOf(this.run, id) ? null : 1);
@@ -114,19 +115,20 @@ export class Bench {
   draw(ctx) {
     const { plan, slot, run } = this, text = (s, x, y, c, o) => drawText(ctx, s, x, y, c, o);
     this.title.draw(ctx, { write: this.written });
-    const [low, high] = forecast(plan), lead = 'Slušná ruka: ', mid = '   Mistrovská ruka: ', a = rarityName(low, plan.typ).toLowerCase(), b = rarityName(high, plan.typ).toLowerCase(), w = measure(lead + a + mid + b); let x = 240 - w / 2;
+    const [low, high] = forecast(plan), lead = 'Slušná ruka: ', mid = '   Mistrovská ruka: ', a = rarityName(low, plan).toLowerCase(), b = rarityName(high, plan).toLowerCase(), w = measure(lead + a + mid + b); let x = 240 - w / 2;
     for (const [s, c] of [[lead, PAL.text[2]], [a, rarityColor(low)], [mid, PAL.text[2]], [b, rarityColor(high)]]) { text(s, x, 33, c); x += measure(s) + 2; }
-    const name = slot === 'typ' ? 'Co to bude' : TYPES[plan.typ].dily[slot].nazev; text(name, 240, ROW - 27, PAL.hemp[3], { align: 'center' });
-    this.options.forEach((id, i) => { if (slot === 'typ' || !id) return; const X = this.#x(i), n = countOf(run, id); if (n && X > 14 && X < 466) text(String(n), X + 11, ROW + 5, id === this.choice ? PAL.text[3] : PAL.text[2], { align: 'right' }); });
-    const id = this.choice, seen = slot === 'typ' || !id || hasSeen(run, id); let head, body, extra = [];
+    const name = slot === 'typ' ? 'Co to bude' : slot === 'tvar' ? 'Jaký tvar' : TYPES[plan.typ].dily[slot].nazev; text(name, 240, ROW - 27, PAL.hemp[3], { align: 'center' });
+    this.options.forEach((id, i) => { if (slot === 'typ' || slot === 'tvar' || !id) return; const X = this.#x(i), n = countOf(run, id); if (n && X > 14 && X < 466) text(String(n), X + 11, ROW + 5, id === this.choice ? PAL.text[3] : PAL.text[2], { align: 'right' }); });
+    const id = this.choice, seen = slot === 'typ' || slot === 'tvar' || !id || hasSeen(run, id); let head, body, extra = [];
     if (slot === 'typ') { head = TYPES[id].nazev; body = TYPES[id].popis; }
+    else if (slot === 'tvar') { const s = shapeOf(plan); head = s.nazev; body = s.popis; extra = statLines(s.staty ?? {}); }
     else if (!id) { head = 'Nic'; body = 'Obejde se to i bez toho.'; }
     else { const m = MATERIALS[id], need = needs(plan)[id], have = countOf(run, id); head = seen ? `${m.nazev}: chce to ${need}, máš ${have}` : `Něco, co jsi ještě neviděl{|a}. Chce to ${need}.`; body = seen ? m.popis : 'Hromek o tom jednou mluvil.'; if (have < need) body += ` Hledej: ${m.kde}.`;
-      if (seen) { extra = TYPES[plan.typ].misto === 'zbran' ? statLines(m.staty ?? {}) : []; if (m.znak) extra = [{ text: m.znak === 'cursed' ? 'prokletý kus: něco dá a něco vezme' : 'svatý kus: pálí nestvůry', good: m.znak === 'holy' }]; } }
+      if (seen) { extra = TYPES[plan.typ].misto === 'zbran' ? statLines(m.staty ?? {}) : []; if (m.znak) extra = [{ text: `${m.znak === 'cursed' ? 'prokletí' : 'požehnání'}: ${traitsFrom(id).map(q => q.nazev).join(', ').replace(/, ([^,]*)$/, ' nebo $1')}`, good: m.znak === 'holy' }]; } }
     text(inForm(head), 240, 212, PAL.text[3], { align: 'center' });
     const say = this.note && this.note.t < 4 ? this.note.text : inForm(body); text(say, 240, 225, this.note && this.note.t < 4 ? PAL.hemp[3] : PAL.text[2], { align: 'center' });
     if (extra.length) text(extra.map(e => e.text).join(', '), 240, 238, PAL.stone[7], { align: 'center' });
-    const buy = slot !== 'typ' && MATERIALS[id]?.hromek && !this.has(id) ? `   F koupit za ${MATERIALS[id].hromek}` : '';
+    const buy = slot !== 'typ' && slot !== 'tvar' && MATERIALS[id]?.hromek && !this.has(id) ? `   F koupit za ${MATERIALS[id].hromek}` : '';
     text(`↑ ↓ díl   ← → z čeho${buy}   E ${missing(run, plan).length ? 'zapamatovat' : 'kovat'}   Esc zpět`, 240, 256, PAL.text[2], { align: 'center' });
   }
 }
@@ -138,7 +140,7 @@ export class Reveal {
     this.title = Lettering.text(item.jmeno, 240, 14, 3, 'center'); this.kind = kindName(r, item);
     this.lines = [statLines(item.staty).map(s => s.text).join('   '), ...trait ? [`${trait.nazev}. ${inForm(trait.text)}`] : []];
   }
-  update(dt) { this.t += dt; if (this.t > .55 && !this.rang) { this.rang = true; this.place.sound('work.hammer', { pitch: 1.2 }); this.place.sound(this.rarity.aura ? 'hero.levelup' : 'ui.confirm', { delay: .12 }); } }
+  update(dt) { this.t += dt; if (this.t > .55 && !this.rang) { this.rang = true; this.place.sound(`kov.odhaleni.${this.item.znak === 'cursed' ? 'proklete' : this.item.znak === 'holy' ? 'svate' : ['mythical', 'godly'].includes(this.rarity.id) ? 'bozske' : this.rarity.aura || this.rarity.id === 'rare' ? 'vzacne' : 'bezne'}`); } }
   action(name) { if (this.t < 1.2) return; if (name === 'interact' || name === 'light') this.done(true); else if (name === 'down' || name === 'guard') this.done(false); }
   back() { if (this.t > 1.2) this.done(false); }
   point(x, y, click) { return this.t > 1.2; }

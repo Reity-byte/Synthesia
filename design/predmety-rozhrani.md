@@ -1,6 +1,6 @@
 # Předměty a batoh: smlouva pro ostatní vlákna
 
-Verze 2, sladěná s divočinou, styly zbraní a mapou. Vlastní ji vlákno „Postavit kování vlastních zbraní“.
+Verze 3 (kosa, tvary, slitiny, huť), sladěná s divočinou, styly zbraní a mapou. Vlastní ji vlákno „Postavit kování vlastních zbraní“.
 Kód je na větvi `claude/project-thread-xjyfs2`: data `design/predmety.json`, funkce `game/items/bag.js`. Slučte si tu větev, nekopírujte soubory ručně.
 Chybí surovina, typ nebo pole? Napište, doplním. Id se už nemění, jen přibývají.
 
@@ -40,13 +40,14 @@ Zver je jen na prodej, ostatní jde do kování. Na kus padnou 2 až 6 kovů, 1 
 ```js
 { id: 'k3', typ: 'katana', jmeno: 'Vlčí katana', rarita: 'epic', kvalita: 0.94,
   znak: null,           // null | 'cursed' | 'holy'; nezávisle na raritě
-  vlastnost: null,      // u znaku: zizen, hlad, neklid | svetlo, milost
+  vlastnost: null,      // u znaku: zizen, hlad, neklid, dluh, hrob, tiha | svetlo, milost, vdek, odpusteni
   dily: { cepel: 'ruda_modra', rukojet: 'paroh', omotka: 'kozesina_vlci', ozdoba: 'krystal_many', latka: null },
+  tvar: 'zubata',       // chybí nebo null = základní tvar
   aura: 'mraz',         // null pod epic
   staty: { poskozeni: .44, rychlost: .09, otres: .1 } }
 ```
 Rarity: common (nepovedený nebo úplně základní kus), uncommon, rare, epic, legendary, mythical, godly.
-Typy zbraní: **mec, katana, obourucak, dyky, kopi, sekera, kladivo**. Zbroj: zbroj (telo), helma (hlava).
+Typy zbraní: **mec, katana, obourucak, dyky, kopi, sekera, kladivo, kosa**. Zbroj: zbroj (telo), helma (hlava).
 
 ## 4. Styly zbraní
 
@@ -67,3 +68,11 @@ V `ENEMIES` dejte nestvůrám `nestvura: true` (ne banditům a zvířatům). Pod
 
 `missing(run)` v `game/items/plan.js` (přibude na větvi) vrátí `[{ id, mam, treba }]` podle návrhu, ať jde při sběru říct „do návrhu ještě 2“.
 Ikony surovin 16 x 16: `materialPix(id)` v `game/items/art.js` (přibude). Klávesa **B** otevírá batoh.
+
+
+## 7. Co přibylo ve verzi 3
+
+- **Nové suroviny:** kov: slit_ocel 2, slit_zvon 2, slit_damasek 3, slit_svecene 3, slit_ruzove 4, slit_krvava 5; drevo: drevo_ohorele 3, drevo_eben 4; kuze: kuze_jester 3, kuze_rejnok 4; latka: latka_smutek 2, latka_samet 3, latka_zlatohlav 4; ozdoba: kolecko 2, perla 3, slza_pece 3, mince_mrtveho 3, pecet 3. Slitiny se taví a zbytek kupuje ve Velké huti (dveře `hut` v Kovárnách), tři věci za den. Klidně je dávejte i jako odměnu.
+- **Tvary:** každý typ má základní a jeden další: mec: plamenec, katana: zubata, obourucak: popravci, dyky: srpove, kopi: trojzubec, sekera: dvoubrita, kladivo: zobak, kosa: valecna, zbroj: supiny, helma: rohy. Mění vzhled a čísla, styl boje zůstává podle `typ`. Kdo kus kreslí nebo kopíruje, ať přenese i `tvar` (`itemPix(kus)`, `drawBig(put, kus)`, `shapeOf(kus)`); v `heroWeapon.vzhled.tvar` už je.
+- **Vlastnosti:** prokletá nebo svatá surovina má `vlastnosti`, z nich se při výrobě vybere jedna. `traitsFrom(id)` je vypíše předem.
+- **Huť:** `game/items/smelter.js` (pravidla a místnost), `smelterart.js` (kresba), recepty a zboží v `predmety.json` pod `hut`. Koupené zboží je v `run.today.hut`.

@@ -62,15 +62,17 @@ export function drawFace(b, id, x, y, { skin: [dark, mid], hair: [h0, h1] }) {
   }
 }
 /** Kyrys přes hadr. s = ramena, h = boky. */
-export function drawPlate(b, [d, s, m, l], [sx, sy], [hx, hy], bw) {
+export function drawPlate(b, [d, s, m, l], [sx, sy], [hx, hy], bw, tvar) {
   const w = 5 + bw * .8; b.poly([[sx - w, sy], [sx + w, sy], [sx + w, sy + 4], [hx + w - .5, hy], [hx - w + 1, hy], [sx - w, sy + 4]], m); b.poly([[sx - w, sy], [sx - 1, sy], [hx - 1, hy], [hx - w + 1, hy], [sx - w, sy + 4]], s);
   b.line(sx + 1, sy + 1, sx + w - 1, sy + 1, l); b.line(sx + 2, sy + 1, hx + 1, hy - 1, l); b.line(hx - w + 1, hy - 1, hx + w - 1, hy - 1, d); b.line(hx - w + 2, hy - 4, hx + w - 1, hy - 4, d);
+  if (tvar === 'supiny') for (let y = Math.round(sy) + 3; y < hy - 1; y++) for (let x = Math.ceil(hx - w + 2); x < hx + w - 1; x++) if ((y & 1) === 0) b.px(x, y, (x + (y >> 1 & 1) * 2) % 3 === 0 ? d : x > hx ? l : m); else if (x > hx) b.px(x, y, m);      // řady šupin místo hladkého plátu
   b.disc(sx - w, sy + 1, 2.4, s); b.disc(sx + w, sy + 1, 2.6, m); b.px(sx + w, sy, l); b.px(sx + w + 1, sy, l); b.px(sx - w - 1, sy, m);
 }
 /** Přilba s otevřeným obličejem. x, y = levý horní roh hlavy. */
-export function drawHelm(b, [d, s, m, l], plume, x, y, sw = 0) {
+export function drawHelm(b, [d, s, m, l], plume, x, y, sw = 0, tvar = null) {
   if (plume) for (let i = 0; i < 12; i++) { const X = x + 7 - i, Y = y - 2 + i * i * .07 + Math.sin(i * .5) * .6 + Math.abs(sw) * i * .02; b.rect(X + sw * i * .05, Y, 2, 3 - i * .12, i % 3 ? plume[2] : plume[1]); b.px(X + sw * i * .05, Y, plume[3]); }
   b.stamp(['.....mmmmm.....', '...smmllmmmm...', '..ssmllmmmmmm..', '.sssmlmmmmmmmm.', '.sssmlmmmmmmmm.', '.sssmmmmmmmmmm.', '.dddddddddddddd', '.sssm....m.....', '.sssm....m.....', '.sssm..........', '..ssm..........', '...ds..........'], x, y - 1, { d, s, m, l });
+  if (tvar === 'rohy') { b.limb(x + 3, y + 3, x - 1, y + 1, 1.8, 1.4, W5); b.limb(x - 1, y + 1, x - 2, y - 5, 1.4, .6, B3); b.limb(x + 11, y + 2, x + 14, y, 1.8, 1.4, B3); b.limb(x + 14, y, x + 14, y - 6, 1.4, .6, B4); b.px(x + 14, y - 7, B5); b.px(x - 2, y - 6, B4); }
 }
 /** Volné vlasy za krkem. sw = vlání do strany, up = nadzvednutí při pádu. */
 export function drawTail(b, kind, [x, y], sw, up, [h0, h1, w]) {

@@ -25,7 +25,7 @@ export class Assemble {
   get score() { const mean = this.grades.reduce((a, b) => a + b, 0) / Math.max(1, this.grades.length); return Math.max(0, mean - this.slips * .12); }
   #tell(text) { this.note = { text, t: 0 }; }
   #seat(grade) {
-    this.grades.push(grade); this.#tell(grade === 1 ? 'Sedí.' : 'Drží. Skoro přesně.'); this.place.sound(this.step === 'omotka' ? 'ui.confirm' : 'work.hammer', { pitch: 1.3 }); this.flash = 1; this.at++; this.clock = 0; this.held = false;
+    this.grades.push(grade); this.#tell(grade === 1 ? 'Sedí.' : 'Drží. Skoro přesně.'); this.place.sound(this.step === 'ozdoba' ? 'kov.ozdoba' : 'kov.nasadit'); this.flash = 1; this.at++; this.clock = 0; this.held = false;
     if (!this.step) { this.ended = true; this.left = .9; }
   }
   #slip(text) { this.slips++; this.knock = 1; this.#tell(text); this.place.sound('work.hammer.dull'); }
@@ -42,7 +42,7 @@ export class Assemble {
     this.t += dt; this.clock += dt; this.knock = Math.max(0, this.knock - dt * 4); this.flash = Math.max(0, this.flash - dt * 3); if (this.note) this.note.t += dt;
     if (this.ended) { if ((this.left -= dt) <= 0) { this.left = Infinity; this.done(this.score); } return; }
     if (this.step !== 'omotka') return; const was = Math.floor(this.wind * 6);
-    if (this.held) this.wind += dt * .55; if (this.held && Math.floor(this.wind * 6) !== was) this.place.sound('step.wood', { gain: .35, pitch: 1.5 });
+    if (this.held) this.wind += dt * .55; if (this.held && Math.floor(this.wind * 6) !== was) this.place.sound('kov.omotat');
     if (this.wind > OVER) { this.wind = .6; this.held = false; this.#slip('Přetaženo, řemen povolil.'); }
   }
 

@@ -25,13 +25,15 @@ function buildHide() {
 
 export class Satchel {
   /** ctx jako u ostatních míst; sell = Hromek vykupuje: function(item, coins) */
-  constructor({ run, sound, save, onChange = () => {}, onClose, sell = null }) { Object.assign(this, { run, sound, save, onChange, onClose, sell, t: 0, row: 0, col: 0, grow: 0, note: null }); this.#fit(); }
+  constructor({ run, sound, save, onChange = () => {}, onClose, sell = null }) { Object.assign(this, { run, sound, save, onChange, onClose, sell, t: 0, row: 0, col: 0, top: 0, grow: 0, note: null }); this.#fit(); }
   /** Řady: [vlastní kusy, suroviny, suroviny]. Prázdné se přeskočí. */
   get rows() { const m = this.sell ? [] : materials(this.run), rows = [itemsOf(this.run)]; for (let i = 0; i < m.length; i += PER) rows.push(m.slice(i, i + PER)); return rows; }
   get chosen() { return this.rows[this.row]?.[this.col] ?? null; }
-  #fit() { const { rows } = this; if (!rows[this.row]?.length) this.row = Math.max(0, rows.findIndex(r => r.length)); this.col = Math.max(0, Math.min(this.col, (rows[this.row]?.length ?? 1) - 1)); this.grow = 0; const it = this.row === 0 ? this.chosen : null; this.title = Lettering.text(it?.jmeno ?? '', 240, 14, 2, 'center'); }
+  #fit() { const { rows } = this; if (!rows[this.row]?.length) this.row = Math.max(0, rows.findIndex(r => r.length)); this.col = Math.max(0, Math.min(this.col, (rows[this.row]?.length ?? 1) - 1)); this.top = Math.max(0, Math.min(this.row ? Math.max(this.row - 2, Math.min(this.top, this.row - 1)) : this.top, rows.length - 3)); this.grow = 0; const it = this.row === 0 ? this.chosen : null; this.title = Lettering.text(it?.jmeno ?? '', 240, 14, 2, 'center'); }
   #x(row, i) { const n = this.rows[row].length, step = row ? 28 : 34; return n * step > 440 ? 240 + (i - (row === this.row ? this.col : 0)) * step : 240 + (i - (n - 1) / 2) * step; }
-  #y(row) { return row ? MAT_Y + (row - 1) * 24 : ITEMS_Y; }
+  /** Suroviny jsou vidět po dvou řadách, další se přisunou za výběrem. */
+  #y(row) { return row ? MAT_Y + (row - 1 - this.top) * 24 : ITEMS_Y; }
+  #seen(row) { return !row || row > this.top && row <= this.top + 2; }
 
   action(name) {
     const { rows } = this, n = rows[this.row]?.length ?? 0;
@@ -47,7 +49,7 @@ export class Satchel {
   }
   back() { this.onClose(); }
   point(x, y, click) {
-    const { rows } = this; for (let r = 0; r < rows.length; r++) if (Math.abs(y - this.#y(r)) < (r ? 12 : 16)) for (let i = 0; i < rows[r].length; i++) if (Math.abs(x - this.#x(r, i)) < 14) { if (click) { if (r === this.row && i === this.col) this.use(); else { this.row = r; this.col = i; this.sound('ui.move'); this.#fit(); } } return true; }
+    const { rows } = this; for (let r = 0; r < rows.length; r++) if (this.#seen(r) && Math.abs(y - this.#y(r)) < (r ? 12 : 16)) for (let i = 0; i < rows[r].length; i++) if (Math.abs(x - this.#x(r, i)) < 14) { if (click) { if (r === this.row && i === this.col) this.use(); else { this.row = r; this.col = i; this.sound('ui.move'); this.#fit(); } } return true; }
     return false;
   }
   update(dt) { this.t += dt; this.grow = Math.min(1, this.grow + dt * 5); }
@@ -58,7 +60,7 @@ export class Satchel {
     const it = this.row === 0 ? this.chosen : null;
     if (it) drawBig((x, y, c) => put(LEFT + x, 34 + y, c), it, { t: this.t, aura: auraColors(it), power: auraPower(rarityOf(it)) });
     this.rows.forEach((list, r) => list.forEach((q, i) => {
-      const x = Math.round(this.#x(r, i)), y = this.#y(r); if (x < 20 || x > 460) return; const on = r === this.row && i === this.col, pix = r ? materialPix(q.id) : itemPix(q);
+      const x = Math.round(this.#x(r, i)), y = this.#y(r); if (x < 20 || x > 460 || !this.#seen(r)) return; const on = r === this.row && i === this.col, pix = r ? materialPix(q.id) : itemPix(q);
       blitTo(put, pix, x - (pix.w >> 1), y - (pix.h >> 1) - (on ? 1 : 0));
       if (!r && equipped(this.run, TYPES[q.typ].misto)?.id === q.id) for (let k = -9; k <= 9; k++) { put(x + k, y + 14 + Math.round(Math.sin(k * .6)), k % 3 ? W5 : B4); }      // co má na sobě, je převázané provázkem
       if (on) ringAround(put, x, y, r ? 13 : 17, r ? 12 : 16, B5, this.grow, i);
@@ -66,7 +68,8 @@ export class Satchel {
   }
   draw(ctx) {
     const text = (s, x, y, c, o) => drawText(ctx, s, x, y, c, o), q = this.chosen, { rows } = this;
-    rows.forEach((list, r) => { if (r) list.forEach((m, i) => { const x = this.#x(r, i); if (m.n > 1) text(String(m.n), x + 11, this.#y(r) + 4, PAL.text[3], { align: 'right' }); }); });
+    for (const [on, y, d] of [[this.top > 0, MAT_Y - 5, -1], [this.top + 3 < rows.length, MAT_Y + 27, 1]]) if (on) for (let i = 0; i < 4; i++) { ctx.fillStyle = PAL.hemp[3]; ctx.fillRect(462 - (3 - i), y + d * i + Math.round(Math.sin(this.t * 4)) * d, (3 - i) * 2 + 1, 1); }      // šipka: v batohu je toho víc
+    rows.forEach((list, r) => { if (r && this.#seen(r)) list.forEach((m, i) => { const x = this.#x(r, i); if (m.n > 1) text(String(m.n), x + 11, this.#y(r) + 4, PAL.text[3], { align: 'right' }); }); });
     if (!q) { text(this.sell ? 'Nic vlastního na prodej nemáš.' : 'Prázdný. Zatím.', 240, 100, PAL.text[3], { align: 'center', k: 2 }); text('Esc zpět', 240, 256, PAL.text[2], { align: 'center' }); return; }
     if (this.row === 0) {
       const r = rarityOf(q), trait = traitOf(q), worn = equipped(this.run, TYPES[q.typ].misto)?.id === q.id; this.title.draw(ctx, {}); text(kindName(r, q), 240, 34, rarityColor(r), { align: 'center' });

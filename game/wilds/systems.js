@@ -5,6 +5,7 @@ import { sber } from './sber.js';
 import { cech, companion } from '../guild/index.js';
 import { arena } from '../arena/index.js';
 import { hlidka, jama, pramen } from '../city/more.js';
+import { hut } from '../items/smelter.js';
 import { mesto } from '../city/index.js';
 
 export const SYSTEMS = [
@@ -18,5 +19,6 @@ export const SYSTEMS = [
   jama,
   hlidka,
   pramen,
+  hut,
   mesto,
 ];

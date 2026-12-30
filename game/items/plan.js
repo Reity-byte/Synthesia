@@ -1,6 +1,6 @@
 // Návrh kusu a jeho výsledek: čistá pravidla bez kreslení. Návrh je myšlenka, proto leží v run.keep a smrt ho nevezme.
 import data from '../../design/predmety.json' with { type: 'json' };
-import { MATERIALS, RARITIES, TYPES, addItem, countOf, takeMaterial } from './bag.js';
+import { MATERIALS, RARITIES, TYPES, addItem, countOf, shapeOf, takeMaterial } from './bag.js';
 
 export const SIGNS = data.znaky, MASTERWORKS = data.mistrovskych_kusu;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), round = v => Math.round(v * 1000) / 1000;
@@ -16,12 +16,12 @@ export function optionsFor(typ, part) {
 export function planFor(typ, before = null) {
   const main = before?.dily.cepel ?? before?.dily.plat, dily = {};
   for (const part of Object.keys(TYPES[typ].dily)) { const list = optionsFor(typ, part), old = before?.dily[part] ?? (part === 'cepel' || part === 'plat' ? main : part === 'podsivka' ? before?.dily.omotka : null); dily[part] = list.includes(old) ? old : list.find(id => id && MATERIALS[id].hromek && !TYPES[typ].dily[part].volitelne) ?? list[0]; }
-  return { typ, dily };
+  return { typ, tvar: before?.typ === typ ? before.tvar ?? null : null, dily };
 }
 /** Uložený návrh, pokud se dá použít, jinak meč z toho, co má Hromek. */
 export function planOf(run) {
   const p = run.keep.navrh; if (!p || !Object.hasOwn(TYPES, p.typ)) return planFor('mec');
-  const ok = Object.keys(TYPES[p.typ].dily).every(part => optionsFor(p.typ, part).includes(p.dily?.[part] ?? null)); return ok ? { typ: p.typ, dily: { ...p.dily } } : planFor(p.typ);
+  const ok = Object.keys(TYPES[p.typ].dily).every(part => optionsFor(p.typ, part).includes(p.dily?.[part] ?? null)); return ok ? { typ: p.typ, tvar: Object.hasOwn(TYPES[p.typ].tvary, p.tvar ?? '') ? p.tvar : null, dily: { ...p.dily } } : planFor(p.typ);
 }
 /** Kolik čeho návrh spotřebuje: { id: n } */
 export function needs({ typ, dily }) { const sum = {}; for (const [part, { kolik }] of Object.entries(TYPES[typ].dily)) if (dily[part]) sum[dily[part]] = (sum[dily[part]] ?? 0) + kolik; return sum; }
@@ -40,20 +40,23 @@ export const forecast = (plan, pure = 2) => [rarityAt(worth(plan, pure) + handBo
 
 const SOURCE = ['ozdoba', 'cepel', 'plat'];
 const SPOKEN = { dyky: 'dýky', obourucak: 'obouručák' };
-const gender = typ => typ === 'dyky' ? 'pl' : TYPES[typ].rod;
-const adjective = (stem, typ) => gender(typ) === 'pl' && !stem.endsWith('í') ? `${stem}é` : inGender(stem, TYPES[typ].rod);
-export const nameOf = ({ typ, dily }) => `${adjective(MATERIALS[SOURCE.map(s => dily[s]).find(Boolean)].prid, typ)} ${SPOKEN[typ] ?? TYPES[typ].nazev.toLowerCase()}`;
+/** Rod kusu: tvar může mít vlastní jméno i rod (kopí, ale trojzubec). */
+const gender = item => shapeOf(item).rod ?? (item.typ === 'dyky' ? 'pl' : TYPES[item.typ].rod);
+const adjective = (stem, item) => gender(item) === 'pl' ? stem.endsWith('í') ? stem : `${stem}é` : inGender(stem, gender(item));
+export const nameOf = item => `${adjective(MATERIALS[SOURCE.map(s => item.dily[s]).find(Boolean)].prid, item)} ${shapeOf(item).jmeno ?? SPOKEN[item.typ] ?? TYPES[item.typ].nazev.toLowerCase()}`;
 /** 'Epická', 'Obyčejný' podle rodu věci. */
-export const rarityName = (rarity, typ) => adjective(rarity.nazev, typ);
+export const rarityName = (rarity, item) => adjective(rarity.nazev, item);
 /** „Vzácný, prokletý“ v rodě kusu. */
-export const kindName = (rarity, item) => rarityName(rarity, item.typ) + (item.znak ? `, ${adjective(item.znak === 'cursed' ? 'proklet' : 'posvěcen', item.typ)}` : '');
+export const kindName = (rarity, item) => rarityName(rarity, item) + (item.znak ? `, ${adjective(item.znak === 'cursed' ? 'proklet' : 'posvěcen', item)}` : '');
 
 /** Vlastnost prokletého nebo svatého kusu. Závisí na návrhu a dni, takže se po návratu ze smrti opakuje. */
 function signFor(plan, day) {
-  const znak = Object.values(plan.dily).map(id => MATERIALS[id]?.znak).find(Boolean); if (!znak) return { znak: null, vlastnost: null };
-  let h = day * 7; for (const c of plan.typ + Object.values(plan.dily).join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  const list = SIGNS[znak].moznosti; return { znak, vlastnost: list[h % list.length].id };
+  const source = Object.values(plan.dily).map(id => MATERIALS[id]).find(m => m?.znak); if (!source) return { znak: null, vlastnost: null }; const { znak } = source;
+  let h = day * 7; for (const c of plan.typ + (plan.tvar ?? '') + Object.values(plan.dily).join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const list = source.vlastnosti; return { znak, vlastnost: list[h % list.length] };      // každá surovina umí jen některé
 }
+/** Co se z prokletí nebo požehnání dá čekat, když se kus ukuje z téhle suroviny. */
+export const traitsFrom = id => (MATERIALS[id]?.vlastnosti ?? []).map(v => SIGNS[MATERIALS[id].znak].moznosti.find(m => m.id === v));
 export const traitOf = item => item?.znak ? SIGNS[item.znak].moznosti.find(m => m.id === item.vlastnost) ?? null : null;
 
 /** Hotový kus z návrhu a kvality 0..1. Nic neukládá. */
@@ -63,10 +66,11 @@ export function finished(plan, quality, { pure = 2, day = 1 } = {}) {
   if (weapon) add('poskozeni', rarita.sila - 1 + (quality - .7) * .2);
   else for (const [k, v] of Object.entries(type.staty)) add(k, v * rarita.sila * (.8 + quality * .25));
   for (const id of Object.values(dily)) for (const [k, v] of Object.entries(MATERIALS[id]?.staty ?? {})) if (weapon || k === 'zdravi') add(k, v); else if (k !== 'rychlost') add('zdravi', v * 50);   // co zbraň přidá na síle, zbroj přidá na výdrži
+  for (const [k, v] of Object.entries(shapeOf(plan).staty ?? {})) add(k, v);
   const trait = traitOf(sign); if (trait) { for (const [k, v] of Object.entries(trait.staty)) add(k, v); add('vysati', trait.vysati); if (trait.proti_nestvuram) staty.proti_nestvuram = trait.proti_nestvuram; }
   for (const k in staty) staty[k] = k === 'zdravi' ? Math.round(staty[k]) : round(staty[k]);
   const aura = rarita.aura ? MATERIALS[SOURCE.map(s => dily[s]).find(id => id && MATERIALS[id].aura)]?.aura ?? 'duch' : null;
-  return { typ, jmeno: nameOf(plan), rarita: rarita.id, kvalita: round(quality), ...sign, dily: { ...dily }, aura, staty };
+  return { typ, ...(plan.tvar && plan.tvar !== 'zaklad' ? { tvar: plan.tvar } : {}), jmeno: nameOf(plan), rarita: rarita.id, kvalita: round(quality), ...sign, dily: { ...dily }, aura, staty };
 }
 /** Vezme suroviny z batohu (nejlepší první) a vrátí jejich průměrnou jakost; null = něco chybí a nic se nevzalo. */
 export function gather(run, plan) {
