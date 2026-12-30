@@ -11,13 +11,14 @@ import { T } from '../../ui/src/strings.cs.js';
 import { ACTOR, VW } from '../easel.js';
 import { Piece, gradeOf, payFor } from './forge.js';
 import { Place, TEXTS, purse } from './place.js';
-import { AT, G, IRON, STRIKE, TOP, buildAnvil, buildSmithy, drawHammer, glow, drawIron, drawKovar, drawThing, ironFor } from './smithart.js';
+import { AT, G, STRIKE, TOP, TUB, buildAnvil, buildSmithy, drawHammer, glow, drawKovar, drawThing, ironFor } from './smithart.js';
 import { overdue } from './dice.js';
 import items from '../../design/predmety.json' with { type: 'json' };
 import { TYPES, addItem, equip, itemsOf } from '../items/bag.js';
 import { MASTERWORKS, finished, gather } from '../items/plan.js';
 import { Bench, Reveal } from '../items/bench.js';
 import { Satchel } from '../items/satchel.js';
+import { drawDip, drawHot, hangs, hotShape } from '../items/hotiron.js';
 import { drawPegs, drawPonk } from '../items/smithyart.js';
 
 Object.assign(TEXTS.dialogy, items.dialogy);
@@ -67,7 +68,7 @@ export class Smithy extends Place {
   start(id) {
     const spec = RULES.veci[id]; this.held.clear();
     if (spec.sam) { this.gone = true; this.say('kovar', 'Jdu na pivo. Hlídej oheň.', 2); }
-    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = id; this.piece = new Piece(spec, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece); this.show = null; });
+    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = id; this.piece = new Piece(spec, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece, this.id); this.show = null; });
   }
 
   // --- vlastní kus: ponk, kování, kalení, první pohled ---
@@ -80,7 +81,7 @@ export class Smithy extends Place {
   forgeOwn(plan) {
     const pure = gather(this.run, plan); if (pure === null) return; const type = TYPES[plan.typ];
     this.panel = null; this.echo = true; this.save();
-    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = plan.typ; this.own = { plan: { typ: plan.typ, dily: { ...plan.dily } }, pure }; this.piece = new Piece({ takt: type.takt, dily: type.kovani, cena: 0, xp: 40 }, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece); this.show = null; });
+    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = plan.typ; this.own = { plan: { typ: plan.typ, dily: { ...plan.dily } }, pure }; this.piece = new Piece({ takt: type.takt, dily: type.kovani, cena: 0, xp: 40 }, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece, this.id); this.show = null; });
   }
   /** Žhavá čepel nad vodou stydne sama. Hrdina jen vystihne, kdy je třešňová. */
   dunk() {
@@ -168,7 +169,7 @@ export class Smithy extends Place {
     else if (piece) hero.x += ((piece.heating ? AT.fire + 36 : AT.hero) - hero.x) * Math.min(1, dt * 16), hero.facing = piece.heating ? -1 : 1, hero.vx = 0;
     else { hero.x = clamp(hero.x + hero.vx * dt, 34, this.ownForge ? 446 : AT.master - 40); if (dir) hero.facing = dir; }
     const was = Math.floor(hero.stride / 11); hero.stride += Math.abs(hero.vx * dt); if (Math.floor(hero.stride / 11) !== was && hero.vx) this.sound('step.dirt', { gain: .6 });
-    this.master.x += ((this.gone ? VW + 60 : piece ? STRIKE + 27 : AT.master) - this.master.x) * Math.min(1, dt * (this.gone ? 1.2 : 4)); if (piece) this.iron += (ironFor(piece) - this.iron) * Math.min(1, dt * 13);
+    this.master.x += ((this.gone ? VW + 60 : piece ? STRIKE + 27 : AT.master) - this.master.x) * Math.min(1, dt * (this.gone ? 1.2 : 4)); if (piece) this.iron += (ironFor(piece, this.id) - this.iron) * Math.min(1, dt * 13);
     // kování stojí, když mluví někdo jiný
     if (piece && this.free) {
       const e = piece.update(dt);
@@ -206,14 +207,14 @@ export class Smithy extends Place {
     this.paintParts(easel, true);
     for (const [x, w] of [[hero.x, 10], [this.master.x, 14], [AT.anvil, 20]]) easel.shadow(x, G + 1, w, P2);
     if (this.master.x < VW + 30) {
-      const k = clamp(1 - this.tap / .16), v = drawKovar({ t, lift: piece ? piece.lift : 0, tap: k, heavy: piece?.part?.heavy, aim: piece ? [this.master.x - STRIKE, TOP - G - 6] : [20, -24], tongs: piece && !piece.done && !piece.heating ? [this.master.x - this.iron - IRON - 10, -25] : null, talk: this.said?.who === 'kovar' || this.ctx.stage?.speaker === 'kovar', blink: t % 3.9 < .12 });
+      const k = clamp(1 - this.tap / .16), v = drawKovar({ t, lift: piece ? piece.lift : 0, tap: k, heavy: piece?.part?.heavy, aim: piece ? [this.master.x - STRIKE, TOP - G - 6] : [20, -24], tongs: piece && !piece.done && !piece.heating ? [this.master.x - this.iron - hotShape(this.id).w - 10, -25] : null, talk: this.said?.who === 'kovar' || this.ctx.stage?.speaker === 'kovar', blink: t % 3.9 < .12 });
       if (!piece) v.hand = null; easel.figure(v, this.master.x, G, -1);
       if (piece && v.hand) drawHammer(easel, this.master.x - v.hand[0], G + v.hand[1], v.angle - .1, -1, 0);
     }
     anvil.blit(fb, AT.anvil - 40, G - 39, false, 1, depth);
-    if (piece && !piece.heating && !piece.done) drawIron(easel, piece, Math.round(this.iron));
+    if (piece && !piece.heating && !piece.done) drawHot(easel, piece, this.id, Math.round(this.iron), TOP, glow(piece.heat));
     this.art.paint(easel, this.view());
-    if (piece?.heating) { drawIron(easel, piece, AT.fire - 24, 176); easel.seg(AT.fire + 21, 175, this.wrist[0], this.wrist[1], B2, 4); easel.seg(AT.fire + 21, 177, this.wrist[0], this.wrist[1] + 1, P1, 4); }
+    if (piece?.heating) { const w = hotShape(this.id).w, end = AT.fire + (w >> 1) - 2; drawHot(easel, piece, this.id, AT.fire - (w >> 1), this.id === 'hrebiky' ? 171 : 177, glow(piece.heat)); easel.seg(end, 174, this.wrist[0], this.wrist[1], B2, 4); easel.seg(end, 176, this.wrist[0], this.wrist[1] + 1, P1, 4); }
     else if (piece && !piece.done) drawHammer(easel, this.wrist[0], this.wrist[1], this.angle, hero.facing, this.swing.t < .3 ? this.swing.heavy ? 2 : 1 : piece.part?.heavy ? 2 : 1);
     if (piece && !piece.heating && !piece.done) this.cue(easel);
     if (this.quench) this.paintQuench(easel);
@@ -228,9 +229,10 @@ export class Smithy extends Place {
     if (this.shake > .05) { const d = Math.round(this.shake * 2 * (this.ctx.game.settings?.shake ?? 1)); if (d) fin.copyWithin(d * VW, 0, fin.length - d * VW); }
   }
   paintQuench(easel) {
-    const q = this.quench, sink = q.done ? Math.min(1, q.dip * 5) * 15 : 0, x = AT.water + 1, top = G - 62 + sink, [hi, mid, low] = glow(q.heat);
-    for (let j = 0; j < 38; j++) { const y = top + j; if (y > G - 24) break; const w = j > 30 ? (38 - j) / 2.4 : 3; for (let i = -w; i <= w; i++) easel.put(x + i, y, Math.abs(i) > w - 1 ? P1 : i < 0 ? hi : i < 1 ? mid : low, 3); }
-    easel.seg(this.wrist[0], this.wrist[1], x - 1, top + 3, B2, 4); easel.seg(this.wrist[0], this.wrist[1] + 2, x + 1, top + 5, P1, 4);
+    const q = this.quench, x = AT.water, rim = G - TUB - 2, tall = hangs(this.id), dip = q.done ? Math.min(1, q.dip * 5) : 0, top = rim - tall - 3 + dip * Math.min(tall + 1, 26);
+    const { w, stand } = hotShape(this.id), gx = stand ? x - w / 2 + 2 : x, gy = Math.min(rim - 1, stand ? top + tall * .55 : top + 3);       // kleště drží za bok nebo za trn, kus je před nimi
+    easel.seg(this.wrist[0], this.wrist[1], gx, gy, B2, 3); easel.seg(this.wrist[0], this.wrist[1] + 2, gx, gy + 2, P1, 3);
+    drawDip(easel, this.id, x, top, rim, glow(q.heat));
   }
   crow(easel) { const v = drawFoe('cvrcek', { anim: 'idle', t: this.t, phase: null, look: this.gone ? -1 : 1 }); easel.shadow(AT.door + 26, G + 1, 7, P2); easel.figure(v, AT.door + 26, G, 1); }
   /** Dvě jiskry, které se sejdou nad místem přesně ve chvíli, kdy má dopadnout kladivo. */
