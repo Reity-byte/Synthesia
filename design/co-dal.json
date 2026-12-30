@@ -11,6 +11,7 @@
   { "text": "Zvon. Komu patří Ohrada, ten se neptá.", "kdyz": "stav==zvon||stav==osud" },
 
   { "text": "Mám {volne_body} u Kdo jsem. Nitka čeká na uzel.", "kdyz": "body>0" },
+  { "text": "Tělo mi může zesílit: v Kdo jsem čeká volný uzel.", "kdyz": "uzly_tela>0" },
   { "text": "V Ohradě na mě někdo čeká. Důra to vyřídila.", "kdyz": "vyzva_ceka" },
   { "text": "Nesu balíček. Muž v koutě sedí v krčmě.", "kdyz": "balicek==nese" },
   { "text": "Dům Sedmi chce zpátky {dluh_text}.", "kdyz": "dluh>0" },

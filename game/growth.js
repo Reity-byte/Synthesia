@@ -3,12 +3,15 @@ import { inForm } from '../art/look.js';
 import { bodyOfRun } from './work/drill.js';
 import { knownSpells, magicOf } from './magic.js';
 import { NEUTRAL, magicWith, merge } from './bonuses.js';
+import { treeBonus, treeState } from './tree.js';
 import { skillsOf, tuned } from './teachers/skills.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
 const MODS = { tvrda_kost: { guardCut: .8 }, rychla_krev: { dodgeInvuln: 1.3 }, tezka_ruka: { heavy: 1.25 }, cteni_tela: { earlyTelegraph: .1 } };
-export const xpFor = level => Math.round(40 * level ** 1.6);
+const K = data.xp.krivka;
+/** Kolik zkušeností stojí další úroveň: pár prvních je levných, pak jsou do `zlom` rozestupy stejné a od něj pomalu rostou. */
+export const xpFor = level => Math.round(Math.min(K.start * level ** K.mocnina, K.krok) + Math.max(0, level - K.zlom) * K.pak + Math.max(0, level - K.zlom) ** 2 * K.pak2);
 
 /** Všechno, co hrdina umí, podle úrovně a losované vlohy. Vloha účinkuje od začátku, jen se o ní neví. */
 export function heroMods(run) {
@@ -18,6 +21,7 @@ export function heroMods(run) {
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
+  treeBonus(run, mods);
   // sem patří další zdroje bonusů: merge(mods, …)
   mods.magic = magicWith(tuned(run, magicOf(run)), mods); mods.skills = skillsOf(run);
   return mods;
@@ -43,7 +47,7 @@ export function whoState(run) {
   const t = run.today, gift = giftOf(run), stage = run.knowledge.includes('vloha_jmeno') ? 2 : run.knowledge.includes('vloha_naznak') ? 1 : 0;
   const stats = { sila: 1, telo: 1, hbitost: 1, um: 1, jazyk: 1, ...t.stats };
   return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null,
-    points: t.points ?? 0, stats, spells: knownSpells(run), blessing: null,
+    points: t.points ?? 0, stats, tree: treeState(run), spells: knownSpells(run), blessing: null,
     gifts: [stage && gift ? { stage, name: gift.nazev, effect: `${gift.efekt[0].toUpperCase()}${gift.efekt.slice(1)}.`, hint: gift.napoveda } : { stage: 0 }, { stage: 0 }] };
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */

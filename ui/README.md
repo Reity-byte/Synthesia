@@ -37,6 +37,7 @@ ui.draw(ctx, state);                  // 480×270
 - `ui.show('returning', { returnsLeft, over, first })`: hodnota **po** této smrti; `over` = konec hry, `first` = první smrt.
 - `ui.show('talk', { nodes, start, vars, at })`: `nodes` = `dialogy` z `design/prvni-cast.json`, `vars` = hodnoty pro podmínky (`navraty`, `prani`, `grose`…), `at` = `{ dura: [x, y] }` body nad hlavami v souřadnicích obrazovky.
 - `ui.show('pause')`, nebo `{ page: 'who' | 'settings' }`. Po zavření se samo vrátí to, co bylo pod ní, a přijde `ui:resume`. Svět musí po dobu pauzy stát.
+- Stránka `who` má úplně vlevo postavu (v pořadí poslední); otevře `ui/src/body.js` přes celou obrazovku. Čte `who.tree` z `game/tree.js`, uzel se váže podržením a přijde `ui:grow {id}`.
 - `createUI({ settings })` přijme uložené nastavení, `ui.settings` ho drží: `music sfx amb` 0..1, `shake` 0..1, `numbers calm` 0/1.
 - `menu` a `wish` kreslí celé plátno, `hud` a `returning` se kreslí přes hotový svět.
 

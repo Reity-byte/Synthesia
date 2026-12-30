@@ -20,9 +20,9 @@ export class Overlay {
 
   /** Zatmí, udělá fn ve tmě a zase rozsvítí. */
   fade(fn) { this.job = { t: 0, fn }; }
-  levelUp(level, gift, sound = () => {}, points = 0) {
+  levelUp(level, gift, sound = () => {}, points = 0, knots = 0) {
     const hint = !gift ? '' : level === 2 ? gift.napoveda : level === 3 ? `Vloha: ${gift.nazev}` : '';
-    this.level = { t: 0, sound, title: Lettering.text(`Úroveň ${level}`, W / 2, 62, 3, 'center'), hint: [...hint ? wrap(hint, 300) : [], ...points ? [points > 1 ? `Volné body: ${points}. Esc a Kdo jsem.` : 'Volný bod. Esc a Kdo jsem.'] : []] };
+    this.level = { t: 0, sound, title: Lettering.text(`Úroveň ${level}`, W / 2, 62, 3, 'center'), hint: [...hint ? wrap(hint, 300) : [], ...knots ? ['Volný uzel na těle. Esc, Kdo jsem a Postava.'] : [], ...points ? [points > 1 ? `Volné body: ${points}. Esc a Kdo jsem.` : 'Volný bod. Esc a Kdo jsem.'] : []] };
   }
   end({ name, fate, coins, level }) {
     this.ending = { t: 0, title: Lettering.text('Konec první části', W / 2, 74, 3, 'center'), lines: [`Říkají ti ${name}.`, FATES[fate] ?? '', `Úroveň ${level}. Grošů v kapse: ${coins}.`] };

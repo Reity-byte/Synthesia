@@ -22,6 +22,7 @@ import { CITY } from './city/places.js';
 import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
+import { grow, treePoints } from './tree.js';
 import { whoState } from './growth.js';
 import { bookOf } from './book.js';
 import { DEPTHS } from './wilds/depths.js';
@@ -68,7 +69,7 @@ export function start(canvas, how = {}) {
       crowd: mood => { if (stage.crowd === mood) return; stage.crowd = mood; quietly(a => a.setCrowd(game.enemies.some(e => e.kind === 'zvon') && mood !== 'jasot' ? 'hush' : CROWD[mood])); },
       stage: () => stage, place: () => place(),
       townTouch: id => { if (id === 'studna') stage.scene.draw(); },
-      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points),
+      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points, treePoints(game.run)),
       end: data => overlay.end(data),
       map: () => openMap(), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
     } });
@@ -129,6 +130,7 @@ export function start(canvas, how = {}) {
       case 'ui:goal': story.wilds.setGoal(data.goal); return;
       case 'ui:settings': return ui.show('pause', { page: 'settings' });
       case 'ui:setting': setting(data.key, data.value); try { storage.setItem(SETTINGS_KEY, JSON.stringify(ui.settings)); } catch { /* bez uložení */ } return;
+      case 'ui:grow': if (grow(game.run, data.id)) { story.applyMods(); sound('hero.blessing'); game.save(); } return;
       case 'ui:spend': return spend(data.stat);
       case 'ui:returned': return story.returned();
       case 'ui:gameOver': game.loadLevel(alley()); return toMenu();
