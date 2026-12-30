@@ -24,7 +24,7 @@ import { inflect } from './work/place.js';
 const S = text.slova, up = s => s && s[0].toUpperCase() + s.slice(1), low = s => s[0].toLowerCase() + s.slice(1), join = list => [...new Set(list.filter(Boolean))].join(', ');
 const row = (label, value) => value ? { label, text: String(value) } : null, stats = staty => statLines(staty ?? {}).map(s => s.text).join(', ');
 const XP = { ...hra.xp, ...vyzvy.xp, ...nestvury.xp, ...navic.jama?.xp, ...arena.xp, kanec: sber.zver.kanec?.xp }, times = n => Math.round(n * (hra.xp.nasobek ?? 1));
-const entry = (id, name, body, more) => ({ id, name: inForm(name), body: body.flat().filter(Boolean).map(b => typeof b === 'string' ? { text: b } : b), ...more });
+const entry = (id, name, body, more) => ({ id, name: inForm(name), body: body.flat().filter(Boolean).map(b => typeof b === 'string' ? { text: inForm(b) } : { ...b, text: inForm(b.text) }), ...more });
 const plain = list => list.map(a => entry(a.id, a.nazev, a.text));
 const placed = (table, id) => Object.entries(table).filter(([, list]) => list.some(q => (Array.isArray(q) ? q[0] : q) === id)).map(([place]) => NODES[place]?.name);
 const pixel = (pix, k) => ({ w: pix.w * k, h: pix.h * k, paint(put) { for (let y = 0; y < pix.h * k; y++) for (let x = 0; x < pix.w * k; x++) { const c = pix.d[(y / k | 0) * pix.w + (x / k | 0)]; if (c) put(x, y, c); } } });
