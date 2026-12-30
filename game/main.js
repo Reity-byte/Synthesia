@@ -69,6 +69,7 @@ export function start(canvas, how = {}) {
       stage: () => stage, place: () => place(),
       townTouch: id => { if (id === 'studna') stage.scene.draw(); },
       levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points),
+      gift: (title, lines, great) => overlay.gift(title, lines, () => sound(great ? 'hero.blessing' : 'hero.hint')),
       end: data => overlay.end(data),
       map: () => openMap(), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
     } });

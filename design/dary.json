@@ -157,7 +157,7 @@
    "nazev": "Z popela",
    "rod": "telo",
    "stupen": 4,
-   "efekt": "smrt tě nechá vyhořet a vstát s polovinou zdraví, plamen spálí všechny kolem; znovu po dvou minutách",
+   "efekt": "smrt tě nechá vyhořet a vstát s polovinou zdraví, plamen spálí všechny kolem. Znovu po dvou minutách",
    "napoveda": "Mám v krku kouř a není zima.",
    "umi": {
     "popel": {
@@ -323,7 +323,7 @@
    "nazev": "Bouřlivé nohy",
    "rod": "nohy",
    "stupen": 3,
-   "efekt": "podrž Shift a po úskoku běžíš dvakrát rychleji; první rána z běhu je o 60 % silnější",
+   "efekt": "podrž Shift a po úskoku běžíš dvakrát rychleji. První rána z běhu je o 60 % silnější",
    "napoveda": "Město se rozmazalo. Nebo já.",
    "umi": {
     "boure": {
@@ -456,7 +456,7 @@
    "nazev": "Co mě nezabije",
    "rod": "osud",
    "stupen": 4,
-   "efekt": "každá rána, kterou schytáš, bolí příště o čtvrtinu míň, až o tři čtvrtiny; platí do rána",
+   "efekt": "každá rána, kterou schytáš, bolí příště o čtvrtinu míň, až o tři čtvrtiny. Platí do rána",
    "napoveda": "Tohle už znám. Podruhé to nebolelo.",
    "umi": {
     "zvyk": {

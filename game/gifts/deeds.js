@@ -1,5 +1,5 @@
 // Co dary dělají v boji a při pohybu. Pohyb sám (běh, druhý skok, plachta) je v core/src/player.js, odsud jen dostane čísla.
-import { oresOf } from '../items/ores.js';
+import { oresOf } from '../items/index.js';
 import { deedsOf } from './index.js';
 
 const near = (game, reach, at = game.player) => game.enemies.filter(e => !e.dead && !e.def.passive && e.awake && Math.hypot(e.x - at.x, e.y - at.y) < reach);

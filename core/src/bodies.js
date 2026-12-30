@@ -147,6 +147,38 @@ export class Crescent extends Body {
   }
 }
 
+/** The second cut of a double cut: the same blow once more, weaker, a moment later. It strikes as the hero, so whatever the weapon does counts too. */
+export class SecondCut extends Body {
+  static delay = 0.09;
+  static active = 0.07;
+  constructor(hero, attack, share) {
+    const { move } = attack, { box } = move, last = move.last ?? {};
+    super(hero.game, 'druhySek', hero.x, hero.y, box.w, box.h);
+    Object.assign(this, { id: hero.id, hero, from: attack, share, look: hero.facing, state: 'waiting', shown: hero.view(1), weapon: attack.weapon });
+    this.move = { ...move, ...last, damage: (last.damage ?? move.damage) * share, poise: (last.poise ?? move.poise) * share, last: null, tech: null,
+      knock: move.knock.map(k => k * 0.5), hitstop: move.hitstop * 0.5 };
+  }
+  get facing() { return this.look; }
+  get hitbox() {
+    if (!this.attack) return null;
+    const { x, y, w, h } = this.move.box, left = this.look > 0 ? this.x + x : this.x - x - w;
+    return { left, right: left + w, top: this.y + y, bottom: this.y + y + h };
+  }
+  view(alpha) { return { ...super.view(alpha), shown: this.shown, weapon: this.weapon, age: this.t - SecondCut.delay }; }
+  update(dt) {
+    this.t += dt;
+    if (this.hero.attack === this.from) { this.x = this.hero.x; this.y = this.hero.y; }      // stays with the hero until they leave the blow
+    if (this.hero.dead || this.hero.state === 'hurt') { this.gone = true; return; }
+    if (this.state === 'waiting' && this.t >= SecondCut.delay) {
+      this.state = 'cutting'; this.arm('hero', this.from.name, this.move, {});
+      Object.assign(this.attack, { weapon: this.weapon, power: this.from.power });
+      this.emitSwing();
+    } else if (this.t > SecondCut.delay + SecondCut.active) this.attack = null;
+    if (this.t > SecondCut.delay + 0.2) this.gone = true;
+  }
+  emitSwing() { this.game.bus.emit('second.cut', { who: this.id, move: this.from.name, x: this.x, y: this.y, weapon: this.weapon?.druh ?? null }); }
+}
+
 export const STONE_DELAY = 0.05;
 /** Kámen, který vyrazí ze země po úderu kladivem. Společné `hit`: jeden soupeř dostane nejvýš dvěma. */
 export class Stone extends Body {

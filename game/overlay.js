@@ -14,14 +14,16 @@ const FADE = .45;
 
 export class Overlay {
   constructor() { this.clear(); }
-  clear() { this.veil = 0; this.job = null; this.level = null; this.ending = null; }
+  clear() { this.veil = 0; this.job = null; this.level = null; this.queue = []; this.ending = null; }
   get busy() { return Boolean(this.job || this.ending); }
   get ready() { return this.ending?.t > 2.5; }
 
   /** Zatmí, udělá fn ve tmě a zase rozsvítí. */
   fade(fn) { this.job = { t: 0, fn }; }
+  /** Probuzený dar. Když ještě visí nová úroveň, počká na ni. */
+  gift(title, lines, sound = () => {}) { const next = { t: 0, hold: 1.8, sound, title: Lettering.text(title, W / 2, 62, measure(title, 3) > 420 ? 2 : 3, 'center'), hint: lines.flatMap(l => wrap(l, 320)) }; this.level ? this.queue.push(next) : this.level = next; }
   levelUp(level, gift, sound = () => {}, points = 0) {
-    const hint = !gift ? '' : level === 2 ? gift.napoveda : level === 3 ? `Vloha: ${gift.nazev}` : '';
+    const hint = !gift ? '' : level === 2 ? gift.napoveda : level === 3 ? `Dar: ${gift.nazev}` : '';
     this.level = { t: 0, sound, title: Lettering.text(`Úroveň ${level}`, W / 2, 62, 3, 'center'), hint: [...hint ? wrap(hint, 300) : [], ...points ? [points > 1 ? `Volné body: ${points}. Esc a Kdo jsem.` : 'Volný bod. Esc a Kdo jsem.'] : []] };
   }
   end({ name, fate, coins, level }) {
@@ -36,12 +38,12 @@ export class Overlay {
       if (!j.fn && this.veil <= 0 && this.job === j) this.job = null;
     }
     if (free && this.level?.sound) { this.level.sound(); this.level.sound = null; }
-    if (this.level && (free || this.level.t > 0) && (this.level.t = Math.max(this.level.t + dt, free ? 0 : 4.2)) > 5) this.level = null;
+    if (this.level && (free || this.level.t > 0) && (this.level.t = Math.max(this.level.t + dt, free ? 0 : 4.2 + (this.level.hold ?? 0))) > 5 + (this.level.hold ?? 0)) this.level = this.queue.shift() ?? null;
     if (this.ending) this.ending.t += dt;
   }
   draw(ctx) {
     if (this.level) {
-      const { t, title, hint } = this.level, wash = clamp((t - 4.2) / .7);
+      const { t, title, hint } = this.level, wash = clamp((t - 4.2 - (this.level.hold ?? 0)) / .7);
       title.draw(ctx, { write: t / .6, fresh: 1, wash });
       if (t > .9 && !wash) hint.forEach((line, i) => { const w = measure(line); drawBrush(ctx, W / 2 - w / 2 - 14 | 0, 95 + i * 14, w + 44, 16, PAL.ink, { grow: clamp((t - .9) / .2), seed: 5 + i }); drawText(ctx, line, W / 2, 99 + i * 14, PAL.text[3], { align: 'center' }); });
     }

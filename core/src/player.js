@@ -2,6 +2,7 @@ import { SCHOOLS } from '../data/schools.js';
 import { WEAPONS } from '../data/weapons.js';
 import { Actor, GRAVITY } from './actor.js';
 import { MANA, installCasting } from './magic.js';
+import { SecondCut } from './bodies.js';
 import { approach, clamp } from './physics.js';
 import { TECHNIQUES } from './techniques.js';
 
@@ -46,13 +47,17 @@ export class Player extends Actor {
   get armed() { return this.style !== 'pesti'; }
   /** Kind of the weapon in hand, or 'pesti'. */
   get style() { const druh = this.game.heroWeapon?.druh; return WEAPONS[druh] ? druh : 'pesti'; }
+  /** A multiplier from heroMods (game/bonuses.js lists them), 1 when nobody gave any. */
+  bonus(key) { return this.game.heroMods[key] ?? 1; }
+  get dodgeWait() { return this.arms.dodge * this.bonus('dashCooldown'); }
+  get chargeTime() { return this.arms.charge / this.bonus('chargeSpeed'); }
   /** What a teacher has taught the hero for this style (data/schools.js), or null. */
   learned(lesson) { const { style } = this; return this.game.heroMods.skills?.[style]?.includes(lesson) ? SCHOOLS[style]?.[lesson] ?? null : null; }
 
   startAttack(name, power = 0) {
     const weapon = this.armed ? this.game.heroWeapon : null;
     super.startAttack(name, power);
-    this.attack.weapon = weapon; this.rate = weapon?.rychlost ?? 1;
+    this.attack.weapon = weapon; this.rate = (weapon?.rychlost ?? 1) * this.bonus('attackSpeed');
     this.technique?.begin?.(this, this.attack);
   }
   get technique() { return TECHNIQUES[this.attack?.move.tech]; }
@@ -136,7 +141,7 @@ export class Player extends Actor {
       this.comboNext = m.next ?? null; this.comboT = FEEL.comboMemory;
       this.setState('free');
     } else if (m.dive && wasStartup && a.phase === 'active') this.emit('slam', { surface: this.surface, strength: 0.9, move: a.name });
-    if (this.attack === a && (a.phase !== phase || a.hits !== blow)) technique?.enter?.(this, a, a.phase);
+    if (this.attack === a && (a.phase !== phase || a.hits !== blow)) { technique?.enter?.(this, a, a.phase); if (a.phase === 'active') this.cutAgain(a); }
     if (moved || this.focus) return;
     if (m.dive && a.phase === 'startup' && a.t >= m.startup) this.physics(dt, 0, m.dive);
     else if (m.dive && a.phase === 'startup') this.physics(dt, 0);
@@ -146,12 +151,12 @@ export class Player extends Actor {
   _charge(dt, input) {
     if (this.tryDodge(input)) return this.fall(dt, input);
     const before = this.chargeLevel;
-    this.chargeLevel = clamp(this.stateT / this.arms.charge, 0, 1);
+    this.chargeLevel = clamp(this.stateT / this.chargeTime, 0, 1);
     if (before < 1 && this.chargeLevel === 1) this.emit('charge.full');
     if (input.axis) this.facing = input.axis;
     this.friction(1100, dt);
     const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
-    if (letGo || this.stateT >= this.arms.charge + 0.8) {
+    if (letGo || this.stateT >= this.chargeTime + 0.8) {
       const end = this.stateT <= this.finisher && this.learned('konec');
       this.chain = 0;
       // A quick tap counts as no charge at all.
@@ -163,7 +168,7 @@ export class Player extends Actor {
 
   _dodge(dt, input) {
     const k = this.stateT / FEEL.dodgeTime;
-    this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
+    this.vx = this.facing * FEEL.dodgeSpeed * this.bonus('dashLength') * (1 - 0.55 * k * k);
     if (this.tryMagic(input, 'krok')) return this.fall(dt, input);
     if (this.stateT > 0.09) {
       if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
@@ -174,7 +179,7 @@ export class Player extends Actor {
       }
       const out = this.onGround && !(this.arms.trait.pohotovost && this.readyT > 0) && this.learned('uskok');
       if (out && input.consume('heavy', FEEL.attackBuffer)) { this.endDodge(); this.chain = 0; this.startAttack(out); return this.fall(dt, input); }
-      if (this.tryJump(input)) { this.dodgeCd = this.arms.dodge; return this.fall(dt, input); }
+      if (this.tryJump(input)) { this.dodgeCd = this.dodgeWait; return this.fall(dt, input); }
     }
     if (k >= 1) { this.endDodge(); this.ran = input.held('dodge'); }
     if (this.airborneDodge) { this.vy = 0; this.physics(dt, 0); } else this.fall(dt, input);
@@ -199,7 +204,7 @@ export class Player extends Actor {
   // --- actions ----------------------------------------------------------
 
   steer(dt, axis, turn = true) {
-    const target = axis * FEEL.run * this.arms.run * (this.game.heroMods.pace ?? 1) * (this.sprinting ? this.game.heroMods.sprint : 1);
+    const target = axis * FEEL.run * this.arms.run * this.bonus('run') * (this.game.heroMods.pace ?? 1) * (this.sprinting ? this.bonus('sprint') : 1);
     let rate;
     if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
     else if (!axis) rate = FEEL.brake;
@@ -246,7 +251,7 @@ export class Player extends Actor {
   }
   endDodge() {
     this.dodges++; this.dodgeT = 0.45;
-    if (this.dodges < (this.game.heroMods.dodges ?? 1)) { this.dodgeCd = 0; this.airDodge = true; } else { this.dodgeCd = this.arms.dodge; this.dodges = 0; }
+    if (this.dodges < (this.game.heroMods.dodges ?? 1)) { this.dodgeCd = 0; this.airDodge = true; } else { this.dodgeCd = this.dodgeWait; this.dodges = 0; }
     this.setState('free');
   }
   get dodging() {
@@ -268,12 +273,18 @@ export class Player extends Actor {
     if (!input.consume('light', FEEL.attackBuffer)) return false;
     if (!this.onGround) this.airHits++;
     if (input.axis) this.facing = input.axis;
-    const { first, air, dash, trait } = this.arms, rush = this.sprinting && Math.abs(this.vx) > FEEL.run * this.arms.run * 1.2;
+    const { first, air, dash, trait } = this.arms, rush = this.sprinting && Math.abs(this.vx) > FEEL.run * this.arms.run * this.bonus('run') * 1.2;
     if (this.onGround && trait.odveta && this.riposteT > 0) { this.riposteT = 0; next = trait.odveta; }
     this.startAttack(!this.onGround ? air : rush ? dash : next ?? first);
     this.attack.rush = rush;
     this.comboNext = null;
     return true;
+  }
+
+  /** Double cut: a moment after the blow a second one follows the same way. Of several blows only the last is doubled. */
+  cutAgain(a) {
+    const heavy = a.move.heavy || a.move.dive || a.name === 'heavy', share = this.game.heroMods[heavy ? 'doubleHeavy' : 'doubleCut'] ?? 0;
+    if (share > 0 && a.move.box.w && a.hits >= (a.count ?? a.move.hits ?? 1)) this.game.bodies.push(new SecondCut(this, a, share));
   }
 
   tryGuard(input) {

@@ -191,7 +191,7 @@ export const casting = {
   gainMana(amount) {
     if (!this.magic) return;
     const before = Math.floor(this.mana);
-    this.mana = Math.min(this.magic.max, this.mana + amount);
+    this.mana = Math.min(this.magic.max, this.mana + amount * this.bonus('manaRegen'));
     if (Math.floor(this.mana) > before) this.emit('mana', { mana: Math.floor(this.mana) });
   },
   /** `how` = the spell the hero's pose asks for; without it the plain one, or the roots with `down`. */
@@ -202,7 +202,7 @@ export const casting = {
     if (this.mana < SPELLS[id].tap.cost) { this.emit('magic.empty'); return false; }
     if (input.axis) this.facing = input.axis;
     this.chargeLevel = 0; this.castForm = null; this.spell = id;
-    if (id === 'krok') { this.dodgeCd = this.arms.dodge; this.release('tap', SPELLS.krok); return true; }
+    if (id === 'krok') { this.dodgeCd = this.dodgeWait; this.release('tap', SPELLS.krok); return true; }
     this.setState('cast');
     this.emit('cast.start', { spell: id });
     return true;
@@ -213,11 +213,11 @@ export const casting = {
     if (this.castForm) {                         // already let go: a short follow-through
       if (this.stateT >= this.stateLen) this.setState('free');
     } else {
-      const able = this.mana >= spell.full.cost, before = this.chargeLevel;
-      this.chargeLevel = able ? clamp((this.stateT - 0.16) / (spell.charge - 0.16), 0, 1) : 0;
+      const able = this.mana >= spell.full.cost, before = this.chargeLevel, quick = this.bonus('castSpeed'), whole = spell.charge / quick, tap = 0.14 / quick;
+      this.chargeLevel = able ? clamp((this.stateT - tap) / (whole - tap), 0, 1) : 0;
       if (before < 1 && this.chargeLevel === 1) this.emit('cast.full', { spell: this.spell });
       if (input.axis) this.facing = input.axis;
-      if (this.stateT >= 0.14 && (!input.held('magic') || this.stateT > spell.charge + 1.2)) this.release(this.chargeLevel === 1 ? 'full' : 'tap', spell);
+      if (this.stateT >= tap && (!input.held('magic') || this.stateT > whole + 1.2)) this.release(this.chargeLevel === 1 ? 'full' : 'tap', spell);
     }
     if (this.onGround) this.vx = approach(this.vx, 0, 900 * dt);
     this.fall(dt, input);
@@ -226,7 +226,7 @@ export const casting = {
     const { cost, word } = spell[form], { blood = 0 } = this.magic, { spell: id } = this;
     this.mana -= cost; this.chargeLevel = 0;
     if (blood) this.hp = Math.max(1, this.hp - blood * cost);
-    this.setState('cast', form === 'full' ? 0.34 : 0.2);
+    this.setState('cast', (form === 'full' ? 0.34 : 0.2) / this.bonus('castSpeed'));
     this.castForm = form;
     EFFECTS[id](this, form);
     this.emit('cast', { spell: id, form, word, cost });
