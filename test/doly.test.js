@@ -15,6 +15,7 @@ import { sber } from '../game/wilds/sber.js';
 import { doly, stops } from '../game/wilds/doly.js';
 import { Dig } from '../game/gather/dig.js';
 import { oreAt } from '../game/gather/labour.js';
+import { SYSTEMS } from '../game/wilds/systems.js';
 import { MATERIALS, countOf } from '../game/items/bag.js';
 
 const FLOOR = Object.values(DEPTHS), spots = (p, kind) => p.spots.filter(s => s.kind === kind);
@@ -84,6 +85,10 @@ test('strážce drží cestu dolů, dokud nepadne; pak zůstane volná i pro nit
 test('koš jezdí jen tam, kde už hrdina byl', () => {
   const g = under('koreni-1', DEPTHS['koreni-1'].kos.x); g.tap('interact'); g.run(.2); assert.ok(!doly.busy()); g.story.wilds.go('koreni-3'); g.run(.3); assert.deepEqual(stops(g.game.run, 'koreni'), [1, 3]); g.p.x = DEPTHS['koreni-3'].kos.x; g.run(.2); g.tap('interact'); g.run(.3); assert.ok(doly.busy());
   g.tap('jump'); g.run(.1); g.tap('light'); g.run(2); assert.equal(g.w.id, 'koreni-1'); assert.ok(Math.abs(g.p.x - DEPTHS['koreni-1'].kos.x) < 12); assert.ok(!doly.busy()); assert.ok(STATIONS.every(n => DEPTHS[`sluj-${n}`].kos));
+});
+test('v koši se klávesou S jede dolů i ve hře se všemi systémy', () => {
+  const g = under('hlubina-1', DEPTHS['hlubina-1'].kos.x, { systems: SYSTEMS }); g.game.run.keep.kose = { hlubina: [1, 3] }; g.game.enemies.length = 0; g.p.x = DEPTHS['hlubina-1'].kos.x; g.run(.2);
+  g.tap('interact'); g.run(.3); assert.ok(doly.busy()); g.tap('down'); g.run(.1); g.tap('interact'); g.run(2); assert.equal(g.game.level.id, 'hlubina-3');
 });
 test('mapa ukáže povrch, ne třicet pater, a hra se v patře uloží', () => {
   const g = under('sluj-2'); g.story.wilds.map.seen.push('plane', 'skaly'); const sheet = g.story.wilds.sheet(); assert.ok(!sheet.places.some(p => NODES[p.id].patro > 1)); assert.equal(sheet.here.place, 'sluj-2'); assert.ok(sheet.here.k > 0 && sheet.here.k < 1); assert.equal(g.game.run.today.flags.venek.place, 'sluj-2'); assert.ok(g.story.wilds.resumeLevel());

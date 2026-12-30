@@ -14,8 +14,8 @@ import { mesto } from '../city/index.js';
 export const SYSTEMS = [
   companion,                       // první: jen počítá společná vítězství a nechá je dál
   raid,                            // lov s lidmi z cechu: vyklidí si místo a stojí před nestvůrami
+  doly,                            // před sběrem: v koši vybírá S patro, sběr by si ho vzal na plížení
   sber,
-  doly,
   monsters,
   ucitele,
   kresba,
