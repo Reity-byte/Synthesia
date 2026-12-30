@@ -36,7 +36,7 @@ export class Player extends Actor {
     this.riposteT = 0; this.readyT = 0;        // after a parry, after a perfect dodge
     this.focus = null;                         // where the camera looks while the hero is away for a flash
     this.flashes = 0;
-    this.chain = 0; this.finisher = false;     // light blows of this series that landed; the charge may still become a finisher
+    this.chain = 0; this.finisher = 0;         // light blows of this series that landed; let go sooner than this and the charge is a finisher
   }
 
   /** How the hero fights now: a weapon from data/weapons.js, or fists. */
@@ -146,7 +146,7 @@ export class Player extends Actor {
     this.friction(1100, dt);
     const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
     if (letGo || this.stateT >= this.arms.charge + 0.8) {
-      const end = this.finisher && this.stateT <= FEEL.tap && this.learned('konec');
+      const end = this.stateT <= this.finisher && this.learned('konec');
       this.chain = 0;
       // A quick tap counts as no charge at all.
       if (end) this.startAttack(end); else this.startAttack(this.arms.heavy, clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
@@ -240,12 +240,13 @@ export class Player extends Actor {
 
   tryAttack(input, next = this.comboNext) {
     // Slow weapons take their time to recover, so a finisher waits for them longer.
+    const waited = input.waited('heavy');
     if (input.consume('heavy', this.chain >= 2 && this.learned('konec') ? FEEL.finishBuffer : FEEL.attackBuffer)) {
       if (input.axis) this.facing = input.axis;
       this.comboNext = null;
       if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack(this.arms.slam); }
       else if (this.arms.trait.pohotovost && this.readyT > 0) { this.readyT = 0; this.emit('charge.full'); this.startAttack(this.arms.heavy, 1); }
-      else { this.finisher = this.chain >= 2; this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
+      else { this.finisher = this.chain >= 2 ? Math.max(FEEL.chargeMin + 0.03, FEEL.tap - waited) : 0; this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
       return true;
     }
     if (!this.onGround && this.airHits >= FEEL.airHits) return false;
