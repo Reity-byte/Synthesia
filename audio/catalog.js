@@ -69,7 +69,8 @@ export const GROUPS = [
     ['mon.lucerna.wind', 'Lucerna sílí'], ['mon.lucerna.shot', 'Bludička vyletěla'], ['mon.lucerna.hurt', 'Světlonoš dostal'], ['mon.lucerna.die', 'Lucerna praskla'],
     ['mon.kuse.wind', 'Natahování kuše'], ['mon.kuse', 'Výstřel z kuše'], ['mon.cep', 'Cep'],
     ['mon.saman.attack', 'Šamanovy zvonce'], ['mon.saman.blink', 'Šaman zmizel'], ['mon.saman.hul', 'Rána holí'], ['mon.mura.fly', 'Můra mává'], ['mon.mura.dive', 'Můra padá střemhlav'], ['mon.mura.dust', 'Prach z křídel'], ['mon.mura.hurt', 'Můra dostala'],
-    ['mon.kosti', 'Kosti chrastí'], ['mon.kosti.hurt', 'Rána do kostí'], ['mon.kosti.pile', 'Kostlivec se rozsypal'], ['mon.kosti.rise', 'Kostlivec se skládá'], ['mon.jantar.warn', 'Jantarový sliz se nafukuje'], ['mon.jantar.burst', 'Jantarový sliz vybuchl'], ['arena.hodiny', 'Cvik odbíjí půl'],
+    ['mon.kosti', 'Kosti chrastí'], ['mon.kosti.hurt', 'Rána do kostí'], ['mon.kosti.pile', 'Kostlivec se rozsypal'], ['mon.kosti.rise', 'Kostlivec se skládá'], ['mon.jantar.warn', 'Jantarový sliz se nafukuje'], ['mon.jantar.burst', 'Jantarový sliz vybuchl'], ['mon.netopyr', 'Netopýr'], ['mon.mimik', 'Mimik klapl'], ['mon.havir', 'Zkamenělý horník'], ['mon.pavouk', 'Kamenný pavouk'], ['mon.golem', 'Golem'], ['mon.ork', 'Ork'], ['mon.bedlak', 'Bedlák'],
+    ['mon.krtek', 'Krtčí král'], ['mon.baba', 'Bedlí bába', 'Smích. Strašidelný, nebo směšný?'], ['mon.obr', 'Rampouchový obr'], ['mon.kralovna', 'Jantarová královna'], ['mon.zvonik', 'Hlubinný zvoník'], ['mon.san', 'Slojová saň', 'Nejsilnější hlas ve hře. Stačí?'], ['mon.san.dech', 'Saň chrlí oheň'], ['arena.hodiny', 'Cvik odbíjí půl'],
   ] },
   { id: 'magie', title: 'Magie', items: [
     ['kouzlo.nabit', 'Kouzlo se nabírá'], ['kouzlo.plne', 'Slovo je připravené'], ['kouzlo.jiskra', 'Jiskra', 'Uslyšíš ji často. Neomrzí?'], ['kouzlo.vrh', 'Jiné kouzlo'], ['kouzlo.slovo', 'Vyslovené slovo', 'Má to být nejsilnější chvíle souboje.'],

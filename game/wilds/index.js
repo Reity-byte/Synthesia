@@ -6,12 +6,14 @@ import { moodAt } from '../../art/scenes/sky.js';
 import { TOWN } from '../../art/scenes/town.js';
 import texts from '../../design/venek.json' with { type: 'json' };
 import mesto from '../../design/velke-mesto.json' with { type: 'json' };
+import sberne from '../../design/sber.json' with { type: 'json' };
 import { inflect } from '../work/place.js';
 import { inForm } from '../../art/look.js';
 import { town } from '../levels.js';
 import { wildLevel } from './levels.js';
-import { HOMELAND, NODES, PLACES, SHAFTS, SITES, WICKET, arrival, exitX, wayTo } from './places.js';
+import { HOMELAND, NODES, PLACES, SITES, WICKET, arrival, exitX, wayTo } from './places.js';
 import { CITY } from '../city/places.js';
+import { DEPTHS } from './depths.js';
 import { SYSTEMS } from './systems.js';
 
 const NEAR_MARK = 90;
@@ -40,7 +42,7 @@ export class Wilds {
   get hasPaper() { return Boolean(this.run && this.flags.papir); }
   marks() { return [...TOWN_MARKS, ...Object.values(this.map.marks)]; }
   setGoal(goal) { this.map.goal = goal && { place: goal.place, x: goal.x ?? null, y: goal.y ?? undefined, label: goal.label ?? NODES[goal.place].name, id: goal.id ?? null }; this.game.save(); }
-  open(exit) { return exit.id === 'dira' ? Boolean(this.flags.dira) : exit.id !== 'velke-mesto' || Boolean(this.flags.propustka); }
+  open(exit) { if (exit.strazce) return Boolean(this.run.keep.strazci?.[exit.strazce]); return exit.id === 'dira' ? Boolean(this.flags.dira) : exit.id !== 'velke-mesto' || Boolean(this.flags.propustka); }
   /** Systémy, které na tomhle místě žijí: do města patří jen ty s mesto: true. */
   get active() { return this.systems.filter(s => Boolean(s.mesto) === Boolean(this.place?.city)); }
   /** Kam má nit ukazovat tady a teď: { x, y?, here }, nebo null. */
@@ -50,20 +52,20 @@ export class Wilds {
     if (goal.place === here) return this.#via({ x: goal.x ?? NODES[here].width / 2, here: true, y: goal.y });
     const e = wayTo(here, goal.place, exit => this.open(exit)); return e && this.#via({ x: exitX(NODES[here], e), y: e.y, side: e.side ?? 0, here: false });
   }
-  /** Cíl v jiném patře štoly: nejdřív ke komínu, kterým se leze. */
+  /** Cíl v jiné chodbě: nejdřív ke komínu, kterým se tam leze. */
   #via(to) {
-    const p = this.game.player; if (this.here !== 'stola' || to.y === undefined || Math.abs(to.y - p.y) < 90) return to;
-    const [a, b] = SHAFTS.reduce((m, s) => Math.abs((s[0] + s[1]) / 2 - p.x) < Math.abs((m[0] + m[1]) / 2 - p.x) ? s : m); return { x: (a + b) / 2, y: to.y, here: false };
+    const p = this.game.player, { sachty } = this.place ?? {}; if (!sachty?.length || to.y === undefined || Math.abs(to.y - p.y) < 90) return to;
+    const k = Math.floor((p.y + 48) / 272) - (to.y < p.y ? 1 : 0), way = sachty.filter(s => (s[2] ?? 0) === k), [a, b] = (way.length ? way : sachty).reduce((m, s) => Math.abs((s[0] + s[1]) / 2 - p.x) < Math.abs((m[0] + m[1]) / 2 - p.x) ? s : m); return { x: (a + b) / 2, y: to.y, here: false };
   }
   /** Podklady pro obrazovku mapy (ui/src/map.js). Papír má dvě strany: líc je krajina, rub velké město. Dolní Brod leží na obou. */
   sheet(rub = Boolean(this.place?.city)) {
-    const { map, here } = this, p = this.game.player, on = id => id === 'mestecko' || rub === (id in CITY), seen = id => id in HOMELAND || map.seen.includes(id), t = { ...texts.mapa, ...mesto.mapa }, say = s => inForm(s, this.run.keep.look?.form), nodes = Object.values(NODES).filter(n => on(n.id));
+    const { map } = this, here = NODES[this.here]?.nad ?? this.here, p = this.game.player, on = id => id === 'mestecko' || rub === (id in CITY), seen = id => id in HOMELAND || map.seen.includes(id), t = { ...texts.mapa, ...mesto.mapa }, say = s => inForm(s, this.run.keep.look?.form), nodes = Object.values(NODES).filter(n => on(n.id) && !n.patro);
     const places = nodes.filter(n => seen(n.id) || n.exits.some(e => on(e.to) && this.open(e) && seen(e.to))).map(n => ({ id: n.id, name: n.name, map: rub && n.id === 'mestecko' ? mesto.brod : n.map, seen: seen(n.id), text: texts.popisky[n.id] ?? mesto.popisky[n.id] })), ids = new Set(places.map(q => q.id)), paths = [], route = {}, start = ids.has(here) ? here : 'mestecko';
     for (const n of nodes) for (const e of n.exits) if (ids.has(n.id) && ids.has(e.to) && (seen(n.id) || seen(e.to)) && this.open(e) && !paths.some(q => q.a === e.to && q.b === n.id || q.a === n.id && q.b === e.to)) paths.push({ a: n.id, b: e.to });
     for (const id of ids) { const list = [start]; let at = start; while (at !== id) { const e = wayTo(at, id, x => this.open(x)); if (!e) break; list.push(at = e.to); } route[id] = list; }
     const known = map.drawn ?? Object.keys(HOMELAND); map.drawn = [...new Set([...known, ...places.filter(q => q.seen).map(q => q.id)])];
     const other = rub || Boolean(this.flags.propustka) || map.seen.some(id => id in CITY);
-    return { here: { place: start, k: start === here ? Math.max(0, Math.min(1, p.x / (NODES[here].width || 1))) : 1 }, goal: map.goal && ids.has(map.goal.place) ? map.goal : null, rub, flip: other ? rub ? t.lic : t.rub : null, places, paths, route, known, icons: this.icons, marks: this.marks().filter(m => ids.has(m.place) && seen(m.place) && !(rub && m.place === 'mestecko')), text: { ...t, prazdno: say(t.prazdno) } };
+    return { here: { place: start, k: this.here in DEPTHS ? NODES[here].exits.find(e => NODES[e.to]?.dul === this.place?.dul)?.x / NODES[here].width : start === here ? Math.max(0, Math.min(1, p.x / (NODES[here].width || 1))) : 1 }, goal: map.goal && ids.has(map.goal.place) ? map.goal : null, rub, flip: other ? rub ? t.lic : t.rub : null, places, paths, route, known, icons: this.icons, marks: this.marks().filter(m => ids.has(m.place) && seen(m.place) && !(rub && m.place === 'mestecko')), text: { ...t, prazdno: say(t.prazdno) } };
   }
   #mark(system, m) {
     const id = `${system.znacky ?? system.id}.${m.id}`, place = m.place ?? this.place?.id, old = this.map.marks[id];
@@ -92,7 +94,8 @@ export class Wilds {
     if (id === 'velke-mesto') return !this.flags.propustka ? this.story.talk('mesto.kubat') : this.flags.vpusten ? this.go('hradby') : this.story.talk('mesto.kubat.podpis');
     const e = this.place?.exits.find(q => `cesta-${q.id}` === id); if (!e) return;
     if (e.id === 'dira' && this.place.id === 'doupe') this.flags.dira = true;
-    if (!this.open(e)) return this.story.bark('hrdina', texts.hlasky.dira, 2.6);
+    if (this.place.patro || SITES[e.to]?.patro) this.story.sound(this.open(e) ? 'dul.zebrik' : 'dul.brana');
+    if (!this.open(e)) return this.story.bark('hrdina', e.strazce ? sberne.hlasky.zamceno : texts.hlasky.dira, 2.6);
     this.go(e.to);
   }
 
@@ -143,6 +146,8 @@ export class Wilds {
   each(fn) { if (!this.run) return null; for (const s of this.systems) { const r = fn(s, this.worlds.get(s)); if (r) return r; } return null; }
   /** Jako each, ale jen systémy, které žijí tam, kde hrdina je. */
   eachHere(fn) { if (!this.run || !this.place) return null; for (const s of this.active) { const r = fn(s, this.worlds.get(s)); if (r) return r; } return null; }
+  /** Kde v patře stojí koš. */
+  stationOf(id) { return SITES[id].kos.x; }
   /** Kolik míst venku už je na papíře. Město si Kubát kreslit nenechává. */
   get drawn() { return this.map.seen.filter(id => id in PLACES); }
   vars() {

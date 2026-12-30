@@ -52,7 +52,7 @@ export class Stage {
   get inAlley() { return this.game.level.id === 'ulicka'; }
   get inTown() { return this.game.level.id === 'mestecko'; }
   get inWild() { return this.game.level.wild; }
-  get scene() { if (this.inWild) return this.scenes[this.game.level.place] ??= this.#site(this.game.level.place); return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
+  get scene() { if (this.inWild) { const id = this.game.level.place; if (!this.scenes[id]) { for (const old of Object.keys(this.scenes)) if (/-\d+$/.test(old)) delete this.scenes[old]; this.scenes[id] = this.#site(id); } return this.scenes[id]; } return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
   /** Krajina, čtvrť města, nebo Kolbiště: všechny scény mají stejný tvar. */
   #site(id) { return id === 'kolbiste' ? createKolbiste(this.easel) : id in CITY ? createCity(this.easel, id) : createWild(this.easel, id); }
   get minutes() { return this.game.run?.today.minutes ?? 420; }
