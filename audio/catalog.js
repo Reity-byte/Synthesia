@@ -57,8 +57,29 @@ export const GROUPS = [
     ['crowd.ooh', 'Dav užasl'], ['crowd.cheer', 'Dav jásá'], ['crowd.clap', 'Potlesk'], ['crowd.boo', 'Bučení'], ['crowd.stomp', 'Dupání'],
   ] },
   { id: 'mesto', title: 'Místa ve městě', items: [
-    ['world.door', 'Dveře do domu'], ['world.toast', 'Přípitek'], ['world.sand', 'Písek do očí'], ['amb.ember', 'Uhlík praskl'], ['amb.mug', 'Korbely'], ['amb.bench', 'Lavice'], ['amb.laugh', 'Smích v krčmě'],
+    ['world.door', 'Dveře do domu'], ['world.toast', 'Přípitek'], ['world.drink', 'Napití z pramene'], ['world.spring', 'Pramen se pustil'], ['world.sand', 'Písek do očí'], ['amb.ember', 'Uhlík praskl'], ['amb.mug', 'Korbely'], ['amb.bench', 'Lavice'], ['amb.laugh', 'Smích v krčmě'],
     ['amb.timber', 'Trámy lodi'], ['amb.dice.far', 'Kostky u vedlejšího stolu'], ['amb.cart', 'Vozík'], ['amb.hen', 'Slepice'], ['amb.scale', 'Kupecké váhy'], ['amb.owl', 'Sova'], ['amb.frog', 'Žába'], ['amb.fish', 'Ryba v řece'],
+    ['amb.mraveniste', 'Něco v listí'], ['amb.datel', 'Datel'], ['amb.kukacka', 'Kukačka'], ['amb.kaminek', 'Kamínek ve štole'], ['amb.kelimek', 'Kelímky na stole'], ['amb.septani', 'Šeptání'], ['amb.pero', 'Pero po papíře'], ['amb.tikot', 'Hodiny'], ['amb.karty', 'Míchání karet'], ['amb.straz', 'Hlídka'], ['amb.trub', 'Pára z hutí'],
+  ] },
+  { id: 'prisery', title: 'Příšery', items: [
+    ['mon.goblin.alert', 'Goblin si tě všiml', 'Má být škodolibý, ne roztomilý.'], ['mon.goblin.attack', 'Goblin útočí'], ['mon.goblin.hurt', 'Goblin dostal'], ['mon.goblin.die', 'Goblin končí, hrnec se kutálí'], ['mon.pot.roll', 'Kotoul v hrnci'],
+    ['mon.sliz.wind', 'Sliz se napíná'], ['mon.sliz.hit', 'Sliz plácl'], ['mon.sliz.hurt', 'Sliz dostal'], ['mon.sliz.die', 'Sliz se rozlil'],
+    ['mon.kamen.attack', 'Rudožrout skřípe'], ['mon.kamen.hurt', 'Rána do kamene'], ['mon.kamen.roll', 'Rudožrout se valí'], ['mon.kamen.die', 'Rudožrout se rozpadl'], ['mon.krystal', 'Krystaly ze země'],
+    ['mon.hejkal.breath', 'Hejkal se nadechuje'], ['mon.hejkal.call', 'Hejkání', 'Hlas lesa z tónů prasklého zvonu. Má mrazit.'], ['mon.hejkal.hurt', 'Hejkal dostal'], ['mon.hejkal.die', 'Hejkal padl'], ['mon.koren', 'Kořeny'],
+    ['mon.lucerna.wind', 'Lucerna sílí'], ['mon.lucerna.shot', 'Bludička vyletěla'], ['mon.lucerna.hurt', 'Světlonoš dostal'], ['mon.lucerna.die', 'Lucerna praskla'],
+    ['mon.kuse.wind', 'Natahování kuše'], ['mon.kuse', 'Výstřel z kuše'], ['mon.cep', 'Cep'],
+    ['mon.saman.attack', 'Šamanovy zvonce'], ['mon.saman.blink', 'Šaman zmizel'], ['mon.saman.hul', 'Rána holí'], ['mon.mura.fly', 'Můra mává'], ['mon.mura.dive', 'Můra padá střemhlav'], ['mon.mura.dust', 'Prach z křídel'], ['mon.mura.hurt', 'Můra dostala'],
+    ['mon.kosti', 'Kosti chrastí'], ['mon.kosti.hurt', 'Rána do kostí'], ['mon.kosti.pile', 'Kostlivec se rozsypal'], ['mon.kosti.rise', 'Kostlivec se skládá'], ['mon.jantar.warn', 'Jantarový sliz se nafukuje'], ['mon.jantar.burst', 'Jantarový sliz vybuchl'], ['arena.hodiny', 'Cvik odbíjí půl'],
+  ] },
+  { id: 'magie', title: 'Magie', items: [
+    ['kouzlo.nabit', 'Kouzlo se nabírá'], ['kouzlo.plne', 'Slovo je připravené'], ['kouzlo.jiskra', 'Jiskra', 'Uslyšíš ji často. Neomrzí?'], ['kouzlo.vrh', 'Jiné kouzlo'], ['kouzlo.slovo', 'Vyslovené slovo', 'Má to být nejsilnější chvíle souboje.'],
+    ['kouzlo.koreny', 'Kořeny'], ['kouzlo.koreny.slovo', 'Slovo Vstaň'], ['kouzlo.ticho', 'Ticho', 'Zvon chycený do dlaně, hudba na chvíli zmlkne.'], ['kouzlo.ticho.slovo', 'Slovo Ticho'], ['kouzlo.ticho.rana', 'Ticho spolklo ránu'], ['kouzlo.krok', 'Krok'], ['kouzlo.ozvena', 'Ozvěna udeřila'],
+    ['kruh.ton.0', 'První kámen'], ['kruh.ton.1', 'Druhý kámen'], ['kruh.ton.2', 'Třetí kámen'], ['kruh.ton.3', 'Čtvrtý kámen'], ['kouzlo.zasah', 'Kouzlo zasáhlo'], ['kouzlo.zhaslo', 'Kouzlo zhaslo o zeď'], ['kouzlo.prazdno', 'Došly uzly'], ['kouzlo.uzel', 'Uzel se vrátil'],
+  ] },
+  { id: 'vlastni', title: 'Kování vlastních zbraní', items: [
+    ['kov.vyber', 'Vybraný díl'], ['kov.nasadit', 'Díl zapadl'], ['kov.omotat', 'Omotávka'], ['kov.ozdoba', 'Zasazená ozdoba'], ['kov.odhaleni.bezne', 'Hotovo: obyčejný kus'], ['kov.odhaleni.vzacne', 'Hotovo: vzácný kus'],
+    ['kov.odhaleni.bozske', 'Hotovo: božský kus', 'Má to být odměna za hodiny práce.'], ['kov.odhaleni.proklete', 'Hotovo: prokletý kus'], ['kov.odhaleni.svate', 'Hotovo: svatý kus'],
+    ['blade.swing.kosa', 'Švih kosy'], ['blade.reap', 'Kosa zahákla'], ['hut.mech', 'Měch v huti'], ['hut.vsadit', 'Kov do kelímku'], ['hut.lit', 'Lití kovu'], ['hut.hotovo', 'Hotový ingot'], ['hut.rozlito', 'Rozlitý kov'],
   ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
