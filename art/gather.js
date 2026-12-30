@@ -163,15 +163,15 @@ export const kneelPose = t => from({ hy: -5, lean: 7, f: [7, 0], b: [-6, 0], hf:
 
 // ---- výkup ----
 /** Rám s nataženou kůží, stůl z prken, houpající se bažanti. x = levý okraj stolu. */
-export function drawHuntCamp(put, x, y, t, wind) {
+export function drawHuntCamp(put, x, y, t, wind, floor = () => y) {
   const line = (x0, y0, x1, y1, c, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) for (let k = 0; k < w; k++) put(x0 + (x1 - x0) * i / n + k, y0 + (y1 - y0) * i / n, c, 1); };
-  for (const [px, h] of [[100, 46], [140, 46]]) { line(x + px - 1, y, x + px - 1, y - h, P1, 5); line(x + px, y, x + px, y - h, W3, 3); line(x + px, y, x + px, y - h, W4); }
+  for (const [px, h] of [[100, 46], [140, 46]]) { const g = floor(x + px) + 1; line(x + px - 1, g, x + px - 1, y - h, P1, 5); line(x + px, g, x + px, y - h, W3, 3); line(x + px, g, x + px, y - h, W4); }
   line(x + 95, y - 42, x + 147, y - 43, P1, 1); line(x + 95, y - 41, x + 147, y - 42, W4); line(x + 95, y - 40, x + 147, y - 41, W3); line(x + 95, y - 39, x + 147, y - 40, P1);
   for (let j = 0; j < 30; j++) { const w = 13 - Math.sin(j / 30 * Math.PI) * 3 + (j < 4 || j > 26 ? 2 : 0), b = Math.sin(t * 1.6 + j * .12) * wind * 1.6; for (let i = -w; i <= w; i++) put(x + 121 + i + b, y - 37 + j, Math.abs(i) > w - 1.2 ? P1 : Math.abs(i) < 2 ? W3 : (i * 5 + j * 3) % 11 === 0 ? W5 : i < -w * .4 ? W5 : W4, 1); }
   for (const [i, j] of [[-15, -38], [15, -38], [-15, -8], [15, -8]]) line(x + 121 + i * .8, y + j + 2, x + 121 + i * 1.35, y + j, B3);
 }
-export function drawTable(put, x, y, w = 84) {
-  for (const px of [6, w - 10]) for (let j = 0; j < 14; j++) for (let i = -1; i < 5; i++) put(x + px + i, y - 13 + j, i < 0 || i > 3 ? P1 : i < 2 ? W4 : W3, 1);
+export function drawTable(put, x, y, w = 84, floor = () => y) {   // každá noha sahá až na svou zem
+  for (const px of [6, w - 10]) for (let j = 0, n = Math.max(4, Math.round(floor(x + px + 2) - y) + 14); j < n; j++) for (let i = -1; i < 5; i++) put(x + px + i, y - 13 + j, i < 0 || i > 3 ? P1 : i < 2 ? W4 : W3, 1);
   for (let i = 0; i < w; i++) { for (let j = 0; j < 6; j++) put(x + i, y - 18 + j, j === 0 || j === 5 || i === 0 || i === w - 1 ? P1 : j === 1 ? W5 : (i % 29 === 0) ? W2 : (i * 3 + j * 7) % 17 < 2 ? W3 : W4, 1); }
 }
 /** Ulomený stonek na stopě zraněné zvěře. */
