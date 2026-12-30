@@ -86,7 +86,7 @@ export const GROUPS = [
     ['ruda.vybuch', 'Výbuch'], ['ruda.krev', 'Krev vrací život'], ['ruda.hora', 'Srdce hory sílí'], ['ruda.stit', 'Štít hory'],
   ] },
   { id: 'doly', title: 'Doly s patry', items: [
-    ['dul.vytah', 'Klec se rozjela'], ['dul.vytah.stop', 'Klec dosedla'], ['dul.zebrik', 'Žebřík'], ['dul.brana', 'Brána na další patro'], ['dul.patro', 'Nové patro'], ['dul.truhla', 'Truhla'], ['dul.zila', 'Vzácná žíla'],
+    ['dul.vytah', 'Klec se rozjela'], ['dul.vytah.stop', 'Klec dosedla'], ['dul.zebrik', 'Žebřík'], ['dul.brana', 'Brána na další patro'], ['dul.patro', 'Nové patro'], ['dul.truhla', 'Truhla'], ['dul.zila', 'Vzácná žíla'], ['sber.zar', 'Horká ruda'], ['sber.blesk', 'Bouřková žíla kopla'], ['sber.krehka', 'Krystal se rozdrtil'],
   ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
