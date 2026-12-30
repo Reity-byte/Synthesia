@@ -89,6 +89,17 @@ export const BEDS = {
     babble(150, 120, 330, ['a', 'e', 'i', 'o', 'a'], 0.45)(s, len);
     for (let i = 0; i < 26; i++) s.noise(s.r() * (len - 0.2), { a: 0.006, d: 0.03, f: 3200, q: 0.6, amp: 0.3 * s.r() });
   }) },
+  lava: { gain: 0.28, render: () => bed(9, 25, [{ type: 'lp', f: 150, amp: 1.2, depth: 0.4 }, { type: 'bp', f: 360, q: 0.8, amp: 0.3, depth: 0.6 }], (s, len) => { // thick bubbles, far apart
+    for (let i = 0; i < 16; i++) { const f = s.rand(70, 170); s.thump(s.r() * (len - 0.4), { f0: f, f1: f * 1.8, sweep: 0.06, d: 0.07, a: 0.01, amp: 0.7 * s.r() }); }
+    crackle(5, 0.4)(s, len);
+  }) },
+  mushrooms: { gain: 0.2, render: () => bed(11, 26, [{ type: 'lp', f: 260, amp: 0.7, depth: 0.7 }], (s, len) => { // roots creak, caps breathe out
+    for (let i = 0; i < 5; i++) s.swell(s.r() * (len - 2), s.rand(1.1, 1.9), { f: 420, peakF: 1100, q: 0.8, amp: s.rand(0.3, 0.6), peak: 0.6 });
+    for (let i = 0; i < 4; i++) { let t = s.r() * (len - 1); for (let k = 0; k < 7; k++) { s.modes(t, [[s.rand(260, 420), 0.4, 0.014]], 0.3); t += s.rand(0.03, 0.09); } }
+  }) },
+  ice: { gain: 0.19, render: () => bed(12, 27, [{ type: 'bp', f: 620, q: 4, amp: 0.5, depth: 0.8 }, { type: 'bp', f: 2100, q: 3, amp: 0.12, depth: 0.8 }], (s, len) => { // a draught whistling through a crack
+    for (let i = 0; i < 6; i++) s.modes(s.r() * (len - 1.2), [[s.rand(1700, 3600), 0.2, 0.3], [s.rand(3800, 5600), 0.1, 0.15]], 0.4, 0.004);
+  }) },
   drag: { gain: 0.5, render: () => bed(4, 8, [
     { type: 'lp', f: 420, amp: 0.9, depth: 0.35 }, { type: 'bp', f: 1500, q: 0.8, amp: 0.22, depth: 0.5 },
   ], (s, len) => { // iron catching on stones

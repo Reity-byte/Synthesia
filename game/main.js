@@ -11,7 +11,7 @@ import { drawText, measure } from '../ui/src/font.js';
 import { drawBrush } from '../ui/src/brush.js';
 import { T } from '../ui/src/strings.cs.js';
 import { PAL } from '../ui/src/palette.js';
-import { createAudio, bindGame, uiSound, SFX } from '../audio/src/index.js';
+import { createAudio, bindGame, uiSound, soundOf, SFX } from '../audio/src/index.js';
 import { Easel, Screen } from './easel.js';
 import { alley } from './levels.js';
 import { Overlay } from './overlay.js';
@@ -23,8 +23,8 @@ import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
-import { DEPTHS } from './wilds/depths.js';
 import { bookOf } from './book.js';
+import { DEPTHS } from './wilds/depths.js';
 import { aimsOf } from './aims.js';
 import { hints, purse } from './work/place.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
@@ -36,7 +36,7 @@ const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Ar
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null],
-  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), hvozd: ['les', 'les', null], ...Object.fromEntries(Object.values(DEPTHS).map(p => [p.id, [p.ambience, p.ambience, null]])) };
+  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), ...Object.fromEntries(['hvozd', ...Object.keys(DEPTHS)].map(id => { const { place, track, level } = soundOf(id); return [id, [place, track, null, level]]; })) };     // čím hlouběji, tím víc hraje
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
@@ -84,11 +84,11 @@ export function start(canvas, how = {}) {
     if (key === 'calm') setting('shake', ui.settings.shake);
   }
   function place() {                                     // zvuk místa; při smrti si ho řídí napojení zvuku samo
-    const stageName = game.run?.today.flags.stage, id = stage.inWild ? game.level.place : stage.inAlley ? 'ulicka' : stage.inTown ? 'mestecko' : 'ohrada', [where, track, crowd] = SOUND_OF[id];
+    const stageName = game.run?.today.flags.stage, id = stage.inWild ? game.level.place : stage.inAlley ? 'ulicka' : stage.inTown ? 'mestecko' : 'ohrada', [where, track, crowd, depth = 0] = SOUND_OF[id];
     stage.crowd = 'klid';
     quietly(a => {
       a.setPlace(where); a.setRain(OPEN_AIR.has(id) ? townRain() : id !== 'ulicka' ? 0 : stageName ? .7 : 1); a.setCrowd(crowd);
-      a.music.play(track, { level: stageName === 'tutorial' ? 1 : 0 });
+      a.music.play(track, { level: stageName === 'tutorial' ? 1 : depth });
     });
   }
   const townRain = () => { const { day, minutes } = game.run.today; return rainAt(day, minutes) * .6; };
@@ -246,10 +246,9 @@ export function start(canvas, how = {}) {
   });
   game.bus.on('bell.fall', () => sound('bell.fall'));
   game.bus.on('swing', e => { if (e.move === 'uder_na_zvon') sound('zvon.wave', { x: e.x, delay: .1 }); });
-  game.bus.on('throw', e => sound('world.beet.throw', { x: e.x, pitch: e.kind === 'repa' ? 1 : 1.3 }));
   game.bus.on('throw.land', e => {
-    if (e.kind === 'kuzelka') { sound('dice.knock', { x: e.x }); return stage.effects.spray(e.x, e.y - stage.easel.drop, 6, C.W5, 1.5); }
-    sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
+    if (e.kind === 'kuzelka') return stage.effects.spray(e.x, e.y - stage.easel.drop, 6, C.W5, 1.5);
+    stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
 
   let last = performance.now(), pending = 0;
   /** Chyba v simulaci by se opakovala každý krok a svět by stál. Místo toho se pokračuje od posledního uložení. */

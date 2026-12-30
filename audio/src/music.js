@@ -372,6 +372,62 @@ export const TRACKS = {
     win: { cimbal: 'D4! F4 A4 D5! . .', frame: 'X..X..', stomp: 'X..X..' },
   },
 
+  // The mines. Each floor group adds a layer: 0 floors 1-2, 1 to the fifth, 2 to the eighth, 3 the bottom.
+  // Hlubina: a work song whose singers never came back up. The pick keeps its beat alone.
+  hlubina: {
+    bpm: 66, beats: 4, humanize: 0.02, room: 'cavern',
+    lanes: [
+      { inst: 'strings', on: [0, 1, 2, 3], gain: 0.08, send: 0.7, text: 'D2+A2 - - - | - - - - | C2+G2 - - - | D2+G#2 - - -' },
+      { inst: 'cimbalSoft', on: [0, 1], gain: 0.24, send: 0.8, pan: 0.2, text: 'D4 . F4 . | A4 . . . | G#4 . F4 . | D4 . . . | E4 . G4 . | C5 . . . | A4 . G#4 . | D4 . . .' },
+      { inst: 'stick', on: [1, 2, 3], gain: 0.22, send: 0.6, pan: 0.4, text: 'x....... | x.....o.' },
+      { inst: 'stomp', on: [2, 3], gain: 0.26, send: 0.45, text: 'X....... | X...x...' },
+      { inst: 'cimbalMuted', on: [2, 3], gain: 0.26, send: 0.3, pan: -0.25, text: riff("D3 . D3' . F3 . G#3 .", 'D2 D2 C2 D2') },
+      { inst: 'bigDrum', on: [3], gain: 0.36, send: 0.4, text: 'X....... | ....X.x.' },
+      { inst: 'gurdy', on: [3], gain: 0.1, send: 0.4, text: 'D2+A2 - - - | - - - - | C2+G2 - - - | D2+G#2 - - -' },
+    ],
+  },
+  // Kořeny: something slow in three that grows sideways.
+  koreni: {
+    bpm: 72, beats: 3, humanize: 0.03, room: 'cavern',
+    lanes: [
+      { inst: 'fujara', on: [0, 1], every: [2, 1], gain: 0.16, send: 0.8, pan: -0.2, text: 'D3 - - | F3 - - | G#3 - - | . . . | A3 - - | F3 - - | E3 - - | . . .' },
+      { inst: 'cimbalSoft', on: [0, 1, 2, 3], gain: 0.2, send: 0.7, pan: 0.25, text: 'D4 . A4 | . F4 . | G#4 . D5 | . . . | C4 . G4 | . E4 . | A4 . F4 | . . .' },
+      { inst: 'cimbalMuted', on: [1, 2, 3], gain: 0.22, send: 0.35, pan: -0.3, text: "D3 . A3' . F3 . | D3 . G#3' . F3 . | C3 . G3' . E3 . | D3 . A3' . G#3 ." },
+      { inst: 'strings', on: [2, 3], gain: 0.1, send: 0.6, text: 'D3+G#3 - - | - - - | F3+B3 - - | E3+A3 - -' },
+      { inst: 'stomp', on: [2, 3], gain: 0.22, send: 0.4, text: 'X..... | ...x..' },
+      { inst: 'frame', on: [3], gain: 0.26, send: 0.35, text: 'X..o.o | X..o..' },
+    ],
+  },
+  // Sluj: glass. Few notes, long echoes, and from the sixth floor the morning bell's own intervals in the wrong order.
+  sluj: {
+    bpm: 54, beats: 4, humanize: 0.03, room: 'cavern',
+    lanes: [
+      { inst: 'cimbalSoft', on: [0, 1, 2, 3], gain: 0.2, send: 0.95, pan: 0.3, text: 'A5 . . . | . . E5 . | . . . . | G#5 . . . | . . D5 . | . . . . | B5 . . . | . . . .' },
+      { inst: 'cimbalSoft', on: [1, 2, 3], every: [2, 1], gain: 0.2, send: 0.7, pan: -0.3, text: 'D3 - - - | . . . . | F3 - - - | . . . . | E3 - - - | . . . . | D3 - - - | . . . .' },
+      { inst: 'strings', on: [0, 1], gain: 0.07, send: 0.8, text: 'A3+E4 - - - | - - - - | G#3+D4 - - - | - - - -' },
+      { inst: 'strings', on: [2, 3], gain: 0.1, send: 0.7, text: 'D2+G#2 - - - | - - - - | C2+G2 - - - | D2+A2 - - -' },
+      { inst: 'cimbal', on: [2, 3], gain: 0.22, send: 0.8, pan: 0.1, text: 'G#4 . . D4 | . . . . | A4 . . F4 | . . . .' },
+      { inst: 'bigDrum', on: [3], gain: 0.34, send: 0.5, text: 'X....... | ........ | X..x.... | ........' },
+    ],
+  },
+  // A guardian holds the way down. 1 on the fifth floor, 2 on the tenth, 3 when it is nearly beaten.
+  strazce: {
+    bpm: 116, beats: 4, humanize: 0.007, room: 'cavern',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.1, send: 0.4, text: 'D2+A2 - - - | - - - - | D2+G#2 - - - | - - - -' },
+      { inst: 'chug', on: [1, 2, 3], gain: 0.36, send: 0.14, text: riff("D2! . D2 D2' . D2 G#2 .", 'D2 D2 F2 E2 D2 D2 C2 A1') },
+      { inst: 'stomp', on: [1, 2, 3], gain: 0.4, send: 0.22, text: 'X...X... | X...X.x.' },
+      { inst: 'frame', on: [1, 2, 3], gain: 0.4, send: 0.22, text: 'X.o.X.oo | X.o.Xoxo' },
+      { inst: 'pipe', on: [1, 3], grace: 'A4', gain: 0.22, send: 0.4, pan: 0.15, text: 'D5! . . F5 | G#5 . . . | A5 . F5 . | D5 . . . | E5! . . G5 | C5 . . . | B4 . G#4 . | A4 . . .' },
+      { inst: 'bigDrum', on: [2, 3], gain: 0.46, send: 0.3, text: 'X....... | X..x..x.' },
+      { inst: 'cimbal', on: [2, 3], gain: 0.44, send: 0.3, pan: -0.15, text: 'D4! . A3 . D4 . F4 . | G#4 . F4 . D4 . . . | C4! . G3 . C4 . E4 . | A4 . G#4 . D4 . . .' },
+      { inst: 'strings', on: [2, 3], gain: 0.15, send: 0.45, text: 'D3+G#3 - - - | - - - - | F3+B3 - - - | E3+A3 - - -' },
+      { inst: 'frameSlap', on: [3], gain: 0.42, send: 0.22, pan: -0.35, text: '..x.x.xo | ..xox.xx' },
+    ],
+    rise: [['bigDrum', 0, 1], ['stomp', 0, 0.8]],
+    win: { cimbal: 'D4! F4 A4 D5! . .', frame: 'X..X..', stomp: 'X..X..' },
+  },
+
   // Hejkal. The forest breaks off every phrase, so does this. 1 it has seen the hero, 2 the roots are awake.
   hejkal: {
     bpm: 92, beats: 4, humanize: 0.01, room: 'wood',

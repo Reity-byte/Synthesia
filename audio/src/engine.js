@@ -125,6 +125,36 @@ export const PLACES = {
     room: 'cavern', beds: { cave: () => 1, stream: () => 0.3 },
     scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.kaminek', 5, 16, () => 1], ['amb.timber', 7, 19, () => 0.9], ['amb.ember', 4, 12, () => 0.4], ['amb.anvil', 34, 80, () => 0.4]],
   },
+  // The three mines with ten floors each; from the sixth down the place changes.
+  hlubina: {
+    room: 'cavern', beds: { cave: () => 1, stream: () => 0.2 },
+    scatter: [['amb.drip', 0.8, 3, () => 0.8], ['amb.kaminek', 4, 13, () => 1], ['amb.timber', 4, 12, () => 1], ['amb.anvil', 30, 70, () => 0.3]],
+  },
+  'hlubina.dole': {
+    room: 'cavern', beds: { lava: () => 1, cave: () => 0.4 },
+    scatter: [['amb.ember', 0.7, 2.6, () => 1], ['amb.kaminek', 6, 18, () => 1], ['amb.timber', 9, 24, () => 0.7], ['amb.trub', 9, 26, () => 0.6]],
+  },
+  koreni: {
+    room: 'cavern', beds: { mushrooms: () => 1, cave: () => 0.4 },
+    scatter: [['amb.drip', 1.2, 4, () => 0.7], ['amb.mraveniste', 3, 10, () => 1], ['amb.timber', 6, 16, () => 0.6], ['amb.frog', 14, 36, () => 0.4]],
+  },
+  'koreni.dole': {
+    room: 'cavern', beds: { mushrooms: () => 0.7, hush: () => 1 },
+    scatter: [['amb.drip', 2, 7, () => 0.6], ['amb.mraveniste', 2, 7, () => 1], ['mon.sliz.wind', 16, 40, () => 0.12], ['amb.timber', 9, 24, () => 0.5]],
+  },
+  sluj: {
+    room: 'cavern', beds: { ice: () => 1, cave: () => 0.3 },
+    scatter: [['amb.drip', 1.5, 5, () => 0.8], ['ruda.zmrazeni', 9, 26, () => 0.25], ['amb.kaminek', 7, 20, () => 0.7]],
+  },
+  'sluj.dole': {
+    room: 'cavern', beds: { ice: () => 0.5, cave: () => 0.9 },
+    scatter: [['dul.zila', 14, 34, () => 0.2], ['ruda.zmrazeni', 14, 34, () => 0.2], ['amb.kaminek', 6, 18, () => 1], ['amb.bell', 40, 90, () => 0.15]],
+  },
+  // The deep forest: the crowns close, fewer birds and more of everything else.
+  hvozd: {
+    room: 'wood', beds: { leaves: (s) => (s.time > NIGHT ? 0.6 : 0.8), hush: () => 0.8, rain: (s) => s.rain * 0.4 },
+    scatter: [['amb.datel', 7, 22, (s) => (dry(s) && day(s) ? 1 : 0)], ['amb.bird', 3, 9, (s) => (dry(s) && day(s) ? 0.8 : 0)], ['amb.mraveniste', 3, 10, () => 1], ['amb.timber', 4, 12, () => 1], ['amb.crow', 14, 36, () => 0.6], ['amb.owl', 7, 20, (s) => (s.time > DUSK ? 1 : 0)], ['amb.drip', 0.8, 3, (s) => s.rain]],
+  },
   doupe: {
     room: 'cavern', beds: { cave: () => 0.6, hearth: () => 0.8 },
     scatter: [['amb.ember', 0.8, 3, () => 1, 760], ['amb.drip', 1.5, 6, () => 0.7], ['amb.timber', 5, 14, () => 1], ['amb.mug', 6, 18, () => 0.6], ['mon.goblin.alert', 14, 34, () => 0.12], ['amb.kaminek', 9, 24, () => 0.7]],
@@ -203,7 +233,14 @@ export const PLACES = {
 };
 const INDOORS = new Set(['kovarna', 'herna', 'trziste', 'krcma', 'klika', 'burza', 'opisovna', 'karty', 'cech', 'hut', 'stopovani', 'skorapky', 'kapsari']);
 const DOORS = new Set(['herna', 'krcma', 'klika', 'burza', 'opisovna', 'karty']);
-const TRACK_OF = { karty: 'herna' };
+const TRACK_OF = { karty: 'herna', hvozd: 'les' };
+/** Where a street of the game lives in the sound: { place, track, level }. Mines are called hlubina-3: the deeper, the more of the music plays. */
+export function soundOf(street, time = 0) {
+  const [, mine, n] = /^(hlubina|koreni|sluj)-(\d+)$/.exec(street) ?? [], floor = Number(n);
+  if (mine) return { place: floor > 5 ? `${mine}.dole` : mine, track: mine, level: floor > 8 ? 3 : floor > 5 ? 2 : floor > 2 ? 1 : 0 };
+  const track = TRACK_OF[street] ?? street;
+  return { place: street, track, level: TRACKS[track] ? nightLevel(track, time) : 0 };
+}
 /** The level at which a street or a landscape goes to sleep. */
 const nightLevel = (track, time) => (track === 'mestecko' ? (time >= NIGHT ? 2 : time >= DUSK ? 1 : 0) : time >= DUSK && TRACKS[track].night ? 1 : 0);
 const CROWD_BED = { calm: 'crowdCalm', hot: 'crowdHot', angry: 'crowdAngry', hush: 'hush' };
@@ -454,6 +491,7 @@ export class AudioEngine {
    * suspicion: 0..1 at the dice table.  ambush: null | 'talk' | 'klin' | 'sojka' | 'won'.
    */
   town({ street = 'mestecko', inside = null, x, rain = 0, suspicion = 0, ambush = null, fight: busy = false } = {}) {
+    const outside = soundOf(street, this.world.time); street = outside.place;
     if (this.dying || !PLACES[street]) return;
     const { world, music } = this, place = INDOORS.has(inside) ? inside : street, from = world.place;
     if (x !== undefined) this.listener.x = x;
@@ -465,7 +503,7 @@ export class AudioEngine {
     const fight = place === 'mestecko' && { talk: 1, klin: 2, sojka: 3 }[ambush];
     const [track, level] = fight ? ['most', fight]
       : place === 'herna' ? ['herna', suspicion > 0.55 ? 1 : 0]
-      : place === 'krcma' ? ['krcma', world.time > EVENING ? 1 : 0] : [TRACK_OF[place] ?? place, nightLevel(TRACK_OF[place] ?? place, world.time)];
+      : place === 'krcma' ? ['krcma', world.time > EVENING ? 1 : 0] : place === street ? [outside.track, outside.level] : [TRACK_OF[place] ?? place, nightLevel(TRACK_OF[place] ?? place, world.time)];
     if (busy && !fight) { this.ambush = ambush; return; }
     if (music.track !== track) music.play(track, { level, fade: fight ? 0.5 : 1.4 });
     else music.setLevel(level, fight ? 'beat' : 'bar');
