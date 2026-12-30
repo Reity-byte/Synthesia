@@ -1,8 +1,8 @@
 // Jeviště: ze stavu jádra a příběhu složí jeden snímek světa. Nic nerozhoduje, jen kreslí.
 import { C } from '../art/palette.js';
 import { moodAt } from '../art/scenes/sky.js';
-import { HeroArt, paintFoe } from './cast.js';
-import { Effects } from './effects.js';
+import { HeroArt, paintFoe } from '../art/cast.js';
+import { Effects } from '../art/effects.js';
 import { createAlley } from './scenes/alley.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
@@ -14,13 +14,16 @@ const TALKING = { dura: 'point', cvrcek: 'whisper' };
 
 export class Stage {
   constructor({ game, easel, screen }) {
-    Object.assign(this, { game, easel, screen, t: 0, late: 0, crowd: 'klid', sitting: false, speaker: null, tutorial: null });
+    Object.assign(this, { game, easel, screen, t: 0, late: 0, crowd: 'klid', calm: false, sitting: false, speaker: null, tutorial: null });
     this.hero = new HeroArt();
     this.effects = new Effects(game.bus, easel);
     this.scenes = { yard: createYard(easel), alley: createAlley(easel) };
     const { bus } = game;
     bus.on('swing', e => { if (e.who === 'hero' && this.inAlley) this.scene.punch(e.x, e.y - easel.drop, game.player.facing); });
     bus.on('bounce', e => { if (this.inAlley && e.ledge.startsWith('plachta')) this.scene.bounce({ id: e.ledge }, e.strength); });
+    // diváci vidí každou ránu, reakce se od ní šíří do stran
+    bus.on('hit', e => this.scenes.yard.react(e.x, Math.min(1, .35 + e.strength * .6 + (e.critical ? .3 : 0))));
+    bus.on('parry', e => this.scenes.yard.react(e.x, 1));
     bus.on('enemy.phase', () => this.scenes.yard.ring());
     bus.on('bell.land', e => { this.effects.spray(e.x, YARD.ground - 4, 26, C.W5, 3.4); game.camera.shake(.8); });
     bus.on('planks.broken', e => this.effects.spray(e.x + 14, e.y - easel.drop, 26, C.W4, 3.2));
@@ -67,7 +70,7 @@ export class Stage {
     scene.setMood(this.mood);
     if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
     else {
-      scene.S.crowd = this.crowd; scene.S.bench = Boolean(this.tutorial);
+      scene.S.crowd = this.crowd; scene.S.calm = this.calm; scene.S.bench = Boolean(this.tutorial);
       const bell = game.bodies.find(b => b.kind === 'bell');
       if (bell) scene.hang(bell.state === 'hanging' ? null : bell.y - YARD.bell.y - YARD.bell.h);
       const zvon = this.#dragging(); if (zvon) scene.drag(zvon.x - zvon.facing * 40);

@@ -38,6 +38,64 @@ export const MOODS = {
 };
 // Postavy v šeru: o stupeň světlejší než svět, aby nezmizely proti plotu (nepovinné, jen kde existuje)
 MOODS.soumrak.actor = lut([.98, .86, .86], [6, 2, 4]); MOODS.noc.actor = lut([.74, .78, .92], [2, 4, 8]);
+
+// ---- Hloubka: čím dál, tím blíž k barvě oblohy a tím menší kontrast ----
+export const LAYER = { BACK: 7, MID: 6, FAR: 2, DEEP: 5, NEAR: 1, RAW: 3, ACTOR: 4, CROWD: 8 };   // za plotem, blízké střechy, město, žebra; diváci mají vlastní
+const AIR = { dopoledne: [150, 196, 204], poledne: [168, 206, 206], odpoledne: [222, 206, 178], soumrak: [196, 116, 92], usvit: [214, 170, 158], noc: [46, 76, 104] };
+const THICK = { [LAYER.BACK]: .15, [LAYER.MID]: .26, [LAYER.FAR]: .5, [LAYER.DEEP]: .56 };
+const DARK = new Set(['soumrak', 'noc', 'usvit']);        // kdy se ve městě svítí
+function haze(mood, k) {
+  const base = { dopoledne: [.94, 1, 1.04], poledne: [1.08, 1.07, 1.03], odpoledne: [1.1, .97, .8], soumrak: [.7, .54, .64], usvit: [1, 1, 1], noc: [.42, .5, .7] }[mood];
+  const t = lut(base.map(v => v * (1 - k)), AIR[mood].map(v => v * k));
+  if (!DARK.has(mood)) for (const f of ['F1', 'F2', 'F3', 'F4']) t[C[f]] = t[C.A1];     // přes den je v okně sklo, ne světlo
+  return t;
+}
+// Žebra jsou nejdál a táhnou oko, proto mají tóny vybrané ručně: [světlo, tělo, stín, domky světlo, domky stín]
+const BONE = { dopoledne: 'B4 B3 A3 B2 A2', poledne: 'B4 B3 A3 B2 A2', odpoledne: 'B4 D2 D1 S2 P5', soumrak: 'S3 S2 P5 P4 P3', usvit: 'D2 D1 P5 P5 P4', noc: 'A2 A1 V2 V2 V1' };
+// Diváci za šera: tmavá hmota s malým kontrastem, aby před nimi vynikl soupeř. Pochodeň je jen přihřeje.
+// [okolní světlo, teplé, žár], každé jako [násobek, přídavek]. Přes den se kreslí jako vše ostatní blízko.
+const CROWD_DIM = {
+  soumrak: [[[.34, .25, .32], [14, 6, 18]], [[.52, .37, .34], [16, 8, 12]], [[.74, .54, .42], [18, 8, 8]]],
+  noc: [[[.2, .22, .32], [10, 8, 18]], [[.46, .34, .33], [14, 8, 12]], [[.68, .5, .4], [16, 8, 8]]],
+};
+const LAYERS = 9;
+// Jedna plochá tabulka na náladu: [vrstva << 8 | úroveň << 6 | barva]
+for (const [name, m] of Object.entries(MOODS)) {
+  const deep = m[`haze${LAYER.DEEP}`] = haze(name, THICK[LAYER.DEEP]), tone = BONE[name].split(' ').map(k => C[k]);
+  ['D2', 'D1', 'P5', 'P4', 'P3'].forEach((k, i) => { deep[C[k]] = tone[i]; });
+  if (name === 'soumrak') { const b = m[`haze${LAYER.BACK}`] = haze(name, THICK[LAYER.BACK]); b[C.B1] = C.P3; b[C.B2] = C.B1; }   // železo by jinak splynulo s oblohou
+  const tab = m.table = new Uint8Array(LAYERS << 8), crowd = CROWD_DIM[name]?.map(([mul, add]) => lut(mul, add));
+  for (let d = 0; d < LAYERS; d++) for (let l = 0; l < 4; l++) for (let c = 0; c < 64; c++) {
+    const from = d === LAYER.CROWD && crowd ? crowd[Math.max(0, l - 1)] : THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
+      : d === LAYER.ACTOR && l < 2 ? m.actor ?? m.levels[1] : m.levels[l];         // stín mraku ani plotu postavy neztmaví
+    tab[d << 8 | l << 6 | c] = d === LAYER.RAW || c >= N ? c : from[c];
+  }
+}
+/** Přebarví celý snímek podle vrstvy a světla. keep = značka, která projde beze změny (voda). */
+export function shadeWorld(fin, src, depth, lvl, w, { from, mood, fade = 1, keep = 255 }) {
+  const B = MOODS[mood].table, A = (MOODS[from] ?? MOODS[mood]).table, n = fin.length;
+  if (fade >= 1) for (let i = 0; i < n; i++) fin[i] = B[depth[i] << 8 | lvl[i] << 6 | src[i]];
+  else for (let i = 0; i < n; i++) fin[i] = ((bayer[((i / w | 0) & 3) * 4 + (i % w & 3)] + .5) / 16 > fade ? A : B)[depth[i] << 8 | lvl[i] << 6 | src[i]];
+  if (keep < 64) for (let i = 0; i < n; i++) if (src[i] === keep) fin[i] = keep;
+}
+// ---- Světlá hrana postav ----
+// Přebarvuje jen obrys (P1) na straně ke světlu. Odvrácená strana zůstane tmavá, takže tělo drží tvar.
+const SKYRIM = { dopoledne: [-1, C.W3], poledne: [0, C.W3], odpoledne: [-1, C.W4], usvit: [-1, C.P5], soumrak: [1, C.S2], noc: [-1, C.A2] };
+export function rimActors(fin, src, depth, w, h, { mood, lights = [] }) {
+  const [side, tone] = SKYRIM[mood], P1 = C.P1, ACTOR = LAYER.ACTOR, near = lights.filter(l => !l.plain);
+  for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) {
+    if (depth[i] !== ACTOR || src[i] !== P1) continue;
+    const up = depth[i - w] !== ACTOR, l = depth[i - 1] !== ACTOR, r = depth[i + 1] !== ACTOR;
+    if (!up && !l && !r) continue;
+    let best = 0;
+    for (const q of near) {
+      const dx = q.x - x, dy = q.y - y, k = 1 - Math.hypot(dx, dy) / (q.r * 1.5); if (k <= best) continue;
+      if (dx > 6 && r || dx < -6 && l || dy < -6 && up) best = k;
+    }
+    if (best > .5) fin[i] = C.D2; else if (best > .22) fin[i] = C.W5; else if (best > 0) fin[i] = C.W4;
+    else if (up || (side < 0 ? l : side > 0 && r) && (y & 3) < 3) fin[i] = tone;
+  }
+}
 export const WATER = lut([.66, .82, .92], [0, 10, 18]);
 
 // Úrovně světla pro obrazovku. lights: [{x,y,r}] v pixelech obrazovky, shade: [[x,y,w,h]]

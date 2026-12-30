@@ -1,7 +1,7 @@
 // Plátno v indexech palety: kreslí se do něj celý svět, pak se jednou nasvítí a zvětší.
 import { C } from '../art/palette.js';
 import { Pix, bayer } from '../art/pix.js';
-import { MOODS, U32, lightLevels } from '../art/light.js';
+import { U32, lightLevels, rimActors, shadeWorld } from '../art/light.js';
 
 export const VW = 481, VH = 271;      // pixel navíc kryje zlomek posunu kamery
 
@@ -48,17 +48,13 @@ export class Easel {
   /** Stín je tmavší barva země, ne průhledná skvrna. */
   shadow(x, y, w, c) { for (let j = 0; j < 3; j++) for (let i = -w; i <= w; i++) if ((i / w) ** 2 + ((j - 1) / 1.8) ** 2 < 1) this.put(this.wx(x) + i, y + j, c); }
 
-  /** Nasvítí svět. Při změně nálady se obě prolnou rastrem. */
-  light({ from, mood, fade = 1, lights, shade = [], keep = 0 }) {
-    const { fb, depth, lvl, fin } = this;
-    lightLevels(lvl, VW, VH, lights.filter(l => l.x > -l.r && l.x < VW + l.r), shade);
-    const A = MOODS[from] ?? MOODS[mood], B = MOODS[mood];
-    for (let i = 0; i < fin.length; i++) {
-      const c = fb.d[i], d = depth[i];
-      if (c === keep) { fin[i] = c; continue; }
-      const M = fade < 1 && (bayer[(i / VW & 3) * 4 + (i % VW & 3)] + .5) / 16 > fade ? A : B;
-      fin[i] = d === FAR ? M.far[c] : d === RAW ? c : d === ACTOR && lvl[i] < 2 && M.actor ? M.actor[c] : M.levels[lvl[i]][c];
-    }
+  /** Nasvítí svět. Při změně nálady se obě prolnou rastrem. levels(lvl) smí před přebarvením dopsat stíny. */
+  light({ from, mood, fade = 1, lights, shade = [], keep = 255, levels }) {
+    const { fb, depth, lvl, fin } = this, seen = lights.filter(l => l.x > -l.r * 1.5 && l.x < VW + l.r * 1.5);
+    lightLevels(lvl, VW, VH, seen, shade);
+    levels?.(lvl);
+    shadeWorld(fin, fb.d, depth, lvl, VW, { from, mood, fade, keep });
+    rimActors(fin, fb.d, depth, VW, VH, { mood, lights: seen });
   }
 }
 

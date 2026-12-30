@@ -110,3 +110,10 @@ test('úrovně nemají strop a body vlastností účinkují', () => {
   const run = { today: { level: 3, stats: { sila: 2, telo: 3 } }, keep: {} }, plain = { today: { level: 3 }, keep: {} };
   assert.ok(heroMods(run).damage > heroMods(plain).damage); assert.equal(heroMods(run).maxHp, heroMods(plain).maxHp + 12);
 });
+
+test('panáka jde rozhodit a hra běží dál', () => {
+  const p = play(); p.story.begin('easy'); p.run(5); p.walk(1000, 9); p.run(1);
+  const dummy = p.game.enemies.find(e => e.kind === 'dummy');
+  dummy.staggerNow('poise'); p.run(3);
+  assert.equal(dummy.state, 'free');
+});

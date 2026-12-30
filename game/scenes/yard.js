@@ -2,9 +2,12 @@
 import { C } from '../../art/palette.js';
 import { Pix } from '../../art/pix.js';
 import { drawWindow } from '../../art/houses.js';
-import { buildRibs, buildRoofs } from '../../art/scenes/paint.js';
-import { YARD, buildYardBack, buildYardFence, buildYardGround, drawBell, drawTorch, drawCrowd, drawSky } from '../../art/scenes/yard.js';
-import { FAR, VW } from '../easel.js';
+import { LAYER } from '../../art/light.js';
+import { windAt } from '../../art/wind.js';
+import { buildRibs, buildSkyline, mistBand } from '../../art/scenes/paint.js';
+import { bunting, cloudShade, createAir, pennant } from '../../art/scenes/air.js';
+import { FRONT_W, YARD, applyShade, buildFenceShade, buildYardBack, buildYardFence, buildYardFront, buildYardGround, crowdWave, drawBell, drawCrowd, drawCrowdNear, drawCrowdRear, drawSky, drawTorch, drawTrough } from '../../art/scenes/yard.js';
+import { VH, VW } from '../easel.js';
 
 const { P1, P2, P3, P4, P5, D1, W1, W2, W3, W4, W5, B1, B2, B3, S2, S3, F3, V3, V4, V5 } = C;
 const G = YARD.ground;
@@ -30,9 +33,13 @@ export function drawWave(easel, b, t) {
 export function createYard(easel) {
   easel.drop = 0; easel.ground = G;
   const back = buildYardBack(), fence = buildYardFence(), floor = buildYardGround(), ribs = buildRibs();
-  const roofsA = buildRoofs(900, 5, 190, 40, [P4, P5, D1]), roofsB = buildRoofs(1100, 13, 206, 52, [P3, P4, F3]);
+  const town = mistBand(buildSkyline(900, 5, { base: 168, amp: 26, size: .7, tower: .2 }), 158, 208, D1);
+  const roofs = mistBand(buildSkyline(1100, 13, { base: 182, amp: 22, wall: [P4, P5, P3], roof: [P2, P3, P4] }), 176, 226, P5);
+  const front = buildYardFront(), shades = {};
+  const air = createAir({ ground: G, width: YARD.w, torches: YARD.torches, chimneys: [...town.chimneys.map(([x, y]) => [x, y, .3]), ...roofs.chimneys.map(([x, y]) => [x, y, .5])] });
+  const put = (x, y, c, d) => easel.put(x, y, c, d);
   const layer = new Pix(VW, 270), groove = new Uint8Array(YARD.w);
-  const S = { t: 0, mood: 'dopoledne', from: 'dopoledne', fade: 1, crowd: 'klid', bell: { a: 0, v: 0, fall: 0, down: false }, bench: false, planks: 0, hero: 480 };
+  const S = { t: 0, mood: 'dopoledne', from: 'dopoledne', fade: 1, crowd: 'klid', bell: { a: 0, v: 0, fall: 0, down: false }, bench: false, planks: 0, hero: 480, cam: 0, waves: [], calm: false };
 
   const bellStep = () => {
     const b = S.bell;
@@ -58,6 +65,8 @@ export function createYard(easel) {
   return {
     S, bench: BENCH,
     ring() { S.bell.v += .05; },
+    /** Rána na místě x: dav na ni zareaguje, od nejbližších ke krajům. power 0 až 1 */
+    react(x, power) { crowdWave(S.waves, x, S.t, power); },
     /** fall = o kolik je zvon níž, než visel; null = visí */
     hang(fall) { const b = S.bell; if (fall === null) { if (b.down) Object.assign(b, { a: 0, v: 0, fall: 0, down: false }); } else Object.assign(b, { fall, down: true, a: .12 * Math.min(1, fall / 90) }); },
     /** Nový den: prach je zase hladký. */
@@ -67,32 +76,53 @@ export function createYard(easel) {
     setMood(m, now = false) { if (m === S.mood) return; S.from = now ? m : S.mood; S.mood = m; S.fade = now ? 1 : 0; },
     step(hero) {
       S.t += 1 / 60; S.hero = hero.x; if (S.fade < 1) S.fade = Math.min(1, S.fade + 1 / 150);
-      if (Math.random() < .004) S.bell.v += .006;           // vítr
+      S.bell.v += Math.max(0, windAt(S.t, YARD.bell.x) - .45) * .0016;   // zvon se rozhoupe jen v poryvu
+      air.step(S.t, S.cam, { fire: S.mood === 'soumrak' || S.mood === 'noc', calm: S.calm });
       bellStep();
     },
     render(cam, people, { zone = null } = {}) {
       const { fb, depth } = easel, t = S.t, dark = S.mood === 'soumrak' || S.mood === 'noc', wx = x => x - cam;
+      const crowd = { waves: S.waves, calm: S.calm };
+      S.cam = cam;
       drawSky(fb, depth, cam, t, S.mood);
-      ribs.blit(fb, -Math.round(cam * .22) - 30, 0, false, FAR, depth);
-      roofsA.blit(fb, -Math.round(cam * .3), 0, false, FAR, depth); roofsB.blit(fb, -Math.round(cam * .5), 0, false, FAR, depth);
-      back.blit(fb, -cam, 0, false, 1, depth);
+      ribs.blit(fb, -Math.round(cam * .14) - 60, 0, false, LAYER.DEEP, depth);
+      town.blit(fb, -Math.round(cam * .3), 0, false, LAYER.FAR, depth);
+      roofs.blit(fb, -Math.round(cam * .5), 0, false, LAYER.MID, depth);
+      air.smoke(put, cam, t, S.mood);
+      back.blit(fb, -cam, 0, false, LAYER.BACK, depth);
+      bunting(put, cam, t, [246, 104], [418, 66], 20, 0, LAYER.BACK); bunting(put, cam, t, [544, 66], [772, 138], 22, 3, LAYER.BACK);
+      for (let y = 88; y < G; y++) { easel.put(wx(244), y, W2, LAYER.BACK); easel.put(wx(245), y, W3, LAYER.BACK); easel.put(wx(246), y, W1, LAYER.BACK); }
+      pennant(put, cam, t, 247, 90, 40, [V5, V4, V3], LAYER.BACK);
+      layer.clear(); drawCrowdRear(layer, cam, t, S.crowd, S.hero, crowd); layer.blit(fb, 0, 0, false, dark ? LAYER.CROWD : LAYER.BACK, depth);
       layer.clear();
       for (const w of back.windows) if (wx(w.x) > -30 && wx(w.x) < VW + 30) drawWindow(layer, wx(w.x), w.y, { ...w, lit: dark, night: dark, t });
       drawBell(layer, cam, S.bell.a, S.bell.fall);
-      drawCrowd(layer, cam, t, S.crowd, S.hero);
       layer.blit(fb, 0, 0, false, 1, depth);
+      layer.clear(); drawCrowd(layer, cam, t, S.crowd, S.hero, crowd); layer.blit(fb, 0, 0, false, LAYER.CROWD, depth);
       fence.blit(fb, -cam, 0, false, 1, depth); floor.blit(fb, -cam, 0, false, 1, depth);
       for (let y = 268; y < 271; y++) for (let x = 0; x < VW; x++) easel.put(x, y, P2);
       for (let i = 0; i < VW; i++) if (groove[i + cam]) { easel.put(i, G + 5, P2); easel.put(i, G + 6, W1); easel.put(i, G + 4, W4); }
+      drawTrough(put, cam, t);
       if (S.bench) bench();
       if (zone) ropes(zone);
       if (S.bell.down) { layer.clear(); drawBell(layer, cam, S.bell.a, S.bell.fall); layer.blit(fb, 0, 0, false, 1, depth); }
-      layer.clear(); for (const q of YARD.torches) if (dark) drawTorch(layer, wx(q.x), q.y, t + q.x); layer.blit(fb, 0, 0, false, 1, depth);
+      layer.clear(); for (const q of YARD.torches) if (dark) drawTorch(layer, wx(q.x), q.y, t, q.x); layer.blit(fb, 0, 0, false, 1, depth);
+      air.paint(put, cam, t, S.mood);
       people?.();
       const flick = Math.sin(t * 11) + Math.sin(t * 17) > .4 ? 2 : 0;
       const lights = dark ? [...YARD.torches.map(q => ({ x: wx(q.x), y: q.y - 6, r: (S.mood === 'noc' ? 92 : 74) + flick })), ...back.windows.map(w => ({ x: wx(w.x), y: w.y + 12, r: 26 }))] : [];
-      if (S.mood === 'noc') lights.push({ x: wx(S.hero), y: G - 16, r: 46 });   // hrdina nesmí v noci zmizet
-      easel.light({ from: S.from, mood: S.mood, fade: S.fade, lights, keep: 255 });
+      if (S.mood === 'noc') lights.push({ x: wx(S.hero), y: G - 16, r: 46, plain: true });   // hrdina nesmí v noci zmizet; hranu z toho nemá
+      const shade = shades[S.mood] ??= dark ? null : buildFenceShade(fence, S.mood);
+      easel.light({ from: S.from, mood: S.mood, fade: S.fade, lights, levels: lvl => {
+        if (dark) return;
+        if (shade) applyShade(lvl, VW, VH, shade, cam);
+        cloudShade(lvl, VW, VH, cam, t, YARD.w);
+      } });
+      // popředí jde až přes hotový snímek: samé tmavé siluety, žádné světlo
+      const { fin } = easel, ink = S.mood === 'noc' ? P1 : 0, over = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < VW && y < VH) fin[y * VW + x] = ink || c; };
+      drawCrowdNear(over, cam, t, S.crowd, crowd);
+      const fx = Math.round(cam * 1.3);
+      for (const [a, b] of [[0, 60], [FRONT_W - 60, FRONT_W]]) for (let X = Math.max(a, fx); X < Math.min(b, fx + VW); X++) for (let y = 50; y < 270; y++) { const c = front.d[y * FRONT_W + X]; if (c) fin[y * VW + X - fx] = ink || c; }
     },
   };
 }

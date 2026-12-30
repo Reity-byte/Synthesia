@@ -2,11 +2,13 @@
 // Souřadnice jsou v grafice (zem na G), jádro má všechno o DROP níž.
 import { C } from '../../art/palette.js';
 import { Pix, bayer, rng } from '../../art/pix.js';
-import { WATER, MOODS } from '../../art/light.js';
+import { LAYER, WATER } from '../../art/light.js';
+import { windAt } from '../../art/wind.js';
+import { createAir } from '../../art/scenes/air.js';
 import { drawBrawler, drawKvicala, drawVrana, OX, OY } from '../../art/rig.js';
 import { drawWindow } from '../../art/houses.js';
 import { garment, TONES, stepCloth, drawCloth } from '../../art/cloth.js';
-import { W, WATER_PX, PUDDLES, buildMain, buildStreet, buildRibs, buildRoofs, buildFront, G } from '../../art/scenes/paint.js';
+import { W, WATER_PX, PUDDLES, buildMain, buildStreet, buildRibs, buildSkyline, mistBand, buildFront, G } from '../../art/scenes/paint.js';
 import { VW, VH } from '../easel.js';
 
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, S2, S3, F1, F2, F3, F4, R3, A1, A2, A3, A4, D1, D2 } = C;
@@ -31,7 +33,9 @@ export function createAlley(easel) {
   const { fb, depth, fin } = easel;
   easel.drop = DROP; easel.ground = G;
   const main = buildMain(), street = buildStreet(), ribs = buildRibs(), front = buildFront();
-  const roofsA = buildRoofs(800, 3, 196, 42, [P4, P5, D1]), roofsB = buildRoofs(1000, 9, 214, 60, [P3, P4, F3]);
+  const town = mistBand(buildSkyline(860, 3, { base: 166, amp: 34, size: .7, tower: .2 }), 160, 210, D1);
+  const roofs = mistBand(buildSkyline(1100, 9, { base: 184, amp: 40, wall: [P4, P5, P3], roof: [P2, P3, P4] }), 178, 226, P5);
+  const air = createAir({ ground: G, width: W, chimneys: [[753, 62, 1], ...town.chimneys.map(([x, y]) => [x, y, .3]), ...roofs.chimneys.map(([x, y]) => [x, y, .5])] });
   const R = rng(99), rnd = (a, b) => a + R() * (b - a);
 
   const h = { x: 92, y: G, vx: 0, face: 1, ground: true, free: false, warm: 0 };
@@ -74,7 +78,7 @@ export function createAlley(easel) {
     const sp = Math.abs(h.vx), run = sp > 1.25;
     // okolí reaguje
     for (const c of cloth) stepCloth(c, t, { x: h.x, y: h.y, top: h.y - 32, vx: h.vx }, rope(c.x + c.w / 2)); if (R() > .97) add(rnd(556, 582), 124, 0, .1, A3, 60);
-    for (const l of lanterns) { l.v = (l.v - l.a * .02 + Math.sin(t * .9 + l.x) * .0006) * .985; if (near(l.x, 14) && h.y < G - 18) l.v += h.vx * .012; l.a += l.v; }
+    for (const l of lanterns) { l.v = (l.v - l.a * .02 + (windAt(t, l.x) - .16) * .0011) * .985; if (near(l.x, 14) && h.y < G - 18) l.v += h.vx * .012; l.a += l.v; }
     cat.t += 1 / 60;
     if (cat.st === 'sit' && near(cat.x, run ? 62 : 13)) { cat.st = 'run'; cat.vx = 2.7; cat.vy = -2; cat.face = 1; }
     if (cat.st === 'run') { cat.x += cat.vx; cat.vy += .2; cat.y = Math.min(G - 7, cat.y + cat.vy); if (cat.x > 600) { cat.st = 'sit'; cat.x = 585; cat.y = G - 34; cat.face = -1; cat.home = 1; } }
@@ -87,13 +91,12 @@ export function createAlley(easel) {
     h.warm = near(665, 24) && !sp && h.ground && h.y === G ? h.warm + 1 : 0;
     // částice
     if (R() > .55) add(665 + rnd(-8, 8), 190, rnd(-.1, .1), -rnd(.3, .8), F3, 30, -.005);
-    if (R() > .82) add(752, 62, rnd(0, .25), -.35, S.mood === 'noc' ? A1 : B3, 110, -.001);
     for (const a of awnings) if (R() > .9) add(rnd(a.x, a.x + a.w), a.y + 13, 0, .2, A3, 40);
     if (R() > .5) add(44 + rnd(-1, 1), G - 8, rnd(.2, .8), 0, A3, 14);
     if (R() > .93) add(rnd(284, 520), 52, 0, .1, A3, 60);
     for (let i = parts.length; i--;) { const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; if (--q.life < 0 || (q.g > .02 && q.y > G + 12)) { if (q.g > .1 && q.y > G) { const w = inPuddle(q.x); if (w && R() > .4) ripple(q.x, w[1] + rnd(-3, 3)); } parts.splice(i, 1); } }
     for (let i = ripples.length; i--;) if ((ripples[i].r += .28) > 11) ripples.splice(i, 1);
-    if (S.rain) for (const d of rain) { d.y += d.s; d.x -= d.s * .22; if (d.y > d.z) { const wx = d.x + S.cam; if (R() > .4) { const w = inPuddle(wx); w ? R() > .75 && ripple(wx, w[1] + rnd(-5, 5)) : add(wx, d.z - 2, rnd(-.4, .4), -.6, A3, 6); } d.y = rnd(-40, 0); d.x = rnd(0, VW + 60); } }
+    const slant = windAt(t, S.cam + 240); if (S.rain) for (const d of rain) { d.y += d.s; d.x -= d.s * .22 - (slant - .16) * 1.6; if (d.y > d.z) { const wx = d.x + S.cam; if (R() > .4) { const w = inPuddle(wx); w ? R() > .75 && ripple(wx, w[1] + rnd(-5, 5)) : add(wx, d.z - 2, rnd(-.4, .4), -.6, A3, 6); } d.y = rnd(-40, 0); d.x = rnd(0, VW + 60); } }
     for (let i = 0; i < 3 && S.bucket > 0; i++, S.bucket--) add(452 + rnd(-5, 5), 118, rnd(-.5, .5), rnd(0, 1), i ? A3 : A4, 60, .2);
   }
 
@@ -114,8 +117,9 @@ export function createAlley(easel) {
       for (let n = 0; n < 3; n++) { const cy = 34 + n * 33, e = Math.sin(X * (.013 + n * .004) + n * 2.1) * 9 + Math.sin(X * .05 + n) * 3.5 + Math.sin(X * .13) * 1.5 - 5; if (e > 0) for (let y = Math.ceil(cy - e); y < cy + 2 + e * .25; y++) fb.d[y * VW + x] = y < cy - e + 2 ? (night ? A2 : B5) : cl[n === 2 ? 1 : 0]; }
     }
     if (night) for (let n = 0; n < 40; n++) { const x = (n * 97 + 13) % VW, y = (n * 53) % 100; if ((t * 2 + n) % 9 > .4) put(x, y, n % 5 ? A3 : B5, 3); }
-    ribs.blit(fb, -Math.round(cam * .22) - 40, 0, false, 2, depth);
-    roofsA.blit(fb, -Math.round(cam * .3), 0, false, 2, depth); roofsB.blit(fb, -Math.round(cam * .5), 0, false, 2, depth);
+    ribs.blit(fb, -Math.round(cam * .14) - 60, 0, false, LAYER.DEEP, depth);
+    town.blit(fb, -Math.round(cam * .3), 0, false, LAYER.FAR, depth); roofs.blit(fb, -Math.round(cam * .5), 0, false, LAYER.MID, depth);
+    air.smoke(put, cam, t, S.mood);
     // cvičiště za plotem
     const wx = x => x - cam;
     if (cam > 380) {
@@ -125,7 +129,7 @@ export function createAlley(easel) {
       const sway = b1.punch * 3; box(wx(913) + sway, 146, 6, 36, W3); box(wx(911) + sway, 148, 10, 13, B2); box(wx(911) + sway, 151, 10, 1, B1); box(wx(911) + sway, 156, 10, 1, B1);
 box(wx(978), 158, 9, 26, W2); box(wx(978), 158, 3, 26, W4); box(wx(977), 157, 11, 2, W5); box(wx(1088), 158, 9, 58, W2); box(wx(1088), 158, 3, 58, W4); box(wx(1087), 157, 11, 2, W5);
       drawVrana(crow, t, h.x > vrana.x ? 1 : -1, vrana.air > 0); crow.blit(fb, Math.round(wx(vrana.x)) - 20, Math.round(vrana.y) - 26, h.x < vrana.x, 1, depth);
-      for (let i = 0; i < 26; i++) { const o = Math.sin(t * 3 - i * .28) * i * .12; for (let j = 0; j < 15 - (i > 18 ? (i % 4) * 2 : 0); j++) put(wx(1062) + 5 + i, 134 + j + o, j < 2 ? V5 : (i + j) % 11 < 2 ? V3 : V4); }
+      const flag = windAt(t, 1062); for (let i = 0; i < 26; i++) { const o = Math.sin(t * (2.5 + flag * 5) - i * .28) * i * (.08 + flag * .1) + Math.max(0, .3 - flag) * i * .9; for (let j = 0; j < 15 - (i > 18 ? (i % 4) * 2 : 0); j++) put(wx(1062) + 5 + i, 134 + j + o, j < 2 ? V5 : (i + j) % 11 < 2 ? V3 : V4); }
     }
     main.blit(fb, -cam, 0, false, 1, depth); street.blit(fb, -cam, 0, false, 1, depth);
     // prasklý zvon nad branou
@@ -166,7 +170,7 @@ box(wx(978), 158, 9, 26, W2); box(wx(978), 158, 3, 26, W4); box(wx(977), 157, 11
       const sx = Math.max(0, Math.min(VW - 1, x + ox)), sy = Math.max(0, G - 1 - Math.round((y - G - 2) * 1.7)), c = fin[sy * VW + sx];
       fin[i] = ring && c !== WATER_PX ? (night ? A2 : A3) : WATER[c];
     }
-    if (S.rain) for (const d of rain) for (let j = 0; j < 7; j++) { const x = d.x + j * .22 | 0, y = d.y - j | 0; if (x >= 0 && x < VW && y >= 0 && y < VH) fin[y * VW + x] = night ? A2 : j < 2 ? A4 : A3; }
+    const lean = .22 - (windAt(t, cam + 240) - .16) * .24; if (S.rain) for (const d of rain) for (let j = 0; j < 7; j++) { const x = d.x + j * lean | 0, y = d.y - j | 0; if (x >= 0 && x < VW && y >= 0 && y < VH) fin[y * VW + x] = night ? A2 : j < 2 ? A4 : A3; }
     const fx = -Math.round(cam * 1.35); for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) { const X = x - fx; if (X < 1700) { const c = front.d[y * 1700 + X]; if (c) fin[y * VW + x] = night ? P1 : c; } }
   }
 

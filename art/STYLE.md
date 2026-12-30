@@ -67,3 +67,24 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Buffery Jíry a Vrány jsou větší (140x96, 150x110). Vždy kreslete přes `ox, oy`, nikdy s pevným výřezem.
 - Pózy počítají s: klovnuti startup 0.45, druhá rána jako anim `klovnuti2`; finta 0.70 s podvodem do 0.40 a NÍZKÝM zásahem; slet 0.80, odskok na kůl od 38 % nápřahu; kopanec 0.48.
 - Vrána má modrošedý plášť (A1, A2), aby nesplývala s plotem.
+
+## Zásahy a pohyb (2026-12-29, podle pruzkum/POZNATKY.md)
+- `cast.js` (HeroArt, paintFoe) a `effects.js` (Effects) patří do hry místo `game/cast.js` a `game/effects.js`. Tvary funkcí jsou stejné, mění se jen import ve `stage.js`.
+- `new Effects(bus, easel)` se zapíše do `easel.fx`. Postavy si přes `easel.fx.touch(view)` berou reakci na ránu: bílá 2 kroky, slábnoucí třes zasaženého, trhnutí (`flinch`), vlání látky (`sway`). Jádro ani plocha zásahu se nemění.
+- `effects.force` 0..1 tlumí třes postav. Nastavte ho podle třesu a Klidného pohybu.
+- V zásahové pauze stojí útočník v póze dotyku, ne v nápřahu.
+- Tvar říká, co se stalo: klín = rychlá, vějíř = těžká, kříž = do otřeseného, oblouček zpátky = pancíř, svislá čára = kryt, prstenec = odražení. Rány do hrdiny mají oranžový okraj, jeho vlastní žlutý.
+- Stopu úderů hrdiny vede jeho červená nit (`swoosh` v `heroview.js`). Nikdo jiný ji nemá.
+- Jiskry a tvary jsou ve vrstvě RAW, prach ve světle světa. V boji drží hrdina pěsti nahoře (`POSES.ready`).
+- Hvězdičky nad hlavou = soupeř je otřesený. Světlou hranu těl dělá `light.js`, do postav se nekreslí.
+
+## Živý svět (2026-12-29, podle `pruzkum/POZNATKY.md`, část B)
+- **Vrstvy podle dálky:** `LAYER` v `light.js`. 5 žebra, 2 město, 6 blízké střechy, 7 vše za plotem, 1 blízko, 4 postavy, 3 bez světla. Čím dál, tím blíž k barvě oblohy (`haze`). Žebra mají tóny vybrané ručně v `BONE`.
+- **Světlo:** `lightLevels` -> stíny (`applyShade` od plotu, `cloudShade` od mraku) -> `shadeWorld` -> `rimActors`. Stíny postavy nikdy neztmaví. Hrana přebarvuje jen obrys P1 ve vrstvě 4; světlo s `plain: true` hranu nedělá.
+- **Vítr:** jediný zdroj je `windAt(t, x)` ve `wind.js`. Cokoli vlaje, kouří nebo hoří, bere sílu odtud, žádná vlastní náhoda.
+- **Vzduch:** `scenes/air.js`: `createAir` (piliny, jiskry, kouř, prach v poryvu), `bunting`, `pennant`. Částice se kreslí pod postavy.
+- **Diváci:** `scenes/crowd.js`. Typ = silueta + vlastní způsob fandění, bez obrysu. Nový typ se přidá do `KIND` a do řady `FRONT` nebo `REAR`. `crowdWave(waves, x, t, síla)` spustí reakci, která běží od rány do stran.
+- **Dav za šera:** diváci jsou ve vlastní vrstvě 8 (`LAYER.CROWD`). Za soumraku a v noci jsou tmavá hmota s malým kontrastem (`CROWD_DIM`), pochodeň je jen přihřeje. Soupeř musí být aspoň o 8 světlejší (L*) než okolí do 22 px.
+- **Popředí:** jen tmavé siluety, dav nejvýš do y = 250, vysoké kusy jen na krajích Ohrady.
+- **Město:** `buildSkyline(...)` a `mistBand(...)` v `scenes/paint.js`. `buildRoofs` zůstává pro starší kód.
+- `calm: true` (Klidný pohyb) vypne prach, ubere jiskry a poskakování davu.

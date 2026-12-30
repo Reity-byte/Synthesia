@@ -28,6 +28,8 @@ export const foot = (p, stride, lift, stance) => { // došlap jede přesně rych
 export const POSES = {
   sit: t => pose({ hy: -4, hx: -3, lean: 1 + .3 * Math.sin(t * 2), f: [8, 0], b: [6, 0], hf: [8, 5], hb: [7, 5], hd: [1, 2 + (Math.sin(t * 2) > 0 ? 0 : 1)], hem: 1, wide: 1 }),
   idle: t => { const s = Math.sin(t * 2.4); return pose({ hy: -11 + (s > .3 ? 1 : 0) * .6, hf: [4, 7 + s * .5], hd: [0, s > 0 ? 0 : 1], hem: Math.sin(t * 1.3) * .6 }); },
+  // bojový postoj: nízko, široko, pěsti u brady, pruží v kolenou
+  ready: t => { const s = Math.sin(t * 5.2), u = s > 0 ? 1 : 0; return pose({ hy: -9 + u * .8, hx: .5, lean: 3, f: [7, 0], b: [-6, 0], hf: [10, -3 + u], hb: [7, -4 + u * .6], hd: [1, 1 + u * .6], hem: Math.sin(t * 1.3) * .6, out: 1 }); },
   warm: t => { const s = Math.sin(t * 7) * .8; return pose({ lean: 2, hf: [9, 3 + s], hb: [8, 5 - s], hd: [1, 1], out: 1 }); },
   walk: p => pose({ hy: -11 + Math.abs(Math.cos(p * TAU)) * 1.2, lean: 2, f: foot(p, 6, 3.5, .56), b: foot(p + .5, 6, 3.5, .56), hf: [4 + Math.sin(p * TAU), 6], hd: [1, Math.abs(Math.cos(p * TAU)) > .7 ? 1 : 0], hem: -1 + Math.sin(p * TAU * 2) }),
   run: p => pose({ hy: -11 + Math.sin(p * TAU * 2) * 1.6, lean: 5, f: foot(p, 9, 7, .4), b: foot(p + .5, 9, 7, .4), hf: [-3 - Math.sin(p * TAU) * 7, 6 - Math.abs(Math.sin(p * TAU)) * 2], hb: [-2 + Math.sin(p * TAU) * 7, 6], hd: [3, 1], hem: -5 + Math.sin(p * TAU * 2), out: 1 }),
@@ -71,7 +73,7 @@ const HM = { h: P3, H: P4, w: B4, s: S2, S: S3, e: P1, k: P1 };
 
 let buf; const heroBuf = new Pix(64, 64), foeBuf = new Pix(64, 64);
 // Vrací buffer a místo zápěstí, kde je uvázaná červená nit.
-export function drawHero(q, { blink = false, smear = 0 } = {}) {
+export function drawHero(q, { blink = false, smear = 0, hurt = false } = {}) {
   buf = heroBuf; buf.clear();
   const hx = OX + q.hx, hy = OY + q.hy, sx = hx + q.lean, sy = hy - 9; // ramena
   const leg = (f, off, skin, cloth, boot) => {
@@ -90,7 +92,7 @@ export function drawHero(q, { blink = false, smear = 0 } = {}) {
   leg(q.b, -1.5, S1, P2, [W2, P1, W4]);
   leg(q.f, 1.5, S3, P3, [W3, W1, W5]);
   // pytlovina: velký cizí hadr, hlavní silueta
-  const w = 6 + q.wide, by = hy + 4, h = q.hem;
+  const lift = q.lift ?? 0, w = 6 + q.wide + Math.max(0, lift) * .5, by = hy + 4 - lift, h = q.hem;
   const L = [hx - w + h, by + (h > 0 ? 0 : -Math.min(3, -h * .7))], Rr = [hx + w + h * .35, by - 1];
   const at = (k, d) => [mix(L[0], Rr[0], k), mix(L[1], Rr[1], k) + d];
   const cloak = [[sx - 3, sy - 1], [sx + 3, sy - 1], [sx + 5, sy + 3], Rr, at(.86, 2), at(.74, -1), at(.6, 2), at(.45, 1), at(.33, 3), at(.2, 0), at(.1, 1), L, [sx - 5, sy + 3]];
@@ -101,8 +103,11 @@ export function drawHero(q, { blink = false, smear = 0 } = {}) {
   buf.rect(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), 3, 3, W3); buf.px(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), W4); // záplata
   buf.limb(sx - 4, sy, sx + 2, sy - 1, 1.6, 1.4, B2); // kapuce za krkem
   const hd = [Math.round(sx - 7 + q.hd[0]), Math.round(sy - 13 + q.hd[1])];
+  const sw = q.hair ?? 0, up = lift * .9 + Math.abs(sw) * .35; // dva volné prameny vzadu, jeden z nich světlý
+  buf.limb(hd[0] + 3, hd[1] + 6, hd[0] - .5 + sw * .55, hd[1] + 12 - up, 1.7, .7, P3); buf.limb(hd[0] + 4, hd[1] + 5, hd[0] + .5 + sw * .7, hd[1] + 9.5 - up * 1.2, 1.2, .6, P4); buf.line(hd[0] + 3, hd[1] + 8, hd[0] + 1 + sw * .5, hd[1] + 12 - up, B4);
   buf.stamp(HEAD, hd[0], hd[1], HM);
-  if (blink) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, S3); buf.px(hd[0] + x, hd[1] + 9, S1); }
+  if (hurt) { for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, S3); buf.px(hd[0] + x, hd[1] + 9, P1); buf.px(hd[0] + x + (x < 9 ? 1 : -1), hd[1] + 8, P1); } buf.rect(hd[0] + 8, hd[1] + 11, 2, 1, P1); }
+  if (blink && !hurt) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, S3); buf.px(hd[0] + x, hd[1] + 9, S1); }
   let wrist;
   if (q.out > .5) wrist = arm(q.hf, 2, S3, B2);
   else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; buf.disc(wrist[0], wrist[1], 1.7, S3); }

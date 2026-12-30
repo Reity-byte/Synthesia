@@ -7,6 +7,7 @@ import { createUI } from '../ui/src/index.js';
 import { SETTINGS } from '../ui/src/inner.js';
 import { drawText, measure } from '../ui/src/font.js';
 import { drawBrush } from '../ui/src/brush.js';
+import { T } from '../ui/src/strings.cs.js';
 import { PAL } from '../ui/src/palette.js';
 import { createAudio, bindGame, uiSound } from '../audio/src/index.js';
 import { Easel, Screen } from './easel.js';
@@ -27,7 +28,7 @@ export function start(canvas) {
   const storage = browserStorage(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let saved = {}; try { saved = JSON.parse(storage.getItem(SETTINGS_KEY)) ?? {}; } catch { /* poškozené nastavení: platí výchozí */ }
   const game = new Game({ level: alley(), storage, seed: Date.now() | 0 });
-  const input = new Input(), devices = bindDevices(input, canvas);
+  const input = new Input(), devices = bindDevices(input, canvas.parentElement);
   const screen = new Screen(canvas), stage = new Stage({ game, easel: new Easel(), screen }), overlay = new Overlay();
   // Zvuk nesmí nikdy zastavit hru: když selže, hraje se potichu.
   let audio = null, speaker = null;
@@ -141,7 +142,8 @@ export function start(canvas) {
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
-    stage.sitting = story.sitting; stage.tutorial = story.tutorial;
+    stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
+    stage.effects.force = Math.min(1, game.settings.shake);
     stage.speaker = ui.screen === 'talk' ? speaker : null;
     if (story.anchors) stage.anchors(story.anchors);
     const b = story.barkState;
@@ -161,15 +163,23 @@ export function start(canvas) {
   game.bus.on('throw.land', e => { sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
 
   let last = performance.now(), pending = 0;
+  /** Chyba v simulaci by se opakovala každý krok a svět by stál. Místo toho se pokračuje od posledního uložení. */
+  let recovered = -Infinity;
+  function recover(err) {
+    pending = 0;
+    if (performance.now() - recovered < 3000) return;
+    recovered = performance.now(); console.error('[hra] pokračuje se od uložení', err);
+    if (game.mode === 'play' && game.run) { game.pendingLevel = null; story.resume(); place(); }
+  }
   function tick(dt) {
     padPolling = true; devices.pollGamepad(); padPolling = false;
     input.captured = ui.screen !== 'hud' || overlay.busy;
     pending += game.advanceClock(dt);
-    while (pending >= STEP) { pending -= STEP; game.step(input); }
+    try { while (pending >= STEP) { pending -= STEP; game.step(input); } } catch (err) { recover(err); }
     story.update(dt); overlay.update(dt, ui.screen === 'hud');
     if (game.mode !== 'paused') stage.update(dt);
     refresh();
-    ui.update(dt, state, { confirm: held.size > 0 });
+    ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
     noises();
   }
   function draw() {
@@ -181,9 +191,9 @@ export function start(canvas) {
     });
   }
   function prompt(ctx, { text, x, y }) {
-    const px = Math.round(x - stage.easel.cam), py = Math.round(y - stage.easel.drop - stage.top - 14 + Math.sin(stage.t * 3)), w = measure('E') + 8 + measure(text), left = Math.max(12, Math.min(468 - w, px - w / 2 | 0));
+    const px = Math.round(x - stage.easel.cam), py = Math.round(y - stage.easel.drop - stage.top - 14 + Math.sin(stage.t * 3)), key = T.keys.interact, w = measure(key) + 8 + measure(text), left = Math.max(12, Math.min(468 - w, px - w / 2 | 0));
     drawBrush(ctx, left - 10, py - 4, w + 30, 15, PAL.ink, { seed: 3 });
-    drawText(ctx, 'E', left, py, PAL.cloth.at(-1)); drawText(ctx, text, left + measure('E') + 8, py, PAL.text[3]);
+    drawText(ctx, key, left, py, PAL.cloth.at(-1)); drawText(ctx, text, left + measure(key) + 8, py, PAL.text[3]);
   }
   function frame(now) {
     requestAnimationFrame(frame);

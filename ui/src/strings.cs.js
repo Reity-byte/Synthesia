@@ -18,7 +18,8 @@ export const T = {
   death: { first: ['Umřel jsem.', '…Umřel jsem?'], again: ['Znova.', ''], over: ['Zvon nezvoní.', ''],
     left: n => n === 0 ? 'Tohle byl poslední návrat.' : n === 1 ? 'Zbývá jediný návrat.' : `Zbývají ${n} návraty.` },
   names: { kvicala: 'Kvíčala', hrdina: '', mysl: '', dura: 'Důra', jira: 'Jíra', vrana: 'Vrána', cvrcek: 'Cvrček', zvon: 'Zvon', dav: '' },
-  keys: { left: 'A', right: 'D', jump: 'mezerník', down: 'S', light: 'J', heavy: 'K', guard: 'L', dodge: 'Shift', interact: 'E' }, // podle core/src/input.js
+  keys: { left: 'A', right: 'D', jump: 'mezerník', down: 'S', light: 'J', heavy: 'R', guard: 'F', dodge: 'Shift', interact: 'E' }, // E v souboji bude jednou léčit; léčení zatím není, tak ho neukazovat
+  mouse: { light: 'left', guard: 'right', heavy: 'wheel' }, // na prkně se kreslí jako vyrytá myš před klávesou
   tutorial: { hold: 'podržet', skip: 'podrž Enter: jdu rovnou do kruhu' },
   pause: { root: 'Chvíle klidu', settings: 'Nastavení', who: '', items: [['resume', 'Pokračovat'], ['who', 'Kdo jsem'], ['settings', 'Nastavení'], ['quit', 'Do hlavního menu']],
     hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět' } },

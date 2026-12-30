@@ -221,6 +221,7 @@ export class Enemy extends Actor {
   }
 
   rest() {
+    if (!this.def.think) { this.setState('free'); return; }   // a dummy plans nothing
     const [min, max] = this.def.think;
     this.think = lerp(min, max, this.game.random()) * this.pace;
     // Some answer with a second blow at once, but never a third.

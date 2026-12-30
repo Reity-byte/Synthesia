@@ -2,7 +2,7 @@
 import { C } from '../palette.js';
 import { Pix, rng } from '../pix.js';
 import { PRESETS, PAD, STONE, buildHouse, timber, wallStone } from '../houses.js';
-const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, S2, D1, D2, A1, A2, F1 } = C;
+const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, S2, D1, D2, A1, A2, F1, F3 } = C;
 export const WATER_PX = 60; // značka: sem se kreslí odraz
 
 export function stones(p, x0, x1, y0, y1, seed, [joint, base, top], calm = .5) {
@@ -110,6 +110,39 @@ export function buildRibs() {
     for (let j = 0; j < 3; j++) p.line(bx - 4 + j * 5, base - 20 - j * 13, bx + 3 + j * 4, base - 22 - j * 13, P5);
   });
   for (let n = 1; n < 7; n++) for (let x = 0; x < 58; x++) { const X = 122 + n * 58 + x; p.px(X, 122 + Math.sin(x / 58 * Math.PI) * 9, P5); if (x % 9 === 0) p.px(X, 123 + Math.sin(x / 58 * Math.PI) * 9, P4); } // lávky mezi žebry
+  // domky přilepené na žebrech: tady nahoře někdo bydlí
+  H.forEach((h, n) => { if (h < 110) return; for (const k of n & 1 ? [.34, .62] : [.46]) {
+    const x = Math.round(120 + n * 58 + Math.sin(k * 2) * h * .3 - k * k * k * h * .22) - 9, y = Math.round(206 - Math.sin(k * 1.57) * h);
+    p.rect(x - 9, y - 9, 13, 10, P4); p.rect(x - 9, y - 9, 3, 10, P5); p.poly([[x - 12, y - 8], [x - 3, y - 17], [x + 6, y - 8]], P3); p.line(x - 12, y - 9, x - 3, y - 17, D1); p.rect(x - 5, y - 6, 3, 4, F3); p.rect(x - 11, y + 1, 18, 2, P3); p.line(x - 9, y + 3, x + 4, y + 11, P3); p.line(x - 3, y + 3, x + 6, y + 8, P3);
+  } });
+  return p;
+}
+/** Podrobnější město pro jednu vzdálenost: štíty i podélné střechy, tašky, okna, věže. pix.chimneys = kde kouří. */
+export function buildSkyline(w, seed, { base, amp, wall = [P4, P5, P3], roof = [P3, P4, P5], glass = F3, tower = .12, size = 1 }) {
+  const p = new Pix(w, 270), r = rng(seed); p.chimneys = [];
+  const [m, l, d] = wall, [rd, rm, rl] = roof;
+  const pane = (x, y) => { p.rect(x, y, 4, 6, r() > .45 ? glass : rd); p.rect(x - 1, y + 6, 6, 1, l); };
+  for (let x = -14; x < w;) {
+    const tall = r() < tower, bw = (tall ? 17 : 34 + r() * 34) * size | 0, top = base - (tall ? amp + 12 : r() * amp) | 0, h = (tall ? 25 : 15 + r() * 14) * size | 0;
+    p.rect(x, top, bw, 270 - top, m); p.rect(x, top, 3, 270 - top, l); p.rect(x + bw - 5, top, 5, 270 - top, d);
+    if (!tall && r() > .5) { p.line(x, top + 20, x + bw - 1, top + 20, d, 2); p.line(x + bw * .5, top + 1, x + bw * .5, top + 20, d); }
+    if (tall || r() > .45) { // štít: levá strana ve světle, pravá ve stínu
+      const cx = x + bw / 2 | 0; p.poly([[x - 5, top + 2], [cx, top - h], [x + bw + 5, top + 2]], rm); p.poly([[cx, top - h], [x + bw + 5, top + 2], [cx + 5, top + 2]], rd); p.line(x - 5, top + 1, cx, top - h, rl);
+      if (tall) { p.line(cx, top - h - 7, cx, top - h, rd); p.rect(cx - 2, top + 7, 5, 8, glass); } else { p.rect(cx - 3, top - 5, 5, 6, r() > .4 ? glass : rd); }
+    } else { // podélná střecha s řadami tašek
+      const s = 7 + r() * 5; p.poly([[x - 4, top + 3], [x + s, top - h], [x + bw - s, top - h], [x + bw + 4, top + 3]], rm); p.line(x + s, top - h, x + bw - s, top - h, rl);
+      for (let y = top - h + 4; y < top + 2; y += 4) for (let q = x + 2; q < x + bw - 2; q += 1) if (p.get(q, y) === rm && (q * 7 + y * 13 + (q >> 3) * 5) % 11 < 4) p.px(q, y, rd);
+      p.line(x - 4, top + 3, x + bw + 4, top + 3, rd);
+      if (r() > .35) { const c = x + bw * (.25 + r() * .45) | 0; p.rect(c, top - h - 9, 6, 12, m); p.rect(c, top - h - 9, 2, 12, l); p.rect(c - 1, top - h - 10, 8, 2, rd); if (r() > .3) p.chimneys.push([c + 3, top - h - 11]); }
+    }
+    for (let q = x + 8; q < x + bw - 9; q += 12) if (!tall && r() > .35) pane(q, top + 8 + (r() * 3 | 0));
+    x += bw + (r() * 5 | 0) - 3;
+  }
+  return p;
+}
+/** Pás oparu u paty města: vodorovné cáry, které dole splynou. Žádný rastr, tvar musí být klidný. */
+export function mistBand(p, y0, y1, c) {
+  for (let y = y0; y < 270; y++) for (let x = 0; x < p.w; x++) if (p.d[y * p.w + x] && Math.sin(x * .05 + y * 1.7) + Math.sin(x * .021 - y * 1.1) < (y - y0) / (y1 - y0) * 4.2 - 2.1) p.d[y * p.w + x] = c;
   return p;
 }
 export function buildRoofs(w, seed, base, amp, [c, hi, win]) {
