@@ -5,9 +5,10 @@ import { moodAt } from '../../art/scenes/sky.js';
 import { TOWN } from '../../art/scenes/town.js';
 import texts from '../../design/venek.json' with { type: 'json' };
 import { inflect } from '../work/place.js';
+import { inForm } from '../../art/look.js';
 import { town } from '../levels.js';
 import { wildLevel } from './levels.js';
-import { NODES, PLACES, WICKET, arrival, exitX, wayTo } from './places.js';
+import { HOMELAND, NODES, PLACES, SHAFTS, WICKET, arrival, exitX, wayTo } from './places.js';
 import { SYSTEMS } from './systems.js';
 
 const LAST_MINUTE = 1434, NEAR_MARK = 90;
@@ -15,7 +16,7 @@ const hash = text => { let h = 2166136261; for (const ch of text) h = Math.imul(
 function seeded(seed) { return () => { let t = seed = (seed + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Místa ve městě, kam si jde dát cíl od začátku: hrdina je zná. */
-const TOWN_MARKS = texts.mesto.map(([id, x, label, icon]) => ({ id, x: x ?? TOWN[id], label, icon, place: 'mestecko' }));
+const TOWN_MARKS = texts.mesto.map(([id, x, label, icon]) => ({ id, x: x ?? TOWN[id], label, icon, place: 'mestecko', known: true }));
 
 export class Wilds {
   constructor(story, systems = SYSTEMS) {
@@ -35,14 +36,28 @@ export class Wilds {
   get map() { const { keep } = this.run; return keep.mapa ??= { seen: [], marks: {}, goal: null }; }
   get hasPaper() { return Boolean(this.run && this.flags.papir); }
   marks() { return [...TOWN_MARKS, ...Object.values(this.map.marks)]; }
-  setGoal(goal) { this.map.goal = goal && { place: goal.place, x: goal.x ?? null, label: goal.label ?? NODES[goal.place].name, id: goal.id ?? null }; this.game.save(); }
+  setGoal(goal) { this.map.goal = goal && { place: goal.place, x: goal.x ?? null, y: goal.y ?? undefined, label: goal.label ?? NODES[goal.place].name, id: goal.id ?? null }; this.game.save(); }
   open(exit) { return exit.id !== 'dira' || Boolean(this.flags.dira); }
   /** Kam má nit ukazovat tady a teď: { x, y?, here }, nebo null. */
   lead() {
     const goal = this.hasPaper && this.map.goal, { here } = this;
     if (!goal || !here) return null;
-    if (goal.place === here) return { x: goal.x ?? NODES[here].width / 2, here: true, y: goal.y };
-    const e = wayTo(here, goal.place, exit => this.open(exit)); return e && { x: exitX(NODES[here], e), y: e.y, side: e.side ?? 0, here: false };
+    if (goal.place === here) return this.#via({ x: goal.x ?? NODES[here].width / 2, here: true, y: goal.y });
+    const e = wayTo(here, goal.place, exit => this.open(exit)); return e && this.#via({ x: exitX(NODES[here], e), y: e.y, side: e.side ?? 0, here: false });
+  }
+  /** Cíl v jiném patře štoly: nejdřív ke komínu, kterým se leze. */
+  #via(to) {
+    const p = this.game.player; if (this.here !== 'stola' || to.y === undefined || Math.abs(to.y - p.y) < 90) return to;
+    const [a, b] = SHAFTS.reduce((m, s) => Math.abs((s[0] + s[1]) / 2 - p.x) < Math.abs((m[0] + m[1]) / 2 - p.x) ? s : m); return { x: (a + b) / 2, y: to.y, here: false };
+  }
+  /** Podklady pro obrazovku mapy (ui/src/map.js). */
+  sheet() {
+    const { map, here } = this, p = this.game.player, seen = id => id in HOMELAND || map.seen.includes(id), t = texts.mapa, say = s => inForm(s, this.run.keep.look?.form);
+    const places = Object.values(NODES).filter(n => seen(n.id) || n.exits.some(e => seen(e.to))).map(n => ({ id: n.id, name: n.name, map: n.map, seen: seen(n.id), text: texts.popisky[n.id] })), ids = new Set(places.map(q => q.id)), paths = [], route = {};
+    for (const n of Object.values(NODES)) for (const e of n.exits) if (ids.has(n.id) && ids.has(e.to) && (seen(n.id) || seen(e.to)) && this.open(e) && !paths.some(q => q.a === e.to && q.b === n.id)) paths.push({ a: n.id, b: e.to });
+    for (const id of ids) { const list = [here]; let at = here; while (at !== id) { const e = wayTo(at, id, x => this.open(x)); if (!e) break; list.push(at = e.to); } route[id] = list; }
+    const known = map.drawn ?? Object.keys(HOMELAND); map.drawn = places.filter(q => q.seen).map(q => q.id);
+    return { here: { place: here, k: Math.max(0, Math.min(1, p.x / (NODES[here].width || 1))) }, goal: map.goal, places, paths, route, known, icons: this.icons, marks: this.marks().filter(m => seen(m.place)), text: { ...t, prazdno: say(t.prazdno) } };
   }
   #mark(system, m) {
     const id = `${system.id}.${m.id}`, place = m.place ?? this.place?.id, old = this.map.marks[id];
@@ -55,7 +70,7 @@ export class Wilds {
   /** Přenese hrdinu na jiné místo. x bez udání = kde ústí cesta odsud. */
   go(id, x) {
     const { story } = this, from = this.here, at = x === undefined ? arrival(id, from) : { x };
-    story.hold(); story.sound('move.step.far');
+    story.hold(); story.sound('world.door');
     story.hooks.fade(() => {
       this.game.loadLevel(id === 'mestecko' ? town({ start: at.x, minutes: this.run.today.minutes }) : wildLevel(id, at));
       if (at.facing) this.game.player.facing = at.facing;

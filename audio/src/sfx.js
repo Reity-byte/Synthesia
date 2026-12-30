@@ -192,6 +192,19 @@ export const SFX = {
   'combat.swing.light': def(0.3, (s) => s.swell(0, 0.17, { f: 600, peakF: 2300 * s.rand(0.9, 1.1), q: 1.4, amp: 1, peak: 0.55, sharp: 2.4 }), { gain: 0.38, pitch: 0.08 }),
   'combat.swing.heavy': def(0.5, (s) => { s.swell(0, 0.34, { f: 220, peakF: 1100, q: 1.3, amp: 1, peak: 0.66, sharp: 2.6 }); s.swell(0.03, 0.3, { f: 120, peakF: 330, q: 1.5, amp: 0.9, peak: 0.68 }); }, { gain: 0.5 }),
   // Combat: contact
+  // --- zbraně: švih [lehký, těžký] a zásah podle druhu, techniky zvlášť ---
+  'blade.swing': def(0.3, (s) => { s.swell(0, 0.15, { f: 1100, peakF: 4200 * s.rand(0.9, 1.1), q: 1.8, amp: 1, peak: 0.5, sharp: 2.6 }); s.swell(0.01, 0.14, { f: 500, peakF: 1500, q: 1.2, amp: 0.5, peak: 0.55 }); }, { gain: 0.34, pitch: 0.08 }),
+  'blade.swing.big': def(0.55, (s) => { s.swell(0, 0.36, { f: 240, peakF: 1300, q: 1.2, amp: 1.1, peak: 0.6, sharp: 2.4 }); s.swell(0.05, 0.28, { f: 900, peakF: 3000, q: 1.8, amp: 0.45, peak: 0.6, sharp: 2.6 }); }, { gain: 0.5, pitch: 0.06 }),
+  'blade.hit': def(0.45, (s) => { s.noise(0, { a: 0.0003, d: 0.02, f: 4200, f2: 1500, sweep: 0.02, q: 0.9, amp: 1 }); flesh(s, 0.004, 0.3); s.modes(0, [[2350 * s.rand(0.9, 1.1), 0.25, 0.05], [3710, 0.15, 0.035]], 0.6); s.drive(1.7); }, { gain: 0.6, n: 5, duck: [0.14, 0.05] }),
+  'blade.hit.big': def(0.8, (s) => { s.noise(0, { a: 0.0003, d: 0.035, f: 3300, f2: 900, sweep: 0.03, q: 0.8, amp: 1.2 }); flesh(s, 0.004, 1); s.modes(0, [[1480, 0.35, 0.09], [2790, 0.2, 0.06]], 0.7); s.thump(0.004, { f0: 100, f1: 40, sweep: 0.05, d: 0.16, amp: 0.9 }); s.drive(2.4); }, { gain: 0.85, n: 4, duck: [0.35, 0.12] }),
+  'hammer.hit': def(1, (s) => { flesh(s, 0, 1); s.thump(0, { f0: 120, f1: 30, sweep: 0.07, d: 0.28, amp: 1.8 }); ring(s, 0.002, 520 * s.rand(0.95, 1.05), 0.35, 0.16); s.drive(2.8); }, { gain: 0.95, n: 3, duck: [0.45, 0.16] }),
+  'katana.draw': def(0.6, (s) => { s.noise(0, { a: 0.02, d: 0.05, type: 'hp', f: 3800, amp: 0.35 }); ring(s, 0.03, 2650, 0.3, 0.16); }, { gain: 0.4, n: 2, send: 0.25 }),
+  'katana.flash': def(1.1, (s) => { s.swell(0, 0.13, { f: 1500, peakF: 6500, q: 1.6, amp: 1.2, peak: 0.75, sharp: 1.6 }); s.noise(0.1, { a: 0.0003, d: 0.05, f: 5200, f2: 1700, sweep: 0.03, q: 1, amp: 1 }); ring(s, 0.1, 3100, 0.3, 0.3); s.thump(0.1, { f0: 160, f1: 50, sweep: 0.03, d: 0.1, amp: 0.8 }); }, { gain: 0.7, n: 2, send: 0.35, duck: [0.5, 0.2] }),
+  'katana.sheath': def(0.4, (s) => { s.noise(0, { a: 0.07, d: 0.02, type: 'hp', f: 3000, amp: 0.25 }); wood(s, 0.11, 900, 0.7, 0.6); ring(s, 0.11, 3400, 0.18, 0.05); }, { gain: 0.45, n: 2, send: 0.2 }),
+  'dagger.vanish': def(0.5, (s) => { s.swell(0, 0.22, { f: 2600, peakF: 500, q: 1.3, amp: 1, peak: 0.25, sharp: 1.6 }); s.swell(0.05, 0.18, { f: 300, peakF: 900, q: 1, amp: 0.6, peak: 0.7 }); }, { gain: 0.5, n: 2, send: 0.3 }),
+  'stone.rise': def(0.7, (s) => { s.thump(0, { f0: 130, f1: 38, sweep: 0.05, d: 0.16, amp: 1.3 }); for (let i = 0; i < 12; i++) s.noise(s.r() ** 1.4 * 0.35, { d: 0.012, f: s.rand(500, 1900), q: 1.6, amp: s.rand(0.3, 0.9) }); s.drive(1.8); }, { gain: 0.6, n: 4, pitch: 0.1, gap: 0.03 }),
+  'aura.flare': def(0.8, (s) => { s.swell(0, 0.5, { f: 700, peakF: 2400, q: 2.2, amp: 0.7, peak: 0.22, sharp: 1.4 }); s.modes(0.01, [[880, 0.3, 0.2], [1318.5, 0.24, 0.17], [1975, 0.14, 0.12]], 0.4, 0.02); }, { gain: 0.26, n: 3, pitch: 0.04, send: 0.45, gap: 0.12 }),
+
   'combat.hit.light': def(0.4, (s) => { flesh(s, 0, 0.15); s.drive(1.8); }, { gain: 0.62, n: 6, duck: [0.12, 0.05] }),
   'combat.hit.heavy': def(0.75, (s) => { flesh(s, 0, 1); s.modes(0.001, [[410, 0.5, 0.02], [960, 0.35, 0.011]], 0.8); s.thump(0.004, { f0: 95, f1: 40, sweep: 0.05, d: 0.16, amp: 0.8 }); s.drive(2.6); }, { gain: 0.85, n: 5, duck: [0.35, 0.12] }),
   'combat.hit.crit': def(1.1, (s) => {

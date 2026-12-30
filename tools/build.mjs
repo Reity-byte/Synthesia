@@ -18,12 +18,16 @@ const options = { bundle: true, write: false, minify: true, charset: 'utf8', for
 const pack = async (extra) => (await build({ ...options, ...extra })).outputFiles[0].text.replaceAll('</script', '<\\/script');
 
 const worker = await pack({ entryPoints: [at('audio/src/render.js')] });
-const game = await pack({ stdin: { contents: "import { start } from './game/main.js'; start(document.querySelector('canvas'));", resolveDir: at('') }, plugins: [inlineWorker] });
-if (!replaced) throw new Error('audio/src/render.js už nespouští Worker stejně, uprav tools/build.mjs');
-
-const html = readFileSync(at('index.html'), 'utf8').replace(/<script type="module">[\s\S]*?<\/script>/, () => `<script>
+const page = async (main, title) => {
+  const game = await pack({ stdin: { contents: `import { start } from './game/${main}.js'; start(document.querySelector('canvas'));`, resolveDir: at('') }, plugins: [inlineWorker] });
+  if (!replaced) throw new Error('audio/src/render.js už nespouští Worker stejně, uprav tools/build.mjs');
+  const html = readFileSync(at('index.html'), 'utf8').replace(/<script type="module">[\s\S]*?<\/script>/, () => `<script>
 globalThis.renderWorkerUrl = URL.createObjectURL(new Blob([${JSON.stringify(worker).replaceAll('</script', '<\\/script')}], { type: 'text/javascript' }));
 ${game}</script>`);
+  return title ? html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`) : html;
+};
+// node tools/build.mjs zbrane = jen zkušebna zbraní
+const trial = process.argv[2] === 'zbrane', html = trial ? await page('trial', 'Zkušebna zbraní') : await page('main'), out = trial ? 'dist/zbrane.html' : 'dist/index.html';
 mkdirSync(at('dist'), { recursive: true });
-writeFileSync(at('dist/index.html'), html);
-console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} kB`);
+writeFileSync(at(out), html);
+console.log(`${out} ${(html.length / 1024).toFixed(0)} kB`);

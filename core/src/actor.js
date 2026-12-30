@@ -25,6 +25,7 @@ export class Actor {
     const a = this.attack;
     if (!a || a.phase !== 'active') return null;
     const { x, y, w, h } = a.move.box;
+    if (a.span) return { left: a.span[0] - 8, right: a.span[1] + 8, top: this.y + y, bottom: this.y + y + h };   // the whole way of a flash
     const left = this.facing > 0 ? this.x + x : this.x - x - w;
     return { left, right: left + w, top: this.y + y, bottom: this.y + y + h };
   }
@@ -57,11 +58,11 @@ export class Actor {
   updateAttack(dt) {
     const a = this.attack;
     a.t += dt * this.rate;
-    const waitingForGround = a.move.dive && a.phase === 'startup' && !this.onGround;
+    const waitingForGround = (a.move.dive || a.leapt && a.move.tech === 'gilotina') && a.phase === 'startup' && !this.onGround;
     const length = this.phaseLength;
     if (a.t < length || waitingForGround) return true;
     a.t = Math.max(0, a.t - length);
-    if (a.phase === 'active' && a.hits < (a.move.hits ?? 1)) {
+    if (a.phase === 'active' && a.hits < (a.count ?? a.move.hits ?? 1)) {
       // Another blow of the same attack: a short new wind-up.
       a.hits++; a.hit.clear(); a.phase = 'startup'; a.t = 0; a.extra = a.move.again - a.move.startup;
       return true;

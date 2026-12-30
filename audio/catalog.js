@@ -15,6 +15,8 @@ export const GROUPS = [
   { id: 'souboj', title: 'Souboj', items: [
     ['combat.swing.light', 'Lehký švih'], ['combat.swing.heavy', 'Těžký švih'], ['combat.windup', 'Nápřah'], ['combat.hit.crit', 'Kritická rána'],
     ['combat.block', 'Kryt'], ['combat.parry', 'Přesný kryt'], ['combat.guardbreak', 'Prolomený kryt'], ['combat.dummy', 'Rána do Starosty'], ['combat.fence', 'Náraz do plotu'],
+    ['blade.swing', 'Švih čepele'], ['blade.swing.big', 'Švih velké zbraně'], ['blade.hit', 'Zásah čepelí'], ['blade.hit.big', 'Těžký zásah čepelí'], ['hammer.hit', 'Zásah kladivem'],
+    ['katana.draw', 'Tasení katany'], ['katana.flash', 'Blesk katany'], ['katana.sheath', 'Katana do pochvy'], ['dagger.vanish', 'Dýky: zmizení'], ['stone.rise', 'Kámen ze země'], ['aura.flare', 'Vzplanutí aury'],
     ['combat.slam', 'Dopad shora'], ['combat.ko', 'Padá k zemi'], ['hero.hurt', 'Hrdina dostal'], ['hero.effort', 'Výdech do rány'], ['enemy.attack', 'Rváč útočí'], ['enemy.fall', 'Rváč končí'],
   ] },
   { id: 'zvon', title: 'Vavřinec Zvon a Vrána', items: [

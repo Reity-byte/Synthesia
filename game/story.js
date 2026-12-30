@@ -43,6 +43,7 @@ export class Story {
     on('enemy.died', e => this.#won(e));
     on('enemy.phase', e => { if (e.who === 'zvon') { this.bark('zvon', say('zvon.faze2'), 3.2); this.sound('bell.cracked'); } });
     on('hit', e => this.#hit(e));
+    on('cast', e => { if (e.word) this.bark('hrdina', e.word, .9); });     // celé kouzlo je slovo, a slova se říkají nahlas
     on('telegraph', e => { if (e.who === 'jira' && !this.barkState && Math.random() < .3) this.bark('jira', 'Pardon!', 1.1); });
     on('bell.fall', () => { this.flags.zvonem = true; });
     on('level.loaded', () => { this.ambush.reset(); this.challenge.reset(); });
@@ -371,6 +372,7 @@ export class Story {
     Object.assign(this.game.heroMods, heroMods(this.run)); wearGear(this.game);
     const p = this.game.player; p.maxHp = this.game.heroMods.maxHp; p.hp = Math.min(p.hp, p.maxHp);
     if (this.run.today.hp === null) p.hp = p.maxHp;
+    if (p.magic && !p.manaKnown) { p.manaKnown = true; p.mana = Math.min(p.magic.max, this.run.today.mana ?? p.magic.max); }   // cestou se uzly nerozvážou
   }
   #finish() {
     const f = this.flags;

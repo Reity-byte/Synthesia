@@ -2,6 +2,7 @@
 import { C } from '../../art/palette.js';
 import { windAt } from '../../art/wind.js';
 import { CUT, LEVELS, ORES, drawAxe, drawPick, drawTree, drawVein, leafOf, star, toolPose, tugPose } from '../../art/gather.js';
+import { POSES } from '../../art/rig.js';
 import data from '../../design/sber.json' with { type: 'json' };
 import { CREAK, Fell } from './fell.js';
 import { Dig } from './dig.js';
@@ -120,7 +121,7 @@ export class Labour {
 
   // --- kresba ---
   pose(view) {
-    const { job } = this; if (!job || job.kind !== 'strom' && job.kind !== 'zila' || !this.ready && !this.swing) return undefined;
+    const { job } = this; if (!job || job.kind !== 'strom' && job.kind !== 'zila') return undefined; if (!this.ready && !this.swing) return POSES.walk((this.walked ?? 0) / 30);
     if (job.thing.fell?.stuck) return tugPose(this.tug?.dir ?? 0, this.f.t); const s = this.swing; return toolPose(job.kind === 'strom' ? 'sekera' : 'krumpac', s?.how ?? 1, s ? s.t / SWING : null, this.f.t).q;
   }
   held(easel, view, heroArt) {

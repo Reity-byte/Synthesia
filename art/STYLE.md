@@ -118,3 +118,22 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Navíc čtou `view.form` (1 = se štítem a přilbou, 2 = bez nich) a `view.guarding` (štít před sebou).
 - Kuželky kreslí `drawClub(put, x, y, natočení)`. Pochodeň a oheň svítí přes `S.glow` v `game/scenes/yard.js`.
 - Důra umí `walk` (krok podle `stride`).
+
+## Nestvůry a bandité venku (`monsters.js`, `bandits.js`, pohyb v `motion.js`)
+- Kreslí se přes `drawFoe`. Pravidla čitelnosti jsou stejná jako v Ohradě, sdílené pomůcky `track`, `trail`, `glint`, `flinch` jsou v `motion.js`. Importujte je odtamtud, ne z `foes.js`, jinak vznikne kruh.
+- Každý má jednu věc, podle které se pozná na dálku: hrnec a uši, lebka a prak, talíř místo tváře s lucernou, cep, kuše, ruda na zádech, les na ramenou.
+- Goblini nosí ukradené lidské věci. Bandité jsou obyčejní lidé, kterým něco vzali.
+- Kdo padá po svém a nemá se položit na bok, patří do `FALLS_OWN_WAY` ve `foes.js`.
+
+## Magie (`spells.js`)
+- Magie je zvuk, který jde vidět: kruhy, ozvěny, uzly. X1 a X2 má jen ona, uprostřed smí být B5.
+- Mana nemá ukazatel. Jsou to svítící uzly na hrdinově červené niti (`paintKnots`).
+- Kouzlo ze země se vždy nejdřív ohlásí znamením, které se plní. Plné znamení udeří.
+- Světla kouzel dává `spellLights(game)`.
+
+## Zbraně a aury (`weapons.js`, `arms.js`)
+- Zbraň je jedna vodorovná předloha ze znaků, otáčí se vzorkováním. Materiál mění jen barvy: `METAL`, `GRIP`, `CLOTHS`, `CHARM`.
+- Každá zbraň má vlastní postoj (`HOLD`) a vlastní pózy i stopu pro každý úder (`A` v `arms.js`). Stopa má tvar podle zbraně: katana tenký řez, obouručák široký srp, kopí klín.
+- Aura jen od epic: osm ramp v `AURA`, sílu dává `TIER` (epic záblesk při úderu, výš větší a trvalejší záře). Barví zbraň, stopu, letící řez, kameny i zásah. Bez aury je stopa ocelová.
+- Rumělka patří hrdinovi, proto ji má jen aura `kleta`. Cizí zelená (X1, X2) zůstává magii, `jed` má obyčejnou zelenou.
+- `drawWeaponIcon(druh, vzhled, aura, t, rarita)` vrací `Pix` 64 × 64 pro menu a batoh.

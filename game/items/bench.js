@@ -1,6 +1,6 @@
 // Hromkův ponk: tady si hrdina rozvrhne, co ukuje. Žádné okno s políčky, jen deska, uhel a věci položené na ní.
 // Co má, leží na desce doopravdy. Co nemá, je zatím jen nakreslené uhlem.
-import { AURAS } from './auras.js';
+import { AURA } from '../../art/weapons.js';
 import { C } from '../../art/palette.js';
 import { inForm } from '../../art/look.js';
 import { Pix, bayer, rng } from '../../art/pix.js';
@@ -14,7 +14,7 @@ import { forecast, kindName, missing, nameOf, needs, optionsFor, planFor, planOf
 
 const { P1, P2, P3, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F3, F4 } = C;
 const LEFT = (480 - BW) / 2, TOP = 46, ROW = 187, STEP = 27, KINDS = Object.keys(TYPES);
-export const auraColors = item => item?.aura ? AURAS[item.aura].map(n => C[n]) : null;
+export const auraColors = item => item?.aura ? [0, 2, 3].map(i => AURA[item.aura][i]) : null;
 export const auraPower = rarity => Math.max(0, ['epic', 'legendary', 'mythical', 'godly'].indexOf(rarity.id)) / 3;
 export const rarityColor = r => PAL_OF(r.barva);
 const PAL_OF = name => ({ B2: PAL.text[2], V5: PAL.stone[7], A2: PAL.water[5], D1: '#cb8c87', F3: PAL.lamp.fire[2], F4: PAL.lamp.fire[3], B5: PAL.text[3] })[name];

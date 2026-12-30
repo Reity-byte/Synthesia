@@ -1,3 +1,6 @@
+import { WILD_MOVES } from './wild.js';
+import { WEAPON_MOVES } from './weapons.js';
+
 /*
  * Attacks. Times in seconds, distances in px, box relative to the feet, facing right.
  *   startup / active / recovery   phase lengths
@@ -23,6 +26,8 @@
  *   ringsBell        brings down a hanging bell above      wallStagger   after running into a wall
  */
 export const MOVES = {
+  ...WEAPON_MOVES,
+
   light1:    { startup: 0.055, active: 0.07, recovery: 0.17, cancel: 0.03, box: { x: 4, y: -23, w: 21, h: 13 },
                damage: 6, poise: 9, lunge: 95, knock: [50, 0], stun: 0.24, hitstop: 0.045, next: 'light2' },
   light2:    { startup: 0.06, active: 0.07, recovery: 0.19, cancel: 0.04, box: { x: 4, y: -25, w: 23, h: 14 },
@@ -103,4 +108,6 @@ export const MOVES = {
                telegraph: 'unblockable', wallStagger: 1.6 },
   vir:       { startup: 0.62, active: 0.62, recovery: 0.95, run: 95, keepGoing: true, through: true, box: { x: -44, y: -30, w: 88, h: 18 },
                damage: 17, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
+  // --- Venek: goblini, bandité, bestie ---
+  ...WILD_MOVES,
 };

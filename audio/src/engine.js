@@ -98,6 +98,31 @@ export const PLACES = {
     beds: { hearth: () => 1, roof: (s) => s.rain * 0.7, tavernQuiet: (s) => (s.time > EVENING ? 0 : 1), tavernFull: (s) => (s.time > EVENING ? 1 : 0) },
     scatter: [['amb.ember', 3, 10, () => 0.7], ['amb.mug', 1.2, 5, (s) => (s.time > EVENING ? 1 : 0.35)], ['amb.bench', 5, 16, (s) => (s.time > EVENING ? 1 : 0.5)], ['amb.laugh', 4, 12, (s) => (s.time > EVENING ? 1 : 0)]],
   },
+  // Outdoors. Wind carries the plains, leaves the forest, water and timber the mine.
+  plane: {
+    room: 'yard', beds: { wind: (s) => 1.1 - s.rain * 0.4, rain: (s) => s.rain * 0.7 },
+    scatter: [['amb.bird', 1.2, 5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.timber', 7, 17, () => 0.9, 1066], ['amb.crow', 12, 34, (s) => (s.time > 0.4 ? 1 : 0.5)], ['amb.goose', 22, 60, (s) => (day(s) ? 0.5 : 0)], ['amb.cricket', 0.6, 2, (s) => (s.time > 0.72 && dry(s) ? 1 : 0)], ['amb.dog', 40, 100, () => 0.3, 60], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
+  },
+  les: {
+    room: 'yard', beds: { wind: () => 0.75, hush: () => 1, rain: (s) => s.rain * 0.5 },
+    scatter: [['amb.bird', 1, 4.5, (s) => (dry(s) && s.time < 0.72 ? 1 : 0)], ['amb.timber', 6, 16, () => 0.7], ['amb.ember', 1, 4, () => 1, 586], ['amb.crow', 18, 46, () => 0.7], ['amb.owl', 9, 26, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3, (s) => (s.time > 0.75 && dry(s) ? 0.8 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+  },
+  kruh: {
+    room: 'stone', beds: { wind: () => 0.9, hush: () => 1, rain: (s) => s.rain * 0.6 },
+    scatter: [['amb.crow', 10, 28, () => 0.8], ['amb.owl', 14, 40, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 1, 3.5, (s) => (s.time > 0.75 && dry(s) ? 0.7 : 0)]],
+  },
+  skaly: {
+    room: 'stone', beds: { wind: () => 1.3, rain: (s) => s.rain * 0.7 },
+    scatter: [['amb.crow', 7, 20, () => 1], ['amb.ember', 1, 4, () => 1, 1250], ['amb.laugh', 9, 26, () => 0.6, 1180], ['amb.timber', 9, 24, () => 0.7, 1330], ['amb.anvil', 26, 60, () => 0.5, 2010], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
+  },
+  stola: {
+    room: 'stone', beds: { hush: () => 1.6, stream: () => 0.3 },
+    scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.timber', 5, 15, () => 0.9], ['amb.ember', 4, 12, () => 0.4], ['amb.anvil', 34, 80, () => 0.4]],
+  },
+  doupe: {
+    room: 'stone', beds: { hush: () => 1.3, hearth: () => 0.8 },
+    scatter: [['amb.ember', 0.8, 3, () => 1, 760], ['amb.drip', 1.5, 6, () => 0.7], ['amb.timber', 5, 14, () => 1], ['amb.mug', 6, 18, () => 0.6], ['amb.laugh', 10, 26, () => 0.45]],
+  },
 };
 const INDOORS = { kovarna: 'kovarna', herna: 'herna', trziste: 'trziste', krcma: 'krcma' };
 const DOORS = new Set(['herna', 'krcma']);

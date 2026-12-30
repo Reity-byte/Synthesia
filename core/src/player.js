@@ -1,5 +1,8 @@
+import { WEAPONS } from '../data/weapons.js';
 import { Actor, GRAVITY } from './actor.js';
+import { MANA, installCasting } from './magic.js';
 import { approach, clamp } from './physics.js';
+import { TECHNIQUES } from './techniques.js';
 
 /** Movement and combat feel of the hero. Everything worth tuning is here. */
 export const FEEL = {
@@ -13,6 +16,9 @@ export const FEEL = {
   hurtInvuln: 0.6,
 };
 
+/** Bare hands, in the same shape as an entry of WEAPONS. */
+const FISTS = { first: 'light1', dash: 'dashLight', air: 'airLight', heavy: 'heavy', slam: 'slam', charge: FEEL.chargeTime, run: 1, dodge: FEEL.dodgeCooldown, trait: {} };
+
 export class Player extends Actor {
   constructor(game, x, y, hp) {
     super(game, { id: 'hero', kind: 'hero', team: 'hero', x, y, w: 12, h: 26, hp: game.heroMods.maxHp, poise: 1 });
@@ -22,6 +28,46 @@ export class Player extends Actor {
     this.coyote = 0; this.jumping = false; this.airDodge = true; this.airHits = 0; this.dodgeCd = 0;
     this.comboNext = null; this.comboT = 0;
     this.chargeLevel = 0; this.perfect = false;
+    this.mana = this.magic?.max ?? 0;
+    this.riposteT = 0; this.readyT = 0;        // after a parry, after a perfect dodge
+    this.focus = null;                         // where the camera looks while the hero is away for a flash
+    this.flashes = 0;
+  }
+
+  /** How the hero fights now: a weapon from data/weapons.js, or fists. */
+  get arms() { return WEAPONS[this.game.heroWeapon?.druh] ?? FISTS; }
+
+  startAttack(name, power = 0) {
+    const weapon = this.arms === FISTS ? null : this.game.heroWeapon;
+    super.startAttack(name, power);
+    this.attack.weapon = weapon; this.rate = weapon?.rychlost ?? 1;
+    this.technique?.begin?.(this, this.attack);
+  }
+  get technique() { return TECHNIQUES[this.attack?.move.tech]; }
+
+  setState(state, length) { if (this.focus) this.focus = null; super.setState(state, length); }
+
+  /** Nearest foe in front, at about the same height. */
+  foeAhead(reach, drop = 34) {
+    let best = null, bestD = reach;
+    for (const e of this.game.enemies) {
+      const d = (e.x - this.x) * this.facing;
+      if (!e.dead && d > -4 && d - e.w / 2 <= bestD && Math.abs(e.y - this.y) < drop) { best = e; bestD = d; }
+    }
+    return best;
+  }
+  /** Vanishes here and is there at once. */
+  jumpTo({ x, y }, back = false) {
+    const from = this.x;
+    this.x = this.px = x; this.y = this.py = y; this.vx = 0;
+    this.flashed = { n: ++this.flashes, from, to: x, back };
+    this.emit('flash', { from, to: x, back, move: this.attack?.name });
+  }
+  view(alpha) {
+    const a = this.attack;
+    return { ...super.view(alpha), weapon: this.arms === FISTS ? null : this.game.heroWeapon, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
+      blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
+      mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null };
   }
 
   update(dt, input) {
@@ -30,10 +76,13 @@ export class Player extends Actor {
     this.coyote = this.onGround ? FEEL.coyote : Math.max(0, this.coyote - dt);
     this.dodgeCd = Math.max(0, this.dodgeCd - dt);
     this.parryT = Math.max(0, this.parryT - dt);
+    this.riposteT = Math.max(0, this.riposteT - dt);
+    this.readyT = Math.max(0, this.readyT - dt);
     this.sinceGuard += dt;
     this.guardIdle += dt;
     if (this.guardIdle > FEEL.guardRegenDelay) this.guard = Math.min(this.maxGuard, this.guard + FEEL.guardRegen * dt);
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.comboNext = null;
+    this.gainMana(MANA.perSecond * dt);
     if (this.onGround) { this.airDodge = true; this.airHits = 0; }
     this[`_${this.state}`](dt, input);
     this.setAnim(this.pickAnim(input), dt);
@@ -43,7 +92,7 @@ export class Player extends Actor {
 
   _free(dt, input) {
     this.steer(dt, input.axis);
-    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryGuard(input)) return this.fall(dt, input);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryMagic(input) || this.tryGuard(input)) return this.fall(dt, input);
     this.fall(dt, input);
   }
 
@@ -53,19 +102,25 @@ export class Player extends Actor {
     // A dodge gets you out of anything except the blow itself; a jump only out of a blow that landed.
     if (a.phase !== 'active' && !m.dive && this.tryDodge(input)) return this.fall(dt, input);
     if (a.phase === 'recovery' && (a.landed || cancellable) && this.tryJump(input)) return this.fall(dt, input);
-    if (cancellable && (this.tryAttack(input, m.next) || this.tryGuard(input))) return this.fall(dt, input);
+    if (cancellable && (this.tryAttack(input, m.next) || this.tryMagic(input) || this.tryGuard(input))) return this.fall(dt, input);
 
-    if (m.dive) {
+    const technique = this.technique, phase = a.phase, blow = a.hits;
+    let moved = false;
+    if (technique?.move) moved = technique.move(this, a, dt, input);
+    if (moved) { /* the technique moves the hero itself */ }
+    else if (m.dive) {
       if (a.phase === 'startup') { this.vx = approach(this.vx, 0, 900 * dt); this.vy = a.t < m.startup ? 0 : m.dive; }
       else this.friction(1400, dt);
     } else if (this.onGround) this.friction(a.phase === 'startup' ? 900 : 700, dt);
     else this.steer(dt, input.axis, false);
 
-    const wasStartup = a.phase === 'startup';
+    const wasStartup = phase === 'startup';
     if (!this.updateAttack(dt)) {
       this.comboNext = m.next ?? null; this.comboT = FEEL.comboMemory;
       this.setState('free');
-    } else if (m.dive && wasStartup && a.phase === 'active') this.emit('slam', { surface: this.surface, strength: 0.9 });
+    } else if (m.dive && wasStartup && a.phase === 'active') this.emit('slam', { surface: this.surface, strength: 0.9, move: a.name });
+    if (this.attack === a && (a.phase !== phase || a.hits !== blow)) technique?.enter?.(this, a, a.phase);
+    if (moved || this.focus) return;
     if (m.dive && a.phase === 'startup' && a.t >= m.startup) this.physics(dt, 0, m.dive);
     else if (m.dive && a.phase === 'startup') this.physics(dt, 0);
     else this.fall(dt, input);
@@ -74,14 +129,14 @@ export class Player extends Actor {
   _charge(dt, input) {
     if (this.tryDodge(input)) return this.fall(dt, input);
     const before = this.chargeLevel;
-    this.chargeLevel = clamp(this.stateT / FEEL.chargeTime, 0, 1);
+    this.chargeLevel = clamp(this.stateT / this.arms.charge, 0, 1);
     if (before < 1 && this.chargeLevel === 1) this.emit('charge.full');
     if (input.axis) this.facing = input.axis;
     this.friction(1100, dt);
     const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
-    if (letGo || this.stateT >= FEEL.chargeTime + 0.8) {
+    if (letGo || this.stateT >= this.arms.charge + 0.8) {
       // A quick tap counts as no charge at all.
-      this.startAttack('heavy', clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
+      this.startAttack(this.arms.heavy, clamp((this.chargeLevel - 0.25) / 0.75, 0, 1));
       this.chargeLevel = 0;
     }
     this.fall(dt, input);
@@ -92,10 +147,10 @@ export class Player extends Actor {
     this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
     if (this.stateT > 0.09) {
       if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
-        this.endDodge(); this.startAttack('dashLight');
+        this.endDodge(); this.startAttack(this.arms.dash);
         return this.fall(dt, input);
       }
-      if (this.tryJump(input)) { this.dodgeCd = FEEL.dodgeCooldown; return this.fall(dt, input); }
+      if (this.tryJump(input)) { this.dodgeCd = this.arms.dodge; return this.fall(dt, input); }
     }
     if (k >= 1) this.endDodge();
     if (this.airborneDodge) { this.vy = 0; this.physics(dt, 0); } else this.fall(dt, input);
@@ -120,7 +175,7 @@ export class Player extends Actor {
   // --- actions ----------------------------------------------------------
 
   steer(dt, axis, turn = true) {
-    const target = axis * FEEL.run * (this.game.heroMods.pace ?? 1);
+    const target = axis * FEEL.run * this.arms.run * (this.game.heroMods.pace ?? 1);
     let rate;
     if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
     else if (!axis) rate = FEEL.brake;
@@ -161,7 +216,7 @@ export class Player extends Actor {
     this.emit('dodge', { air: this.airborneDodge });
     return true;
   }
-  endDodge() { this.dodgeCd = FEEL.dodgeCooldown; this.setState('free'); }
+  endDodge() { this.dodgeCd = this.arms.dodge; this.setState('free'); }
   get dodging() {
     return this.state === 'dodge' && this.stateT >= FEEL.dodgeInvuln[0] && this.stateT <= Math.min(FEEL.dodgeTime, FEEL.dodgeInvuln[1] * this.game.heroMods.dodgeInvuln);
   }
@@ -170,7 +225,8 @@ export class Player extends Actor {
     if (input.consume('heavy', FEEL.attackBuffer)) {
       if (input.axis) this.facing = input.axis;
       this.comboNext = null;
-      if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack('slam'); }
+      if (!this.onGround) { this.jumping = false; this.vy = 0; this.startAttack(this.arms.slam); }
+      else if (this.arms.trait.pohotovost && this.readyT > 0) { this.readyT = 0; this.emit('charge.full'); this.startAttack(this.arms.heavy, 1); }
       else { this.setState('charge'); this.chargeLevel = 0; this.emit('charge.start'); }
       return true;
     }
@@ -178,7 +234,9 @@ export class Player extends Actor {
     if (!input.consume('light', FEEL.attackBuffer)) return false;
     if (!this.onGround) this.airHits++;
     if (input.axis) this.facing = input.axis;
-    this.startAttack(this.onGround ? next ?? 'light1' : 'airLight');
+    const { first, air, trait } = this.arms;
+    if (this.onGround && trait.odveta && this.riposteT > 0) { this.riposteT = 0; next = trait.odveta; }
+    this.startAttack(this.onGround ? next ?? first : air);
     this.comboNext = null;
     return true;
   }
@@ -209,4 +267,6 @@ export class Player extends Actor {
     if (Math.abs(this.vx) > 12) return 'run';
     return this.squash < 0.93 ? 'land' : 'idle';
   }
+
 }
+installCasting(Player);

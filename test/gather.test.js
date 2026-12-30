@@ -28,7 +28,8 @@ function outdoors(place, { x, day = 2, minutes = 700, memo = {} } = {}) {
   const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } }); input.filter = (a, d) => story.wilds.input(a, d);
   const run = (seconds, each) => { for (let t = 0; t < seconds; t += 1 / 60) { if (each?.() === false) return; let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' }); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);
-  Object.assign(game.run.today, { day, minutes }); Object.assign(game.run.today.flags, { papir: true, venek_memo: { sber: memo } }); story.wilds.go(place, x); run(.4);
+  Object.assign(game.run.today, { day, minutes }); Object.assign(game.run.today.flags, { papir: true, venek_memo: { sber: memo } }); story.wilds.systems = [sber]; story.wilds.go(place, x); run(.4);         // bez nestvůr: ty mají vlastní zkoušky
+ 
   const w = story.wilds.worlds.get(story.wilds.systems.find(s => s.id === 'sber')), tap = (k, s = .05) => { input.press(k); run(s); input.release(k); };
   return { game, story, input, ui, run, tap, w, get f() { return sber.field(w); }, get p() { return game.player; } };
 }
@@ -124,4 +125,7 @@ test('každé místo má svou rudu, dřevo a zvěř; modrá je na dně štoly, n
   for (const [place, list] of Object.entries(data.rudy)) { const spots = PLACES[place].spots.filter(s => s.kind === 'ruda'); assert.equal(list.length, spots.length, place); spots.forEach((s, i) => assert.ok(data.zily[list[i]].rank <= s.rank, `${place} ${s.id}`)); }
   for (const [place, list] of Object.entries(data.zeme)) assert.equal(list.length, PLACES[place].spots.filter(s => s.kind === 'strom').length, place);
   assert.ok(data.rudy.stola.includes('modra') && data.rudy.doupe.includes('nocni')); for (const z of Object.values(data.zily)) assert.ok(MATERIALS[z.ruda]); for (const s of Object.values(data.stromy)) assert.ok(MATERIALS[s.drevo]);
+});
+test('při práci drží nástroj, jinak je jeho zbraň vidět', () => {
+  const g = outdoors('les', { x: beside('les', 'strom', 2), memo: { sekera: 1 } }); g.game.heroWeapon = { druh: 'mec' }; const v = g.p.view(1); assert.equal(v.weapon?.druh, 'mec'); assert.equal(v.mana, 0); assert.equal(sber.pose(g.w, v), undefined); g.tap('interact'); assert.ok(sber.pose(g.w, g.p.view(1)).hf);
 });
