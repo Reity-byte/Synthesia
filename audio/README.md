@@ -38,21 +38,30 @@ Jádro tyhle události zatím neposílá, volejte je přímo:
 Útoky se poznají podle id z `design/prvni-cast.json` (`srdce`, `rozmach`, `retez`, `uder_na_zvon`, `slet`, `beran`), jakmile je jádro pošle v `move`.
 `vrana.whistle` je vždy úplně stejný, bez náhodné odchylky, protože se podle něj hraje.
 
-## Městečko
+## Městečko, krajina a velké město
 
 Jedno volání, může běžet každý snímek. Samo porovná, co hraje, a změní jen rozdíl. Během umírání nedělá nic.
 
 ```js
 audio.setTime((minuty - 420) / 855);
-audio.town({ inside, x, rain, suspicion, ambush });
+audio.town({ street, inside, x, rain, suspicion, ambush, fight });
 ```
 
-- `inside`: `null` (ulice), `'kovarna'`, `'herna'`, `'trziste'`, `'krcma'`. Každé místo má vlastní ozvěnu, smyčky, drobné zvuky a hudbu. Krčma a herna mají při vstupu a odchodu dveře.
+- `street`: `'mestecko'` (výchozí), místa venku (`plane`, `les`, `kruh`, `skaly`, `stola`, `doupe`) a čtvrti (`hradby`, `trh`, `kovarny`, `vahy`, `zvonice`, `podbrodi`, `kolbiste`). Většina má i noční verzi hudby, přepne se sama podle `setTime`.
+- `fight: true`: probíhá boj venku, `town` nechá hudbu být. Bojovou hudbu pouští `bindGame` podle druhu soupeře (`FIGHT` v `src/bind.js`).
+- `inside`: `null` (ulice), `'kovarna'`, `'herna'`, `'trziste'`, `'krcma'`, `'klika'`, `'burza'`, `'opisovna'`, `'karty'`, `'cech'`, `'hut'`, `'stopovani'`, `'skorapky'`, `'kapsari'`. V hře je to `activity.where`. Každé místo má vlastní ozvěnu, smyčky, drobné zvuky a hudbu. Krčma a herna mají při vstupu a odchodu dveře.
 - `x`: poloha hrdiny. Řeka, mlýnské kolo, trh, výheň a hluk krčmy mají adresu na ulici (`spots` v `src/engine.js`, čísla podle `TOWN` v `art/scenes/town.js`). Když se město posune, posuňte i je.
 - `rain` 0..1, `suspicion` 0..1 (`table.podezreni`; nad 0,55 herní hudba přitvrdí).
 - `ambush`: `null`, `'talk'`, `'klin'`, `'sojka'`, `'won'`.
 
 Písek do očí hraje z události `stagger` s `cause: 'sand'`. `node tools/town.mjs` přehraje všechna místa, změří hlasitost a vypíše, co kde znělo.
+
+## Nový soupeř, kouzlo, zbraň
+
+- Soupeř: řádek ve `FIGHT` (hudba) a `VOICE` (člověk) nebo `CREATURE` (příšera: výška, zpozornění, útok, zranění, smrt). Neznámý druh s `nestvura: true` dostane hudbu bestií a hlas slizu.
+- Kouzlo `id`: stačí přidat `kouzlo.id` a případně `kouzlo.id.slovo` (celé slovo) do `src/sfx.js`. Bez nich hraje obecné `kouzlo.vrh` a `kouzlo.slovo`.
+- Zbraň: řádek ve `STEEL` a její jméno ve výrazu `steelOf`.
+- Pořadí výroby zvuků se řídí tím, kde hrdina je (`#rank` v `src/engine.js`), takže další zvuky nezdrží okolí ani hudbu.
 
 ## Hudba
 
@@ -66,6 +75,11 @@ Písek do očí hraje z události `stagger` s `cause: 'sand'`. `node tools/town.
 | `trziste` | 0 |
 | `krcma` | 0 odpoledne, 1 plno od pěti |
 | `most` | 0 nikdo, 1 rozhovor, 2 Klín, 3 Sojka |
+| `lov` | 1 goblini, 2 lidé, 3 bestie |
+| `hejkal`, `svetlonos` | 1 boj, 2 druhá fáze |
+| `zapas` (Kolbiště) | 1 Veřej, 2 Cvik, 3 Kotva, 4 Ozvěna |
+| `jama` | 1 Soudek, 2 Udice, 3 Mníšek |
+| krajina a čtvrti | 0 den, 1 večer a noc (kde ji mají) |
 | `zvon` (sedm dob) | 0 příchod, 1 první fáze, 2 druhá fáze, 3 poslední čtvrtina |
 
 `audio.music.play(skladba, { level })`, `setLevel(n)`, `win()`, `stop()`. Změna přijde na nejbližší dobu, melodie se nerestartuje.
