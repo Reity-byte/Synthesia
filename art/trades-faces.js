@@ -10,6 +10,7 @@ export const bustOf = seed => { const r = rng(seed * 977 + 5); for (let i = 0; i
 export const PLAYER_LOOKS = {
   trasak: { coat: 6, hair: 2, tone: 0, cut: 3, hat: 9, beard: 9, wide: -4, long: 5, nose: 2, old: false },
   kamila: { coat: 1, hair: 4, tone: 1, cut: 1, hat: 1, beard: 9, wide: 5, long: -2, nose: 0, old: true },
+  palec: { coat: 3, hair: 3, tone: 1, cut: 0, hat: 3, beard: 0, wide: 0, long: 0, nose: 2, old: false },
   mlcoch: { coat: 4, hair: 0, tone: 0, cut: 0, hat: 4, beard: 2, wide: 1, long: 2, nose: 1, old: false },
 };
 
