@@ -70,6 +70,12 @@
   "kotva": "Teče mi do toho!",
   "ozvena": "Drží!"
  },
+ "po": {
+  "verej": "Bez dveří je tu průvan.",
+  "cvik": "Tikám. To mi stačí.",
+  "kotva": "Hezky se tu dýchá.",
+  "ozvena": "…dýchá."
+ },
  "slyset": [
   "Kolbiště má prý nového mistra. Ozvěna od té doby mlčí úplně.",
   "V kolbišti došel písaři inkoust. Prý kvůli komusi zpod zdi."

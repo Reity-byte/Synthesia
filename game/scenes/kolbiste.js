@@ -5,7 +5,7 @@ import { LAYER, amount } from '../../art/light.js';
 import { windAt } from '../../art/wind.js';
 import { buildRibs, buildSkyline, mistBand } from '../../art/scenes/paint.js';
 import { cloudShade, createAir, pennant } from '../../art/scenes/air.js';
-import { crowdWave, drawCrowd, drawCrowdNear, drawCrowdRear } from '../../art/scenes/crowd.js';
+import { drawCrowd, drawCrowdNear, drawCrowdRear } from '../../art/scenes/crowd.js';
 import { drawSky } from '../../art/scenes/sky.js';
 import { G, LAMPS, W, buildArcade, buildParapet, buildSand, drawLamp } from '../../art/scenes/kolbiste.js';
 import { drawSlate } from '../../art/arenaslate.js';
@@ -32,7 +32,7 @@ export function createKolbiste(easel) {
       for (let i = parts.length; i--;) { const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; if (--q.life < 0 || q.y > G + 8) parts.splice(i, 1); }
     },
     render(cam, people, { lights = [], back: behind, front, zone = null } = {}) {
-      S.cam = cam; const t = S.t, { sky } = S, dusk = amount(sky, DUSK), night = amount(sky, { noc: 1 }), wx = x => x - cam, crowd = { waves: SHOW.waves, calm: S.calm };
+      S.cam = cam; const t = S.t, { sky } = S, dusk = amount(sky, DUSK), night = amount(sky, { noc: 1 }), wx = x => x - cam, crowd = { waves: SHOW.waves.map(q => ({ ...q, t: q.t + t - SHOW.t })), calm: S.calm };
       drawSky(fb, depth, cam, t, sky);
       ribs.blit(fb, -Math.round(cam * .16) - 30, -22, false, LAYER.DEEP, depth);
       town.blit(fb, -Math.round(cam * .3), -34, false, LAYER.FAR, depth);
@@ -42,7 +42,7 @@ export function createKolbiste(easel) {
       layer.clear(); drawCrowd(layer, cam, t, SHOW.crowd, hero.x, crowd); layer.blit(fb, 0, 0, false, LAYER.CROWD, depth);
       wall.blit(fb, -cam, 0, false, LAYER.NEAR, depth); sand.blit(fb, -cam, 0, false, LAYER.NEAR, depth);
       for (let x = 0; x < VW; x++) easel.put(x, 270, P2);
-      const { slate } = KOLBISTE; drawSlate((x, y, c) => put(x, y, c), wx(slate.x), slate.y, slate.w, slate.h, SHOW.book?.stupen ?? {}, SHOW.fresh, t);
+      const { slate } = KOLBISTE; drawSlate((x, y, c) => put(x, y, c, c === B5 || c === B4 || c === B3 ? LAYER.RAW : LAYER.NEAR), wx(slate.x), slate.y, slate.w, slate.h, SHOW.book?.stupen ?? {}, SHOW.fresh, t);
       LAMPS.forEach(l => drawLamp(put, wx(l.x), l.y, t, dusk > .3));
       behind?.();
       if (zone) for (const x of [zone.left, zone.right]) { const X = wx(x), side = x < 480 ? -1 : 1; for (let j = 0; j < 56; j++) for (let i = 0; i < 5; i++) put(X + side * 2 + i - 2, G - j, i === 0 || i === 4 ? P1 : i === 1 ? B4 : B2); for (const y of [G - 48, G - 30, G - 12]) for (let i = 0; i < 34; i++) { const Y = Math.round(y + Math.sin(i / 34 * Math.PI) * 5 + Math.sin(t * 6 + i * .4) * .4); put(X + side * (i + 4), Y, i % 4 < 2 ? B3 : P1); put(X + side * (i + 4), Y + 1, i % 4 < 2 ? P1 : B1); } }   // během zápasu natáhnou řetěz
@@ -57,7 +57,5 @@ export function createKolbiste(easel) {
     setSky(sky) { S.sky = sky; },
     punch(x, y, face) { grit(x + face * 14, 4, face, .8); return false; },
     bounce() {},
-    /** Rána na místě x: dav na ni zareaguje. */
-    react(x, power) { crowdWave(SHOW.waves, x, S.t, power); },
   };
 }
