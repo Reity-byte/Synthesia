@@ -65,6 +65,7 @@ export class Effects {
     bus.on('charge.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x - s.facing * 9, s.y - 19, 1, 13, B5, R3, 9); });
     bus.on('stone', e => { const [x, y] = at(e); this.ridge(x, y, 4, 1.8); for (let i = 0; i < 8; i++) this.add(x + rnd(-8, 8), y - 2, rnd(-1.4, 1.4), -rnd(1.6, 4.4), i % 3 ? W3 : W5, rnd(24, 44), .17, i % 3 ? 1 : 2); });
     bus.on('flash', e => { const y = e.y - easel.drop, d = Math.sign(e.to - e.from) || 1; for (let i = 0; i < 6; i++) this.puff(e.from + d * rnd(-4, 8), y, -d * rnd(.3, 1.6), -rnd(0, .5), rnd(1.4, 2.8)); if (!e.back) for (let i = 0; i < 4; i++) this.puff(e.to + d * rnd(-2, 6), y, d * rnd(.4, 1.8), -rnd(0, .5), rnd(1.2, 2.2)); });
+    bus.on('reap', e => { const s = this.seen.get(e.who); if (!s) return; const f = s.facing; for (const id of e.targets) { const q = this.seen.get(id); if (!q) continue; const far = Math.abs(q.x - s.x); for (let i = 0; i < 7; i++) this.puff(q.x + f * rnd(-4, 6), q.y, f * rnd(.2, .9), -rnd(.1, .5), rnd(1.4, 2.8)); for (let i = 0; i < far; i += 5) this.spark(s.x + f * i, s.y - 9 + rnd(-2, 2), -f * rnd(1, 2.6), -rnd(0, .5), i % 2 ? B5 : W5, rnd(6, 12)); } });
     bus.on('swing', e => this.#swing(e));
     bus.on('coins', e => { const [x, y] = at(e); for (let i = 0; i < Math.min(9, e.amount); i++) this.add(x, y - 12, rnd(-1, 1), rnd(-3, -1.6), i % 3 ? F3 : F4, 50, .14, 2); });
   }
@@ -76,7 +77,7 @@ export class Effects {
     if (druh === 'kladivo') { this.mark('fan', x, y, dir, r + 6, a3, a2, 10); this.mark('ring', x, y, dir, 14 + s * 22, a3, a1, 11); sparks(9, 5, 3); this.kick(e.target, dir, 8); }
     else if (druh === 'kopi') { this.mark('wedge', x, y, dir, r * 1.35, a3, a2, 8); if (e.special) this.mark('ring', x, y, dir, 11, a3, a2, 8); sparks(4, 5, .8); }
     else {
-      const tilt = { 1: .7, 2: -.75, 3: .55, 4: -.05, 5: .8 }[e.move.at(-1)] ?? (/Heavy/.test(e.move) ? -.35 : /Slam|Air/.test(e.move) ? 1.1 : .1), fat = { dyky: 2, katana: 2.4, mec: 3, sekera: 4.6, obourucak: 5 }[druh] ?? 3;
+      const tilt = { 1: .7, 2: -.75, 3: .55, 4: -.05, 5: .8 }[e.move.at(-1)] ?? (/Heavy/.test(e.move) ? -.35 : /Slam|Air/.test(e.move) ? 1.1 : .1), fat = { dyky: 2, katana: 2.4, mec: 3, sekera: 4.6, obourucak: 5, kosa: 3.6 }[druh] ?? 3;
       this.mark('slash', x, y, dir, r * (druh === 'katana' ? 1.5 : druh === 'dyky' ? .85 : 1.2), a3, a2, druh === 'katana' && big ? 13 : 9, { tilt: druh === 'dyky' ? rnd(-1, 1) : tilt, fat });
       if (druh === 'dyky' && e.special) this.mark('slash', x, y, dir, r * .8, a3, a1, 8, { tilt: rnd(-1.4, 1.4), fat: 1.6 });
       if (druh === 'sekera') for (let i = 0; i < 6; i++) this.add(x, y, dir * rnd(.4, 2.8), -rnd(.8, 3), i % 2 ? a2 : W4, rnd(18, 32), .15, 2);

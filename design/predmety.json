@@ -109,6 +109,103 @@
    "aura": "usvit",
    "prid": "Obří"
   },
+  "slit_ocel": {
+   "nazev": "Kalená ocel",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 8,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Železo, které prošlo ohněm dvakrát.",
+   "v": "kalena",
+   "staty": {
+    "poskozeni": 0.04
+   },
+   "prid": "Ocelov"
+  },
+  "slit_zvon": {
+   "nazev": "Zvonovina",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 8,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Z toho jsou zvony. Rána v ní zní dlouho.",
+   "v": "zvonovina",
+   "staty": {
+    "otres": 0.1
+   },
+   "prid": "Zvonov"
+  },
+  "slit_damasek": {
+   "nazev": "Vrstvená ocel",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 21,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Má v sobě vlny jako řeka.",
+   "v": "damasek",
+   "staty": {
+    "poskozeni": 0.05,
+    "rychlost": 0.03
+   },
+   "aura": "mraz",
+   "prid": "Damaškov"
+  },
+  "slit_svecene": {
+   "nazev": "Svěcené stříbro",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 40,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Zvonek se rozpustil. Ticho v něm zůstalo.",
+   "v": "svecene",
+   "znak": "holy",
+   "vlastnosti": [
+    "svetlo",
+    "milost",
+    "vdek",
+    "odpusteni"
+   ],
+   "aura": "svata",
+   "prid": "Svěcen"
+  },
+  "slit_ruzove": {
+   "nazev": "Růžové zlato",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 85,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Barva, kterou má nebe chvíli před ránem.",
+   "v": "ruzove",
+   "staty": {
+    "poskozeni": 0.05,
+    "rychlost": 0.05
+   },
+   "aura": "usvit",
+   "prid": "Růžov"
+  },
+  "slit_krvava": {
+   "nazev": "Zlá ocel",
+   "druh": "kov",
+   "stupen": 5,
+   "cena": 80,
+   "kde": "Velká huť v Kovárnách",
+   "popis": "Struska ji nechce mít v huti přes noc.",
+   "v": "zla",
+   "staty": {
+    "poskozeni": 0.08
+   },
+   "znak": "cursed",
+   "vlastnosti": [
+    "zizen",
+    "hlad",
+    "neklid",
+    "dluh",
+    "hrob",
+    "tiha"
+   ],
+   "aura": "kleta",
+   "prid": "Zl"
+  },
   "drevo_briza": {
    "nazev": "Bříza",
    "druh": "drevo",
@@ -153,6 +250,32 @@
    "v": "tmava",
    "staty": {
     "rychlost": 0.05
+   }
+  },
+  "drevo_ohorele": {
+   "nazev": "Ohořelý trám",
+   "druh": "drevo",
+   "stupen": 3,
+   "cena": 11,
+   "kde": "huť, zboží z karavan",
+   "popis": "Dům shořel. Tenhle kus odmítl.",
+   "v": "uhel",
+   "staty": {
+    "otres": 0.04,
+    "zdravi": 4
+   }
+  },
+  "drevo_eben": {
+   "nazev": "Eben",
+   "druh": "drevo",
+   "stupen": 4,
+   "cena": 34,
+   "kde": "huť, zboží z karavan",
+   "popis": "Ve vodě se potopí. V ruce taky skoro.",
+   "v": "eben",
+   "staty": {
+    "otres": 0.08,
+    "poskozeni": 0.03
    }
   },
   "paroh": {
@@ -227,6 +350,31 @@
     "zdravi": 6
    }
   },
+  "kuze_jester": {
+   "nazev": "Ještěří kůže",
+   "druh": "kuze",
+   "stupen": 3,
+   "cena": 17,
+   "kde": "huť, zboží z karavan",
+   "popis": "Studená, i když ji držíš u ohně.",
+   "v": "zelena",
+   "staty": {
+    "rychlost": 0.03
+   }
+  },
+  "kuze_rejnok": {
+   "nazev": "Rejnočí kůže",
+   "druh": "kuze",
+   "stupen": 4,
+   "cena": 38,
+   "kde": "huť, zboží z karavan",
+   "popis": "Samá perlička. Z mokré ruky nevyklouzne.",
+   "v": "seda",
+   "staty": {
+    "rychlost": 0.03,
+    "zdravi": 8
+   }
+  },
   "latka_platno": {
    "nazev": "Hrubé plátno",
    "druh": "latka",
@@ -265,6 +413,43 @@
    "v": "zluta",
    "staty": {
     "rychlost": 0.03
+   }
+  },
+  "latka_smutek": {
+   "nazev": "Smuteční sukno",
+   "druh": "latka",
+   "stupen": 2,
+   "cena": 8,
+   "kde": "huť, zboží z karavan",
+   "popis": "Nosí se rok. Pak už si člověk zvykne.",
+   "v": "cerna",
+   "staty": {
+    "poskozeni": 0.02
+   }
+  },
+  "latka_samet": {
+   "nazev": "Fialový samet",
+   "druh": "latka",
+   "stupen": 3,
+   "cena": 21,
+   "kde": "huť, zboží z karavan",
+   "popis": "Kdo ho má, ten ho hladí.",
+   "v": "fialova",
+   "staty": {
+    "zdravi": 6
+   }
+  },
+  "latka_zlatohlav": {
+   "nazev": "Zlatohlav",
+   "druh": "latka",
+   "stupen": 4,
+   "cena": 48,
+   "kde": "huť, zboží z karavan",
+   "popis": "Protkaný zlatem. Šustí jako peníze.",
+   "v": "zlata",
+   "staty": {
+    "rychlost": 0.03,
+    "zdravi": 4
    }
   },
   "peri": {
@@ -344,7 +529,12 @@
    "v": "kamen",
    "znak": "cursed",
    "aura": "kleta",
-   "prid": "Proklet"
+   "prid": "Proklet",
+   "vlastnosti": [
+    "zizen",
+    "hlad",
+    "neklid"
+   ]
   },
   "zvonek_svaty": {
    "nazev": "Svěcený zvonek",
@@ -356,7 +546,11 @@
    "v": "mince",
    "znak": "holy",
    "aura": "svata",
-   "prid": "Svat"
+   "prid": "Svat",
+   "vlastnosti": [
+    "svetlo",
+    "milost"
+   ]
   },
   "oko_draci": {
    "nazev": "Dračí oko",
@@ -371,6 +565,81 @@
    },
    "aura": "zar",
    "prid": "Dračí"
+  },
+  "kolecko": {
+   "nazev": "Hodinové kolečko",
+   "druh": "ozdoba",
+   "stupen": 2,
+   "cena": 13,
+   "kde": "huť, zboží z karavan",
+   "popis": "Pořád by se chtělo točit.",
+   "v": "kolecko",
+   "staty": {
+    "rychlost": 0.06
+   },
+   "prid": "Hodinov"
+  },
+  "perla": {
+   "nazev": "Říční perla",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 30,
+   "kde": "huť, zboží z karavan",
+   "popis": "Liché ji vydala. Nerada.",
+   "v": "perla",
+   "staty": {
+    "zdravi": 12
+   },
+   "aura": "duch",
+   "prid": "Perlov"
+  },
+  "slza_pece": {
+   "nazev": "Slza z pece",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 32,
+   "kde": "huť, zboží z karavan",
+   "popis": "Kapka skla. Kladivo ji nerozbije, nehet ano.",
+   "v": "sklo",
+   "staty": {
+    "poskozeni": 0.05,
+    "otres": 0.05
+   },
+   "aura": "zar",
+   "prid": "Skleněn"
+  },
+  "mince_mrtveho": {
+   "nazev": "Mince mrtvého",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 26,
+   "kde": "huť, zboží z karavan",
+   "popis": "Převozníkovi za cestu. Někdo si to rozmyslel.",
+   "v": "kalna",
+   "znak": "cursed",
+   "vlastnosti": [
+    "dluh",
+    "hrob",
+    "tiha"
+   ],
+   "aura": "stin",
+   "prid": "Mrtv"
+  },
+  "pecet": {
+   "nazev": "Vosková pečeť",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 30,
+   "kde": "huť, zboží z karavan",
+   "popis": "Slib, který ještě nikdo nezlomil.",
+   "v": "pecet",
+   "znak": "holy",
+   "vlastnosti": [
+    "vdek",
+    "odpusteni"
+   ],
+   "aura": "svata",
+   "prid": "Zapečetěn"
   },
   "maso": {
    "nazev": "Zvěřina",
@@ -436,7 +705,23 @@
    "takt": 0.54,
    "kovani": "hllhllhl",
    "staty": {},
-   "cena": 22
+   "cena": 22,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Rovný",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "plamenec": {
+     "nazev": "Plamenec",
+     "jmeno": "plamenec",
+     "rod": "m",
+     "popis": "Čepel zvlněná jako oheň. Špatně se kryje.",
+     "staty": {
+      "poskozeni": 0.05,
+      "rychlost": -0.02
+     }
+    }
+   }
   },
   "katana": {
    "nazev": "Katana",
@@ -492,7 +777,23 @@
    "takt": 0.46,
    "kovani": "llhllhllhl",
    "staty": {},
-   "cena": 26
+   "cena": 26,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Hladká",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "zubata": {
+     "nazev": "Zubatá",
+     "jmeno": "zubatá katana",
+     "rod": "f",
+     "popis": "Hřbet jako pila. Vytahuje se hůř, než vniká.",
+     "staty": {
+      "otres": 0.08,
+      "rychlost": -0.02
+     }
+    }
+   }
   },
   "obourucak": {
    "nazev": "Obouruční meč",
@@ -548,7 +849,23 @@
    "takt": 0.64,
    "kovani": "hhlhhlhhl",
    "staty": {},
-   "cena": 38
+   "cena": 38,
+   "tvary": {
+    "zaklad": {
+     "nazev": "S háky",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "popravci": {
+     "nazev": "Popravčí",
+     "jmeno": "popravčí meč",
+     "rod": "m",
+     "popis": "Bez hrotu. Bodat nikdy neměl.",
+     "staty": {
+      "otres": 0.08,
+      "rychlost": -0.02
+     }
+    }
+   }
   },
   "dyky": {
    "nazev": "Dvojice dýk",
@@ -604,7 +921,23 @@
    "takt": 0.44,
    "kovani": "lhllhllh",
    "staty": {},
-   "cena": 18
+   "cena": 18,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Rovné",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "srpove": {
+     "nazev": "Srpové",
+     "jmeno": "srpové dýky",
+     "rod": "pl",
+     "popis": "Zahnuté dovnitř, jako drápy.",
+     "staty": {
+      "poskozeni": 0.05,
+      "otres": -0.04
+     }
+    }
+   }
   },
   "kopi": {
    "nazev": "Kopí",
@@ -660,7 +993,23 @@
    "takt": 0.52,
    "kovani": "hllhlhl",
    "staty": {},
-   "cena": 20
+   "cena": 20,
+   "tvary": {
+    "zaklad": {
+     "nazev": "S listem",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "trojzubec": {
+     "nazev": "Trojzubec",
+     "jmeno": "trojzubec",
+     "rod": "m",
+     "popis": "Tři hroty. Jeden se trefí vždycky.",
+     "staty": {
+      "otres": 0.08,
+      "poskozeni": -0.02
+     }
+    }
+   }
   },
   "sekera": {
    "nazev": "Bojová sekera",
@@ -716,7 +1065,23 @@
    "takt": 0.6,
    "kovani": "hhllhhl",
    "staty": {},
-   "cena": 28
+   "cena": 28,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Jedno ostří",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "dvoubrita": {
+     "nazev": "Dvoubřitá",
+     "jmeno": "dvoubřitá sekera",
+     "rod": "f",
+     "popis": "Ostrá i cestou zpátky.",
+     "staty": {
+      "poskozeni": 0.05,
+      "rychlost": -0.02
+     }
+    }
+   }
   },
   "kladivo": {
    "nazev": "Válečné kladivo",
@@ -772,7 +1137,95 @@
    "takt": 0.66,
    "kovani": "hhhlhhh",
    "staty": {},
-   "cena": 30
+   "cena": 30,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Dvě tváře",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "zobak": {
+     "nazev": "S bodcem",
+     "jmeno": "havraní kladivo",
+     "rod": "n",
+     "popis": "Z jedné strany pěst, z druhé zobák.",
+     "staty": {
+      "poskozeni": 0.05,
+      "otres": -0.05
+     }
+    }
+   }
+  },
+  "kosa": {
+   "nazev": "Kosa",
+   "rod": "f",
+   "misto": "zbran",
+   "popis": "Sklízí. Neptá se, jestli je zralo.",
+   "dily": {
+    "cepel": {
+     "nazev": "Ostří",
+     "druh": [
+      "kov"
+     ],
+     "kolik": 4,
+     "vaha": 0.55
+    },
+    "rukojet": {
+     "nazev": "Násada",
+     "druh": [
+      "drevo",
+      "kost"
+     ],
+     "kolik": 2,
+     "vaha": 0.2
+    },
+    "omotka": {
+     "nazev": "Omotávka",
+     "druh": [
+      "kuze",
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0.1
+    },
+    "ozdoba": {
+     "nazev": "Ozdoba",
+     "druh": [
+      "ozdoba"
+     ],
+     "kolik": 1,
+     "vaha": 0.15,
+     "volitelne": true
+    },
+    "latka": {
+     "nazev": "Stuha",
+     "druh": [
+      "latka"
+     ],
+     "kolik": 1,
+     "vaha": 0,
+     "volitelne": true
+    }
+   },
+   "takt": 0.58,
+   "kovani": "hllhllhlh",
+   "staty": {},
+   "cena": 30,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Do oblouku",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "valecna": {
+     "nazev": "Válečná",
+     "jmeno": "válečná kosa",
+     "rod": "f",
+     "popis": "Ostří narovnané vpřed. Už dlouho neviděla trávu.",
+     "staty": {
+      "rychlost": 0.04,
+      "otres": -0.04
+     }
+    }
+   }
   },
   "zbroj": {
    "nazev": "Zbroj",
@@ -820,7 +1273,23 @@
    "staty": {
     "zdravi": 18
    },
-   "cena": 34
+   "cena": 34,
+   "tvary": {
+    "zaklad": {
+     "nazev": "Pláty",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "supiny": {
+     "nazev": "Šupiny",
+     "jmeno": "šupinová zbroj",
+     "rod": "f",
+     "popis": "Stovka malých plátků. Hýbe se s tebou.",
+     "staty": {
+      "kryt": 0.03,
+      "zdravi": -3
+     }
+    }
+   }
   },
   "helma": {
    "nazev": "Helma",
@@ -869,7 +1338,23 @@
     "zdravi": 8,
     "kryt": 0.02
    },
-   "cena": 18
+   "cena": 18,
+   "tvary": {
+    "zaklad": {
+     "nazev": "S průzorem",
+     "popis": "Tak, jak to Hromka učili."
+    },
+    "rohy": {
+     "nazev": "S rohy",
+     "jmeno": "rohatá helma",
+     "rod": "f",
+     "popis": "Do nízkých dveří nevhodná. Jinak drží.",
+     "staty": {
+      "zdravi": 4,
+      "kryt": -0.01
+     }
+    }
+   }
   }
  },
  "rarity": [
@@ -979,6 +1464,34 @@
       "rychlost": 0.2,
       "kryt": -0.3
      }
+    },
+    {
+     "id": "dluh",
+     "nazev": "Dluh",
+     "text": "Za každého poraženého ti přistane pár grošů. Za každou ránu, co schytáš, jeden zmizí.",
+     "staty": {
+      "poskozeni": 0.12
+     },
+     "mince": 3
+    },
+    {
+     "id": "hrob",
+     "nazev": "Hrob",
+     "text": "Čím blíž jsi smrti, tím víc bije. A trochu tě k ní strká.",
+     "staty": {
+      "zdravi": -16
+     },
+     "zranen": 1.5
+    },
+    {
+     "id": "tiha",
+     "nazev": "Tíha",
+     "text": "Kam dopadne, tam nikdo nestojí. Než ale dopadne, trvá to.",
+     "staty": {
+      "poskozeni": 0.2,
+      "otres": 0.45,
+      "rychlost": -0.14
+     }
     }
    ]
   },
@@ -1002,6 +1515,26 @@
       "kryt": 0.08
      },
      "proti_nestvuram": 1.25
+    },
+    {
+     "id": "vdek",
+     "nazev": "Vděk",
+     "text": "Každý poražený soupeř ti kousek života vrátí.",
+     "staty": {
+      "zdravi": 6
+     },
+     "uzdrav": 12,
+     "proti_nestvuram": 1.15
+    },
+    {
+     "id": "odpusteni",
+     "nazev": "Odpuštění",
+     "text": "Přesně odražená rána tě neunaví, ale uzdraví.",
+     "staty": {
+      "kryt": 0.05
+     },
+     "odrazeni": 6,
+     "proti_nestvuram": 1.15
     }
    ]
   }
@@ -1096,6 +1629,81 @@
    "Vezmu ji. Nerad, ale vezmu.",
    "Za tohle dám slušný peníze.",
    "Dobrá ruka. Tady máš."
+  ]
+ },
+ "hut": {
+  "minut": 40,
+  "na_den": 3,
+  "prirazka": 1.6,
+  "slitiny": [
+   {
+    "id": "slit_ocel",
+    "z": {
+     "ruda_zelezo": 3,
+     "drevo_dub": 1
+    },
+    "da": 2,
+    "zar": 0.62
+   },
+   {
+    "id": "slit_zvon",
+    "z": {
+     "ruda_med": 2,
+     "ruda_stribro": 1
+    },
+    "da": 2,
+    "zar": 0.5
+   },
+   {
+    "id": "slit_damasek",
+    "z": {
+     "slit_ocel": 2,
+     "ruda_modra": 1
+    },
+    "da": 2,
+    "zar": 0.7
+   },
+   {
+    "id": "slit_svecene",
+    "z": {
+     "ruda_stribro": 2,
+     "zvonek_svaty": 1
+    },
+    "da": 2,
+    "zar": 0.46
+   },
+   {
+    "id": "slit_ruzove",
+    "z": {
+     "ruda_hvezdna": 1,
+     "ruda_stribro": 2
+    },
+    "da": 2,
+    "zar": 0.78
+   },
+   {
+    "id": "slit_krvava",
+    "z": {
+     "ruda_nocni": 2,
+     "strep_proklety": 1
+    },
+    "da": 2,
+    "zar": 0.86
+   }
+  ],
+  "zbozi": [
+   "drevo_ohorele",
+   "drevo_eben",
+   "kuze_jester",
+   "kuze_rejnok",
+   "latka_smutek",
+   "latka_samet",
+   "latka_zlatohlav",
+   "kolecko",
+   "perla",
+   "slza_pece",
+   "mince_mrtveho",
+   "pecet"
   ]
  }
 }

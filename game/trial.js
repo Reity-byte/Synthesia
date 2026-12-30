@@ -25,6 +25,7 @@ const HOW = {
   dyky: ['Dýky', 'Do zad bolí víc. Těžký: zmizíš a bodáš soupeři ze zad.'],
   kopi: ['Kopí', 'Nejvíc bolí hrot. Těžký: výskok o kopí a střemhlavý pád.'],
   sekera: ['Sekera', 'Každý zásah v řadě přidá. Těžký: kolotoč, chodí se s ním.'],
+  kosa: ['Kosa', 'Sklízí zraněné. Těžký: zahákne všechny před tebou, přitáhne a přejede.'],
   kladivo: ['Kladivo', 'Láme výdrž i štíty. Těžký: ze země vyrazí kameny.'],
 };
 
@@ -40,7 +41,7 @@ export function start(canvas, at = {}) {
   const KEYS = { KeyQ: () => step('kind', KINDS), KeyT: () => step('rarity', RARITY), KeyG: () => { step('aura', AURAS); s.rarity ||= 1; }, KeyB: () => step('metal', METALS), KeyN: () => { step('foe', FOES); fight(); }, KeyH: () => { s.help = !s.help; } };
   addEventListener('keydown', e => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const digit = /^(?:Digit|Numpad)([0-7])$/.exec(e.code); if (digit) s.kind = +digit[1]; else KEYS[e.code]?.();
+    const digit = /^(?:Digit|Numpad)([0-8])$/.exec(e.code); if (digit) s.kind = +digit[1]; else KEYS[e.code]?.();
     if (digit || KEYS[e.code]) arm();
   });
   arm(); fight(); game.player.x = game.player.px = 330;
@@ -65,7 +66,7 @@ export function start(canvas, at = {}) {
       line(ctx, `${name}${w ? `, ${RARITY_CS[w.rarita]}${w.aura ? `, aura ${AURA_CS[w.aura]}` : ''}` : ''}`, 80, 14); line(ctx, how, 80, 31, PAL.cloth.at(-1));
       const foe = game.enemies.find(e => !e.def.passive && !e.dead);
       if (foe) line(ctx, `${foe.def.name} ${Math.ceil(foe.hp)}   Ty ${Math.ceil(game.player.hp)}`, 80, 48);
-      if (s.help) { line(ctx, 'Q nebo 1 až 7 zbraň, 0 pěsti   T vzácnost   G aura   B kov   N soupeř   H skrýt', 14, 238); line(ctx, 'Levé tlačítko úder, kolečko nebo R těžký (podrž), pravé nebo F kryt, Shift úskok', 14, 254); }
+      if (s.help) { line(ctx, 'Q nebo 1 až 8 zbraň, 0 pěsti   T vzácnost   G aura   B kov   N soupeř   H skrýt', 14, 238); line(ctx, 'Levé tlačítko úder, kolečko nebo R těžký (podrž), pravé nebo F kryt, Shift úskok', 14, 254); }
     });
   };
   const frame = now => { requestAnimationFrame(frame); const dt = Math.min(Math.max(0, (now - last) / 1000), .05); last = now; if (!globalThis.zkouska.stop) { tick(dt); draw(); } };

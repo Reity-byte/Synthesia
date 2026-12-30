@@ -87,7 +87,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
   buf.line(sx + 1, sy + 5, ...at(.62, 0), c0); buf.line(sx + 3, sy + 7, ...at(.82, 0), c0);
   buf.line(sx - 1, sy, sx + 4 + bw, sy, c2); buf.px(sx + 4 + bw, sy + 2, c2); buf.px(sx + 5 + bw, sy + 3, c2);
   buf.rect(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), 3, 3, c3); buf.px(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), c4); // záplata
-  if (look.armor?.telo) drawPlate(buf, look.armor.telo, [sx, sy], [hx, hy], bw);
+  if (look.armor?.telo) drawPlate(buf, look.armor.telo, [sx, sy], [hx, hy], bw, look.armor.tvar?.telo);
   buf.limb(sx - 4, sy, sx + 2, sy - 1, 1.6, 1.4, c0); // kapuce za krkem
   const hd = [Math.round(sx - 7 + q.hd[0]), Math.round(sy - 13 + q.hd[1])];
   const sw = q.hair ?? 0, up = lift * .9 + Math.abs(sw) * .35; // dva volné prameny vzadu, jeden z nich světlý
@@ -98,7 +98,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
   if (hurt) { for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, P1); buf.px(hd[0] + x + (x < 9 ? 1 : -1), hd[1] + 8, P1); } buf.rect(hd[0] + 8, hd[1] + 11, 2, 1, P1); }
   if (blink && !hurt) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, s1); }
   if (look.face !== 'cista') drawFace(buf, look.face, ...hd, { skin: SK, hair: HC });
-  if (look.armor?.hlava) drawHelm(buf, look.armor.hlava, look.armor.chochol, ...hd, sw);
+  if (look.armor?.hlava) drawHelm(buf, look.armor.hlava, look.armor.chochol, ...hd, sw, look.armor.tvar?.hlava);
   let wrist;
   if (q.out > .5) wrist = arm(q.hf, 2 + bw, s3, c0);
   else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; if (muscle > .5) { // vytrénovaná paže visí před hadrem holá

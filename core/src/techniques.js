@@ -101,6 +101,28 @@ export const TECHNIQUES = {
     },
   },
 
+  /** Kosa: ostří dosáhne daleko, zahákne každého před hrdinou a přitáhne ho. Druhá rána jde naplno do všech. */
+  zen: {
+    enter(p, a, phase) {
+      if (phase === 'active' && a.hits === 1) {
+        const far = p.x + p.facing * lerp(...a.move.range, a.power);
+        a.span = [Math.min(p.x, far), Math.max(p.x, far)];
+      } else if (phase === 'startup' && a.hits === 2) {
+        a.span = null;
+        a.pulled = p.game.enemies.filter(e => a.hooked?.has(e.id) && !e.dead && !e.def.steadfast);
+        if (a.pulled.length) p.emit('reap', { strength: Math.min(1, 0.4 + a.pulled.length * 0.2), targets: a.pulled.map(e => e.id) });
+      }
+    },
+    move(p, a, dt) {
+      if (a.phase === 'active' && a.hits === 1) a.hooked = new Set(a.hit);
+      if (a.phase === 'startup' && a.hits === 2) {
+        const left = Math.max(dt, a.move.again - a.t);
+        a.pulled?.forEach((e, i) => { if (!e.dead) { const goal = p.x + p.facing * (a.move.pull + i * 5); e.vx = (goal - e.x) / left; e.facing = -p.facing; } });
+      }
+      return false;
+    },
+  },
+
   /** Kladivo: ze země vyráží jeden kámen za druhým. */
   skala: {
     enter(p, a, phase) {
