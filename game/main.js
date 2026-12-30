@@ -23,6 +23,7 @@ import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
+import { bookOf } from './book.js';
 import { aimsOf } from './aims.js';
 import { hints, purse } from './work/place.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
@@ -120,6 +121,8 @@ export function start(canvas, how = {}) {
       case 'ui:resume': return game.resume();
       case 'ui:bag': game.resume(); ui.show('hud'); return story.openBag();
       case 'ui:quit': return toMenu();
+      case 'ui:book': return ui.show('book', bookOf(game.run));
+      case 'ui:bookClose': ui.show('hud'); return game.resume();
       case 'ui:mapFlip': return ui.show('map', story.wilds.sheet(data.rub));
       case 'ui:mapClose': ui.show('hud'); return game.resume();
       case 'ui:goal': story.wilds.setGoal(data.goal); return;
@@ -140,6 +143,10 @@ export function start(canvas, how = {}) {
     if (game.mode !== 'play' || overlay.busy || ui.screen !== 'hud' || story.activity || !story.wilds.hasPaper || game.nearestFoe() || game.locked) return;
     game.pause(); ui.show('map', story.wilds.sheet());
   }
+  function openBook() {
+    if (game.mode !== 'play' || overlay.busy || ui.screen !== 'hud' || story.activity || game.nearestFoe() || game.locked) return;
+    game.pause(); ui.show('book', bookOf(game.run));
+  }
   function pause() {
     if (game.mode !== 'play' || overlay.busy) return;
     story.activity?.held?.clear(); game.pause(); ui.show('pause');     // puštění během pauzy by se k činnosti nedostalo
@@ -148,7 +155,7 @@ export function start(canvas, how = {}) {
   // --- ovládání --------------------------------------------------------------
 
   const state = { }, held = new Set();
-  let padPolling = false, pointer = null, mouse = null;
+  let rolled = 0, padPolling = false, pointer = null, mouse = null;
   const act = action => {
     if (overlay.ending) { if (action === 'confirm' && overlay.ready) { overlay.clear(); story.nextMorning('ohrada'); } return; }
     if (action === 'back' && ui.screen === 'hud' && !overlay.busy && story.activity?.back?.()) return;     // Esc nejdřív zavře to, co je rozložené
@@ -166,6 +173,7 @@ export function start(canvas, how = {}) {
   addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && ui.screen === 'hud' && !overlay.busy && !story.activity && swap.next()) sound('katana.sheath'); });
   addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'Tab') && ui.screen === 'map' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.action('list', state); } });
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
+  addEventListener('keydown', e => { if (e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'book' ? act('back') : openBook(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });
   addEventListener('keyup', e => held.delete(e.code), true);
   input.on((action, down) => { if (story.activity && ui.screen === 'hud' && !overlay.busy && action !== 'pause') story.activity.action?.(action, down); });
@@ -183,6 +191,7 @@ export function start(canvas, how = {}) {
     if (action === 'confirm') held.add('mouse');
     act(action);
   }, true);
+  canvas.addEventListener('wheel', e => { if (ui.screen === 'book' && Math.abs(e.deltaY) > 3) { e.preventDefault(); if (e.timeStamp - rolled > 45) { rolled = e.timeStamp; ui.wheel(e.deltaY); } } }, { passive: false });
   addEventListener('pointerup', () => held.delete('mouse'));
   addEventListener('blur', () => { held.clear(); if (ui.screen === 'hud' || ui.screen === 'talk') pause(); });
   addEventListener('pagehide', () => game.save());
