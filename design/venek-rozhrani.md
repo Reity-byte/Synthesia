@@ -118,3 +118,11 @@ Kdo zemře venku, probudí se ráno ve městě. Uložená hra pokračuje na mís
 
 `npm start`, otevřít `index.html#ladit`, založit hru a do konzole: `hra.story.flags.stage = 'mesto'; hra.story.flags.papir = true; hra.story.wilds.go('les')`.
 Testy míst a systému jsou v `test/wilds.test.js`, poslední z nich ukazuje celý systém na dvaceti řádcích.
+
+## Mapa: papír, patra dolů a úkoly (verze 3, 2026-12-30)
+
+- Papír měří 800 × 540 a posouvá se. `map: [x, y]` u místa jsou rovnou jeho pixely, místa od sebe aspoň 80. Krajinu kolem dokreslí mapa sama podle `biome`; kresba místa je v `ui/src/mapart.js` (`ART[id]` nebo `ART[dul]`), jinak se vezme podle `biome`.
+- `nalezy: [id surovin a zvěře]` a `nebezpeci: 1 až 5` se u navštíveného místa vypíšou.
+- **Patro dolu** je vlastní místo s `dul` a `patro`. Na papíře leží jen patro 1, ostatní visí vedle něj jako žebřík: viděná a jedno další. `sachty: [[x0, x1], …]` = komíny, ke kterým nit vede, když je cíl v jiném patře místa.
+- **Úkoly:** systém může mít `ukoly(w)`, vrací `[{ id, druh, nazev, text, place, x?, y?, konec?, od?, do?, lide? }]` a nic nemění. `druh`: `ukol` (hrdina ho má), `nabidka` (dá se vzít), `vyprava` (plní ho lidé; `od` a `do` = den * 1440 + minuty, po mapě jdou podle času). Jednoduché úkoly stačí přidat do `design/ukoly.json` s podmínkou `kdyz`.
+- Úkoly ukazuje jen magická mapa (`flags.magicka_mapa`): Siena ve Zvonici, nebo plochý kámen v Kamenném kruhu (`game/wilds/mapmaker.js`, `design/magicka-mapa.json`). Klávesa Q na mapě rozbalí seznam.

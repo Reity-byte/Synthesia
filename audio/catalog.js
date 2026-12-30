@@ -69,7 +69,8 @@ export const GROUPS = [
     ['mon.lucerna.wind', 'Lucerna sílí'], ['mon.lucerna.shot', 'Bludička vyletěla'], ['mon.lucerna.hurt', 'Světlonoš dostal'], ['mon.lucerna.die', 'Lucerna praskla'],
     ['mon.kuse.wind', 'Natahování kuše'], ['mon.kuse', 'Výstřel z kuše'], ['mon.cep', 'Cep'],
     ['mon.saman.attack', 'Šamanovy zvonce'], ['mon.saman.blink', 'Šaman zmizel'], ['mon.saman.hul', 'Rána holí'], ['mon.mura.fly', 'Můra mává'], ['mon.mura.dive', 'Můra padá střemhlav'], ['mon.mura.dust', 'Prach z křídel'], ['mon.mura.hurt', 'Můra dostala'],
-    ['mon.kosti', 'Kosti chrastí'], ['mon.kosti.hurt', 'Rána do kostí'], ['mon.kosti.pile', 'Kostlivec se rozsypal'], ['mon.kosti.rise', 'Kostlivec se skládá'], ['mon.jantar.warn', 'Jantarový sliz se nafukuje'], ['mon.jantar.burst', 'Jantarový sliz vybuchl'], ['arena.hodiny', 'Cvik odbíjí půl'],
+    ['mon.kosti', 'Kosti chrastí'], ['mon.kosti.hurt', 'Rána do kostí'], ['mon.kosti.pile', 'Kostlivec se rozsypal'], ['mon.kosti.rise', 'Kostlivec se skládá'], ['mon.jantar.warn', 'Jantarový sliz se nafukuje'], ['mon.jantar.burst', 'Jantarový sliz vybuchl'], ['mon.netopyr', 'Netopýr'], ['mon.mimik', 'Mimik klapl'], ['mon.havir', 'Zkamenělý horník'], ['mon.pavouk', 'Kamenný pavouk'], ['mon.golem', 'Golem'], ['mon.ork', 'Ork'], ['mon.bedlak', 'Bedlák'],
+    ['mon.krtek', 'Krtčí král'], ['mon.baba', 'Bedlí bába', 'Smích. Strašidelný, nebo směšný?'], ['mon.obr', 'Rampouchový obr'], ['mon.kralovna', 'Jantarová královna'], ['mon.zvonik', 'Hlubinný zvoník'], ['mon.san', 'Slojová saň', 'Nejsilnější hlas ve hře. Stačí?'], ['mon.san.dech', 'Saň chrlí oheň'], ['arena.hodiny', 'Cvik odbíjí půl'],
   ] },
   { id: 'magie', title: 'Magie', items: [
     ['kouzlo.nabit', 'Kouzlo se nabírá'], ['kouzlo.plne', 'Slovo je připravené'], ['kouzlo.jiskra', 'Jiskra', 'Uslyšíš ji často. Neomrzí?'], ['kouzlo.vrh', 'Jiné kouzlo'], ['kouzlo.slovo', 'Vyslovené slovo', 'Má to být nejsilnější chvíle souboje.'],
@@ -80,6 +81,13 @@ export const GROUPS = [
     ['kov.vyber', 'Vybraný díl'], ['kov.nasadit', 'Díl zapadl'], ['kov.omotat', 'Omotávka'], ['kov.ozdoba', 'Zasazená ozdoba'], ['kov.odhaleni.bezne', 'Hotovo: obyčejný kus'], ['kov.odhaleni.vzacne', 'Hotovo: vzácný kus'],
     ['kov.odhaleni.bozske', 'Hotovo: božský kus', 'Má to být odměna za hodiny práce.'], ['kov.odhaleni.proklete', 'Hotovo: prokletý kus'], ['kov.odhaleni.svate', 'Hotovo: svatý kus'],
     ['blade.swing.kosa', 'Švih kosy'], ['blade.reap', 'Kosa zahákla'], ['hut.mech', 'Měch v huti'], ['hut.vsadit', 'Kov do kelímku'], ['hut.lit', 'Lití kovu'], ['hut.hotovo', 'Hotový ingot'], ['hut.rozlito', 'Rozlitý kov'],
+  ] },
+  { id: 'rudy', title: 'Účinky rud', items: [
+    ['ruda.zazeh', 'Oheň vzplál', 'Hraje přes ránu. Není toho moc?'], ['ruda.horeni', 'Soupeř hoří'], ['ruda.zmrazeni', 'Led ztuhl'], ['ruda.blesk', 'Blesk'], ['ruda.jiskra', 'Malý blesk'], ['ruda.ozvena', 'Cín zní dál'], ['ruda.uskok', 'Rána po úskoku'],
+    ['ruda.vybuch', 'Výbuch'], ['ruda.krev', 'Krev vrací život'], ['ruda.hora', 'Srdce hory sílí'], ['ruda.stit', 'Štít hory'],
+  ] },
+  { id: 'doly', title: 'Doly s patry', items: [
+    ['dul.vytah', 'Klec se rozjela'], ['dul.vytah.stop', 'Klec dosedla'], ['dul.zebrik', 'Žebřík'], ['dul.brana', 'Brána na další patro'], ['dul.patro', 'Nové patro'], ['dul.truhla', 'Truhla'], ['dul.zila', 'Vzácná žíla'], ['sber.zar', 'Horká ruda'], ['sber.blesk', 'Bouřková žíla kopla'], ['sber.krehka', 'Krystal se rozdrtil'],
   ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],

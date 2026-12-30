@@ -31,9 +31,14 @@
   { "text": "Podpis mám. Kubát mi zvedne bránu.", "kdyz": "propustka&&!vpusten" },
 
   { "text": "Kubát platí za každé nové místo na mapě.", "kdyz": "papir&&mapa_novych>0" },
+  { "text": "Založit cech: Dům převozníků na Velkém trhu.", "kdyz": "vpusten&&!cech_ma" },
+  { "text": "Najmout lidi. Čekají na lavici na Velkém trhu.", "kdyz": "cech_ma&&cech_lidi==0" },
+  { "text": "Moji lidé čekají na místě lovu. Nit mě tam dovede.", "kdyz": "cech_lov" },
+  { "text": "Poslat lidi na lov nebo pro suroviny: mapa v domě cechu.", "kdyz": "cech_ma&&cech_lidi>0&&!cech_lov" },
   { "text": "Rozhlédnout se po velkém městě: {ctvrti_n} ze 6 čtvrtí.", "kdyz": "vpusten&&ctvrti_n<6" },
   { "text": "Mistrovské kusy na trámu u Hromka: {mistr_n} z 5. Pak dá kladivo.", "kdyz": "stav==mesto&&hromek&&!kladivo" },
   { "text": "V kovárně berou každého, kdo unese kladivo.", "kdyz": "stav==mesto&&!hromek" },
+  { "text": "Siena ve Zvonici prodává mapu, která si úkoly kreslí sama.", "kdyz": "ctvrti_n>3&&!magicka_mapa" },
   { "text": "Na ponku si můžu ukovat vlastní věc.", "kdyz": "kladivo" },
   { "text": "Někdo umí světlo, které nehřeje. Prý v kamenném kruhu.", "kdyz": "papir&&!kouzlo" }
  ]

@@ -276,7 +276,9 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Události: `flash { from, to, move, back }` při zmizení; `hit` nese celé `weapon` a `special` (zásah, při kterém zabrala vlastnost).
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
 - `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
-- `heroMods.against?.(enemy)` je násobek poškození podle cíle (například proti nestvůrám).
+- `heroMods.against?.(enemy, m, a)` je násobek poškození podle cíle (například proti nestvůrám), `m` je pohyb a `a` útok.
+- Další nepovinné `heroMods` od výbavy: `breaks` (síla proti štítu a plátům), `stagger` (otřes těžkých úderů), `guardWear` (opotřebení krytu), `planted` (odhození hrdiny), `taken(attacker, m)` (násobek přijaté rány), `tick(dt)` (volá se každý krok).
+- Nepřítel může mít `burn { t, dps }` a `chill { t, rate }`; hoření zraňuje, chlad zpomaluje. Obojí hlásí událost `ore` (`kind: 'horeni' | 'chlad'`).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
 
 ## 9. Venek a magie
@@ -285,3 +287,11 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.
 - Kouzlo vybírá pohyb: C jiskra, S + C kořání, C v krytu ticho, C při úskoku ozvěna. Neznámé kouzlo se přeskočí. Další události: `ward.break`, `spell.eat`, `echo.burst`, `blink { from, to }`, `enemy.pile`, `enemy.rise`, `burst.warn`, `burst`.
 - Nové klíče nepřítele: `fly` (výška letu), `rises` (jednou vstane), `bursts` (po smrti bouchne); útoku `blink` (zmizí a objeví se za hrdinou).
+
+### Nestvůry v dolech
+
+- Data `core/data/deep.js`, kresba `art/deepfolk.js` a `art/wardens.js`, střely a znamení `art/deepspells.js`, rozmístění `MINES`, `WARDENS` a `PLAN` v `game/wilds/nestvury.js`.
+- `sleeps: { wake, opener }`: nepřítel začíná ve stavu `sleep` a probudí ho blízkost nebo rána. `warden: true` je strážce patra, jeho id je `${kind}.${místo}-strazce`.
+- `e.tint` (`zar`, `led`, `hniloba`) přebarví běžné druhy v hlubších patrech, tabulka `TINTS` je v `art/foes.js`.
+- Tuhnutí s hloubkou je `hloubka` v `design/nestvury.json`, kde kdo žije říká `vyskyt` tamtéž.
+- Po pádu strážce přijde na sběrnici `strazce.padl { patro, dul, kind, x, y }`.

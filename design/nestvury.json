@@ -1,485 +1,107 @@
 {
- "verze": 1,
- "poznamka": "Nestvůry, bandité a první magie. xp za kus; korist: [surovina, šance, kusů]; lup = jaký díl grošů vezmou, když hrdinu omráčí.",
- "xp": {
-  "goblin": 16,
-  "prakac": 14,
-  "svetlonos": 70,
-  "cepnik": 26,
-  "kusnik": 26,
-  "sliz": 20,
-  "slizek": 3,
-  "rudozrout": 60,
-  "hejkal": 110,
-  "saman": 85,
-  "mura": 22,
-  "kostlivec": 30,
-  "sliz_jantar": 30
- },
- "korist": {
-  "goblin": [
-   [
-    "zub_goblini",
-    0.55,
-    1
-   ],
-   [
-    "latka_goblini",
-    0.45,
-    1
-   ]
-  ],
-  "prakac": [
-   [
-    "latka_goblini",
-    0.6,
-    1
-   ],
-   [
-    "zub_goblini",
-    0.3,
-    1
-   ]
-  ],
-  "svetlonos": [
-   [
-    "krystal_many",
-    1,
-    1
-   ],
-   [
-    "latka_hedvabi",
-    0.5,
-    1
-   ]
-  ],
-  "cepnik": [
-   [
-    "latka_platno",
-    0.7,
-    1
-   ]
-  ],
-  "kusnik": [
-   [
-    "latka_modra",
-    0.45,
-    1
-   ],
-   [
-    "latka_platno",
-    0.4,
-    1
-   ]
-  ],
-  "sliz": [
-   [
-    "krystal_many",
-    0.18,
-    1
-   ],
-   [
-    "jantar",
-    0.22,
-    1
-   ]
-  ],
-  "rudozrout": [
-   [
-    "ruda_stribro",
-    1,
-    2
-   ],
-   [
-    "ruda_modra",
-    0.6,
-    1
-   ],
-   [
-    "krystal_many",
-    0.2,
-    1
-   ]
-  ],
-  "hejkal": [
-   [
-    "drevo_tis",
-    1,
-    2
-   ],
-   [
-    "jantar",
-    0.8,
-    1
-   ],
-   [
-    "krystal_many",
-    0.5,
-    1
-   ],
-   [
-    "oko_draci",
-    0.06,
-    1
-   ]
-  ],
-  "saman": [
-   [
-    "krystal_many",
-    1,
-    1
-   ],
-   [
-    "peri",
-    1,
-    3
-   ],
-   [
-    "zub_goblini",
-    0.6,
-    1
-   ]
-  ],
-  "mura": [
-   [
-    "latka_hedvabi",
-    0.3,
-    1
-   ],
-   [
-    "krystal_many",
-    0.12,
-    1
-   ]
-  ],
-  "kostlivec": [
-   [
-    "ruda_zelezo",
-    0.6,
-    1
-   ],
-   [
-    "ruda_stribro",
-    0.25,
-    1
-   ],
-   [
-    "latka_platno",
-    0.4,
-    1
-   ]
-  ],
-  "sliz_jantar": [
-   [
-    "jantar",
-    0.85,
-    1
-   ],
-   [
-    "krystal_many",
-    0.12,
-    1
-   ]
-  ]
- },
- "lup": {
-  "goblini": 0.25,
-  "bandite": 0.4
- },
- "soumrak": 1110,
- "magie": {
-  "uzly": 3,
-  "pustil": {
-   "uzly": 4,
-   "sila": 1
+  "verze": 1,
+  "poznamka": "Nestvůry, bandité a první magie. xp za kus; korist: [surovina, šance, kusů]; lup = jaký díl grošů vezmou, když hrdinu omráčí.",
+  "xp": {"goblin": 16, "prakac": 14, "svetlonos": 70, "cepnik": 26, "kusnik": 26, "sliz": 20, "slizek": 3, "rudozrout": 60, "hejkal": 110, "saman": 85, "mura": 22, "kostlivec": 30, "sliz_jantar": 30, "netopyr": 14, "mimik": 34, "havir": 32, "pavouk": 30, "golem": 55, "ork": 55, "bedlak": 24, "krtek": 200, "baba": 230, "obr": 260, "zvonik": 300, "kralovna": 330, "san": 420},
+  "korist": {
+    "goblin": [["zub_goblini", 0.55, 1], ["latka_goblini", 0.45, 1]],
+    "prakac": [["latka_goblini", 0.6, 1], ["zub_goblini", 0.3, 1]],
+    "svetlonos": [["krystal_many", 1, 1], ["latka_hedvabi", 0.5, 1]],
+    "cepnik": [["latka_platno", 0.7, 1]],
+    "kusnik": [["latka_modra", 0.45, 1], ["latka_platno", 0.4, 1]],
+    "sliz": [["krystal_many", 0.18, 1], ["jantar", 0.22, 1]],
+    "rudozrout": [["ruda_stribro", 1, 2], ["ruda_modra", 0.6, 1], ["krystal_many", 0.2, 1]],
+    "hejkal": [["drevo_tis", 1, 2], ["jantar", 0.8, 1], ["krystal_many", 0.5, 1], ["oko_draci", 0.06, 1]],
+    "saman": [["krystal_many", 1, 1], ["peri", 1, 3], ["zub_goblini", 0.6, 1]],
+    "mura": [["latka_hedvabi", 0.3, 1], ["krystal_many", 0.12, 1]],
+    "kostlivec": [["ruda_zelezo", 0.6, 1], ["ruda_stribro", 0.25, 1], ["latka_platno", 0.4, 1]],
+    "sliz_jantar": [["jantar", 0.85, 1], ["krystal_many", 0.12, 1]],
+    "netopyr": [["ruda_sirna", 0.3, 1], ["ruda_cin", 0.3, 1]],
+    "mimik": [["ruda_stribro", 0.6, 1], ["topaz", 0.16, 1], ["mince_mrtveho", 0.12, 1]],
+    "havir": [["ruda_zelezo", 0.6, 1], ["ruda_magnet", 0.3, 1], ["ruda_olovo", 0.35, 1]],
+    "pavouk": [["latka_hedvabi", 0.45, 1], ["ametyst", 0.14, 1], ["krystal_many", 0.15, 1]],
+    "golem": [["ruda_krevel", 0.6, 2], ["ruda_magnet", 0.35, 1], ["ruda_sopecna", 0.18, 1]],
+    "ork": [["latka_platno", 0.7, 1], ["drevo_dub", 0.6, 1], ["kel", 0.3, 1]],
+    "bedlak": [["ruda_mechova", 0.5, 1], ["ruda_rtutova", 0.16, 1]],
+    "krtek": [["ruda_magnet", 1, 2], ["ruda_krevel", 1, 2], ["topaz", 0.7, 1]],
+    "san": [["ruda_draci", 1, 2], ["ruda_srdce", 0.6, 1], ["rubin", 1, 1], ["oko_draci", 0.35, 1]],
+    "baba": [["ruda_mechova", 1, 2], ["ruda_rtutova", 1, 1], ["smaragd", 0.6, 1]],
+    "kralovna": [["jantar", 1, 3], ["ruda_slunecni", 1, 1], ["ruda_srdce", 0.5, 1], ["ruda_opal", 0.6, 1]],
+    "obr": [["ruda_ledova", 1, 2], ["safir", 0.7, 1], ["ruda_blesk", 0.5, 1]],
+    "zvonik": [["ruda_mesicni", 1, 2], ["ruda_srdce", 0.6, 1], ["zvonek_svaty", 0.5, 1], ["ametyst", 0.8, 1]]
   },
-  "lucerna": {
-   "uzly": 3,
-   "sila": 1.6,
-   "krev": 3
+  "lup": {"goblini": 0.25, "bandite": 0.4},
+  "soumrak": 1110,
+  "magie": {"uzly": 3, "pustil": {"uzly": 4, "sila": 1}, "lucerna": {"uzly": 3, "sila": 1.6, "krev": 3}, "um": 0.06},
+  "napoveda": ["C: jiskra. Stojí jeden uzel na niti.", "Podržet C: celé slovo. Stojí tři uzly."],
+  "napoveda_nabiti": "Uzly se vracejí, když rány dopadají.",
+  "dosah": 170,
+  "pokrik": {
+    "goblin": ["Moje hrnec!", "Boty! Má boty!", "Kdo sní, toho sním!"],
+    "prakac": ["Hlavu, hlavu!", "Mám ještě kámen!"],
+    "cepnik": ["Na pole nesmím. Tak mlátím tady.", "Sežeň si vlastní cestu."],
+    "kusnik": ["Stůj, nebo stůj.", "Šipky jsou drahé. Nehýbej se."],
+    "svetlonos": ["Cink."],
+    "hejkal": ["Hééééj!"],
+    "saman": ["Hú. Kdo to cinká?", "Zvonce říkaly, že přijdeš."],
+    "vudce": ["Tohle je moje místo!", "Nejdřív mě, pak je."],
+    "ork": ["Tahle cesta je moje. Mám ji v ruce!", "Kam? Ukazuje to na tebe."],
+    "havir": ["Ještě… jeden… vozík.", "Zhasni. Zasypou nás."],
+    "krtek": ["Čichám světlo! Kdo ho přinesl?"],
+    "baba": ["Šlápls mi na děti."],
+    "kralovna": ["Zůstaň. U mě všichni zůstávají."],
+    "zvonik": ["Tebe jsem už odzvonil. Kolikrát?"],
+    "obr": ["Zima. Konečně někdo teplý."]
   },
-  "um": 0.06
- },
- "napoveda": [
-  "C: jiskra. Stojí jeden uzel na niti.",
-  "Podržet C: celé slovo. Stojí tři uzly."
- ],
- "napoveda_nabiti": "Uzly se vracejí, když rány dopadají.",
- "dosah": 170,
- "pokrik": {
-  "goblin": [
-   "Moje hrnec!",
-   "Boty! Má boty!",
-   "Kdo sní, toho sním!"
-  ],
-  "prakac": [
-   "Hlavu, hlavu!",
-   "Mám ještě kámen!"
-  ],
-  "cepnik": [
-   "Na pole nesmím. Tak mlátím tady.",
-   "Sežeň si vlastní cestu."
-  ],
-  "kusnik": [
-   "Stůj, nebo stůj.",
-   "Šipky jsou drahé. Nehýbej se."
-  ],
-  "svetlonos": [
-   "Cink."
-  ],
-  "hejkal": [
-   "Hééééj!"
-  ],
-  "saman": [
-   "Hú. Kdo to cinká?",
-   "Zvonce říkaly, že přijdeš."
-  ],
-  "vudce": [
-   "Tohle je moje místo!",
-   "Nejdřív mě, pak je."
-  ]
- },
- "jmena": {
-  "svetlonos": "Světlonoš",
-  "bludicka": "Bludička",
-  "goblin": "Goblin",
-  "prakac": "Goblin",
-  "cepnik": "Sedlák",
-  "kusnik": "Zběh",
-  "hejkal": "Hejkal",
-  "saman": "Šaman",
-  "vudce": "Vůdce"
- },
- "dialogy": {
-  "nestvury.kruh": {
-   "radky": [
-    {
-     "kdo": "mysl",
-     "text": "Světlo, které nehřeje. Nevím, co to je. A přitom vím, jak to zní."
-    },
-    {
-     "kdo": "svetlonos",
-     "text": "Nešlapat. Kruh ještě schne."
-    },
-    {
-     "kdo": "svetlonos",
-     "text": "Ona cinkne, když někdo umře. Ty cinkáš pořád. Proč ty cinkáš pořád?"
-    }
-   ],
-   "volby": [
-    {
-     "text": "Co máš v té lucerně?",
-     "do": "nestvury.kruh.co"
-    },
-    {
-     "text": "Pusť to světlo.",
-     "do": "nestvury.kruh.pust"
-    },
-    {
-     "text": "[Vzpomínka] Kruh udeří tam, kde stojím.",
-     "do": "nestvury.kruh.vim",
-     "kdyz": "zna_kruh&&navraty>0"
-    },
-    {
-     "text": "Radši půjdu.",
-     "do": "nestvury.kruh.jdu"
-    }
-   ]
+  "jmena": {"svetlonos": "Světlonoš", "bludicka": "Bludička", "goblin": "Goblin", "prakac": "Goblin", "cepnik": "Sedlák", "kusnik": "Zběh", "hejkal": "Hejkal", "saman": "Šaman", "vudce": "Vůdce", "ork": "Ork", "krtek": "Krtčí král", "zvonik": "Hlubinný zvoník", "baba": "Bedlí bába", "kralovna": "Jantarová královna", "obr": "Rampouchový obr", "san": "Slojová saň", "havir": "Havíř"},
+  "dialogy": {
+    "nestvury.kruh": {"radky": [{"kdo": "mysl", "text": "Světlo, které nehřeje. Nevím, co to je. A přitom vím, jak to zní."}, {"kdo": "svetlonos", "text": "Nešlapat. Kruh ještě schne."}, {"kdo": "svetlonos", "text": "Ona cinkne, když někdo umře. Ty cinkáš pořád. Proč ty cinkáš pořád?"}], "volby": [{"text": "Co máš v té lucerně?", "do": "nestvury.kruh.co"}, {"text": "Pusť to světlo.", "do": "nestvury.kruh.pust"}, {"text": "[Vzpomínka] Kruh udeří tam, kde stojím.", "do": "nestvury.kruh.vim", "kdyz": "zna_kruh&&navraty>0"}, {"text": "Radši půjdu.", "do": "nestvury.kruh.jdu"}]},
+    "nestvury.kruh.co": {"radky": [{"kdo": "svetlonos", "text": "Kus zvonu, který se nenaučil mlčet. Našel já. Krmil já."}, {"kdo": "svetlonos", "text": "Teď chce tebe. To se nedělá!"}], "do": "@nestvury_boj"},
+    "nestvury.kruh.pust": {"radky": [{"kdo": "svetlonos", "text": "Pustit? A čím bych pak byl?"}, {"kdo": "svetlonos", "text": "Goblin. Zase jenom goblin."}], "do": "@nestvury_boj"},
+    "nestvury.kruh.vim": {"radky": [{"kdo": "hrdina", "text": "Klekneš, sáhneš do lucerny a kruh vyroste pode mnou. Pak už stačí jen odejít."}, {"kdo": "svetlonos", "text": "…Tohle ještě nebylo. Tohle ještě nebylo!"}], "do": "@nestvury_znam"},
+    "nestvury.kruh.jdu": {"radky": [{"kdo": "svetlonos", "text": "Ano. Jdi. Cinkej jinde."}], "do": "@nestvury_odejit"},
+    "nestvury.lucerna": {"radky": [{"kdo": "bludicka", "text": "Tebe znám. Tebe už jsem zvonila."}, {"kdo": "hrdina", "text": "Kdy?"}, {"kdo": "bludicka", "text": "Ráno. Vždycky ráno."}, {"kdo": "mysl", "text": "Nit na zápěstí se zauzlila. Sama. A uzly svítí."}], "volby": [{"text": "Otevřít dvířka.", "do": "nestvury.lucerna.pustit"}, {"text": "Vzít lucernu s sebou.", "do": "nestvury.lucerna.vzit"}, {"text": "Nechat ji stát.", "do": "nestvury.lucerna.nechat"}]},
+    "nestvury.lucerna.pustit": {"radky": [{"kdo": "bludicka", "text": "Jedno slovo ti nechám. Říkej ho nahlas, ať vím, kde jsi."}, {"kdo": "mysl", "text": "V prázdné lucerně zůstal malý zvonek. Nezvoní. Jen poslouchá."}], "do": "@nestvury_pustit"},
+    "nestvury.lucerna.vzit": {"radky": [{"kdo": "bludicka", "text": "Tak dobře. Budu svítit. Ale svítí se z něčeho."}, {"kdo": "mysl", "text": "Sklo je teplé jako ruka. Jeden střep se odlomil a zůstal v dlani."}], "do": "@nestvury_vzit"},
+    "nestvury.lucerna.nechat": {"radky": [{"kdo": "bludicka", "text": "Počkám. Umím to líp než ty."}], "do": "@nestvury_nechat"},
+    "nestvury.okraden": {"radky": [{"kdo": "mysl", "text": "Leží se tu dobře. Někdo mi přendal boty na opačné nohy."}, {"kdo": "mysl", "text": "A měšec je lehčí. Goblini."}], "do": "@konec"},
+    "nestvury.okraden_nic": {"radky": [{"kdo": "mysl", "text": "Goblini nenašli nic, co by se dalo vzít. Aspoň mi zapletli vlasy."}], "do": "@konec"},
+    "nestvury.obran": {"radky": [{"kdo": "mysl", "text": "Vyhodili mě na stezku. Měšec prohledali pečlivě, skoro slušně."}, {"kdo": "mysl", "text": "Nechali mi na cestu do města. To je horší, než kdyby nenechali nic."}], "do": "@konec"},
+    "nestvury.obran_nic": {"radky": [{"kdo": "mysl", "text": "Bandité mi do prázdného měšce hodili groš. Z lítosti."}], "do": "@nestvury_gros"}
   },
-  "nestvury.kruh.co": {
-   "radky": [
-    {
-     "kdo": "svetlonos",
-     "text": "Kus zvonu, který se nenaučil mlčet. Našel já. Krmil já."
-    },
-    {
-     "kdo": "svetlonos",
-     "text": "Teď chce tebe. To se nedělá!"
-    }
-   ],
-   "do": "@nestvury_boj"
+  "divocina": {"zivot": 0.55, "rana": 0.5, "strop": 1.8, "utok": 1.14, "telo": 130},
+  "vudce": {"sance": 0.28, "zivot": 1.7, "rana": 1.2, "xp": 2},
+  "kouzla": {
+    "koreny": ["Hejkal zmlkl. Jeho kořeny teď čekají na mě.", "S + C: kořeny pod nejbližším. Podržet: celá řada."],
+    "ticho": ["Kameny domluvily. A to ticho po nich umím zopakovat.", "V krytu C: ticho spolkne jednu ránu i všechno, co letí. Podržet: odhodí všechny kolem."],
+    "krok": ["Šaman nezmizel. Jen byl dřív jinde. Vím jak.", "Při úskoku C: ozvěna mě přenese za nepřítele. Na místě po mně to práskne."]
   },
-  "nestvury.kruh.pust": {
-   "radky": [
-    {
-     "kdo": "svetlonos",
-     "text": "Pustit? A čím bych pak byl?"
-    },
-    {
-     "kdo": "svetlonos",
-     "text": "Goblin. Zase jenom goblin."
-    }
-   ],
-   "do": "@nestvury_boj"
-  },
-  "nestvury.kruh.vim": {
-   "radky": [
-    {
-     "kdo": "hrdina",
-     "text": "Klekneš, sáhneš do lucerny a kruh vyroste pode mnou. Pak už stačí jen odejít."
-    },
-    {
-     "kdo": "svetlonos",
-     "text": "…Tohle ještě nebylo. Tohle ještě nebylo!"
-    }
-   ],
-   "do": "@nestvury_znam"
-  },
-  "nestvury.kruh.jdu": {
-   "radky": [
-    {
-     "kdo": "svetlonos",
-     "text": "Ano. Jdi. Cinkej jinde."
-    }
-   ],
-   "do": "@nestvury_odejit"
-  },
-  "nestvury.lucerna": {
-   "radky": [
-    {
-     "kdo": "bludicka",
-     "text": "Tebe znám. Tebe už jsem zvonila."
-    },
-    {
-     "kdo": "hrdina",
-     "text": "Kdy?"
-    },
-    {
-     "kdo": "bludicka",
-     "text": "Ráno. Vždycky ráno."
-    },
-    {
-     "kdo": "mysl",
-     "text": "Nit na zápěstí se zauzlila. Sama. A uzly svítí."
-    }
-   ],
-   "volby": [
-    {
-     "text": "Otevřít dvířka.",
-     "do": "nestvury.lucerna.pustit"
-    },
-    {
-     "text": "Vzít lucernu s sebou.",
-     "do": "nestvury.lucerna.vzit"
-    },
-    {
-     "text": "Nechat ji stát.",
-     "do": "nestvury.lucerna.nechat"
-    }
-   ]
-  },
-  "nestvury.lucerna.pustit": {
-   "radky": [
-    {
-     "kdo": "bludicka",
-     "text": "Jedno slovo ti nechám. Říkej ho nahlas, ať vím, kde jsi."
-    },
-    {
-     "kdo": "mysl",
-     "text": "V prázdné lucerně zůstal malý zvonek. Nezvoní. Jen poslouchá."
-    }
-   ],
-   "do": "@nestvury_pustit"
-  },
-  "nestvury.lucerna.vzit": {
-   "radky": [
-    {
-     "kdo": "bludicka",
-     "text": "Tak dobře. Budu svítit. Ale svítí se z něčeho."
-    },
-    {
-     "kdo": "mysl",
-     "text": "Sklo je teplé jako ruka. Jeden střep se odlomil a zůstal v dlani."
-    }
-   ],
-   "do": "@nestvury_vzit"
-  },
-  "nestvury.lucerna.nechat": {
-   "radky": [
-    {
-     "kdo": "bludicka",
-     "text": "Počkám. Umím to líp než ty."
-    }
-   ],
-   "do": "@nestvury_nechat"
-  },
-  "nestvury.okraden": {
-   "radky": [
-    {
-     "kdo": "mysl",
-     "text": "Leží se tu dobře. Někdo mi přendal boty na opačné nohy."
-    },
-    {
-     "kdo": "mysl",
-     "text": "A měšec je lehčí. Goblini."
-    }
-   ],
-   "do": "@konec"
-  },
-  "nestvury.okraden_nic": {
-   "radky": [
-    {
-     "kdo": "mysl",
-     "text": "Goblini nenašli nic, co by se dalo vzít. Aspoň mi zapletli vlasy."
-    }
-   ],
-   "do": "@konec"
-  },
-  "nestvury.obran": {
-   "radky": [
-    {
-     "kdo": "mysl",
-     "text": "Vyhodili mě na stezku. Měšec prohledali pečlivě, skoro slušně."
-    },
-    {
-     "kdo": "mysl",
-     "text": "Nechali mi na cestu do města. To je horší, než kdyby nenechali nic."
-    }
-   ],
-   "do": "@konec"
-  },
-  "nestvury.obran_nic": {
-   "radky": [
-    {
-     "kdo": "mysl",
-     "text": "Bandité mi do prázdného měšce hodili groš. Z lítosti."
-    }
-   ],
-   "do": "@nestvury_gros"
+  "kameny": {"uvod": "Čtyři kameny. Každý drží jeden tón.", "poslouchej": "Zpívají. Mám to po nich zopakovat.", "spatne": "Tak to nebylo. Znovu.", "text": "Dotknout se kamene", "znacka": "Zpívající kameny"},
+  "hloubka": {"zivot": 0.06, "rana": 0.035, "xp": 0.15},
+  "vyskyt": {
+    "goblin": ["hvozd", "plane", "les", "kruh", "stola", "doupe", "hlubina"],
+    "prakac": ["hvozd", "les", "kruh", "doupe", "hlubina"],
+    "svetlonos": ["kruh", "doupe"],
+    "saman": ["doupe"],
+    "cepnik": ["skaly"],
+    "kusnik": ["skaly"],
+    "ork": ["hvozd", "plane", "skaly", "les", "koreni"],
+    "sliz": ["plane", "les", "kruh", "stola", "hlubina", "koreni"],
+    "sliz_jantar": ["hvozd", "les", "skaly", "stola", "koreni"],
+    "mura": ["hvozd", "plane", "les", "kruh", "stola", "koreni"],
+    "kostlivec": ["kruh", "stola", "hlubina", "sluj"],
+    "rudozrout": ["stola", "hlubina"],
+    "hejkal": ["les"],
+    "netopyr": ["stola", "hlubina", "sluj"],
+    "mimik": ["stola", "hlubina", "sluj"],
+    "havir": ["stola", "hlubina", "sluj"],
+    "pavouk": ["hvozd", "les", "koreni", "sluj"],
+    "golem": ["hlubina", "sluj"],
+    "bedlak": ["hvozd", "les", "koreni"],
+    "krtek": ["hlubina-5"],
+    "san": ["hlubina-10"],
+    "baba": ["koreni-5"],
+    "kralovna": ["koreni-10"],
+    "obr": ["sluj-5"],
+    "zvonik": ["sluj-10"]
   }
- },
- "divocina": {
-  "zivot": 0.55,
-  "rana": 0.5,
-  "strop": 1.8,
-  "utok": 1.14,
-  "telo": 130
- },
- "vudce": {
-  "sance": 0.28,
-  "zivot": 1.7,
-  "rana": 1.2,
-  "xp": 2
- },
- "kouzla": {
-  "koreny": [
-   "Hejkal zmlkl. Jeho kořeny teď čekají na mě.",
-   "S + C: kořeny pod nejbližším. Podržet: celá řada."
-  ],
-  "ticho": [
-   "Kameny domluvily. A to ticho po nich umím zopakovat.",
-   "V krytu C: ticho spolkne jednu ránu i všechno, co letí. Podržet: odhodí všechny kolem."
-  ],
-  "krok": [
-   "Šaman nezmizel. Jen byl dřív jinde. Vím jak.",
-   "Při úskoku C: ozvěna mě přenese za nepřítele. Na místě po mně to práskne."
-  ]
- },
- "kameny": {
-  "uvod": "Čtyři kameny. Každý drží jeden tón.",
-  "poslouchej": "Zpívají. Mám to po nich zopakovat.",
-  "spatne": "Tak to nebylo. Znovu.",
-  "text": "Dotknout se kamene",
-  "znacka": "Zpívající kameny"
- }
 }

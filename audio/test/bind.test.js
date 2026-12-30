@@ -61,7 +61,7 @@ test('creatures, spells and special weapons use their own sounds', () => {
     const fire = (name, e = {}) => { audio.calls.length = 0; handlers[name].forEach((f) => f({ who: 'f', kind, x: 1, y: 1, ...e }, name)); check(audio); return audio.calls.map(([, n]) => n); };
     return { audio, fire };
   };
-  for (const kind of ['goblin', 'prakac', 'saman', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'svetlonos', 'mura', 'kostlivec']) {
+  for (const kind of ['goblin', 'prakac', 'saman', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'svetlonos', 'mura', 'kostlivec', 'havir', 'pavouk', 'golem', 'ork', 'bedlak', 'krtek', 'baba', 'obr', 'kralovna', 'san']) {
     const { fire } = setup(kind);
     for (const [name, e] of [['enemy.alert'], ['telegraph', { move: 'x', kind: 'heavy' }], ['hit', { target: 'f', strength: 0.6 }], ['enemy.died']]) assert.ok(fire(name, e).some((n) => n.startsWith('mon.')), `${kind} ${name}`);
   }
@@ -75,6 +75,20 @@ test('creatures, spells and special weapons use their own sounds', () => {
   for (const [name, e] of [['bolt.end', { how: 'hit' }], ['bolt.end', { how: 'wall' }], ['kamen.ton', { n: 3 }], ['reap', { strength: 1 }], ['ward.break'], ['spell.eat'], ['echo.burst'], ['blink'], ['enemy.pile'], ['enemy.rise'], ['burst.warn'], ['burst'], ['enemy.phase']]) assert.ok(fire(name, e).length || name === 'enemy.phase', name);
   for (const move of ['kosa1', 'kosa2', 'kosa3', 'kosaDash', 'kosaAir']) assert.ok(fire('swing', { who: 'hero', move, strength: 0.5 }).includes('blade.swing.kosa'), move);
   assert.ok(!fire('telegraph', { move: 'pul', kind: 'heavy' }).includes('bell.morning'), 'the morning bell belongs to the morning');
+});
+
+test('ores, bolts, sigils and guardians have sounds, mines get louder with depth', async () => {
+  const { soundOf, PLACES } = await import('../src/engine.js');
+  const audio = fakeAudio(), handlers = {}, foe = { id: 'f', kind: 'san', hp: 1, maxHp: 2, awake: true, def: {} };
+  bindGame(audio, { bus: { on: (n, f) => { (handlers[n] ??= []).push(f); return () => {}; } }, game: { enemies: [foe], player: { x: 0, hp: 9, maxHp: 9 }, level: { ambience: 'les' } } });
+  const fire = (name, e) => { audio.calls.length = 0; handlers[name].forEach((f) => f({ who: 'f', x: 1, y: 1, ...e }, name)); check(audio); return audio.calls; };
+  for (const kind of ['zazeh', 'horeni', 'zmrazeni', 'blesk', 'jiskra', 'ozvena', 'uskok', 'vybuch', 'krev', 'hora', 'stit']) assert.equal(fire('ore', { kind }).length, 1, kind);
+  for (const kind of ['chlad', 'mech']) assert.equal(fire('ore', { kind }).length, 0, kind);
+  for (const kind of ['repa', 'kuzelka', 'kamen', 'balvan', 'mince', 'kahan', 'pavucina', 'vytrus', 'sipka', 'nezname']) assert.equal(fire('throw.land', { kind }).length, 1, kind);
+  for (const kind of ['pisk', 'prach', 'repa', 'nezname']) fire('throw', { kind });
+  for (const kind of ['koreny', 'kruh', 'zaval', 'rampouch', 'zar', 'houby', 'smola']) assert.equal(fire('sigil.burst', { kind }).length, 1, kind);
+  assert.ok(fire('enemy.phase', {}).some(([k, l]) => k === 'level' && l === 3));
+  for (const mine of ['hlubina', 'koreni', 'sluj']) { let last = 0; for (let n = 1; n <= 10; n++) { const s = soundOf(`${mine}-${n}`); assert.ok(PLACES[s.place] && TRACKS[s.track] && s.level >= last, `${mine}-${n}`); last = s.level; } assert.equal(last, 3); }
 });
 
 test('UI events and every wish have a sound', () => {

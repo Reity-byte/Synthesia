@@ -44,7 +44,7 @@ test('podpis dá Zvon, Hromek, Kubát i Klika a každý za své', () => {
   (hromek.game.run.today.prace ??= {}).dobrych = 3; hromek.story.talk('mesto.mechova'); hromek.converse('tři dobrý'); assert.equal(hromek.flags().propustka, 'hromek');
   const klika = inTown(); klika.game.run.today.coins = 39; klika.story.talk('mesto.klika'); klika.converse('jako pán', 'Beru'); assert.ok(!klika.flags().propustka);
   klika.game.run.today.coins = 45; klika.story.talk('mesto.klika'); klika.converse('jako pán', 'Beru'); assert.equal(klika.flags().propustka, 'padelek'); assert.equal(klika.game.run.today.coins, 5);
-  const mapa = inTown(); mapa.story.wilds.map.seen.push('plane', 'les', 'kruh', 'skaly', 'stola', 'doupe'); mapa.story.talk('mesto.kubat'); mapa.converse('Něco jsem'); mapa.story.talk('mesto.kubat'); mapa.converse('celej svět'); assert.equal(mapa.flags().propustka, 'razitko');
+  const mapa = inTown(); mapa.story.wilds.map.seen.push('plane', 'les', 'hvozd', 'kruh', 'skaly', 'stola', 'doupe'); mapa.story.talk('mesto.kubat'); mapa.converse('Něco jsem'); mapa.story.talk('mesto.kubat'); mapa.converse('celej svět'); assert.equal(mapa.flags().propustka, 'razitko');
   const nic = inTown(); delete nic.flags().papir; nic.story.talk('mesto.mechova'); assert.equal(nic.converse('Podepsal', 'tři dobrý'), '@konec');
 });
 

@@ -4,11 +4,11 @@
 import { C } from './palette.js';
 import { auraOf } from './weapons.js';
 import { PLATES } from './arena.js';
-const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
+const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A2, A3, R2, R3, S3, S4, V4, A4, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = { valcha: 40, jilek: 46, sidlo: 38, beta: 44, andela: 46, ladicka: 44, verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, sliz_jantar: 26, slizek: 16, saman: 40, mura: 34, kostlivec: 42, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, soudek: 42, mnisek: 42, udice: 36, lasicka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
-const HEAVY = new Set(['pestiKonec', 'pestiUskok', 'pestiOdveta', 'light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'ticho', 'krok', 'vybuch', 'zablesk', 'hul', 'strmhlav', 'vypad', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
-const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani', 'pruvan', 'petlice', 'pulnoc', 'kyvadlo', 'virnik', 'vlec', 'ozKolo', 'ozBlesk']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
+const HEAD = { valcha: 40, jilek: 46, sidlo: 38, beta: 44, andela: 46, ladicka: 44, verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, sliz_jantar: 26, slizek: 16, saman: 40, mura: 34, kostlivec: 42, rudozrout: 42, netopyr: 30, mimik: 32, havir: 46, pavouk: 28, golem: 52, ork: 52, bedlak: 32, krtek: 52, zvonik: 78, san: 56, baba: 62, obr: 70, kralovna: 58, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, soudek: 42, mnisek: 42, udice: 36, lasicka: 38, cechy_rafa: 42, cechy_radim: 44, cechy_vesna: 36, cechy_kalina: 38, cechy_livie: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAVY = new Set(['pestiKonec', 'pestiUskok', 'pestiOdveta', 'light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'ticho', 'krok', 'vybuch', 'klapnuti', 'krumpac', 'seskok', 'pest', 'dupnuti', 'balvan', 'rozcesti', 'smerovka', 'rozbeh', 'podkop', 'zaval', 'odbiti', 'ozvuk', 'umiracek', 'tesaky', 'ocas', 'plamen', 'zar', 'kloboucnice', 'podhoubi', 'ledopest', 'ledotres', 'rampouchy', 'zezlo', 'dosednuti', 'smola', 'zablesk', 'hul', 'strmhlav', 'vypad', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
+const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani', 'rozbeh', 'plamen', 'pruvan', 'petlice', 'pulnoc', 'kyvadlo', 'virnik', 'vlec', 'ozKolo', 'ozBlesk']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
 
 export class Effects {
   constructor(bus, easel) {
@@ -64,6 +64,23 @@ export class Effects {
     bus.on('ward.break', e => { const [x, y] = at(e); this.mark('ring', x, y - 14, 1, 34, B5, X2, 12); this.spray(x, y - 14, 16, X2, 2.4); });
     bus.on('spell.eat', e => { const y = e.y - easel.drop; this.mark('ring', e.x, y, 1, 10, X2, X1, 7); this.spray(e.x, y, 7, X1, 1.1); });
     bus.on('echo.burst', e => { const [x, y] = at(e); this.spray(x, y - 14, 18, X2, 2.6); });
+    // rudy: co umí kov v čepeli a ve zbroji. Oheň stoupá, mráz padá, blesk láme čáru, výbuch trhá zem
+    bus.on('ore', e => {
+      const [x, y] = at(e), s = this.seen.get(e.who), h = (HEAD[s?.kind] ?? 40) * .5, up = () => y - rnd(4, h * 1.7);
+      if (s && (e.kind === 'horeni' || e.kind === 'zazeh')) s.fire = 36; if (s && (e.kind === 'chlad' || e.kind === 'zmrazeni')) s.cold = 26;
+      if (e.kind === 'horeni') for (let i = 0; i < 5; i++) this.add(x + rnd(-8, 8), up(), rnd(-.3, .3), -rnd(.5, 1.4), [F4, F3, F2][i % 3], rnd(12, 24), -.02, i % 2 + 1, 'ember');
+      else if (e.kind === 'zazeh') for (let i = 0; i < 9; i++) this.add(x + rnd(-9, 9), up(), rnd(-1, 1), -rnd(.8, 2.4), [F4, F3, F2][i % 3], rnd(14, 26), -.01, i % 2 + 1, 'ember');
+      else if (e.kind === 'chlad') for (let i = 0; i < 2; i++) this.add(x + rnd(-10, 10), up(), rnd(-.2, .2), rnd(.1, .4), i ? B5 : A4, rnd(18, 30), .005, 1, 'ember');
+      else if (e.kind === 'zmrazeni') for (let i = 0; i < 9; i++) { const a = i * .7; this.spark(x + Math.cos(a) * 13, y - h + Math.sin(a) * h, -Math.cos(a) * .7, -Math.sin(a) * .7, i & 1 ? B5 : A3, rnd(9, 15), 0); }
+      else if (e.kind === 'blesk') { this.mark('bolt', x, y - h, 1, 0, B5, A3, 10, { from: e.from, fromY: e.fromY - easel.drop - 18 }); for (let i = 0; i < 8; i++) this.spark(x, y - h, rnd(-3, 3), rnd(-3, 1), i & 1 ? A4 : B5, rnd(8, 15)); react(e.who, { power: .5, dir: Math.sign(x - e.from) || 1 }); }
+      else if (e.kind === 'jiskra') for (let i = 0; i < 6; i++) this.spark(x, y - h, rnd(-2.4, 2.4), rnd(-2.4, .6), i & 1 ? A4 : B5, rnd(7, 12));
+      else if (e.kind === 'ozvena') { this.mark('ring', x, y, 1, 17, B5, B4, 9); this.later.push({ t: 5, do: () => this.mark('ring', x, y, 1, 26, B4, B3, 10) }); }
+      else if (e.kind === 'uskok') this.mark('glare', x, y, 1, 24, B5, B4, 7);
+      else if (e.kind === 'vybuch') { this.mark('ring', x, y - 14, 1, 52, F4, F2, 13); this.ridge(x, y, 12, 3.4); for (let i = 0; i < 20; i++) this.add(x + rnd(-10, 10), y - rnd(4, 24), rnd(-3.6, 3.6), -rnd(1, 4.6), [F4, F3, F2][i % 3], rnd(20, 42), .15, i % 3 ? 2 : 3); }
+      else if (e.kind === 'krev' || e.kind === 'mech') for (let i = 0; i < (e.kind === 'mech' ? 2 : 8); i++) this.add(x + rnd(-9, 9), y - rnd(2, 26), rnd(-.2, .2), -rnd(.4, 1), e.kind === 'mech' ? V4 : i & 1 ? S3 : F2, rnd(18, 32), -.004, e.kind === 'mech' ? 1 : 2, 'ember');
+      else if (e.kind === 'hora') this.mark('ring', x, y - 14, 1, 24, S4, S3, 12);
+      else if (e.kind === 'stit') { this.mark('ring', x, y - 14, 1, 30, S4, S3, 16); this.mark('bar', x, y - 14, 1, 18, S4, S3, 12); }
+    });
     bus.on('burst', e => { const [x, y] = at(e); this.ridge(x, y, 11, 3.2); for (let i = 0; i < 18; i++) this.add(x + rnd(-14, 14), y - rnd(4, 18), rnd(-3, 3), -rnd(1.4, 5), i % 3 ? F3 : F4, rnd(26, 50), .17, i % 3 ? 2 : 3); });
     bus.on('blink', e => { const y = (e.y ?? 0) - easel.drop; for (const x of [e.from, e.to]) { this.mark('ring', x, y - 18, 1, 18, X2, X1, 10); this.spray(x, y - 18, 10, X2, 1.6); } });
     bus.on('enemy.rise', e => { const [x, y] = at(e); this.ridge(x, y, 6, 2); });
@@ -163,7 +180,7 @@ export class Effects {
     for (const l of this.later) if (--l.t <= 0) l.do(); this.later = this.later.filter(l => l.t > 0);
     for (const [id, s] of this.seen) {
       if (this.clock - s.stamp > 60) { this.seen.delete(id); continue; }
-      if (s.hit && ++s.hit.t > 20) s.hit = null; if (s.perfect > 0) s.perfect--; if (s.landed > 0) s.landed--;
+      if (s.hit && ++s.hit.t > 20) s.hit = null; if (s.perfect > 0) s.perfect--; if (s.fire > 0) s.fire--; if (s.cold > 0) s.cold--; if (s.landed > 0) s.landed--;
       s.swing += (clamp(s.vx * s.facing / -24, -8, 8) - s.sway) * .16; s.swing *= .78; s.sway += s.swing;   // látka dobíhá za tělem
       if (['beran', 'klani', 'kotoul', 'valeni', 'pruvan'].includes(s.anim) && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
       if (s.anim === 'charge' && s.team === 'hero' && this.clock % 4 === 0) { const a = rnd(0, 6.28); this.add(s.x - s.facing * 9 + Math.cos(a) * 17, s.y - 19 + Math.sin(a) * 17, -Math.cos(a) * 1.9, -Math.sin(a) * 1.9, this.clock % 8 ? B4 : R3, 8, 0, 1, 'spark'); }
@@ -179,14 +196,34 @@ export class Effects {
       else easel.box(x, b.y, b.size, b.size, b.c, b.kind === 'ember' ? RAW : undefined);
     }
     for (const m of this.marks) this.#mark(easel, m);
+    for (const s of this.seen.values()) if (this.clock - s.stamp < 3) { if (s.fire > 0) this.#flames(easel, s); if (s.cold > 0) this.#frost(easel, s); }
     for (const s of this.seen.values()) if (s.anim === 'stagger' && s.team === 'foe' && this.clock - s.stamp < 3) {   // otřesený: teď do něj
       const top = s.y - (HEAD[s.kind] ?? 40);
       for (let i = 0; i < 3; i++) { const a = this.clock * .09 + i * 2.094, x = Math.round(easel.wx(s.x) + Math.cos(a) * 13), y = Math.round(top + Math.sin(a) * 4), c = Math.sin(a) > 0 ? F4 : W5; easel.box(x - 1, y, 3, 1, c, RAW); easel.box(x, y - 1, 1, 3, c, RAW); }
     }
   }
+  /** Plameny drží na postavě: u nohou, na zádech a na rameni. Poslední chvíli se scvrknou. */
+  #flames(easel, s) {
+    const t = this.clock * .32, small = Math.min(1, s.fire / 12), top = HEAD[s.kind] ?? 40;
+    for (const [dx, up, size, k] of [[-9, 0, 11, 0], [-3, 0, 8, 1.9], [5, 0, 12, 3.1], [10, 0, 7, 4.4], [-8, .42, 9, 2.6], [7, .55, 8, .8], [-2, .78, 7, 5.2]]) {
+      const X = easel.wx(s.x) + dx * -s.facing, Y = s.y - top * up, h = Math.round(size * small * (1 + Math.sin(t + k) * .28));
+      for (let j = 0; j < h; j++) { const u = j / h, w = (1 - u) * 3.2 * Math.min(1, .5 + u * 2), sway = Math.sin(t * 1.3 + k + u * 2.4) * u * 2.6; for (let i = -Math.round(w); i <= w; i++) easel.put(X + sway + i, Y - j, Math.abs(i) > w - 1 || u > .72 ? F2 : u < .4 && Math.abs(i) < w - 1.6 ? F4 : F3, RAW); }
+    }
+  }
+  /** Led kolem nohou a jinovatka na ramenou. */
+  #frost(easel, s) {
+    const small = Math.min(1, s.cold / 8), top = HEAD[s.kind] ?? 40, x = easel.wx(s.x);
+    for (const [dx, size, lean] of [[-12, 8, -.35], [-7, 13, -.15], [-1, 7, .05], [5, 14, .12], [11, 9, .4]]) { const h = Math.round(size * small); for (let j = 0; j < h; j++) { const w = (1 - j / h) * 2.4; for (let i = -Math.round(w); i <= w; i++) easel.put(x + dx + lean * j + i, s.y - j, i < 0 ? B5 : i > w - 1 ? A2 : A4, RAW); } }
+    for (let i = 0; i < 7; i++) easel.box(x - 9 + i * 3, s.y - top * (.62 + (i * 5 % 4) * .05), 2, 1, i & 1 ? B5 : A4, RAW);
+  }
   /** Tvar se počítá pro každý pixel: u = ve směru rány, w = napříč. */
   #mark(easel, m) {
     const k = m.age / m.life, X = Math.round(easel.wx(m.x)), Y = Math.round(m.y), R = Math.ceil(m.r * 1.15) + 2, r = m.r, grow = 1 - (1 - Math.min(1, m.age / 2.5)) ** 2;
+    if (m.kind === 'bolt') { // lomená čára od jednoho k druhému, každé dva snímky jinudy
+      const x0 = easel.wx(m.from), n = Math.max(3, Math.round(Math.hypot(X - x0, Y - m.fromY) / 11)); let a = [x0, m.fromY];
+      for (let i = 1; i <= n; i++) { const j = i === n ? 0 : 1, b = [x0 + (X - x0) * i / n + j * (((m.seed + i * 37 + (m.age >> 1) * 53) % 11) - 5), m.fromY + (Y - m.fromY) * i / n + j * (((m.seed + i * 71 + (m.age >> 1) * 29) % 15) - 7)]; if (k < .75 || i % 2) { easel.seg(...a, ...b, m.edge, RAW); easel.seg(a[0], a[1] + 1, b[0], b[1] + 1, k < .5 ? m.c : m.edge, RAW); } a = b; }
+      return;
+    }
     if (m.kind === 'slash') { // tenká čočka přes celé tělo: roste ve směru řezu, pak se od začátku ztrácí
       const co = Math.cos(m.tilt), si = Math.sin(m.tilt), head = -1 + 2 * grow, tail = -1 + 2.1 * Math.max(0, k - .3) / .7;
       for (const pass of [0, 1]) for (let u = tail * r; u <= head * r; u += .6) { const a = u / r, h = m.fat * (1 - a * a) * (1 - k * .8), H = pass ? h * .5 : h + .8; for (let w = -H; w <= H; w += .6) easel.put(X + (u * co - w * si) * (m.dir || 1), Y + u * si + w * co, pass ? m.c : m.edge, RAW); }

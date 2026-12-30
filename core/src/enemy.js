@@ -21,6 +21,8 @@ export class Enemy extends Actor {
     this.cooldowns = new Map();
     this.guard = def.shield?.max ?? def.cover?.max ?? 0; this.turnT = 0;
     this.plate = this.plateMax = def.plate?.max ?? 0;          // armour left
+    if (def.sleeps) this.setState('sleep');
+    this.burn = null; this.chill = null;       // { t, dps }, { t, rate }: set on fire, stiff with cold
     this.coverT = 0; this.blocked = 0;         // guard raised on purpose, blows it has stopped
   }
 
@@ -31,7 +33,7 @@ export class Enemy extends Actor {
   /** Pieces of armour still on, 3 to 0. */
   get pieces() { return this.def.plate ? Math.ceil(this.plate / this.plateMax * 3) : 0; }
   view(alpha) {
-    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false };
+    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false, tint: this.tint ?? null };
     return this.def.plate ? { ...base, pieces: this.pieces, mirror: this.game.heroWeapon } : base;
   }
 
@@ -46,6 +48,7 @@ export class Enemy extends Actor {
     if (this.sinceHurt > 1.4) { this.pressure = 0; this.poise = Math.min(this.maxPoise, this.poise + this.def.poiseRegen * dt); }
     const { enrage } = this.def;
     this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
+    this.suffer(dt);
     this[`_${this.state}`](dt);
     if (this.zone) {                           // also when beaten: nobody flies out through the ropes
       const half = this.w / 2, x = Math.max(this.zone.left + half, Math.min(this.zone.right - half, this.x));
@@ -114,9 +117,23 @@ export class Enemy extends Actor {
     this.physics(dt);
   }
 
+  /** Fire and cold that stay after the blow. Neither makes it flinch, neither wakes its patience. */
+  suffer(dt) {
+    const { burn, chill } = this;
+    if (chill) { this.rate *= chill.rate; if (this.dead || (chill.t -= dt) <= 0) this.chill = null; else if ((chill.tick = (chill.tick ?? 0) - dt) <= 0) { chill.tick = 0.3; this.emit('ore', { kind: 'chlad' }); } }
+    if (!burn) return;
+    if (this.dead || this.state === 'pile' || this.def.passive) { this.burn = null; return; }
+    burn.tick = (burn.tick ?? 0.5) - dt; burn.t -= dt;
+    if (burn.tick <= 0) {
+      burn.tick += 0.5; const since = this.sinceHurt; this.emit('ore', { kind: 'horeni' }); this.hurtBy(Math.max(1, Math.round(burn.dps / 2)), 'burn'); if (this.sinceHurt === 0) this.sinceHurt = since;
+    }
+    if (burn.t <= 0) this.burn = null;
+  }
+
   hurtBy(damage, by) {
     this.flash = 1; this.sinceHurt = 0;
     if (this.def.passive) return;
+    if (this.state === 'sleep') this.wakeUp();
     if (this.state === 'pile') { if (this.stateT > 0.35) { this.setState('dead'); this.game.enemyDied(this, by); } return; }      // scattered before it could get up
     this.hp = Math.max(0, this.hp - damage);
     if (this.hp <= 0 && this.def.rises && !this.risen) { this.risen = true; this.setState('pile', this.def.rises.after); this.emit('enemy.pile', { kind: this.kind }); return; }
@@ -326,6 +343,15 @@ export class Enemy extends Actor {
     this.physics(dt);
     if (this.stateT >= this.stateLen) { this.poise = this.maxPoise; this.pressure = 0; this.rest(); }
   }
+
+  /** Pretends to be a thing. The first blow is always announced like any other. */
+  _sleep(dt) {
+    this.friction(500, dt); this.physics(dt);
+    const p = this.target, { wake, opener } = this.def.sleeps;
+    if (!p || Math.abs(p.x - this.x) - (this.w + p.w) / 2 > wake || Math.abs(p.y - this.y) > 40) return;
+    this.wakeUp(); this.facing = Math.sign(p.x - this.x) || this.facing; this.queued = opener;
+  }
+  wakeUp() { this.setState('free'); this.awake = true; this.think = 0.5; this.emit('enemy.alert', { kind: this.kind }); }
 
   /** A heap on the ground. Gets up again unless someone strikes it. */
   _pile(dt) {

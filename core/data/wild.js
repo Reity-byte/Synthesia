@@ -12,7 +12,9 @@
  *   move.sigil      { kind, delay, count, gap, w, h }: marks the ground under the hero, `delay` s later it strikes there
  *   move.throw.y    height it is thrown from      move.throw.gravity   0 = flies straight
  */
+import { DEEP_ENEMIES, DEEP_MOVES } from './deep.js';
 export const WILD_ENEMIES = {
+  ...DEEP_ENEMIES,
   // --- goblini: krámy ukradené lidem, hrnec místo přilby ---
   goblin: {
     name: 'Goblin Hrnec', nestvura: true, w: 14, h: 23, hp: 96, poise: 54, poiseRegen: 8, stagger: 1.1, defeat: 'knockout',
@@ -130,6 +132,7 @@ export const WILD_ENEMIES = {
 };
 
 export const WILD_MOVES = {
+  ...DEEP_MOVES,
   // Goblin Hrnec: výskok se sekáčkem, a kotoul schovaný v hrnci
   sekacek:   { startup: 0.50, active: 0.10, recovery: 0.55, box: { x: 1, y: -30, w: 27, h: 28 },
                damage: 12, guardDamage: 20, lunge: 150, knock: [140, -60], stun: 0.26, hitstop: 0.06, armor: 0.8 },

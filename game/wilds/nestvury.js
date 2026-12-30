@@ -16,15 +16,35 @@ const RAW = 3, WOKE = 15;
 /** Kdo stojí na kterém bodě. Funkce dostane svět a vrátí druh, nebo null. Bod bez řádku zůstane prázdný. */
 const ANY = (...kinds) => w => kinds[Math.floor(w.random() * kinds.length)];
 const dark = w => w.minutes >= data.soumrak || w.minutes < 420, NIGHT = (night, day) => w => (dark(w) ? night : day)(w);
+/** Dva a víc na jednom bodě: pole druhů. Útočí vždycky jen jeden, ostatní krouží. */
+const PACK = (...fs) => w => fs.map(f => f(w)).filter(Boolean);
 const PLAN = {
-  plane: [NIGHT(ANY('mura', 'sliz'), ANY('sliz', 'sliz', null)), ANY('goblin', 'sliz')],
-  les: [NIGHT(ANY('mura', 'prakac'), ANY('goblin', 'prakac')), ANY('goblin', 'sliz', 'sliz_jantar'), w => dark(w) ? 'hejkal' : 'prakac'],
-  kruh: [w => w.memo.osud ? NIGHT(ANY('kostlivec'), ANY('goblin'))(w) : null, w => w.memo.osud ? NIGHT(ANY('kostlivec', 'mura'), ANY('prakac', 'sliz'))(w) : null],     // dokud tam je Světlonoš, nikdo jiný si netroufne
-  skaly: [() => 'cepnik', () => 'kusnik', ANY('cepnik', 'sliz_jantar', null)],
-  stola: [ANY('sliz', 'goblin'), ANY('sliz', null), ANY('goblin', 'mura'), ANY('kostlivec', 'sliz_jantar'), () => 'rudozrout', ANY('rudozrout', 'kostlivec')],
-  doupe: [() => 'goblin', () => 'prakac', ANY('goblin', 'mura', null), () => 'goblin', w => !w.run.keep.magie ? 'prakac' : !knowsSpell(w.run, 'krok') ? 'saman' : ANY('saman', 'svetlonos')(w)],   // šaman tam čeká, dokud z něj hrdina krok neodkouká
+  plane: [NIGHT(PACK(ANY('mura', 'sliz'), ANY('mura', null)), PACK(ANY('sliz', 'goblin'), ANY('sliz', null))), PACK(ANY('goblin', 'sliz', 'ork'), ANY('goblin', 'prakac'))],
+  les: [NIGHT(PACK(ANY('mura', 'prakac'), ANY('pavouk', 'mura')), PACK(ANY('goblin', 'prakac'), ANY('bedlak', 'goblin'))), PACK(ANY('goblin', 'bedlak', 'sliz_jantar'), ANY('sliz', 'bedlak', null)), w => dark(w) ? 'hejkal' : PACK(ANY('ork', 'pavouk'), ANY('prakac', null))(w)],
+  hvozd: [NIGHT(PACK(ANY('pavouk'), ANY('mura')), PACK(ANY('bedlak'), ANY('bedlak', 'goblin'))), PACK(ANY('goblin', 'pavouk'), ANY('prakac')), PACK(ANY('pavouk', 'sliz_jantar'), ANY('bedlak', null)), NIGHT(PACK(ANY('ork'), ANY('mura', null)), PACK(ANY('ork'), ANY('goblin', 'prakac', null)))],
+  kruh: [w => w.memo.osud ? NIGHT(PACK(ANY('kostlivec'), ANY('kostlivec', null)), PACK(ANY('goblin'), ANY('prakac')))(w) : null, w => w.memo.osud ? NIGHT(ANY('kostlivec', 'mura'), ANY('prakac', 'sliz'))(w) : null],     // dokud tam je Světlonoš, nikdo jiný si netroufne
+  skaly: [() => 'cepnik', PACK(() => 'kusnik', ANY('ork', null)), ANY('cepnik', 'sliz_jantar', 'cepnik')],
+  stola: [PACK(ANY('sliz', 'goblin'), ANY('netopyr')), ANY('sliz', 'netopyr', 'mimik'), PACK(ANY('goblin', 'havir'), ANY('mura', 'netopyr')), PACK(ANY('kostlivec', 'havir'), ANY('sliz_jantar', null)), () => 'rudozrout', PACK(ANY('rudozrout', 'kostlivec'), ANY('mimik', null))],
+  doupe: [() => 'goblin', PACK(() => 'prakac', ANY('goblin', null)), ANY('goblin', 'mura'), PACK(() => 'goblin', ANY('prakac', null)), w => !w.run.keep.magie ? 'prakac' : !knowsSpell(w.run, 'krok') ? 'saman' : ANY('saman', 'svetlonos')(w)],   // šaman tam čeká, dokud z něj hrdina krok neodkouká
 };
-const LONERS = new Set(['svetlonos', 'saman', 'hejkal', 'slizek']);
+/** Kdo žije v místech bez vlastního řádku, podle krajiny. */
+const COUNTRY = { les: PACK(NIGHT(ANY('mura', 'pavouk', 'prakac'), ANY('goblin', 'bedlak', 'sliz')), ANY('bedlak', 'goblin', null)), louka: PACK(ANY('goblin', 'sliz', 'ork'), ANY('goblin', null)), skaly: PACK(ANY('cepnik', 'sliz_jantar'), ANY('kusnik', null)) };
+/** Doly: [od patra, slabí, prostřední, tuzí] podle ranku bodu. Čím níž, tím horší společnost. */
+const MINES = {
+  hlubina: [[1, ['netopyr', 'sliz', 'goblin'], ['havir', 'goblin', 'prakac'], ['havir', 'mimik']], [3, ['netopyr', 'goblin', 'havir'], ['havir', 'mimik'], ['rudozrout', 'golem']], [6, ['netopyr', 'havir'], ['havir', 'mimik', 'kostlivec'], ['golem', 'rudozrout']], [8, ['havir', 'kostlivec'], ['golem', 'mimik', 'havir'], ['golem', 'rudozrout']]],
+  koreni: [[1, ['bedlak', 'sliz'], ['bedlak', 'pavouk'], ['pavouk', 'sliz_jantar']], [3, ['bedlak', 'mura'], ['pavouk', 'sliz_jantar'], ['ork', 'pavouk']], [6, ['bedlak', 'sliz_jantar', 'mura'], ['pavouk', 'sliz_jantar'], ['ork', 'pavouk']]],
+  sluj: [[1, ['netopyr', 'pavouk'], ['kostlivec', 'pavouk'], ['mimik', 'golem']], [4, ['netopyr', 'kostlivec'], ['kostlivec', 'havir', 'pavouk'], ['golem', 'mimik']], [7, ['kostlivec', 'pavouk'], ['golem', 'havir', 'mimik'], ['golem']]],
+};
+export const WARDENS = { 'hlubina-5': 'krtek', 'hlubina-10': 'san', 'koreni-5': 'baba', 'koreni-10': 'kralovna', 'sluj-5': 'obr', 'sluj-10': 'zvonik' };
+const TINT = { hlubina: p => p > 5 && 'zar', koreni: p => p > 5 && 'hniloba', sluj: () => 'led' };
+/** Kdo stojí na bodě v dole. Na každém čtvrtém bodě od třetího patra níž nestojí sám. */
+function miner(w, spot) {
+  const { dul, patro } = w.place, row = [...MINES[dul]].reverse().find(([from]) => patro >= from), of = n => ANY(...row[n])(w), rank = Math.max(1, Math.min(3, spot.rank ?? 1));
+  return patro > 2 && rank < 3 && w.random() < .28 ? [of(rank), of(1)] : of(rank);
+}
+/** O kolik je patro tužší než první. */
+export function depth(h = 1) { const d = data.hloubka, n = Math.max(0, h - 1); return { hp: 1 + d.zivot * n, might: 1 + d.rana * n, xp: 1 + d.xp * n }; }
+const LONERS = new Set(['svetlonos', 'saman', 'hejkal', 'slizek', 'mimik', ...Object.values(WARDENS)]);
 /** O kolik je divočina tužší k tomu, kdo přijde vyzbrojený. Jen zčásti: lepší zbraň pořád znamená kratší boj. */
 export function toughness({ heroMods: m = {}, heroWeapon: z }) {
   const d = data.divocina, up = (ratio, share) => Math.min(d.strop, 1 + Math.max(0, ratio - 1) * share);
@@ -59,12 +79,21 @@ function learnIt(w, fate) {
 export const monsters = {
   id: 'nestvury',
   dialogy: data.dialogy, jmena: data.jmena,
-  hlasy: { svetlonos: ['kvicala', 1.35], bludicka: ['hrdina', 1.7], goblin: ['cvrcek', 1.4], prakac: ['cvrcek', 1.6], saman: ['kvicala', .8], cepnik: ['jira', .9], kusnik: ['vrana', .85], hejkal: ['zvon', .6] },
-  vyska: { svetlonos: 44, bludicka: 30, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74, saman: 42, mura: 40, kostlivec: 44, sliz_jantar: 28 },
+  hlasy: { svetlonos: ['kvicala', 1.35], bludicka: ['hrdina', 1.7], goblin: ['cvrcek', 1.4], prakac: ['cvrcek', 1.6], saman: ['kvicala', .8], cepnik: ['jira', .9], kusnik: ['vrana', .85], hejkal: ['zvon', .6], ork: ['zvon', .75], havir: ['jira', .7], krtek: ['kvicala', .6], baba: ['jira', 1.2], kralovna: ['hrdina', .7], zvonik: ['zvon', .5], obr: ['zvon', .45] },
+  vyska: { svetlonos: 44, bludicka: 30, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74, saman: 42, mura: 40, kostlivec: 44, sliz_jantar: 28, ork: 54, havir: 48, krtek: 54, baba: 64, kralovna: 60, zvonik: 80, obr: 72 },
 
   enter(w) {
-    S.hot = false; S.calm = 0; S.seen.clear(); S.gifts = []; S.flown = undefined; const plan = PLAN[w.id] ?? [];
-    const pack = [], tough = toughness(w.game); w.spots('nepratele').forEach((spot, i) => { const kind = plan[i]?.(w), e = kind && w.enemy({ id: `${kind}.${w.id}-${i}`, kind, x: spot.x, y: spot.y, range: spot.range }); if (e) harden(e, tough); if (e && !LONERS.has(kind)) pack.push(e); });
+    S.hot = false; S.calm = 0; S.seen.clear(); S.gifts = []; S.flown = undefined;
+    const { dul, patro, hloubka, biome } = w.place, plan = PLAN[w.id], pack = [], tough = toughness(w.game), deep = depth(dul ? hloubka : 1);
+    w.spots('nepratele').forEach((spot, i) => {
+      const who = [dul ? miner(w, spot) : (plan ? plan[i] : COUNTRY[biome])?.(w) ?? []].flat();
+      who.forEach((kind, n) => {
+        const [a, b] = spot.range ?? [spot.x - 160, spot.x + 160], x = n ? Math.max(a + 20, Math.min(b - 20, spot.x + (spot.x + 64 > b ? -64 : 64))) : spot.x;
+        const e = w.enemy({ id: `${kind}.${w.id}-${i}${n ? 'b' : ''}`, kind, x, y: spot.y, range: spot.range }); if (!e) return;
+        harden(e, tough); harden(e, deep); if (dul) e.tint = TINT[dul](patro) || null; if (!LONERS.has(kind)) pack.push(e);
+      });
+    });
+    const boss = WARDENS[w.id], [hall] = w.spots('strazce'); if (boss && hall) { const e = w.enemy({ id: `${boss}.${w.id}-strazce`, kind: boss, x: hall.x, y: hall.y, range: hall.range }); if (e) harden(e, tough); }
     if (w.random() < data.vudce.sance && pack.length) crown(pack[Math.floor(w.random() * pack.length)]);
     S.song = null;
     if (w.id !== 'kruh') return;
@@ -105,10 +134,11 @@ export const monsters = {
 
   won(w, who) {
     const kind = kindOf(who); if (!OURS.has(kind)) return false;
-    const at = w.game.enemies.find(e => e.id === who); const boss = at?.leader; w.story.reward((data.xp[kind] ?? 0) * (boss ? data.vudce.xp : 1));
+    const at = w.game.enemies.find(e => e.id === who); const boss = at?.leader; w.story.reward(Math.round((data.xp[kind] ?? 0) * (boss ? data.vudce.xp : 1) * (w.place.dul && !ENEMIES[kind].warden ? depth(w.place.hloubka).xp : 1)));
     const got = (data.korist[kind] ?? []).filter(([, chance]) => w.random() < chance || boss && chance >= .2);
     for (const [id, , n] of got) { addMaterial(w.run, id, n, 1 + Math.floor(w.random() * 3)); if (at) S.gifts.push({ x: at.x, y: at.y - at.h / 2, t: -.15 * S.gifts.length, id }); }
     if (got.length) { w.story.later(.7, () => { w.sound('world.pickup'); if (!w.story.barkState && w.story.playing) w.say('mysl', got.map(([id, , n]) => `${MATERIALS[id].nazev}${n > 1 ? ` ${n}×` : ''}`).join(', '), 2); }); }
+    if (who.endsWith('-strazce')) { const { dul, patro } = w.place; (w.run.keep.strazci ??= {})[`${dul}-${patro}`] = true; w.game.bus.emit('strazce.padl', { patro, dul, kind, x: at?.x, y: at?.y }); }
     if (LESSONS[kind]) w.story.later(2.4, () => pickUp(w, LESSONS[kind]));
     if (who === 'svetlonos.prvni') { w.today.porazen = true; w.story.later(2.3, () => { if (w.id !== 'kruh') return; lantern(w); w.talk('nestvury.lucerna'); }); }
     w.game.save(); return true;

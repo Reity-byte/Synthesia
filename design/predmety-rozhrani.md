@@ -1,6 +1,6 @@
 # Předměty a batoh: smlouva pro ostatní vlákna
 
-Verze 3 (kosa, tvary, slitiny, huť), sladěná s divočinou, styly zbraní a mapou. Vlastní ji vlákno „Postavit kování vlastních zbraní“.
+Verze 4 (nové rudy s efekty, viz část 8), sladěná s divočinou, styly zbraní a mapou. Vlastní ji vlákno „Postavit kování vlastních zbraní“.
 Kód je na větvi `claude/project-thread-xjyfs2`: data `design/predmety.json`, funkce `game/items/bag.js`. Slučte si tu větev, nekopírujte soubory ručně.
 Chybí surovina, typ nebo pole? Napište, doplním. Id se už nemění, jen přibývají.
 
@@ -76,3 +76,33 @@ Ikony surovin 16 x 16: `materialPix(id)` v `game/items/art.js` (přibude). Kláv
 - **Tvary:** každý typ má základní a jeden další: mec: plamenec, katana: zubata, obourucak: popravci, dyky: srpove, kopi: trojzubec, sekera: dvoubrita, kladivo: zobak, kosa: valecna, zbroj: supiny, helma: rohy. Mění vzhled a čísla, styl boje zůstává podle `typ`. Kdo kus kreslí nebo kopíruje, ať přenese i `tvar` (`itemPix(kus)`, `drawBig(put, kus)`, `shapeOf(kus)`); v `heroWeapon.vzhled.tvar` už je.
 - **Vlastnosti:** prokletá nebo svatá surovina má `vlastnosti`, z nich se při výrobě vybere jedna. `traitsFrom(id)` je vypíše předem.
 - **Huť:** `game/items/smelter.js` (pravidla a místnost), `smelterart.js` (kresba), recepty a zboží v `predmety.json` pod `hut`. Koupené zboží je v `run.today.hut`.
+
+## 8. Co přibylo ve verzi 4
+
+17 rud, 5 drahokamů (rubin, safir, smaragd, topaz, ametyst) a 3 dřeva (drevo_borovice, drevo_javor, drevo_zeleznik). Suroviny v tabulce mají pole `efekt: { id, nazev, zbran, zbroj }`: co kus z nich umí jako zbraň a co jako zbroj nebo helma.
+
+| Id | Název | Stupeň | Efekt | Zbraň | Zbroj |
+|---|---|---|---|---|---|
+| `ruda_cin` | Cínová ruda | 1 | Ozvěna | Každá čtvrtá rána zazní dvakrát a bolí o polovinu víc. | První rána v boji tě bolí jen z půlky. |
+| `ruda_sirna` | Sirná ruda | 2 | Oheň | Zásah zapálí a ještě chvíli pálí. | Kdo tě zasáhne, ten se popálí. |
+| `ruda_ledova` | Ledová ruda | 2 | Mráz | Zásah soupeře na chvíli zpomalí. | Kdo tě zasáhne, tomu ztuhnou ruce. |
+| `ruda_solna` | Solná ruda | 2 | Sůl | Nestvůry bolí o pětinu víc. | Rány od nestvůr bolí o pětinu míň. |
+| `ruda_magnet` | Magnetovec | 3 | Tah | Štíty a zbroj láme o polovinu rychleji. | Kryt ti vydrží o třetinu víc ran. |
+| `ruda_rtutova` | Rtuťová ruda | 3 | Hbitost | První rána po úskoku bolí mnohem víc. | Úskok tě chrání o třetinu déle. |
+| `ruda_blesk` | Bouřková ruda | 3 | Blesk | Každá pátá rána pustí blesk do nejbližšího dalšího soupeře. | Po přesném krytu uhodí blesk do útočníka. |
+| `ruda_krevel` | Krevel | 3 | Krev | Za každého poraženého se ti kousek života vrátí. | Když jsi na dně, bolí tě rány o třetinu míň. |
+| `ruda_manova` | Manová ruda | 4 | Pramen | Zásahy ti vracejí dvojnásob many. | Rány, co schytáš, se mění v manu. |
+| `ruda_opal` | Opálová ruda | 4 | Duha | Zásahy střídají oheň, mráz a blesk. | Útočníka popálí, nebo zmrazí. Podle nálady. |
+| `ruda_sopecna` | Sopečná ruda | 4 | Výbuch | Poražený soupeř bouchne a zraní ty kolem. | Jednou za čas rána, co schytáš, odhodí všechny kolem. |
+| `ruda_mesicni` | Měsíční ruda | 4 | Noc | V noci a pod zemí bije o čtvrtinu víc. | V noci a pod zemí tě rány bolí o pětinu míň. |
+| `ruda_draci` | Dračí ruda | 5 | Drak | Těžké údery bijí o třetinu víc a zapalují. | Nejtěžší rány bolí o třetinu míň. |
+| `ruda_srdce` | Srdce hory | 6 | Srdce | Každý poražený přidá sílu, až o polovinu. Vydrží to do rána. | Jednou za čas za tebe hora schytá celou ránu. |
+| `ruda_olovo` | Olověná ruda | 1 | Váha | Těžké údery otřesou soupeřem o třetinu víc. | Rány tě odhodí jen z půlky. |
+| `ruda_mechova` | Mechová ruda | 2 | Mech | Mimo boj se ti pomalu vrací život. | Mimo boj se ti pomalu vrací život. |
+| `ruda_slunecni` | Sluneční ruda | 5 | Den | Přes den pod nebem bije o čtvrtinu víc. | Přes den pod nebem tě rány bolí o pětinu míň. |
+| `safir` | Safír | 3 | Hloubka | Vejde se do tebe o jedno kouzlo víc. | Vejde se do tebe o jedno kouzlo víc. |
+| `ametyst` | Ametyst | 4 | Klid | Tvoje kouzla bijí o pětinu víc. | Cizí kouzla tě bolí o třetinu míň. |
+
+- **Popis pro knihu a obchody:** `effectsIn(item)` z `game/items/ores.js` vrátí `[{ id, nazev, text }]` hotového kusu. U suroviny čtěte `MATERIALS[id].efekt`. Čísla efektů jsou v `NUM` tamtéž.
+- **Podzemí:** některé efekty platí jen pod zemí, pozná se podle `SITES[place].dark`.
+- **Událost `ore`:** `{ who, kind, x, y, from?, fromY? }`, kind: zazeh, horeni, zmrazeni, chlad, blesk, jiskra, ozvena, uskok, vybuch, krev, mech, hora, stit. Kresba je v `art/effects.js`.

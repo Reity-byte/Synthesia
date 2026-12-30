@@ -9,8 +9,8 @@ import { wrap } from './dialogue.js';
 import { SIZE } from './style.js';
 import { drawKeys } from './board.js';
 import { T } from './strings.cs.js';
-const TOP = 128, GAP = 17;                                // první položka pauzy a rozestup
-const OPEN = 15, EYE = 72, CORD = 74;
+const TOP = 112, GAP = 18;                                // první položka pauzy a rozestup
+const OPEN = 15, EYE = 58, CORD = 74;
 export const SETTINGS = { music: .8, sfx: .8, amb: .8, shake: 1, numbers: 0, calm: 0 };
 const ROWS = Object.keys(SETTINGS), TOGGLE = new Set(['numbers', 'calm']), STATS = ['sila', 'telo', 'hbitost', 'um', 'jazyk'];
 /** Uzel na niti: červený, nebo konopný. */
@@ -18,7 +18,7 @@ function drawKnot(ctx, x, y, red) { const C = red ? PAL.cloth : PAL.hemp; [2, 3,
 export class Inner {
   constructor(emit, opts) { this.emit = emit; this.opts = opts; this.lid = OPEN; this.strings = ROWS.map(() => new Strand(120, { tension: 2600, damp: 6 })); this.pend = Array.from({ length: 10 }, () => ({ a: 0, v: 0 })); this.icons = {}; this.enter(); }
   /** page: 'root' | 'settings' | 'who' | 'aims' | 'keys'; root = zda se z podstránky vrací do pauzy */
-  enter({ page = 'root' } = {}) { this.home = page; this.lid = page === 'root' ? OPEN : 2; this.t = 0; this.closing = false; this.turn(page); }
+  enter({ page = 'root', sel } = {}) { this.home = page; this.lid = page === 'root' ? OPEN : 2; this.t = 0; this.closing = false; this.turn(page); if (sel) this.sel = Math.max(0, T.pause.items.findIndex(q => q[0] === sel)); }
   turn(page) { this.page = page; this.pt = 0; this.sel = 0; this.head = Lettering.text(T.pause[page], page === 'who' ? 24 : W / 2, 20, SIZE.heading, page === 'who' ? 'left' : 'center'); this.fresh = Array(10).fill(0); this.name = null; }
   count(s) { return this.page === 'root' ? T.pause.items.length : this.page === 'settings' ? ROWS.length : this.page !== 'who' ? 0 : 6 + (s.who?.gifts.length ?? 0) + 1; }
   leave() { this.closing = true; }
@@ -27,7 +27,7 @@ export class Inner {
     if (d && n) { this.sel = (this.sel + d + n) % n; this.pend[this.sel].v += this.opts.calm ? 0 : d * 2.2; this.emit('ui:move'); }
     if (this.page === 'settings') { const dir = { left: -1, right: 1 }[a]; if (dir) this.set(this.sel, TOGGLE.has(ROWS[this.sel]) ? +(dir > 0) : this.opts.settings[ROWS[this.sel]] + dir * .1); if (a === 'confirm' && TOGGLE.has(ROWS[this.sel])) this.set(this.sel, 1 - this.opts.settings[ROWS[this.sel]]); }
     if (who && (a === 'up' || a === 'confirm') && this.sel < 5 && s.who?.points > 0) { this.pend[this.sel].v += 3; this.emit('ui:confirm'); this.emit('ui:spend', { stat: STATS[this.sel] }); }
-    if (this.page === 'root' && a === 'confirm') { const id = T.pause.items[this.sel][0]; if (id === 'bag' && s.bag === false) return this.emit('ui:deny'); this.emit('ui:confirm'); if (id === 'resume') this.leave(); else if (id === 'quit') this.emit('ui:quit'); else if (id === 'bag') this.emit('ui:bag'); else this.turn(id); }
+    if (this.page === 'root' && a === 'confirm') { const id = T.pause.items[this.sel][0]; if (id === 'bag' && s.bag === false) return this.emit('ui:deny'); this.emit('ui:confirm'); if (id === 'resume') this.leave(); else if (id === 'quit') this.emit('ui:quit'); else if (id === 'bag') this.emit('ui:bag'); else if (id === 'book') this.emit('ui:book'); else this.turn(id); }
     if (a === 'back') { this.emit('ui:back'); if (this.page !== 'root' && this.home === 'root') this.turn('root'); else this.leave(); }
   }
   set(i, v) { const k = ROWS[i]; v = Math.round(clamp(v) * 10) / 10; if (v === this.opts.settings[k]) return; this.opts.settings[k] = v; if (k === 'calm') this.opts.calm = !!v; if (!this.opts.calm) this.strings[i].hit(v * 120, 130, 8); this.emit('ui:setting', { key: k, value: v }); }
@@ -54,7 +54,7 @@ export class Inner {
     drawText(ctx, T.pause.hint[this.page === 'who' && s.who?.points > 0 && this.sel < 5 ? 'whoSpend' : this.page], W / 2, this.page === 'root' ? 257 : 254, PAL.text[1], { align: 'center' });
   }
   root(ctx, s) {
-    drawText(ctx, `${T.day(s.day ?? 1)}, ${T.pause.parts.find(([to]) => (s.minutes ?? 420) < to)[1]}`, W / 2, 112, PAL.hemp[3], { align: 'center' });
+    drawText(ctx, `${T.day(s.day ?? 1)}, ${T.pause.parts.find(([to]) => (s.minutes ?? 420) < to)[1]}`, W / 2, 97, PAL.hemp[3], { align: 'center' });
     T.pause.items.forEach(([id, label], i) => { const f = this.fresh[i], y = TOP + i * GAP, w = measure(label, SIZE.label), off = id === 'bag' && s.bag === false;
       if (f > .1) drawBrush(ctx, W / 2 - w / 2 - 20, y - 3, w + 42, 19, PAL.lid[1], { grow: f, seed: i + 2 });
       drawText(ctx, label, W / 2, y, off ? PAL.lid[1] : PAL.text[f > .5 ? 3 : 1], { align: 'center', k: SIZE.label, shade: null });
@@ -70,7 +70,7 @@ export class Inner {
       r.lines.forEach((l, i) => drawText(ctx, l, x0 + (r.sub ? 32 : 16), r.y + i * 13, PAL.text[r.sub ? 2 : 3], { shade: null })); }
   }
   keys(ctx) {
-    T.controls.forEach(([keys, what], i) => { const x = 26 + Math.floor(i / 6) * 232, y = 56 + i % 6 * 31, w = drawKeys(ctx, keys, false, x, y, PAL.text[1]); drawText(ctx, what, x + Math.max(76, w + 4), y + 4, PAL.text[2], { shade: null }); });
+    T.controls.forEach(([keys, what], i) => { const x = 26 + Math.floor(i / 7) * 232, y = 52 + i % 7 * 28, w = drawKeys(ctx, keys, false, x, y, PAL.text[1]); drawText(ctx, what, x + Math.max(76, w + 4), y + 4, PAL.text[2], { shade: null }); });
   }
   settings(ctx, s, box) {
     ROWS.forEach((k, i) => { const y = 66 + i * 28, f = this.fresh[i], v = this.opts.settings[k], q = this.strings[i], S = PAL.hemp, at = v * 120, Y = j => y + 6 + q.y[clamp(j | 0, 0, 120)] * .5;
