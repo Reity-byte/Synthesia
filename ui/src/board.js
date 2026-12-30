@@ -4,7 +4,7 @@ import { drawText, measure, textPixels } from './font.js';
 import { balance } from './dialogue.js';
 import { T } from './strings.cs.js';
 const X = 236, BW = 226, BH = 62;
-function carve(ctx, s, x, y, k = 1) { const p = textPixels(s, k); for (const [c, o] of [[PAL.wood[4], 1], [PAL.ink, 0]]) { ctx.fillStyle = c; for (const [a, b] of p) ctx.fillRect(x + a | 0, y + b + o | 0, 1, 1); } return measure(s, k); }
+function carve(ctx, s, x, y, k = 1, plain = null) { if (plain) return drawText(ctx, s, x, y, plain, { k, shade: null }), measure(s, k); const p = textPixels(s, k); for (const [c, o] of [[PAL.wood[4], 1], [PAL.ink, 0]]) { ctx.fillStyle = c; for (const [a, b] of p) ctx.fillRect(x + a | 0, y + b + o | 0, 1, 1); } return measure(s, k); }
 function key(ctx, s, x, y) { // důlek vyřezaný nožem kolem písmene
   const w = Math.max(15, measure(s) + 10), h = 15; for (let j = 0; j < h; j++) { const e = j < 2 || j > h - 3 ? 3 - Math.min(j, h - 1 - j) : 0; ctx.fillStyle = j < 2 ? PAL.wood[0] : j > h - 2 ? PAL.wood[3] : PAL.wood[1]; ctx.fillRect(x + e, y + j, w - e * 2, 1); }
   drawText(ctx, s, x + w / 2, y + 4, PAL.wood[4], { align: 'center', shade: null }); return w; }
@@ -16,8 +16,8 @@ function mouse(ctx, button, x, y) {
   if (button === 'wheel') for (let j = 1; j < 7; j++) put(j === 1 || j === 6 ? 6 : 5, j, j === 1 || j === 6 ? 1 : 3, w[4]);
   put(3, H, 7, w[4]); return 13; }
 /** Klávesy kroku v řadě; vrací šířku. Kde jde použít i myš, je první. */
-export function drawKeys(ctx, keys, hold, x, y) { const x0 = x;
-  for (const k of keys) { if (T.mouse[k]) { x += mouse(ctx, T.mouse[k], x, y - 1) + 3; x += carve(ctx, '/', x, y + 4) + 4; } x += key(ctx, T.keys[k] || k, x, y) + 5; }
+export function drawKeys(ctx, keys, hold, x, y, plain) { const x0 = x;
+  for (const k of keys) { if (T.mouse[k]) { x += mouse(ctx, T.mouse[k], x, y - 1) + 3; x += carve(ctx, '/', x, y + 4, 1, plain) + 4; } x += key(ctx, T.keys[k] || k, x, y) + 5; }
   if (hold) x += carve(ctx, T.tutorial.hold, x + 2, y + 4) + 6; return x - x0; }
 export const KEY_ROOM = BW - 14 - 22 - 4 * 8 - 6; // od kraje prkna po zářezy, při pěti krocích
 export class Board {

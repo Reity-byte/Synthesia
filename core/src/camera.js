@@ -4,6 +4,8 @@ export const VIEW = { w: 480, h: 270 };
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 export class Camera {
+  /** Set to a world x while someone talks out of the picture: the view then moves between them and the hero. */
+  focus = null;
   constructor(settings) { this.settings = settings; this.reset(0, 0); }
 
   reset(x, y) {
@@ -21,7 +23,8 @@ export class Camera {
     this.time += dt;
     this.look = lerp(this.look, player.facing * 26 + player.vx * 0.2, ease(2.6, dt));
     let tx = player.x + this.look;
-    if (foe) tx = lerp(player.x + this.look * 0.4, foe.x, 0.36);
+    if (this.focus !== null) tx = player.x + clamp((this.focus - player.x) / 2, -VIEW.w / 2 + 40, VIEW.w / 2 - 40);
+    else if (foe) tx = lerp(player.x + this.look * 0.4, foe.x, 0.36);
     // Height follows only landings and big moves, so ordinary jumps do not rock the picture.
     if (player.onGround || player.y > this.groundY) this.groundY = player.y;
     else if (player.y < this.groundY - 70) this.groundY = player.y + 70;
@@ -31,7 +34,7 @@ export class Camera {
     const right = lockZone ? Math.min(level.width, lockZone.right + 24) : level.width;
     tx = right - left <= VIEW.w ? (left + right) / 2 : clamp(tx, left + VIEW.w / 2, right - VIEW.w / 2);
     const cy = level.height <= VIEW.h ? level.height - VIEW.h / 2 : clamp(ty, VIEW.h / 2, level.height - VIEW.h / 2);
-    this.x = this.snap ? tx : lerp(this.x, tx, ease(5.5, dt));
+    this.x = this.snap ? tx : lerp(this.x, tx, ease(this.focus === null ? 5.5 : 3.2, dt));
     this.y = this.snap ? cy : lerp(this.y, cy, ease(5, dt));
     if (this.snap) { this.px = this.x; this.py = this.y; this.snap = false; }
   }
