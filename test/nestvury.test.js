@@ -14,7 +14,7 @@ import { alley } from '../game/levels.js';
 import { heroMods } from '../game/growth.js';
 import { MATERIALS } from '../game/items/bag.js';
 import { Story } from '../game/story.js';
-import { PLACES } from '../game/wilds/places.js';
+import { PLACES, SITES } from '../game/wilds/places.js';
 
 export function outside(place, x, { minutes = 700, coins = 40, magic = false, seed = 5 } = {}) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed }), input = new Input();
@@ -132,4 +132,31 @@ test('zpívající kameny: zahrají, spletená melodie začne znovu, správná n
   const v = outside('kruh', 60, { magic: true }), tones = []; v.game.bus.on('kamen.ton', e => tones.push(e.n)); v.game.enemies = []; v.game.actors = [v.game.player]; const touch = n => { v.game.use(v.game.props.find(p => p.id === `kamen-${n}`)); v.run(.3); };
   assert.equal(v.game.props.filter(p => p.kind === 'zpivajici').length, 4); touch(0); v.run(5); const tune = tones.slice(1); assert.equal(tune.length, 4); assert.equal(new Set(tune).size, 4);
   touch(tune[1]); v.run(5); assert.deepEqual(tones.slice(-4), tune); for (const n of tune) touch(n); v.run(3); assert.ok(knownSpells(v.game.run).includes('ticho')); assert.ok(!v.game.props.some(p => p.kind === 'zpivajici')); assert.ok(free(v));
+});
+
+// ---- doly: osazení pater, strážci, spáči ----
+import { depth, WARDENS } from '../game/wilds/nestvury.js';
+import { WILD_ENEMIES as ALL } from '../core/data/wild.js';
+const FLOOR = Object.values(SITES).filter(p => p.dul);
+test('každé patro je osazené, spodní tužšími a barevně jinými, a nikdo nestojí ve skále', () => {
+  assert.equal(FLOOR.length, 30); const mean = {};
+  for (const p of FLOOR) {
+    const v = outside(p.id), foes = v.game.enemies.filter(e => e.system === 'nestvury'); assert.ok(foes.length >= (WARDENS[p.id] ? 1 : 4), `${p.id} ${foes.length}`); mean[p.id] = foes.reduce((s, e) => s + e.maxHp, 0) / foes.length;
+    for (const e of foes) { assert.ok(!v.game.level.solidAt(e.x, e.y - 6), `${p.id} ${e.id}`); assert.ok(data.vyskyt[e.kind].some(q => q === p.dul || q === p.id), `${e.kind} v ${p.id}`); }
+    const boss = foes.find(e => e.def?.warden ?? ALL[e.kind].warden); assert.equal(boss?.kind, WARDENS[p.id]); if (boss) assert.equal(boss.id, `${boss.kind}.${p.id}-strazce`);
+  }
+  for (const d of ['hlubina', 'koreni', 'sluj']) assert.ok(mean[`${d}-9`] > mean[`${d}-1`] * 1.4, d); assert.ok(depth(14).hp > depth(5).hp && depth(1).hp === 1);
+});
+test('strážce padne, cesta dolů se otevře natrvalo a zítra stojí zpátky', () => {
+  const v = outside('hlubina-5'), seen = []; v.game.bus.on('strazce.padl', e => seen.push(e)); const e = v.foe('krtek'); v.kill(e); v.run(3); assert.equal(seen.length, 1); assert.equal(seen[0].patro, 5); assert.equal(v.game.run.keep.strazci['hlubina-5'], true); assert.ok(free(v));
+  v.story.wilds.go('hlubina-4'); v.run(.5); v.story.wilds.go('hlubina-5'); v.run(.5); assert.ok(!v.foe('krtek')); v.today.defeated.length = 0; v.story.wilds.go('hlubina-4'); v.run(.5); v.story.wilds.go('hlubina-5'); v.run(.5); assert.ok(v.foe('krtek'));
+});
+test('Truhlík spí jako truhla, dokud nepřijdeš blízko nebo do něj nepraštíš', () => {
+  const v = field('mimik', 200); v.run(2); assert.equal(v.e.state, 'sleep'); assert.ok(!v.e.awake); v.p.x = v.e.x - 34; v.run(.6); assert.notEqual(v.e.state, 'sleep');
+  const w = field('mimik', 200); w.e.hurtBy(5, w.p); w.run(.3); assert.notEqual(w.e.state, 'sleep');
+});
+test('každá střela i znamení nových nestvůr mají kresbu a ork bere groše, ne život', async () => {
+  const { DEEP_BODIES } = await import('../art/deepspells.js'), { paintSpell } = await import('../art/spells.js'); assert.equal(typeof paintSpell, 'function');
+  for (const [id, m] of Object.entries(WILD_MOVES)) for (const kind of [m.throw?.kind, m.sigil?.kind]) if (kind && !['kruh', 'koreny', 'bludicka', 'kamen', 'sipka', 'prach'].includes(kind)) assert.ok(DEEP_BODIES[kind], `${id}: ${kind}`);
+  assert.equal(ALL.ork.defeat, 'knockout');
 });

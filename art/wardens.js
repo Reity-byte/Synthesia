@@ -151,4 +151,6 @@ function drawQueen(v) {
   if (v.anim === 'zezlo') { glint(p, ...tip, v); if (v.phase === 'active' && v.fx !== false) for (const i of [-1, 0, 1]) p.line(x + 26, tip[1] + i * 6, tip[0] - 16, tip[1] + i * 6, i ? F3 : B5); } if (v.anim === 'smola') glint(p, ...tip, v); if (v.anim === 'dosednuti') { glint(p, x, y - 3, v); if (v.phase === 'active') for (const i of [-2, -1, 0, 1, 2]) p.line(x + i * 14, y - q.h - 18, x + i * 14, y - q.h - 32, B5); }
   return { buf: p, ox: QX, oy: QY };
 }
-export const WARDENS = { krtek: drawMole, zvonik: drawBell, san: drawWyrm, kralovna: drawQueen };
+/** V dole je tma: tmavá srst a uhlí se o stupeň zesvětlí, aby se strážce neztratil ve skále. Obrys zůstává. */
+const lit = (draw, pairs) => { const map = new Map(pairs); return v => { const d = draw(v), a = d.buf.d; for (let i = 0; i < a.length; i++) { const c = map.get(a[i]); if (c !== undefined) a[i] = c; } return d; }; };
+export const WARDENS = { krtek: lit(drawMole, [[P2, P3], [P3, P5], [P4, S2], [P5, S3]]), zvonik: lit(drawBell, [[P2, P4], [P3, P5], [P4, S2]]), san: lit(drawWyrm, [[P2, P3], [P3, B1], [P4, B2]]), kralovna: drawQueen };
