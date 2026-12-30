@@ -61,7 +61,7 @@ export function parseLevel(def) {
   if (heights) for (const e of entities) if (e.y === undefined) e.py = heights[Math.max(0, Math.min(heights.length - 1, Math.round(e.px)))];
 
   return {
-    posts, ledges, heights, wild: Boolean(def.wild), place: def.place ?? null, terrainSurface: def.terrainSurface ?? 'dirt',
+    posts, ledges, heights, wild: Boolean(def.wild), place: def.place ?? null, floor: def.floor ?? null, terrainSurface: def.terrainSurface ?? 'dirt',
     id: def.id, name: def.name ?? def.id, background: def.background, ambience: def.ambience,
     cols, rows: grid.length, width: cols * TILE, height: grid.length * TILE, zones, entities,
     tile(cx, cy) {

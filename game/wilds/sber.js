@@ -4,6 +4,7 @@ import { paintFolk } from '../../art/scenes/townsfolk.js';
 import { hints, purse } from '../work/place.js';
 import { windAt } from '../../art/wind.js';
 import data from '../../design/sber.json' with { type: 'json' };
+import { MATERIALS } from '../items/bag.js';
 import { Field } from '../gather/field.js';
 import { Hunt } from '../gather/hunt.js';
 import { Labour } from '../gather/labour.js';
@@ -41,7 +42,15 @@ export const sber = {
     if (id === '@sber_sipy') { memo.sipy = data.luk.sipu; w.sound('world.pickup'); }
     if (id === '@sber_sekera') { memo.sekera = 1; w.sound('world.pickup'); }
     if (id === '@sber_zakazka') { const next = f.trade.deliver(); if (next) { w.talk(next); return true; } }
+    if (id === '@sber_vim_doly') { w.mark({ id: 'vchod-hlubina', place: 'stola', x: 980, y: 496, label: 'Sestup do Hlubiny', icon: 'ruda', known: true }); w.mark({ id: 'vchod-sluj', place: 'skaly', x: 1740, label: 'Ledová trhlina', icon: 'ruda', known: true }); }
+    if (id === '@sber_vim_hvozd') { w.mark({ id: 'vchod-hvozd', place: 'les', x: 2490, label: 'Pěšina do hvozdu', icon: 'strom', known: true }); w.mark({ id: 'vchod-koreni', place: 'hvozd', x: 2930, label: 'Sestup mezi kořeny', icon: 'ruda', known: true }); }
     done(); if (id.startsWith('@sber_prodej_')) f?.trade.open(id.slice(13)); return true;
+  },
+  /** Co se dá právě udělat pro Pařeza a Rohlenu. Nic nemění, čte to magická mapa. */
+  ukoly(w) {
+    if (!w.run) return []; const { order } = new Trade({ w }), t = data.ukoly, out = [], hot = MATERIALS[data.poptavka.co[wanted(w.day)]].nazev;
+    if (!order.done) out.push({ id: 'zakazka', nazev: t.zakazka, text: t.zakazka_text.replace('{n}', MATERIALS[order.id].nazev.toLowerCase()).replace('{m}', order.have), place: 'les', x: 500, druh: w.memo.sekera ? 'ukol' : 'nabidka' });
+    out.push({ id: 'shani', nazev: t.shani, text: t.shani_text.replace('{n}', hot), place: 'plane', x: 432, druh: 'nabidka' }); return out;
   },
   won(w, who) { return Boolean(at(w)?.hunt.won(who)); },
   lost(w, by) { if (String(by).startsWith('kanec-')) return { talk: 'sber.rohlena.nasla', place: 'plane', x: 440 }; },
@@ -52,7 +61,7 @@ export const sber = {
     const f = at(w); if (!f) return; const put = (x, y, c, d) => easel.put(x - easel.cam, y, c, d), front = layer === 'front', { camp } = f;
     if (!front && camp?.id === 'rohlena' && w.visible(camp.x, 190)) drawHuntCamp(put, camp.x + 14, camp.y, f.t, windAt(f.t, camp.x));
     f.labour.paint(put, front); f.hunt.paint(put, front, easel);
-    if (!front) { if (camp && w.visible(camp.x, 190)) { drawTable(put, camp.x + 14, camp.y); f.trade.paint(put); } f.paint(put); } else f.paintFront(put);
+    if (!front) { if (camp && w.visible(camp.x, 190)) { drawTable(put, camp.x + 14, camp.y); f.trade.paint(put); } f.paint(put); } else { f.paintFront(put); f.labour.paintFront(put); }
   },
   figure(easel, view, w) {
     const f = at(w); if (!f) return false; if (view.kind in PEOPLE) { paintFolk(easel, { ...view, hero: f.hero.x, talking: w.story.ui.screen === 'talk' || f.trade.job?.who === view.kind }); return true; }

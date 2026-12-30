@@ -52,17 +52,24 @@
   "nit": "Nit ví kudy. Já ne."
  },
  "mapa": {
-  "napoveda": "← → ↑ ↓ prohlížet   Enter: tam mě veď   Esc složit",
-  "zrus": "← → ↑ ↓ prohlížet   Enter: už mě neveď   Esc složit",
+  "napoveda": "šipky prohlížet   Enter: tam mě veď   Esc složit",
+  "zrus": "šipky prohlížet   Enter: už mě neveď   Esc složit",
   "kde": "Tady jsem.",
   "prazdno": "Sem jsem ještě {nedošel|nedošla}.",
-  "nove": "Nové místo na papíře"
+  "nove": "Nové místo na papíře",
+  "seznam": "↑ ↓ vybrat   Enter: veď mě   Q zavřít",
+  "klavesa": "Q úkoly",
+  "ukoly": "Úkoly",
+  "bez_ukolu": "Nikdo po mně nic nechce.",
+  "najdes": "Je tu:",
+  "neznam": "Něco tam je. Uvidím, až přijdu blíž."
  },
  "popisky": {
   "mestecko": "Most, loď vzhůru dnem a moc zvonků.",
   "ohrada": "Kůly, provazy a Zvonovo koště.",
   "plane": "Tráva, vítr a mlýn, co nemele.",
   "les": "Šeptá. Když se zastavíš, přestane.",
+  "hvozd": "Nikdo tu nikdy nekácel. Je to slyšet.",
   "kruh": "Kameny stojí v kruhu a čekají.",
   "skaly": "Kouř mezi zuby. Někdo tam vaří.",
   "stola": "Tma se dvěma patry.",

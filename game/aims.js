@@ -10,11 +10,15 @@ import { inflect } from './work/place.js';
 const QUARTERS = Object.keys(CITY).filter(id => id !== 'kolbiste'), MOST = 7;
 const count = (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
 
-/** vars = story.vars(). Vrací [{ text, sub }], nejdůležitější první. */
-export function aimsOf(run, vars) {
+/** Co se o hrdinovi dá říct v podmínkách a textech: vars = story.vars() a k nim počty. Čte to i mapa úkolů. */
+export function factsOf(run, vars) {
   const { today, keep } = run, f = today.flags, points = today.points ?? 0, done = vars.kusu ?? 0, debt = debtOf(today, vydelky.herna);
-  const all = { mapa_n: 0, ...vars, stav: f.stage ?? 'ulicka', body: points, volne_body: count(points, 'volný bod', 'volné body', 'volných bodů'), balicek: f.balicek ?? '', dluh: debt, dluh_text: inflect(debt),
+  return { mapa_n: 0, ...vars, stav: f.stage ?? 'ulicka', body: points, volne_body: count(points, 'volný bod', 'volné body', 'volných bodů'), balicek: f.balicek ?? '', dluh: debt, dluh_text: inflect(debt),
     kusu: done, kusu_text: `${done} ze 3`, vpusten: Boolean(f.vpusten), hromek: Boolean(f.hromek), kladivo: Boolean(f.hromkovo_kladivo), mistr_n: today.prace?.mistr?.length ?? 0, kouzlo: Boolean(keep.magie),
     ctvrti_n: (keep.mapa?.seen ?? []).filter(id => QUARTERS.includes(id)).length };
+}
+/** Vrací [{ text, sub }], nejdůležitější první. */
+export function aimsOf(run, vars) {
+  const all = factsOf(run, vars), { keep } = run;
   return data.radky.filter(r => check(r.kdyz, all)).slice(0, MOST).map(r => ({ sub: Boolean(r.pod), text: inForm(r.text.replace(/\{(\w+)\}/g, (_, k) => all[k] ?? ''), keep.look?.form) }));
 }
