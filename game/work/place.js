@@ -66,8 +66,11 @@ export class Place {
   // --- nad světem ---
   draw(ctx) {
     this.overlay?.(ctx);
-    if (this.said && this.ctx.ui.screen !== 'talk') { const at = this.heads()[this.said.who] ?? [240, 100]; drawSpeech(ctx, this.said.who, this.said.text, at, { t: this.said.t, calm: this.ctx.ui.settings?.calm }); }
+    this.speech(ctx);
     purse(ctx, this.today.coins, this.money, this.t);
+  }
+  speech(ctx) {
+    if (this.said && this.ctx.ui.screen !== 'talk') { const at = this.heads()[this.said.who] ?? [240, 100]; drawSpeech(ctx, this.said.who, this.said.text, at, { t: this.said.t, calm: this.ctx.ui.settings?.calm }); }
   }
   hints(ctx, rows, y, right) { hints(ctx, rows, y, right); }
 }

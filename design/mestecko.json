@@ -469,7 +469,18 @@
    "volby": [
     {
      "text": "Co se dá koupit?",
+     "kdyz": "!klika_ma",
      "do": "mesto.klika.zbozi"
+    },
+    {
+     "text": "Co se dá koupit?",
+     "kdyz": "klika_ma&&!klika_zna",
+     "do": "mesto.klika.otevre"
+    },
+    {
+     "text": "Ukaž, co máš.",
+     "kdyz": "klika_zna",
+     "do": "@klika"
     },
     {
      "text": "Čí jsou ty zvonky?",
@@ -485,14 +496,27 @@
    "radky": [
     {
      "kdo": "klika",
-     "text": "Pro tebe zatím nic. Beru groše a ty máš jen {grose}."
+     "text": "Pro tebe zatím nic. Grošů máš {grose} a to je na mě málo."
     },
     {
      "kdo": "klika",
-     "text": "Přijď, až budeš mít co zamykat."
+     "text": "Přijď, až budeš mít co zamykat. Řekněme třicet. Pak ti ukážu propadlý zástavy."
     }
    ],
    "do": "@konec"
+  },
+  "mesto.klika.otevre": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Slyším, že cinkáš. Třicet tam bude. S tím už se dá mluvit."
+    },
+    {
+     "kdo": "klika",
+     "text": "Pojď blíž. Tyhle věci si lidi zastavili a už pro ně nepřišli."
+    }
+   ],
+   "do": "@klika"
   },
   "mesto.klika.zvonky": {
    "radky": [
@@ -1165,6 +1189,19 @@
     }
    ],
    "kdyz": "prani==jilec&&den==2",
+   "blizko": 110
+  },
+  {
+   "id": "klika-vola",
+   "x": 2130,
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Hej, ty cinkáš! Pojď sem, něco ti ukážu.",
+     "s": 3
+    }
+   ],
+   "kdyz": "klika_ma&&!klika_zna",
    "blizko": 110
   },
   {

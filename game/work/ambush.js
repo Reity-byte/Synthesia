@@ -6,6 +6,7 @@ import { Enemy } from '../../core/src/enemy.js';
 import { TOWN } from '../../art/scenes/town.js';
 import { debtOf, overdue } from './dice.js';
 import { inflect } from './place.js';
+import { visibleCoins } from './pledges.js';
 
 const R = data.lapkove, MID = (TOWN.bridge[0] + TOWN.bridge[1]) / 2, G = TOWN.ground, OUT = 330;
 /** Kde se perou: most a kousek břehu. Dál za hrdinou nejdou, proto se dá utéct. */
@@ -15,16 +16,16 @@ ENEMIES.sojka ??= { ...ENEMIES.vrana, name: 'Sojka', coins: R.kapsa.sojka, hp: 2
 
 /** Proč na hrdinu čekají: 'dum' | 'dluh' | 'penize' | null */
 export function motive(today) {
-  const { flags, minutes, day, coins } = today;
+  const { flags, minutes, day } = today;
   if (minutes < R.od || flags.lapka_klid >= day) return null;
   if (flags.dum_nepritel || (flags.pochuzka === 'okradl' && day > (flags.balicek_den ?? Infinity))) return 'dum';
   if (overdue(today)) return 'dluh';
-  return coins >= R.nos && !flags.lapka_znamy ? 'penize' : null;
+  return visibleCoins(today) >= R.nos && !flags.lapka_znamy ? 'penize' : null;
 }
 /** Kolik si řeknou. Dům a dluh mají pevnou cenu, za most se platí podle měšce. */
-export const toll = (today, why) => why === 'dum' ? R.dum : why === 'dluh' ? debtOf(today, data.herna) : Math.max(R.mytne_min, Math.ceil(today.coins * R.mytne));
+export const toll = (today, why) => why === 'dum' ? R.dum : why === 'dluh' ? debtOf(today, data.herna) : Math.max(R.mytne_min, Math.ceil(visibleCoins(today) * R.mytne));
 /** O kolik hrdina přijde, když prohraje. */
-export const loot = (today, why) => Math.min(today.coins, why === 'penize' ? Math.ceil(today.coins * R.lup) : toll(today, why));
+export const loot = (today, why) => Math.min(today.coins, why === 'penize' ? Math.ceil(visibleCoins(today) * R.lup) : toll(today, why));
 
 export class Ambush {
   constructor(story) { this.story = story; this.reset(); }

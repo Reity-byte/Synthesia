@@ -1,5 +1,6 @@
 // Kdo venku číhá: goblini, bandité, bestie, a Světlonoš, u kterého hrdina poprvé potká magii.
 // Čísla a texty design/nestvury.json, útoky core/data/wild.js, kresba art/monsters.js, art/bandits.js a art/spells.js.
+import { visibleCoins } from '../work/pledges.js';
 import data from '../../design/nestvury.json' with { type: 'json' };
 import { ENEMIES } from '../../core/data/enemies.js';
 import { MONSTERS, drawLantern } from '../../art/monsters.js';
@@ -93,7 +94,7 @@ export const monsters = {
   /** Goblini i bandité berou groše, ne život. Bestie a kouzla zabíjejí. */
   lost(w, by) {
     const kind = kindOf(by); if (!OURS.has(kind)) return null;
-    const goblins = GOBLINS.has(kind), { today } = w.run, lost = Math.ceil(today.coins * data.lup[goblins ? 'goblini' : 'bandite']); today.coins -= lost;
+    const goblins = GOBLINS.has(kind), { today } = w.run, lost = Math.ceil(visibleCoins(today) * data.lup[goblins ? 'goblini' : 'bandite']); today.coins -= lost;
     return { talk: `nestvury.${goblins ? 'okraden' : 'obran'}${lost ? '' : '_nic'}`, place: goblins ? w.id === 'plane' ? 'plane' : 'les' : 'plane', x: goblins ? w.id === 'plane' ? 300 : 90 : 1452 };
   },
 

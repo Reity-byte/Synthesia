@@ -2,10 +2,11 @@
 import { Smithy } from './smithy.js';
 import { Den } from './den.js';
 import { Market } from './market.js';
+import { Pawnshop } from './klika.js';
 import { Tavern } from '../tavern.js';
 import { BarHang, LogLift } from './training.js';
 
-const PLACES = { kovarna: Smithy, herna: Den, trziste: Market, krcma: Tavern, klada: LogLift, hrazda: BarHang };
+const PLACES = { kovarna: Smithy, herna: Den, trziste: Market, krcma: Tavern, klika: Pawnshop, klada: LogLift, hrazda: BarHang };
 /** ctx = { game, ui, story, sound, music, stage, done } */
 export function openPlace(id, ctx) {
   const Kind = PLACES[id]; return Kind ? new Kind(ctx) : false;
