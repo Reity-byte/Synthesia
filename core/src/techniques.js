@@ -47,6 +47,11 @@ export const TECHNIQUES = {
     },
   },
 
+  /** Dýky, naučené zakončení: po ráně odskočí z dosahu. */
+  odskok: {
+    enter(p, a, phase) { if (phase === 'recovery') { p.vx = -p.facing * a.move.hop; p.emit('dodge', { air: false, hop: true }); } },
+  },
+
   /** Obouručák: skok a dopad celé čepele. Nápřah trvá, dokud je hrdina ve vzduchu. */
   gilotina: {
     move(p, a, dt) {

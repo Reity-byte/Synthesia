@@ -2,6 +2,7 @@
 import { inForm } from '../art/look.js';
 import { bodyOfRun } from './work/drill.js';
 import { knownSpells, magicOf } from './magic.js';
+import { skillsOf, tuned } from './teachers/skills.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
@@ -16,7 +17,7 @@ export function heroMods(run) {
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
-  mods.magic = magicOf(run);
+  mods.magic = tuned(run, magicOf(run)); mods.skills = skillsOf(run);
   return mods;
 }
 /** Přičte XP, vrátí počet nových úrovní. */

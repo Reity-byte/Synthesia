@@ -32,12 +32,16 @@ export const T = {
   keys: { left: 'A', right: 'D', jump: 'mezerník', down: 'S', light: 'J', heavy: 'R', guard: 'F', dodge: 'Shift', interact: 'E' }, // E v souboji bude jednou léčit; léčení zatím není, tak ho neukazovat
   mouse: { light: 'left', guard: 'right', heavy: 'wheel' }, // na prkně se kreslí jako vyrytá myš před klávesou
   tutorial: { hold: 'podržet', skip: 'podrž Enter: jdu rovnou do kruhu' },
-  pause: { root: 'Chvíle klidu', settings: 'Nastavení', who: '', items: [['resume', 'Pokračovat'], ['who', 'Kdo jsem'], ['bag', 'Batoh'], ['settings', 'Nastavení'], ['quit', 'Do hlavního menu']],
-    hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět' } },
+  pause: { root: '', settings: 'Nastavení', who: '', aims: 'Co mám v hlavě', keys: 'Co umí ruce', items: [['resume', 'Pokračovat'], ['aims', 'Co dál'], ['who', 'Kdo jsem'], ['bag', 'Batoh'], ['keys', 'Ovládání'], ['settings', 'Nastavení'], ['quit', 'Do hlavního menu']],
+    noAims: 'Nic. Tak se aspoň projdu.', parts: [[540, 'ráno'], [720, 'dopoledne'], [780, 'poledne'], [1080, 'odpoledne'], [1260, 'večer'], [1441, 'noc']],
+    hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět', whoSpend: '← → prohlížet   ↑ přidat bod   Esc zpět', aims: 'Esc zpět', keys: 'Esc zpět' } },
+  controls: [
+    [['left', 'right'], 'chodit'], [['jump'], 'skočit'], [['light'], 'rychlý úder'], [['heavy'], 'těžký úder, drž a zesílí'], [['guard'], 'krýt se, včas odrazit'], [['dodge'], 'uhnout'],
+    [['interact'], 'promluvit, použít'], [['M'], 'mapa a kam mě vést'], [['B'], 'batoh'], [['Q'], 'vyměnit zbraň'], [['C'], 'kouzlo, drž celé slovo'], [['Esc'], 'zavřít oči'] ],
   settings: { music: 'Hudba', sfx: 'Zvuky', amb: 'Déšť a ruch města', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
-  who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}  (↑ přidat)`,
+  who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}`,
     spells: { jiskra: 'Jiskra: C', koreny: 'Kořání: S + C', ticho: 'Ticho: v krytu C', krok: 'Ozvěna: při úskoku C' },
-    stats: { sila: ['Síla', 'Jak tvrdě biješ a co uneseš.'], telo: ['Tělo', 'Kolik toho vydržíš, než padneš.'], hbitost: ['Hbitost', 'Uhnout, skočit, zmizet.'], um: ['Um', 'Řemeslo a čísla.'], jazyk: ['Jazyk', 'Obchod, lež a velení.'] },
+    stats: { sila: ['Síla', 'Každý bod přidá úderům 4 % síly.'], telo: ['Tělo', 'Každý bod přidá 6 zdraví.'], hbitost: ['Hbitost', 'Každý bod tě v úhybu déle ochrání.'], um: ['Um', 'Kladivo ti odpustí víc a kouzla budou silnější.'], jazyk: ['Jazyk', 'Líp prodáš lež a cech dostane lepší cenu.'] },
     unknown: 'Něco v sobě máš. Zatím nevíš co.', sense: 'Něco se ukazuje', gift: 'Vloha: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
   hint: { look: '↑ ↓ co změnit   ← → jak   Enter hotovo   Esc zpět', pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
 };

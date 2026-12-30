@@ -332,7 +332,8 @@ export class Game {
 
   usable() {
     if (this.locked || this.nearestFoe() || this.player.state !== 'free' || !this.player.onGround) return null;
-    return this.props.find(p => p.use && Math.abs(p.px - this.player.x) < 22 && Math.abs(p.py - this.player.y) < 24) ?? null;
+    const far = p => Math.abs(p.px - this.player.x);       // of two things side by side the nearer one answers
+    return this.props.reduce((best, p) => p.use && far(p) < 22 && Math.abs(p.py - this.player.y) < 24 && (!best || far(p) < far(best)) ? p : best, null);
   }
   use(prop) {
     if (prop.use.event === 'sleep') this.sleep();
@@ -348,7 +349,7 @@ export class Game {
       difficulty: this.run?.difficulty ?? null, returnsLeft: this.run ? returnsLeft(this.run) : 0, hasSave: Boolean(this.run),
       prompt: prop ? { text: prop.use.text, x: prop.px, y: prop.py - 30,
         progress: prop.use.hold ? Math.min(1, this.holdT / prop.use.hold) : 0 } : null,
-      foes: this.enemies.filter(e => (e.awake || e.sinceHurt < 2) && !e.dead).map(e => ({
+      foes: this.enemies.filter(e => (e.awake || e.sinceHurt < 2) && !e.dead && !e.def.lesson).map(e => ({
         id: e.id, name: e.def.name, hp: e.hp, maxHp: e.maxHp, poise: Math.max(0, e.poise), maxPoise: e.maxPoise,
         staggered: e.state === 'stagger', x: e.x, y: e.y })),
     };

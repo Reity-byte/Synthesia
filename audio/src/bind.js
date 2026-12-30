@@ -10,10 +10,11 @@ const FIGHT = {
   soudek: ['jama', 1], udice: ['jama', 2], mnisek: ['jama', 3],
   goblin: ['lov', 1], prakac: ['lov', 1], saman: ['lov', 1], cepnik: ['lov', 2], kusnik: ['lov', 2],
   sliz: ['lov', 3], sliz_jantar: ['lov', 3], rudozrout: ['lov', 3], mura: ['lov', 3], kostlivec: ['lov', 3],
-  svetlonos: ['svetlonos', 1], hejkal: ['hejkal', 1],
+  svetlonos: ['svetlonos', 1], hejkal: ['hejkal', 1], kanec: ['lov', 3],
+  valcha: ['ohrada', 2], beta: ['ohrada', 2], andela: ['ohrada', 2], jilek: ['ohrada', 3], sidlo: ['ohrada', 3], // teachers: a sparring match, nobody's life is at stake
 };
 /** Pitch of a human voice. Creatures have sounds of their own below. */
-const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8, verej: 1.15, cvik: 1.05, kotva: 0.62, ozvena: 1.4, cepnik: 0.82, kusnik: 1.05, soudek: 0.75, udice: 1.3, mnisek: 1.15, lasicka: 1.5 };
+const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8, verej: 1.15, cvik: 1.05, kotva: 0.62, ozvena: 1.4, cepnik: 0.82, kusnik: 1.05, soudek: 0.75, udice: 1.3, mnisek: 1.15, lasicka: 1.5, valcha: 1.25, jilek: 0.92, sidlo: 1.2, beta: 1.1, andela: 1.35 };
 /** Creatures: [pitch, alert, attack, hurt, death]. */
 const goblin = (pitch, attack = 'mon.goblin.attack') => [pitch, 'mon.goblin.alert', attack, 'mon.goblin.hurt', 'mon.goblin.die'];
 const sliz = (pitch) => [pitch, 'mon.sliz.wind', 'mon.sliz.wind', 'mon.sliz.hurt', 'mon.sliz.die'];
@@ -23,6 +24,7 @@ const CREATURE = {
   hejkal: [1, 'mon.hejkal.call', 'mon.hejkal.breath', 'mon.hejkal.hurt', 'mon.hejkal.die'],
   svetlonos: [1, 'mon.lucerna.wind', 'mon.lucerna.wind', 'mon.lucerna.hurt', 'mon.lucerna.die'],
   mura: [1, 'mon.mura.fly', 'mon.mura.fly', 'mon.mura.hurt', 'mon.mura.dust'],
+  kanec: [1, 'sber.kanec', 'sber.kanec', 'sber.kanec', 'sber.dopad'],
   kostlivec: [1, 'mon.kosti.rise', 'mon.kosti', 'mon.kosti.hurt', 'mon.kosti.pile'],
 };
 const PLACE_OF = { 'yard-day': ['ohrada', 0], ulicka: ['ulicka', 1], alley: ['ulicka', 1], mestecko: ['mestecko', 0], ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice', 'podbrodi', 'kolbiste'].map((id) => [id, [id, 0]])) };
@@ -42,7 +44,7 @@ const MOVE_SOUND = {
   strmhlav: ['mon.mura.fly', 'mon.mura.dive'], prach: ['mon.mura.fly', 'mon.mura.dust'], rez: ['mon.kosti', 'blade.swing'], vypad: ['mon.kosti', 'blade.swing'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
-const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit']);
+const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit', 'pestiKonec', 'pestiUskok', 'pestiOdveta']);
 
 /** Zvuk zbraní: [švih, zásah, výška]. Velké rány mají vlastní dvojici. */
 const STEEL = { mec: ['blade.swing', 'blade.hit', 1], katana: ['blade.swing', 'blade.hit', 1.15], dyky: ['blade.swing', 'blade.hit', 1.4], kopi: ['blade.swing', 'blade.hit', 0.92],
@@ -90,9 +92,9 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('swing', (e) => {
     const steel = e.who === 'hero' && steelOf(e.move);
     if (!steel) return;
-    if (e.move !== 'katanaHeavy') audio.play(/Heavy|Slam/.test(e.move) && !e.move.startsWith('dyky') ? 'blade.swing.big' : steel[0], { x: e.x, strength: e.strength, pitch: steel[2] });
-    if (/^katana(1|4|Dash)$/.test(e.move)) audio.play('katana.draw', { x: e.x });
-    if (game.heroWeapon?.aura && /Heavy|3|5|Slam|Odveta/.test(e.move)) audio.play('aura.flare', { x: e.x });
+    if (e.move !== 'katanaHeavy') audio.play(/Heavy|Slam|(?<!katana)Konec/.test(e.move) && !e.move.startsWith('dyky') ? 'blade.swing.big' : steel[0], { x: e.x, strength: e.strength, pitch: steel[2] });
+    if (/^katana(1|4|Dash|Konec|Uskok)$/.test(e.move)) audio.play('katana.draw', { x: e.x });
+    if (game.heroWeapon?.aura && /Heavy|3|5|Slam|Odveta|Konec|Uskok/.test(e.move)) audio.play('aura.flare', { x: e.x });
   });
   on('swing', (e) => steelOf(e.move) ? null : audio.play(MOVE_SOUND[e.move]?.[1] ?? (HEAVY.has(e.move) ? 'combat.swing.heavy' : 'combat.swing.light'), e));
   on('telegraph', (e) => {

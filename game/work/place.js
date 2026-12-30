@@ -82,8 +82,9 @@ export function hints(ctx, rows, y = 250, right = 462) {
   for (const [k, s] of rows) { drawText(ctx, k, x, y, PAL.hemp[3], { shade: null }); x += measure(k) + 6; drawText(ctx, s, x, y, PAL.text[2], { shade: null }); x += measure(s) + 18; }
 }
 
-/** Měšec: s penězi tloustne. Číslo se ukáže vedle něj, přírůstek nad ním. */
+/** Měšec: s penězi tloustne. Číslo se ukáže vedle něj, přírůstek nad ním. `drawn` říká pouličnímu měšci, že už jeden na obrázku je. */
 export function purse(ctx, coins, change, t) {
+  purse.drawn = true;
   const fat = 1 - Math.exp(-coins / 45), jump = change && change.t < .3 ? Math.sin(change.t / .3 * Math.PI) * 3 : 0, cx = 26, base = 258, h = Math.round(11 + fat * 9), w = 7 + fat * 7;
   const box = (x, y, a, b, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), a, b); };
   for (let j = -1; j <= h; j++) { const k = clamp(j / h), r = Math.round(w * Math.sin(Math.min(1, .18 + k * .95) * Math.PI * .62) + (j > h - 2 ? -2 : 0)); box(cx - r - 1, base - h + j - jump, r * 2 + 3, 1, PAL.ink); if (j >= 0 && j < h) { box(cx - r, base - h + j - jump, r * 2 + 1, 1, PAL.wood[2]); box(cx - r, base - h + j - jump, Math.ceil(r * .7), 1, PAL.wood[3]); if (j > h * .6) box(cx + r * .2, base - h + j - jump, Math.ceil(r * .6), 1, PAL.wood[1]); } }

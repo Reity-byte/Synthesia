@@ -62,9 +62,11 @@ export class Story {
     on('run.wiped', () => { this.#clear(); ui.show('returning', { returnsLeft: 0, over: true }); });
   }
   get run() { return this.game.run; }
-  get flags() { return this.run.today.flags; }
+  get flags() { return this.run?.today.flags; }
   get inYard() { return this.game.level.id.startsWith('ohrada'); }
   get inTown() { return this.game.level.id === 'mestecko'; }
+  /** První kroky v uličce: dokud hrdina nepopojde, svítí, čím se chodí. */
+  get firstSteps() { return this.flags?.stage === 'cesta' && this.game.level.id === 'ulicka' && this.playing && !this.run.deaths && this.game.player.x < 190; }
   get playing() { return this.game.mode === 'play' && this.ui.screen === 'hud' && !this.game.locked; }
   #returns() { const left = this.game.hud().returnsLeft; return { returnsLeft: left }; }
 
@@ -303,8 +305,9 @@ export class Story {
   }
   /** Činnost, kterou otevřel systém venku. */
   openActivity(activity) { this.#hold(); this.barkState = null; this.hooks.fade(() => { this.activity = activity; activity.done ??= () => this.#leave(); }); }
-  /** Batoh jde otevřít všude, kde se zrovna nebojuje a nemluví. */
-  get canOpenBag() { return this.playing && !this.activity && !this.sitting && !this.tutorial && !this.flags.vyzva_boj && !this.game.nearestFoe(); }
+  /** Batoh jde otevřít všude, kde se zrovna nebojuje a nemluví. bagFree platí i se zavřenýma očima, v pauze. */
+  get canOpenBag() { return this.playing && this.bagFree; }
+  get bagFree() { return !this.game.locked && !this.activity && !this.sitting && !this.tutorial && !this.flags.vyzva_boj && !this.game.nearestFoe(); }
   openBag() {
     if (!this.canOpenBag) return this.sound('ui.deny');
     this.#hold(); this.barkState = null; this.activity = openSatchel({ game: this.game, ui: this.ui, sound: this.sound, apply: () => this.applyMods(), done: () => { this.dropActivity(); this.#hud(); } });

@@ -4,6 +4,7 @@ import { prace } from '../trades/system.js';
 import { sber } from './sber.js';
 import { cech, companion } from '../guild/index.js';
 import { arena } from '../arena/index.js';
+import { ucitele, uciteleVeMeste } from '../teachers/index.js';
 import { hlidka, jama, pramen } from '../city/more.js';
 import { hut } from '../items/smelter.js';
 import { mesto } from '../city/index.js';
@@ -12,10 +13,12 @@ export const SYSTEMS = [
   companion,                       // první: jen počítá společná vítězství a nechá je dál
   sber,
   monsters,
+  ucitele,
   // systémy velkého města (mesto: true) sem, před mesto: to je poslední a zavírá dveře, které nikdo neobsadil
   prace,
   cech,
   arena,
+  uciteleVeMeste,
   jama,
   hlidka,
   pramen,

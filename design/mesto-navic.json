@@ -109,6 +109,10 @@
    ],
    "volby": [
     {
+     "text": "Kdo se tu bije?",
+     "do": "jama.kdo"
+    },
+    {
      "text": "Pět grošů na sebe.",
      "do": "@jama_boj_5",
      "kdyz": "jama_lze&&grose>=5"
@@ -122,10 +126,6 @@
      "text": "Padesát. Celej večer.",
      "do": "@jama_boj_50",
      "kdyz": "jama_lze&&grose>=50"
-    },
-    {
-     "text": "Kdo se tu bije?",
-     "do": "jama.kdo"
     },
     {
      "text": "Ty chceš ještě něco.",

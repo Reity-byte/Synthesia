@@ -28,7 +28,8 @@ export function drawSpeech(ctx, who, text, [ax, ay], { shown = Infinity, t = 1, 
   const x = clamp(ax - w / 2, 18, W - 18 - w), y = Math.max(20, ay - 20 - h), grow = clamp(t / .18);
   if (!v.thought) { lines.forEach((l, i) => drawBrush(ctx, x - 13 - (i % 2) * 4, y + i * lh - 5 * k, measure(l, k) + 46 + (i % 2) * 6, lh + 5, PAL.ink, { grow, seed: seed + i * 3 }));
     for (let i = 0; i < 3; i++) { const q = i / 3, r = 5 - i * 1.5; ctx.fillStyle = PAL.ink; const px = clamp(ax, x + 6, x + w - 6), X = px + (ax - px) * q, Y = y + h + 1 + (ay - y - h - 4) * q; ctx.fillRect(X - r / 2 | 0, Y | 0, r | 0 || 1, Math.max(2, r - 1) | 0); } }
-  else for (let i = 0; i < 3; i++) { ctx.fillStyle = PAL.thoughts; ctx.fillRect(ax + i * 2 - 2 | 0, ay - 4 - i * 6 | 0, 1 + i, 1 + i); }
+  else { ctx.save(); ctx.globalAlpha = .7; lines.forEach((l, i) => drawBrush(ctx, x - 9, y + i * lh - 3, measure(l, k) + 30, lh, PAL.ink, { grow, seed: seed + i * 3 })); ctx.restore(); }       // myšlenka má jen závoj, ale na cihlách se musí dát přečíst
+  if (v.thought) for (let i = 0; i < 3; i++) { ctx.fillStyle = PAL.thoughts; ctx.fillRect(ax + i * 2 - 2 | 0, ay - 4 - i * 6 | 0, 1 + i, 1 + i); }
   if (T.names[who]) drawText(ctx, T.names[who], x, y - 12 - (k > 1 ? 5 : 0), PAL.hemp[3]);
   const tremble = v.shake && !calm ? Math.round(Math.sin(t * 38)) * .5 : 0; let left = shown;
   lines.forEach((l, i) => { if (left > 0) drawText(ctx, l.slice(0, left), x + tremble, y + i * lh + 1, v.thought ? PAL.thoughts : PAL.text[3], { k, shade: v.thought ? PAL.ink : null }); left -= l.length + 1; });

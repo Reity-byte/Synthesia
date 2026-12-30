@@ -12,6 +12,9 @@ export const ORDERS = ['briza', 'jasan', 'dub'];
 export const orderOf = day => ORDERS[(day * 2 + 1) % 3];
 /** Kolik dá za kus; co se dnes shání, je dražší. */
 export const offer = (id, jakost, day) => Math.max(1, Math.round(priceOf(id, jakost) * (id === data.poptavka.co[wanted(day)] ? data.poptavka.nasobek : MATERIALS[id].druh === 'kov' ? data.poptavka.ruda : 1)));       // rudu jen přeprodává kováři
+/** Od sedmého kusu téhož za den dává výkupčí míň, ať se nevyplatí vybít celý les. Rudu bere vždycky stejně. */
+export const sated = (id, sold) => MATERIALS[id].druh !== 'kov' && sold >= data.poptavka.dost;
+export const worth = (id, jakost, day, sold = 0) => sated(id, sold) ? Math.max(1, Math.round(offer(id, jakost, day) * data.poptavka.nad_dost)) : offer(id, jakost, day);
 /** Hromádky na stole: každá jakost leží zvlášť. */
 export const piles = (run, who) => BUYS[who].flatMap(druh => materials(run, [druh])).flatMap(m => [3, 2, 1].filter(j => m.stack[j - 1]).map(j => ({ id: m.id, jakost: j, n: m.stack[j - 1], nazev: m.nazev })));
 
@@ -20,14 +23,16 @@ export class Trade {
   get w() { return this.f.w; }
   get job() { const { job } = this.f; return job?.kind === 'prodej' ? job : null; }
   table(who) { return who === 'rohlena' ? this.w.prop('rohlena').px + 14 : this.w.prop('parez').px + 14; }
-  say(text, pile) { const { job, w } = this; w.say(job.who, inForm(pile ? text.replace('{c}', inflect(offer(pile.id, pile.jakost, w.day))) : text), 4); }
+  say(text, pile) { const { job, w } = this; w.say(job.who, inForm(pile ? text.replace('{c}', inflect(this.price(pile))) : text), 4); }
+  sold(id) { return this.w.today.vykup?.[id] ?? 0; }
+  price(pile, more = 0) { return worth(pile.id, pile.jakost, this.w.day, this.sold(pile.id) + more); }
   one(list) { return list[Math.floor(this.f.rnd(0, list.length))]; }
   open(who) {
     const list = piles(this.w.run, who); this.f.job = { kind: 'prodej', who, pick: 0, t: 0 }; this.words = data.obchod[who]; if (!list.length) return this.close(this.words.nic); this.#price();
   }
   close(text = this.words.konec) { this.say(text); this.f.job = null; this.f.game.save(); }
   get list() { return piles(this.w.run, this.job.who); }
-  #price() { const p = this.list[this.job.pick], hot = p.id === data.poptavka.co[wanted(this.w.day)]; const words = data.obchod[this.job.who][hot ? 'shana' : 'nabidka']; this.say(`${p.nazev}${p.jakost === 2 ? '' : p.jakost === 3 ? ', čistá práce' : ', potrhané'}. ${this.one(words)}`.replace(', potrhané', this.job.who === 'rohlena' && !p.id.startsWith('ruda') ? ', potrhané' : ', samá prasklina'), p); }
+  #price() { const p = this.list[this.job.pick], hot = p.id === data.poptavka.co[wanted(this.w.day)]; const words = data.obchod[this.job.who][sated(p.id, this.sold(p.id)) ? 'dost' : hot ? 'shana' : 'nabidka']; this.say(`${p.nazev}${p.jakost === 2 ? '' : p.jakost === 3 ? ', čistá práce' : ', potrhané'}. ${this.one(words)}`.replace(', potrhané', this.job.who === 'rohlena' && !p.id.startsWith('ruda') ? ', potrhané' : ', samá prasklina'), p); }
   input(action, down) {
     const { job } = this; if (!job) return false; if (action === 'pause') return false; if (!down || job.t < .15) return true; const { list } = this;
     if (action === 'left' || action === 'right') { const n = job.pick + (action === 'left' ? -1 : 1); if (n < 0) { this.close(); return true; } if (n < list.length) { job.pick = n; this.f.sound('ui.move'); this.#price(); } return true; }
@@ -35,8 +40,9 @@ export class Trade {
   }
   #sell(n) {
     const { job, w, f } = this, pile = this.list[job.pick]; n = Math.min(n, pile.n); if (!takeMaterial(w.run, pile.id, n, { jakost: pile.jakost })) return;
-    w.run.today.coins += offer(pile.id, pile.jakost, w.day) * n; this.paid = { amount: offer(pile.id, pile.jakost, w.day) * n + (this.paid?.t < .5 ? this.paid.amount : 0), t: 0 }; f.sound('world.coin.gain'); this.fly.push({ id: pile.id, x: this.table(job.who) + 10 + Math.min(job.pick, MAX - 1) * GAP, who: job.who, t: 0 }); f.dirty = .4;
-    const { list } = this; if (!list.length) return this.close(this.one(this.words.prodal)); if (job.pick >= list.length || list[job.pick].id !== pile.id || list[job.pick].jakost !== pile.jakost) { job.pick = Math.min(job.pick, list.length - 1); this.#price(); } else if (n === 1 && Math.random() < .3) this.say(this.one(this.words.prodal));
+    let sum = 0; for (let i = 0; i < n; i++) sum += this.price(pile, i); const before = this.sold(pile.id); w.today.vykup = { ...w.today.vykup, [pile.id]: before + n }; const full = !sated(pile.id, before) && sated(pile.id, before + n);
+    w.run.today.coins += sum; this.paid = { amount: sum + (this.paid?.t < .5 ? this.paid.amount : 0), t: 0 }; f.sound('world.coin.gain'); this.fly.push({ id: pile.id, x: this.table(job.who) + 10 + Math.min(job.pick, MAX - 1) * GAP, who: job.who, t: 0 }); f.dirty = .4;
+    const { list } = this; if (!list.length) return this.close(this.one(this.words.prodal)); if (job.pick >= list.length || list[job.pick].id !== pile.id || list[job.pick].jakost !== pile.jakost || full) { job.pick = Math.min(job.pick, list.length - 1); this.#price(); } else if (n === 1 && Math.random() < .3) this.say(this.one(this.words.prodal));
   }
   update(dt) {
     if (this.paid && (this.paid.t += dt) > 2.2) this.paid = null;

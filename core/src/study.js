@@ -30,7 +30,7 @@ export class Study {
   kindOf(move) {
     const { arms } = this.game.player;
     if (move?.startsWith('jiskra')) return null;                       // the cast itself has already been noted
-    if (move === arms.heavy) return 'tezke';
+    if (move === arms.heavy || /(Konec|Uskok)$/.test(move)) return 'tezke';
     return move === arms.air || move === arms.slam ? 'vzduch' : 'mackani';
   }
   of(habit) { return this.book.zna[habit] ?? 0; }
