@@ -11,6 +11,7 @@ import { drawText, measure } from '../ui/src/font.js';
 import { PAL, clamp } from '../ui/src/palette.js';
 import { T } from '../ui/src/strings.cs.js';
 import { fill } from './town-life.js';
+import { VW } from './easel.js';
 import { Place } from './work/place.js';
 import { inForm } from '../art/look.js';
 
@@ -24,10 +25,10 @@ let room = null, front = null;
 function guests(run, evening) {
   const knows = id => run.knowledge.includes(id), list = [{ id: 'zejdlik', cast: 'folk', x: TAVERN.keeper, face: -1, talk: evening ? 'zejdlik' : 'prazdno', near: TAVERN.bar - 12, name: 'Žejdlík' }];
   if (!evening) return [...list, { id: 'brblal', cast: 'folk', x: 262, face: -1, sit: 1, anim: 'sleep', talk: 'spi', name: 'Brblal' }];
-  list.push({ id: 'brblal', cast: 'folk', x: 266, face: -1, sit: 1, talk: 'brblal', name: 'Brblal' }, { id: 'host', cast: 'walker', kind: 'nosic', seed: 4, x: 210, face: 1, sit: 1 }, { id: 'host2', cast: 'walker', kind: 'dite', seed: 2, x: 236, face: 1, sit: 1 },
-    { id: 'stary', cast: 'walker', kind: 'hul', seed: 6, x: 102, face: 1, talk: 'stary', name: 'Stařík' }, { id: 'kapuce', cast: 'walker', kind: 'kapuce', seed: 1, x: 352, face: 1, talk: 'kapuce', name: '???' });
+  list.push({ id: 'brblal', cast: 'folk', x: 266, face: -1, sit: 1, talk: 'brblal', name: 'Brblal' }, { id: 'host', cast: 'walker', kind: 'nosic', seed: 4, x: 210, face: 1, sit: 1 }, { id: 'host2', cast: 'walker', kind: 'kosik', seed: 2, x: 236, face: 1, sit: 1 },
+    { id: 'stary', cast: 'walker', kind: 'hul', seed: 6, x: 108, face: 1, talk: 'stary', name: 'Stařík' }, { id: 'kapuce', cast: 'walker', kind: 'kapuce', seed: 1, x: 78, face: 1, talk: 'kapuce', name: '???' });
   if (knows('vrana_vyresena')) list.push({ id: 'vrana', cast: 'foe', x: 184, face: 1, talk: 'vrana', name: 'Vrána' });
-  if (knows('jira_porazen')) list.push({ id: 'jira', cast: 'foe', x: 322, face: -1, talk: 'jira', name: 'Jíra' });
+  if (knows('jira_porazen')) list.push({ id: 'jira', cast: 'foe', x: 326, face: -1, talk: 'jira', name: 'Jíra' });
   return list;
 }
 
@@ -86,7 +87,7 @@ export class Tavern extends Place {
   paint(easel) {
     const { fb, depth } = easel, { t, hero } = this, dark = this.mood === 'noc' || this.mood === 'soumrak', h = TAVERN.hearth;
     easel.cam = 0; easel.drop = 0; easel.ground = G; fb.d.set(room.d); depth.fill(1);
-    if (dark) for (let y = 94; y < 166; y++) for (const [a, b] of [[TAVERN.window - 17, TAVERN.window + 19], [37, 49]]) for (let x = a; x < b; x++) if (fb.d[y * 480 + x] === A3) fb.d[y * 480 + x] = A1;
+    if (dark) for (let y = 94; y < 166; y++) for (const [a, b] of [[TAVERN.window - 17, TAVERN.window + 19], [37, 49]]) for (let x = a; x < b; x++) if (fb.d[y * VW + x] === A3) fb.d[y * VW + x] = A1;
     for (let i = 0; i < 40; i++) { const n = Math.sin(t * 7 + i * 1.7) + Math.sin(t * 11 + i * .8), k = (9 + n * 3) * Math.sin((i + .5) / 40 * Math.PI) + 1; for (let j = 0; j < k; j++) easel.put(h - 20 + i, 211 - j, j < k * .4 ? F4 : j < k * .72 ? F3 : F2, 3); }
     for (let i = 0; i < 5; i++) { const a = t * .35 + i * .2, k = a % 1; easel.put(h - 6 + i * 3 + Math.sin(a * 9) * 2, 169 - k * 16, B4, 3); }     // pára z kotle
     this.paintParts(easel, true);
@@ -102,9 +103,9 @@ export class Tavern extends Place {
     front.blit(fb, 0, 0, false, 3, depth);
     for (const [x, y] of TAVERN.lamps) { const s = Math.round(Math.sin(t * 1.1 + x) * 1.4); easel.seg(x, 33, x + s, y, C.B1, 3); easel.box(x - 4 + s, y, 9, 2, C.B2, 3); easel.box(x - 3 + s, y + 2, 7, 7, F3, 3); easel.box(x - 1 + s, y + 3, 3, 4, F4, 3); easel.box(x - 4 + s, y + 9, 9, 2, C.B1, 3); }
     easel.shadow(hero.x, G + 1, 10, P2); this.art.paint(easel, this.view()); this.paintParts(easel);
-    const flick = Math.sin(t * 11) + Math.sin(t * 17) > .4 ? 3 : 0, lights = [{ x: h, y: 196, r: 96 + flick }, ...TAVERN.lamps.map(([x, y]) => ({ x, y: y + 8, r: 104 })), { x: TAVERN.keeper, y: 150, r: 66 }, { x: hero.x, y: G - 16, r: 36, plain: true }];
+    const flick = Math.sin(t * 11) + Math.sin(t * 17) > .4 ? 3 : 0, lights = [{ x: h, y: 196, r: 96 + flick }, ...TAVERN.lamps.map(([x, y]) => ({ x, y: y + 8, r: dark ? 104 : 40 })), { x: TAVERN.keeper, y: 150, r: 66 }, { x: hero.x, y: G - 16, r: 36, plain: true }];
     if (!dark) lights.push({ x: TAVERN.window, y: 114, r: 60, plain: true });
-    const mood = dark ? 'soumrak' : 'odpoledne'; easel.light({ from: mood, mood, lights, shade: [[0, 0, 480, 24]] });
+    const mood = dark ? 'soumrak' : 'odpoledne'; easel.light({ from: mood, mood, lights, shade: [[0, 0, VW, 24]] });
   }
   overlay(ctx) {
     const s = this.free && this.spot; if (!s) return;

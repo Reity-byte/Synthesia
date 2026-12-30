@@ -3,21 +3,21 @@ import { C } from '../palette.js';
 import { Pix, rng } from '../pix.js';
 import { barrel, stones } from './paint.js';
 const { P1, P2, P3, P4, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F1, A2, A3, D2 } = C;
-export const TAVERN = { w: 480, h: 270, ground: 216, door: 44, hearth: 136, table: 236, bar: 372, keeper: 410, window: 312, lamps: [[210, 78], [338, 74]] };
+export const TAVERN = { w: 481, h: 271, ground: 216, door: 44, hearth: 136, table: 236, bar: 372, keeper: 410, window: 312, lamps: [[210, 78], [338, 74]] };
 const G = TAVERN.ground;
 
 export function buildTavern() {
-  const p = new Pix(480, 270), r = rng(88);
-  p.rect(0, 0, 480, G, W3); for (let i = 0; i < 900; i++) { const x = r() * 480, y = 36 + r() * 120; p.rect(x, y, 2 + r() * 7, 1, r() > .6 ? W4 : W2); }
-  for (let x = 0; x < 480; x++) { const s = 52 + Math.sin(x * .05) * 6 + Math.sin(x * .13) * 4 + Math.max(0, 34 - Math.abs(x - TAVERN.hearth) * .6); for (let y = 30; y < s; y++) if (y < s - 9 || (x + y) % 2) p.px(x, y, W2); }   // očouzený strop
-  p.rect(0, 160, 480, 56, W1); for (let x = 0; x < 480; x += 13) { p.rect(x + 1, 163, 11, 53, W2); p.rect(x + 1, 163, 1, 53, W3); if (r() > .5) p.rect(x + 5, 172 + r() * 30, 2, 3, W1); } p.rect(0, 158, 480, 4, W3); p.rect(0, 158, 480, 1, W5); p.rect(0, 162, 480, 1, P1);   // obložení
+  const p = new Pix(481, 271), r = rng(88);
+  p.rect(0, 0, 481, G, W3); for (let i = 0; i < 900; i++) { const x = r() * 480, y = 36 + r() * 120; p.rect(x, y, 2 + r() * 7, 1, r() > .6 ? W4 : W2); }
+  for (let x = 0; x < 481; x++) { const s = 52 + Math.sin(x * .05) * 6 + Math.sin(x * .13) * 4 + Math.max(0, 34 - Math.abs(x - TAVERN.hearth) * .6); for (let y = 30; y < s; y++) if (y < s - 9 || (x + y) % 2) p.px(x, y, W2); }   // očouzený strop
+  p.rect(0, 160, 481, 56, W1); for (let x = 0; x < 481; x += 13) { p.rect(x + 1, 163, 11, 53, W2); p.rect(x + 1, 163, 1, 53, W3); if (r() > .5) p.rect(x + 5, 172 + r() * 30, 2, 3, W1); } p.rect(0, 158, 481, 4, W3); p.rect(0, 158, 481, 1, W5); p.rect(0, 162, 481, 1, P1);   // obložení
   // strop a trámy
-  p.rect(0, 0, 480, 24, P2); for (let y = 4; y < 24; y += 7) for (let x = 0; x < 480; x++) if ((x * 7 + y * 31) % 83 > 3) p.px(x, y, P1);
-  for (let x = 0; x < 480; x++) { const s = Math.round(Math.sin(x * .017) * 2); p.rect(x, 24 + s, 1, 9, W1); p.px(x, 24 + s, W3); p.px(x, 33 + s, P1); }
+  p.rect(0, 0, 481, 24, P2); for (let y = 4; y < 24; y += 7) for (let x = 0; x < 481; x++) if ((x * 7 + y * 31) % 83 > 3) p.px(x, y, P1);
+  for (let x = 0; x < 481; x++) { const s = Math.round(Math.sin(x * .017) * 2); p.rect(x, 24 + s, 1, 9, W1); p.px(x, 24 + s, W3); p.px(x, 33 + s, P1); }
   for (const x of [84, 186, 288, 468]) { for (let y = 32; y < G; y++) { const o = Math.round(Math.sin(y * .05 + x)); p.rect(x + o, y, 8, 1, W2); p.px(x + o, y, W4); p.px(x + o + 7, y, P2); } p.line(x + 7, 52, x + 25, 34, W1, 4); p.line(x, 52, x - 18, 34, W1, 4); }
   for (let i = 0; i < 7; i++) { const x = 196 + i * 13, h = 8 + i * 5 % 9; p.line(x, 34, x, 34 + h, W1); p.disc(x, 37 + h, 2.6, i % 3 ? V3 : W5); p.disc(x, 41 + h, 2, i % 3 ? V4 : B3); }   // česnek a byliny
   // podlaha
-  p.rect(0, G, 480, 54, W1); for (let y = G + 1, k = 0; y < 270; y += 8 + k, k++) { p.rect(0, y, 480, 7 + k, W2); p.rect(0, y, 480, 1, W3); for (let x = (k * 37) % 60; x < 480; x += 70 + (k * 17) % 20) p.rect(x, y, 1, 7 + k, W1); }
+  p.rect(0, G, 481, 54, W1); for (let y = G + 1, k = 0; y < 270; y += 8 + k, k++) { p.rect(0, y, 481, 7 + k, W2); p.rect(0, y, 481, 1, W3); for (let x = (k * 37) % 60; x < 481; x += 70 + (k * 17) % 20) p.rect(x, y, 1, 7 + k, W1); }
   for (let i = 0; i < 90; i++) p.rect(r() * 480, G + 3 + r() * 46, 2 + r() * 4, 1, i % 4 ? W1 : W5);
   // dveře
   p.rect(22, 128, 46, G - 128, P1); p.rect(25, 131, 40, G - 131, W3); for (let x = 25; x < 65; x += 10) { p.rect(x, 131, 1, G - 131, W1); p.rect(x + 1, 131, 1, G - 131, W4); } p.rect(25, 146, 40, 3, B1); p.rect(25, 194, 40, 3, B1); p.disc(59, 176, 2, B3); p.rect(36, 152, 14, 14, P1); p.rect(37, 153, 12, 12, A3); p.rect(42, 153, 1, 12, W2); p.rect(25, G - 2, 40, 2, D2);
@@ -38,7 +38,7 @@ export function buildTavern() {
 }
 /** Stůl, lavice a výčep stojí před lidmi. */
 export function buildTavernFront() {
-  const p = new Pix(480, 270), t = TAVERN.table, b = TAVERN.bar;
+  const p = new Pix(481, 271), t = TAVERN.table, b = TAVERN.bar;
   p.rect(t - 44, G - 19, 88, 5, W4); p.rect(t - 44, G - 19, 88, 1, W5); p.rect(t - 44, G - 14, 88, 1, P1); for (const x of [t - 36, t + 30]) { p.rect(x, G - 13, 6, 14, W2); p.rect(x, G - 13, 1, 14, W4); } p.rect(t - 30, G - 6, 60, 3, W2);
   for (const x of [t - 26, t - 4, t + 20]) { p.rect(x, G - 26, 6, 7, B1); p.rect(x, G - 26, 2, 7, B3); p.rect(x, G - 27, 6, 2, B5); p.rect(x + 6, G - 24, 1, 3, B1); }
   p.poly([[t + 5, G - 21], [t + 16, G - 21], [t + 14, G - 19], [t + 7, G - 19]], W5);

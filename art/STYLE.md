@@ -103,3 +103,4 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Lávky a trámy jsou v `TOWN_LEDGES`; `test/town.test.js` hlídá, že se na každou dá doskočit. Trám nejvýš 45 px nad předchozím.
 - Déšť je každý třetí den do oběda (`rainAt` v `game/town-life.js`).
 - Řeči jsou v `design/mestecko.json`: `dialogy` (`mesto.<kdo>`), `slyset` (zaslechnuté hovory), `jmena`, `nocleh` (cena).
+- **Krčma** (`scenes/tavern.js`, hra v `game/tavern.js`, texty v `design/krcma.json`): od 10 hodin otevřeno, od 17 plno. Interiéry mají buffer 481x271 (`VW`, `VH`), jinak se obraz zkosí. Co hrdina řekne Brblalovi, je ve `flags.povest` a ulice o tom ráno mluví.

@@ -2,11 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../design/prvni-cast.json' with { type: 'json' };
+import krcma from '../design/krcma.json' with { type: 'json' };
+import { Tavern } from '../game/tavern.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
 import { Game, STEP } from '../core/src/game.js';
 import { Input } from '../core/src/input.js';
 import { memoryStorage } from '../core/src/save.js';
-import { check } from '../ui/src/dialogue.js';
+import { check, wrap } from '../ui/src/dialogue.js';
+import { textPixels } from '../ui/src/font.js';
+import { TALK } from '../ui/src/style.js';
 import { alley } from '../game/levels.js';
 import { Story } from '../game/story.js';
 import { TOWN_LEDGES } from '../art/scenes/town.js';
@@ -97,4 +101,28 @@ test('na každou lávku, trám i plachtu se dá doskočit', () => {
     }
   }
   assert.deepEqual(TOWN_LEDGES.filter(l => !reached.has(l.id)).map(l => l.id), []);
+});
+
+test('krčma: volby si pamatuje den i město, ceny nejdou pod nulu', () => {
+  const v = visit(); v.story.nextMorning('ohrada'); v.run(1);
+  const { run } = v.game; run.knowledge.push('jira_porazen', 'vrana_vyresena'); assert.ok(!Tavern.open(run)); run.today.minutes = 1100; assert.ok(Tavern.open(run));
+  const t = new Tavern({ game: v.game, ui: v.ui, story: v.story, done() {} });
+  for (const kdo of ['zejdlik', 'brblal', 'stary', 'jira', 'vrana', 'kapuce']) assert.ok(t.person(kdo), kdo);
+  run.today.coins = 8; t.go('@runda'); assert.equal(run.today.coins, 2); assert.equal(v.story.vars().runda, true);
+  t.choice({ set: 'povest=smich' }); assert.equal(v.story.vars().povest, 'smich');
+  t.go('@kase'); assert.equal(run.today.coins, 0); assert.equal(run.today.flags.stary, 'najed');
+  assert.ok(mesto.slyset.some(s => check(s.kdyz, { ...v.story.vars(), cas: 'den' }) && s.id === 'povest-smich'));
+  assert.deepEqual(guestsWithoutWords(t), []);
+});
+const guestsWithoutWords = t => t.people.filter(g => g.talk && !krcma.dialogy[`mesto.krcma.${g.talk}`]).map(g => g.id);
+
+test('texty města a krčmy: písmo je umí, vejdou se a vedou někam', () => {
+  for (const d of [mesto, krcma]) for (const [id, n] of Object.entries(d.dialogy)) {
+    for (const { text } of n.radky) for (const form of [0, 1]) {
+      const plain = text.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => form ? f : m).replace('{prezdivka}', 'Zlomenej zvon').replace(/\{\w+\}/g, '12');
+      for (const ch of plain) if (ch.trim() && ch !== '?') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${id}: ${ch}`);
+      assert.ok(wrap(plain, TALK.width).length <= 3, `${id}: ${plain}`);
+    }
+    for (const go of [n.do, ...(n.volby ?? []).map(o => o.do)].filter(Boolean)) assert.ok(go[0] === '@' || d.dialogy[go], `${id} vede na ${go}`);
+  }
 });
