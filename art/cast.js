@@ -106,7 +106,7 @@ export class HeroArt {
       const a = this.thread[i - 1], b = this.thread[i];
       easel.seg(easel.wx(a.x), a.y, easel.wx(b.x), b.y, R3);
     }
-    if (v.mana > 0) paintKnots(easel, this.thread, v.mana, this.t);
+    if (v.mana > 0) paintKnots(easel, this.thread, v.mana, this.t, v.maxMana);
     if (v.anim === 'cast') paintCast(easel, v, this.t);
     if (this.arc && !this.arc.done) { const { at, still } = this.arc, o = still ? at : v, aura = auraOf(v.weapon); swoosh(this.arc.move, Math.max(0, this.arc.age), LINGER + (aura ? aura.tier : 0), (x, y, c) => easel.put(easel.wx(o.x) + x * o.facing, Math.min(o.y + y, o.y + 2), c, 3), { shape: this.arc.shape, ramp: aura?.ramp, tier: aura?.tier, steel: Boolean(v.weapon) }); }
   }

@@ -123,6 +123,8 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Kreslí se přes `drawFoe`. Pravidla čitelnosti jsou stejná jako v Ohradě, sdílené pomůcky `track`, `trail`, `glint`, `flinch` jsou v `motion.js`. Importujte je odtamtud, ne z `foes.js`, jinak vznikne kruh.
 - Každý má jednu věc, podle které se pozná na dálku: hrnec a uši, lebka a prak, talíř místo tváře s lucernou, cep, kuše, ruda na zádech, les na ramenou.
 - Goblini nosí ukradené lidské věci. Bandité jsou obyčejní lidé, kterým něco vzali.
+- Šaman, noční můra a Kostlivec jsou v `nightfolk.js`. Vůdce smečky (`leader`) nese vlaječku, jinak se kresbou neliší.
+- Hrdinova kouzla (`koreny` s `mine`, `ticho`, `ozvena`) svítí X1 a X2. Jantarový sliz je oranžový a po smrti se nafukuje; čárkovaný oblouk ukazuje dosah výbuchu.
 - Kdo padá po svém a nemá se položit na bok, patří do `FALLS_OWN_WAY` ve `foes.js`.
 
 ## Magie (`spells.js`)

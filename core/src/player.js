@@ -29,6 +29,7 @@ export class Player extends Actor {
     this.comboNext = null; this.comboT = 0;
     this.chargeLevel = 0; this.perfect = false;
     this.mana = this.magic?.max ?? 0;
+    this.spell = 'jiskra'; this.ward = null;   // the spell being said, the silence that swallows one blow
     this.riposteT = 0; this.readyT = 0;        // after a parry, after a perfect dodge
     this.focus = null;                         // where the camera looks while the hero is away for a flash
     this.flashes = 0;
@@ -67,7 +68,7 @@ export class Player extends Actor {
     const a = this.attack;
     return { ...super.view(alpha), weapon: this.arms === FISTS ? null : this.game.heroWeapon, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
       blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
-      mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null };
+      mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
   }
 
   update(dt, input) {
@@ -145,6 +146,7 @@ export class Player extends Actor {
   _dodge(dt, input) {
     const k = this.stateT / FEEL.dodgeTime;
     this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
+    if (this.tryMagic(input, 'krok')) return this.fall(dt, input);
     if (this.stateT > 0.09) {
       if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
         this.endDodge(); this.startAttack(this.arms.dash);
@@ -158,7 +160,7 @@ export class Player extends Actor {
 
   _guard(dt, input) {
     this.friction(1500, dt);
-    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input)) return this.fall(dt, input);
+    if (this.tryDodge(input) || this.tryJump(input) || this.tryAttack(input) || this.tryMagic(input, 'ticho')) return this.fall(dt, input);
     if (input.axis && Math.abs(this.vx) < 20) this.facing = input.axis;
     if (!input.held('guard') && this.stateT > 0.12) this.setState('free');
     this.fall(dt, input);

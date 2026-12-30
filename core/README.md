@@ -281,5 +281,7 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 
 ## 9. Venek a magie
 - `data/wild.js` přidává nepřátele a útoky, `enemies.js` a `moves.js` je jen rozbalí. Nové klíče (`sight`, `splits`, `sigil`, `throw.y`, `throw.gravity`) popisuje hlavička souboru.
-- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
+- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, known, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
 - Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.
+- Kouzlo vybírá pohyb: C jiskra, S + C kořání, C v krytu ticho, C při úskoku ozvěna. Neznámé kouzlo se přeskočí. Další události: `ward.break`, `spell.eat`, `echo.burst`, `blink { from, to }`, `enemy.pile`, `enemy.rise`, `burst.warn`, `burst`.
+- Nové klíče nepřítele: `fly` (výška letu), `rises` (jednou vstane), `bursts` (po smrti bouchne); útoku `blink` (zmizí a objeví se za hrdinou).

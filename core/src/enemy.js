@@ -31,7 +31,7 @@ export class Enemy extends Actor {
   /** Pieces of armour still on, 3 to 0. */
   get pieces() { return this.def.plate ? Math.ceil(this.plate / this.plateMax * 3) : 0; }
   view(alpha) {
-    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded };
+    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false };
     return this.def.plate ? { ...base, pieces: this.pieces, mirror: this.game.heroWeapon } : base;
   }
 
@@ -100,12 +100,12 @@ export class Enemy extends Actor {
       return this.physics(dt);
     }
     if ((this.def.jump || rise < 0 && this.onOneway) && this.onGround && this.hopCd <= 0 && p.onGround && Math.abs(rise) > 24 && Math.abs(dx) < 70) this.hop(rise, dx);
-    else if (this.think <= 0 && this.onGround && this.game.mayAttack(this) && this.chooseAttack(gap, rise)) {
+    else if (this.think <= 0 && (this.onGround || this.def.fly) && this.game.mayAttack(this) && this.chooseAttack(gap, rise)) {
       return this.physics(dt);
     }
     // Footwork: approach fast from afar, then drift around the preferred distance instead of standing still.
     let speed;
-    if (!this.onGround) speed = this.vx / this.rate;
+    if (!this.onGround && !this.def.fly) speed = this.vx / this.rate;
     else if (this.perched && this.def.hops) speed = 0;
     else if (this.think <= 0 || gap > this.def.spacing + 45) speed = dir * this.def.run * (1 + 0.3 * trust(this, 'odstup'));
     else if (gap < this.def.spacing - 14) speed = -dir * this.def.walk;
@@ -117,7 +117,9 @@ export class Enemy extends Actor {
   hurtBy(damage, by) {
     this.flash = 1; this.sinceHurt = 0;
     if (this.def.passive) return;
+    if (this.state === 'pile') { if (this.stateT > 0.35) { this.setState('dead'); this.game.enemyDied(this, by); } return; }      // scattered before it could get up
     this.hp = Math.max(0, this.hp - damage);
+    if (this.hp <= 0 && this.def.rises && !this.risen) { this.risen = true; this.setState('pile', this.def.rises.after); this.emit('enemy.pile', { kind: this.kind }); return; }
     if (this.hp <= 0) { this.setState('dead'); this.game.enemyDied(this, by); return; }
     const next = this.def.phases?.[this.phase - 1];
     if (!next || this.hp > this.maxHp * next.below) return;
@@ -140,6 +142,12 @@ export class Enemy extends Actor {
     this.emit('jump', { surface: this.surface, strength: 0.6 });
   }
   physics(dt, gravity = this.leapGravity ?? GRAVITY) {
+    const a = this.attack;
+    if (this.def.fly && (this.state === 'free' || a?.phase === 'startup' || a && !a.move.swoop)) {       // hangs in the air above the hero
+      const goal = (this.awake ? Math.min(this.game.player.y, this.floor) : this.floor) - this.def.fly + Math.sin((this.flyT = (this.flyT ?? this.home) + dt) * 3) * 5;
+      this.vy = Math.max(-130, Math.min(130, (goal - this.y) * 5)); gravity = 0;
+      if (this.onGround) this.vy = Math.min(this.vy, -40);
+    }
     super.physics(dt, gravity);
     if (this.onGround || !['free', 'attack'].includes(this.state)) this.leapGravity = null;
   }
@@ -237,11 +245,13 @@ export class Enemy extends Actor {
     if (feinted && !a.feinted) { a.feinted = true; this.vx = -this.facing * 140; this.emit('feint', { move: a.name }); }
     if (feinted) this.friction(500, dt);
     else if (m.swoop) {
-      if (a.phase === 'startup' && !a.leapt && a.t >= m.leapAt + a.extra) { a.leapt = true; this.leapToPost(m.leapTime / this.rate, (this.phaseLength - a.t) / this.rate); }
+      if (this.def.fly && a.phase === 'startup') { this.vx = approach(this.vx, -this.facing * 30, 500 * dt); this.facing = Math.sign(p.x - this.x) || this.facing; }
+      else if (a.phase === 'startup' && !a.leapt && a.t >= m.leapAt + a.extra) { a.leapt = true; this.leapToPost(m.leapTime / this.rate, (this.phaseLength - a.t) / this.rate); }
       if (a.phase === 'startup' && this.onGround) { this.vx = 0; this.facing = Math.sign(p.x - this.x) || this.facing; }
       else if (a.phase === 'active' && this.onGround) a.t = m.active;
       else if (a.phase === 'recovery') this.friction(620, dt);
     } else if (a.phase === 'startup') {
+      if (m.blink && !a.blinked && a.t >= m.blink.at + a.extra) { a.blinked = true; this.vanish(m.blink); }
       // Tracks the hero early in the wind-up, then commits: that is what makes a dodge work.
       if (this.windup < 0.6 && a.hits === 1 && p.x !== this.x) this.facing = Math.sign(p.x - this.x);
       this.vx = approach(this.vx, -this.facing * 14, 700 * dt);
@@ -278,6 +288,16 @@ export class Enemy extends Actor {
     }
   }
 
+  /** Gone here, there at once: behind the hero, or in front when a wall is in the way. */
+  vanish({ behind }) {
+    const p = this.game.player, from = this.x, { level } = this.game, z = this.zone, half = this.w / 2 + 1;
+    const fits = x => x > (z?.left ?? 0) + half && x < (z?.right ?? level.width) - half && [6, this.h - 2].every(h => !level.solidAt(x - half, p.y - h) && !level.solidAt(x + half, p.y - h)) && level.solidAt(x, p.y + 10);
+    const side = Math.sign(p.x - this.x) || 1, x = [p.x + side * behind, p.x - side * behind].find(fits);
+    if (x === undefined) return;
+    this.x = this.px = x; this.y = this.py = level.heights ? level.ground(x) : p.y; this.vx = 0; this.facing = Math.sign(p.x - x) || this.facing;
+    this.emit('blink', { from, to: x });
+  }
+
   rest() {
     if (!this.def.think) { this.setState('free'); return; }   // a dummy plans nothing
     const [min, max] = this.def.think;
@@ -305,6 +325,14 @@ export class Enemy extends Actor {
     this.friction(this.onGround ? 420 : 60, dt);
     this.physics(dt);
     if (this.stateT >= this.stateLen) { this.poise = this.maxPoise; this.pressure = 0; this.rest(); }
+  }
+
+  /** A heap on the ground. Gets up again unless someone strikes it. */
+  _pile(dt) {
+    this.friction(500, dt); this.physics(dt);
+    if (this.stateT < this.stateLen) return;
+    this.hp = Math.round(this.maxHp * this.def.rises.hp); this.poise = this.maxPoise; this.pressure = 0;
+    this.setState('free'); this.think = 0.6; this.emit('enemy.rise', { kind: this.kind });
   }
 
   _dead(dt) { this.friction(this.onGround ? 380 : 40, dt); this.physics(dt); }

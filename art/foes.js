@@ -319,8 +319,15 @@ const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i 
 const DRAW = { ...ARENA, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
-const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'rudozrout', 'hejkal']);
+const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec']);
 export const FOES = Object.keys(DRAW);
+/** Vůdce smečky má za zády praporek, aby ho bylo poznat z dálky. */
+function pennant({ buf: b, ox, oy }, v) {
+  const h = v.h ?? 28, x = ox - Math.max(8, (v.w ?? 14) * .5 + 3), y = Math.max(3, oy - h - 20), wave = i => Math.round(Math.sin(v.t * 7 - i * .7) * 1.4), put = (X, Y, c) => { if (!b.get(X | 0, Y | 0)) b.px(X, Y, c); };
+  for (let j = y; j < oy - h * .4; j++) { put(x, j, C.W4); put(x - 1, j, C.P1); put(x + 1, j, C.P1); }
+  for (let i = 0; i < 15; i++) { const n = 9 - (i > 9 ? Math.abs(i % 2) + 1 : 0); for (let j = -1; j <= n; j++) put(x - 2 - i, y + 1 + j + wave(i), j < 0 || j === n || i === 14 ? C.P1 : j === 4 && i % 3 ? C.P2 : j < 3 ? C.F3 : C.F2); }
+  b.px(x, y - 1, C.B5); b.px(x, y - 2, C.P1);
+}
 export function drawFoe(kind, v) {
-  const d = DRAW[kind](v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
+  const d = DRAW[kind](v); if (v.leader && v.anim !== 'dead') pennant(d, v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
 }
