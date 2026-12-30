@@ -86,5 +86,5 @@ export function purse(ctx, coins, change, t) {
   drawBrush(ctx, cx + w - 1, base - 12, measure(String(coins)) + 30, 15, PAL.ink, { seed: 9 });      // číslo musí jít přečíst na každé podlaze
   drawText(ctx, String(coins), cx + w + 8, base - 8, PAL.text[3]);
   if (change) drawBrush(ctx, cx + w - 1, base - 24 - Math.min(6, change.t * 14), 34, 14, PAL.ink, { seed: 4 });
-  if (change) drawText(ctx, `${change.amount > 0 ? '+' : '–'}${Math.abs(change.amount)}`, cx + w + 8, base - 20 - Math.min(6, change.t * 14), change.amount > 0 ? PAL.lamp.fire[2] : PAL.text[1], { alpha: clamp((2.2 - change.t) * 2) });
+  if (change) drawText(ctx, `${change.amount > 0 ? '+' : '–'}${Math.abs(change.amount)}`, cx + w + 8, base - 20 - Math.min(6, change.t * 14), change.amount > 0 ? PAL.lamp.fire[2] : PAL.text[1], { alpha: clamp((2.2 - change.t) * 6) });
 }

@@ -2,7 +2,7 @@
 import { C } from '../art/palette.js';
 import { moodAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
-import { FOLK_KINDS, paintFolk, paintWalker } from '../art/scenes/townsfolk.js';
+import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { Effects } from '../art/effects.js';
 import { createAlley } from './scenes/alley.js';
 import { rainAt } from './town-life.js';
@@ -112,7 +112,7 @@ export class Stage {
     const people = game.props.filter(p => p.type === 'npc').map(p => this.npcView(p));
     const dark = this.inAlley || this.inTown ? C.P2 : C.W1, floor = v => this.inTown ? Math.min(ground, Math.round(v.y)) : ground;
     for (const v of [...people, ...foes, hero]) if (v.anim !== 'sit') easel.shadow(v.x, floor(v.onGround ? v : { y: ground }) + 1, Math.max(4, (v.kind === 'zvon' ? 17 : 10) - (v.onGround ? 0 : (ground - v.y) / 9)), dark);
-    for (const v of people) v.kind === 'kout' ? paintWalker(easel, { ...v, kind: 'kapuce', seed: 1 }) : FOLK_KINDS.has(v.kind) ? paintFolk(easel, { ...v, hero: hero.x, talking: this.speaker === v.kind }) : paintFoe(easel, v);
+    for (const v of people) FOLK_KINDS.has(v.kind) ? paintFolk(easel, { ...v, hero: hero.x, talking: this.speaker === v.kind }) : paintFoe(easel, v);
     for (const v of foes) {
       paintFoe(easel, v);
       if (v.planks) this.#planks(v);

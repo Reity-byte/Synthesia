@@ -88,7 +88,7 @@
    "radky": [
     {
      "kdo": "dura",
-     "text": "Zvon ráno zametal. Zametal! Nevím, cos s ním udělal, ale dělej to dál.",
+     "text": "Zvon ráno zametal. Zametal! Nevím, cos s ním {udělal|udělala}, ale dělej to dál.",
      "kdyz": "osud==spojenec"
     },
     {
@@ -116,7 +116,7 @@
     },
     {
      "kdo": "jira",
-     "text": "Kdybys chtěl nosit železo, u Hromka mě jednou vyhodili. Moc jsem jed."
+     "text": "Kdybys {chtěl|chtěla} nosit železo, u Hromka mě jednou vyhodili. Moc jsem jed."
     }
    ],
    "do": "@konec"
@@ -407,7 +407,7 @@
    "radky": [
     {
      "kdo": "ondrej",
-     "text": "Došlapuješ, jako bys je nechtěl vzbudit."
+     "text": "Došlapuješ, jako bys je {nechtěl|nechtěla} vzbudit."
     }
    ],
    "do": "@konec"
@@ -1025,7 +1025,7 @@
    "radky": [
     {
      "kdo": "kubat",
-     "text": "Počkej. Ten jílec znám z obrazu. Kdes ho vzal?",
+     "text": "Počkej. Ten jílec znám z obrazu. Kdes ho {vzal|vzala}?",
      "s": 3
     }
    ],

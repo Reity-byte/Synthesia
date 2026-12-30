@@ -126,3 +126,12 @@ test('texty města a krčmy: písmo je umí, vejdou se a vedou někam', () => {
     for (const go of [n.do, ...(n.volby ?? []).map(o => o.do)].filter(Boolean)) assert.ok(go[0] === '@' || d.dialogy[go], `${id} vede na ${go}`);
   }
 });
+
+test('balíček se předává v krčmě a zaplatí se jednou', () => {
+  for (const [balicek, id, coins, end] of [['predal', '@predano', 12, 'hotovo'], ['okradl', '@okradeno', 15, 'okradl'], ['hromek', '@konec', 0, 'hromek']]) {
+    const v = visit(); v.story.nextMorning('ohrada'); v.run(1); const { today } = v.game.run; today.minutes = 700; today.coins = 0; Object.assign(today.flags, { balicek: 'nese', pochuzka: 'nese' });
+    const t = new Tavern({ game: v.game, ui: v.ui, story: v.story, done() {} }); assert.equal(t.person('kapuce').name, 'Muž v koutě');
+    t.talk('kapuce'); assert.equal(v.ui.talk.start, 'kout.prichod'); assert.ok(v.ui.talk.at.kout);
+    t.choice({ set: `balicek=${balicek}` }); t.go(id); t.go('@konec'); assert.equal(today.coins, coins); assert.equal(today.flags.pochuzka, end); assert.equal(today.flags.balicek_den, today.day);
+  }
+});
