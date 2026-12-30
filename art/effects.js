@@ -6,8 +6,8 @@ import { auraOf } from './weapons.js';
 import { PLATES } from './arena.js';
 const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = { verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, slizek: 16, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
-const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
+const HEAD = { verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, sliz_jantar: 26, slizek: 16, saman: 40, mura: 34, kostlivec: 42, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'ticho', 'krok', 'vybuch', 'zablesk', 'hul', 'strmhlav', 'vypad', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
 const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani', 'pruvan', 'petlice', 'pulnoc', 'kyvadlo', 'virnik', 'vlec', 'ozKolo', 'ozBlesk']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
 
 export class Effects {
@@ -61,6 +61,12 @@ export class Effects {
     bus.on('cast', e => { const s = this.seen.get(e.who); if (!s) return; const big = e.form === 'full', x = s.x + s.facing * 15, y = s.y - 17; this.mark(big ? 'ring' : 'glare', x, y, s.facing, big ? 30 : 13, B5, X2, big ? 13 : 6); for (let i = 0; i < (big ? 18 : 6); i++) this.spark(x, y, -s.facing * rnd(.2, 2.6), rnd(-1.8, 1.2), i & 1 ? X2 : X1, rnd(10, 22)); });
     bus.on('bolt.end', e => { const y = e.y - easel.drop; this.mark('ring', e.x, y, 1, e.kind.endsWith('Plna') ? 26 : 13, X2, X1, 9); this.spray(e.x, y, 9, X2, 1.7); });
     bus.on('sigil.burst', e => { const [x, y] = at(e); if (e.kind === 'koreny') return this.ridge(x, y, 7, 2.4); for (let i = 0; i < 14; i++) this.spark(x + rnd(-20, 20), y, rnd(-.5, .5), -rnd(2, 5), i & 1 ? X2 : B5, rnd(12, 24), .1); });
+    bus.on('ward.break', e => { const [x, y] = at(e); this.mark('ring', x, y - 14, 1, 34, B5, X2, 12); this.spray(x, y - 14, 16, X2, 2.4); });
+    bus.on('spell.eat', e => { const y = e.y - easel.drop; this.mark('ring', e.x, y, 1, 10, X2, X1, 7); this.spray(e.x, y, 7, X1, 1.1); });
+    bus.on('echo.burst', e => { const [x, y] = at(e); this.spray(x, y - 14, 18, X2, 2.6); });
+    bus.on('burst', e => { const [x, y] = at(e); this.ridge(x, y, 11, 3.2); for (let i = 0; i < 18; i++) this.add(x + rnd(-14, 14), y - rnd(4, 18), rnd(-3, 3), -rnd(1.4, 5), i % 3 ? F3 : F4, rnd(26, 50), .17, i % 3 ? 2 : 3); });
+    bus.on('blink', e => { const y = (e.y ?? 0) - easel.drop; for (const x of [e.from, e.to]) { this.mark('ring', x, y - 18, 1, 18, X2, X1, 10); this.spray(x, y - 18, 10, X2, 1.6); } });
+    bus.on('enemy.rise', e => { const [x, y] = at(e); this.ridge(x, y, 6, 2); });
     bus.on('magic.empty', e => { const s = this.seen.get(e.who); if (s) this.spray(s.x + s.facing * 10, s.y - 16, 4, X1, .7); });
     bus.on('charge.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x - s.facing * 9, s.y - 19, 1, 13, B5, R3, 9); });
     bus.on('stone', e => { const [x, y] = at(e); this.ridge(x, y, 4, 1.8); for (let i = 0; i < 8; i++) this.add(x + rnd(-8, 8), y - 2, rnd(-1.4, 1.4), -rnd(1.6, 4.4), i % 3 ? W3 : W5, rnd(24, 44), .17, i % 3 ? 1 : 2); });

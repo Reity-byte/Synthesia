@@ -1,4 +1,5 @@
 // Co hrdina umí z magie. Slovo si pamatuje i po smrti, osud bludičky ne: ten patří dni.
+import { SPELLS } from '../core/data/spells.js';
 import data from '../design/nestvury.json' with { type: 'json' };
 
 const M = data.magie;
@@ -7,6 +8,16 @@ export const fateOf = run => run.today.flags.venek_memo?.nestvury?.osud ?? null;
 export function magicOf(run) {
   if (!run.keep.magie) return null;
   const more = M[fateOf(run)] ?? {}, um = (run.today.stats?.um ?? 1) - 1;
-  return { spell: run.keep.magie, max: more.uzly ?? M.uzly, power: (more.sila ?? 1) * (1 + um * M.um), blood: more.krev ?? 0 };
+  const known = knownSpells(run);                  // každé druhé kouzlo navíc uváže na nit uzel
+  return { spell: run.keep.magie, known, max: (more.uzly ?? M.uzly) + Math.ceil((known.length - 1) / 2), power: (more.sila ?? 1) * (1 + um * M.um), blood: more.krev ?? 0 };
 }
-export function learnSpell(run, id = 'jiskra') { const fresh = !run.keep.magie; run.keep.magie = id; return fresh; }
+export const SPELL_IDS = Object.keys(SPELLS);
+/** Kouzla, která hrdina umí, v pořadí, jak se je naučil. První je vždy jiskra. */
+export const knownSpells = run => run.keep.magie ? [run.keep.magie, ...run.keep.kouzla ?? []] : [];
+export const knowsSpell = (run, id) => knownSpells(run).includes(id);
+/** Naučí kouzlo, true = je nové. Bez jiskry nejde naučit nic dalšího. Po zavolání je potřeba story.applyMods(). */
+export function learnSpell(run, id = 'jiskra') {
+  if (!SPELLS[id] || knowsSpell(run, id) || id !== 'jiskra' && !run.keep.magie) return false;
+  if (id === 'jiskra') run.keep.magie = id; else (run.keep.kouzla ??= []).push(id);
+  return true;
+}

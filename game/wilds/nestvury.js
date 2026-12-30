@@ -9,20 +9,31 @@ import { spellLights } from '../../art/spells.js';
 import { C } from '../../art/palette.js';
 import { MATERIALS, addMaterial } from '../items/bag.js';
 import { materialPix } from '../items/art.js';
-import { learnSpell } from '../magic.js';
+import { knowsSpell, learnSpell } from '../magic.js';
 
-const GOBLINS = new Set(['goblin', 'prakac', 'svetlonos']), OURS = new Set([...Object.keys(MONSTERS), ...Object.keys(BANDITS)]);
+const GOBLINS = new Set(['goblin', 'prakac', 'svetlonos', 'saman']), OURS = new Set([...Object.keys(MONSTERS), ...Object.keys(BANDITS)]);
 const RAW = 3, WOKE = 15;
 /** Kdo stojí na kterém bodě. Funkce dostane svět a vrátí druh, nebo null. Bod bez řádku zůstane prázdný. */
 const ANY = (...kinds) => w => kinds[Math.floor(w.random() * kinds.length)];
+const dark = w => w.minutes >= data.soumrak || w.minutes < 420, NIGHT = (night, day) => w => (dark(w) ? night : day)(w);
 const PLAN = {
-  plane: [ANY('sliz', 'sliz', null), ANY('goblin', 'sliz')],
-  les: [ANY('goblin', 'prakac'), ANY('goblin', 'sliz'), w => w.minutes >= data.soumrak || w.minutes < 420 ? 'hejkal' : 'prakac'],
-  kruh: [w => w.memo.osud ? 'goblin' : null, w => w.memo.osud ? ANY('prakac', 'sliz')(w) : null],     // dokud tam je Světlonoš, nikdo jiný si netroufne
-  skaly: [() => 'cepnik', () => 'kusnik', ANY('cepnik', null)],
-  stola: [ANY('sliz', 'goblin'), ANY('sliz', null), ANY('goblin', 'sliz'), ANY('sliz', 'goblin'), () => 'rudozrout', ANY('rudozrout', 'sliz')],
-  doupe: [() => 'goblin', () => 'prakac', ANY('goblin', null), () => 'goblin', w => w.memo.osud ? 'svetlonos' : 'prakac'],
+  plane: [NIGHT(ANY('mura', 'sliz'), ANY('sliz', 'sliz', null)), ANY('goblin', 'sliz')],
+  les: [NIGHT(ANY('mura', 'prakac'), ANY('goblin', 'prakac')), ANY('goblin', 'sliz', 'sliz_jantar'), w => dark(w) ? 'hejkal' : 'prakac'],
+  kruh: [w => w.memo.osud ? NIGHT(ANY('kostlivec'), ANY('goblin'))(w) : null, w => w.memo.osud ? NIGHT(ANY('kostlivec', 'mura'), ANY('prakac', 'sliz'))(w) : null],     // dokud tam je Světlonoš, nikdo jiný si netroufne
+  skaly: [() => 'cepnik', () => 'kusnik', ANY('cepnik', 'sliz_jantar', null)],
+  stola: [ANY('sliz', 'goblin'), ANY('sliz', null), ANY('goblin', 'mura'), ANY('kostlivec', 'sliz_jantar'), () => 'rudozrout', ANY('rudozrout', 'kostlivec')],
+  doupe: [() => 'goblin', () => 'prakac', ANY('goblin', 'mura', null), () => 'goblin', w => !w.run.keep.magie ? 'prakac' : !knowsSpell(w.run, 'krok') ? 'saman' : ANY('saman', 'svetlonos')(w)],   // šaman tam čeká, dokud z něj hrdina krok neodkouká
 };
+const LONERS = new Set(['svetlonos', 'saman', 'hejkal', 'slizek']);
+/** Kus, který dnes smečce velí: vlaječka, víc života, větší rány, jistá kořist. */
+function crown(w, e) { const v = data.vudce; e.leader = true; e.hp = e.maxHp = Math.round(e.maxHp * v.zivot); e.might = v.rana; }
+const LESSONS = { hejkal: 'koreny', saman: 'krok' };
+/** Kouzlo odkoukané od poraženého nebo od kamenů. Bez jiskry nic. */
+function pickUp(w, id) {
+  if (!learnSpell(w.run, id)) return false;
+  w.story.applyMods(); w.game.player.mana = w.game.heroMods.magic.max; w.game.save(); w.sound('hero.blessing'); w.game.bus.emit('cast.full', { who: 'hero', spell: id });
+  data.kouzla[id].forEach((text, i) => w.story.later(.6 + i * 3.6, () => w.say('mysl', text, i ? 5.5 : 3.2))); return true;
+}
 const S = { t: 0, calm: 0, hot: false, seen: new Set(), gifts: [] };
 const kindOf = who => who.split('.')[0];
 
@@ -42,14 +53,17 @@ function learnIt(w, fate) {
 export const monsters = {
   id: 'nestvury',
   dialogy: data.dialogy, jmena: data.jmena,
-  hlasy: { svetlonos: ['kvicala', 1.35], bludicka: ['hrdina', 1.7], goblin: ['cvrcek', 1.4], prakac: ['cvrcek', 1.6], cepnik: ['jira', .9], kusnik: ['vrana', .85], hejkal: ['zvon', .6] },
-  vyska: { svetlonos: 44, bludicka: 30, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74 },
+  hlasy: { svetlonos: ['kvicala', 1.35], bludicka: ['hrdina', 1.7], goblin: ['cvrcek', 1.4], prakac: ['cvrcek', 1.6], saman: ['kvicala', .8], cepnik: ['jira', .9], kusnik: ['vrana', .85], hejkal: ['zvon', .6] },
+  vyska: { svetlonos: 44, bludicka: 30, goblin: 36, prakac: 34, cepnik: 48, kusnik: 46, sliz: 28, slizek: 18, rudozrout: 42, hejkal: 74, saman: 42, mura: 40, kostlivec: 44, sliz_jantar: 28 },
 
   enter(w) {
     S.hot = false; S.calm = 0; S.seen.clear(); S.gifts = []; S.flown = undefined; const plan = PLAN[w.id] ?? [];
-    w.spots('nepratele').forEach((spot, i) => { const kind = plan[i]?.(w); if (kind) w.enemy({ id: `${kind}.${w.id}-${i}`, kind, x: spot.x, y: spot.y, range: spot.range }); });
+    const pack = []; w.spots('nepratele').forEach((spot, i) => { const kind = plan[i]?.(w), e = kind && w.enemy({ id: `${kind}.${w.id}-${i}`, kind, x: spot.x, y: spot.y, range: spot.range }); if (e && !LONERS.has(kind)) pack.push(e); });
+    if (w.random() < data.vudce.sance && pack.length) crown(w, pack[Math.floor(w.random() * pack.length)]);
+    S.song = null;
     if (w.id !== 'kruh') return;
     const [spot] = w.spots('magie'); w.mark({ id: 'kruh', x: spot.x, label: w.memo.osud ? 'Kamenný kruh' : 'Světlo, které nehřeje', icon: w.memo.osud ? 'hvezda' : 'otaznik', known: false });
+    if (w.run.keep.magie && !knowsSpell(w.run, 'ticho')) STONES.forEach((x, n) => w.add({ id: `kamen-${n}`, kind: 'zpivajici', n, x, text: data.kameny.text }));
     if (w.memo.osud) return;
     if (w.today.porazen) lantern(w); else w.add({ id: 'svetlonos', kind: 'svetlonos', x: spot.x, facing: -1, text: 'Promluvit' });
   },
@@ -60,15 +74,15 @@ export const monsters = {
     if (man) { man.facing = Math.sign(p.x - man.px) || man.facing; if (!w.today.mluvil && Math.abs(p.x - man.px) < data.dosah * .6 && p.onGround) this.meet(w); }
     for (const e of game.enemies) {                                     // okřikne hrdinu, když si ho všimne
       if (!e.awake || S.seen.has(e.id) || e.dead || e.system !== 'nestvury') continue; S.seen.add(e.id);
-      const lines = data.pokrik[e.kind]; if (lines && !w.story.barkState && w.random() < .7) w.say(e.kind, lines[Math.floor(w.random() * lines.length)], 1.6);
+      const lines = data.pokrik[e.leader && ENEMIES[e.kind].defeat === 'knockout' ? 'vudce' : e.kind]; if (lines && !w.story.barkState && w.random() < .7) w.say(e.leader && lines === data.pokrik.vudce ? 'vudce' : e.kind, lines[Math.floor(w.random() * lines.length)], 1.6);
     }
     const fight = game.enemies.some(e => e.awake && !e.dead);           // hudba boje dozní až chvíli po něm
     if (fight) { S.hot = true; S.calm = 0; } else if (S.hot && (S.calm += dt) > 3) { S.hot = false; w.story.calm(); }
   },
-  tick() { S.t += 1 / 60; if (S.flown !== undefined && (S.flown += 1 / 60) > 5) S.flown = undefined; for (const g of S.gifts) g.t += 1 / 60; S.gifts = S.gifts.filter(g => g.t < 1.1); },
+  tick(w) { S.t += 1 / 60; sing(w); if (S.flown !== undefined && (S.flown += 1 / 60) > 5) S.flown = undefined; for (const g of S.gifts) g.t += 1 / 60; S.gifts = S.gifts.filter(g => g.t < 1.1); },
 
   meet(w) { w.today.mluvil = true; w.game.player.facing = Math.sign((w.prop('svetlonos')?.px ?? 0) - w.game.player.x) || 1; w.talk('nestvury.kruh'); },
-  use(w, prop) { if (prop.id === 'svetlonos') this.meet(w); if (prop.id === 'lucerna') w.talk('nestvury.lucerna'); },
+  use(w, prop) { if (prop.id === 'svetlonos') this.meet(w); if (prop.id === 'lucerna') w.talk('nestvury.lucerna'); if (prop.kind === 'zpivajici') touch(w, prop.n); },
   vars(w) { return { zna_kruh: Boolean(w.keep.kruh), magie: Boolean(w.run.keep.magie) }; },
   go(w, id) {
     const { story } = w;
@@ -84,10 +98,11 @@ export const monsters = {
 
   won(w, who) {
     const kind = kindOf(who); if (!OURS.has(kind)) return false;
-    const at = w.game.enemies.find(e => e.id === who); w.story.reward(data.xp[kind] ?? 0);
-    const got = (data.korist[kind] ?? []).filter(([, chance]) => w.random() < chance);
+    const at = w.game.enemies.find(e => e.id === who); const boss = at?.leader; w.story.reward((data.xp[kind] ?? 0) * (boss ? data.vudce.xp : 1));
+    const got = (data.korist[kind] ?? []).filter(([, chance]) => w.random() < chance || boss && chance >= .2);
     for (const [id, , n] of got) { addMaterial(w.run, id, n, 1 + Math.floor(w.random() * 3)); if (at) S.gifts.push({ x: at.x, y: at.y - at.h / 2, t: -.15 * S.gifts.length, id }); }
     if (got.length) { w.story.later(.7, () => { w.sound('world.pickup'); if (!w.story.barkState && w.story.playing) w.say('mysl', got.map(([id, , n]) => `${MATERIALS[id].nazev}${n > 1 ? ` ${n}×` : ''}`).join(', '), 2); }); }
+    if (LESSONS[kind]) w.story.later(2.4, () => pickUp(w, LESSONS[kind]));
     if (who === 'svetlonos.prvni') { w.today.porazen = true; w.story.later(2.3, () => { if (w.id !== 'kruh') return; lantern(w); w.talk('nestvury.lucerna'); }); }
     w.game.save(); return true;
   },
@@ -98,7 +113,7 @@ export const monsters = {
     return { talk: `nestvury.${goblins ? 'okraden' : 'obran'}${lost ? '' : '_nic'}`, place: goblins ? w.id === 'plane' ? 'plane' : 'les' : 'plane', x: goblins ? w.id === 'plane' ? 300 : 90 : 1452 };
   },
 
-  figure(easel, v) { if (v.kind !== 'bludicka') return false; drawLantern((x, y, c) => easel.put(x, y, c, 4), easel.wx(v.x), v.y - 13, S.t, .6); return true; },
+  figure(easel, v) { if (v.kind === 'zpivajici') return stone(easel, v); if (v.kind !== 'bludicka') return false; drawLantern((x, y, c) => easel.put(x, y, c, 4), easel.wx(v.x), v.y - 13, S.t, .6); return true; },
   paint(easel, w, layer) {
     if (layer === 'back') { if (w.id === 'kruh' && !w.memo.osud) circleOnGround(easel, w); return; }
     const p = w.game.player;
@@ -110,6 +125,30 @@ export const monsters = {
     return L;
   },
 };
+// ---- zpívající kameny: zahrají čtyři tóny, hrdina je zopakuje ----
+const STONES = [546, 619, 981, 1055], BEAT = .62;
+function tone(w, n) { S.song.lit = n; S.song.glow = 1; w.game.bus.emit('kamen.ton', { n, x: STONES[n], y: w.ground(STONES[n]) }); w.story.sound('world.chime', { x: STONES[n], pitch: [.75, 1, 1.25, 1.5][n] }); }   // až bude kamen.ton hrát audio/, tenhle zvuk pryč
+function touch(w, n) {
+  const s = S.song; if (s?.playing !== undefined) return;
+  if (!s) { const left = [0, 1, 2, 3], tune = []; while (left.length) tune.push(left.splice(Math.floor(w.random() * left.length), 1)[0]); S.song = { tune, done: 0, playing: -1.2, glow: 0, lit: n }; tone(w, n); w.say('mysl', w.today.kameny ? data.kameny.poslouchej : data.kameny.uvod, 2.4); if (!w.today.kameny) w.story.later(2.6, () => w.say('mysl', data.kameny.poslouchej, 2.6)); w.today.kameny = true; return; }
+  tone(w, n);
+  if (s.tune[s.done] !== n) { s.done = 0; s.playing = -1; w.say('mysl', data.kameny.spatne, 1.8); return; }
+  if (++s.done < 4) return;
+  S.song = null; for (let i = 0; i < 4; i++) w.remove(`kamen-${i}`); w.story.later(.7, () => pickUp(w, 'ticho'));
+}
+function sing(w) {
+  const s = S.song; if (!s) return; s.glow = Math.max(0, s.glow - 1 / 60 / .55); if (s.playing === undefined) return;
+  const before = Math.floor(s.playing / BEAT); s.playing += 1 / 60; const now = Math.floor(s.playing / BEAT);
+  if (now !== before && now >= 0 && now < 4) tone(w, s.tune[now]); if (now >= 4) s.playing = undefined;
+}
+/** Znak na kameni. Každý jiný, aby šla melodie i přečíst: počet kruhů je výška tónu. */
+function stone(easel, v) {
+  const s = S.song, on = s?.lit === v.n ? s.glow : 0, x = easel.wx(v.x), y = v.y - 25, c = on > .15 ? C.X2 : C.X1;
+  for (let r = 0; r <= v.n; r++) for (let a = 0; a < Math.PI * 2; a += .9 / (r * 3 + 3)) if (on > .15 || Math.sin(a * 5 + S.t + r) > -.2) easel.put(x + Math.cos(a) * (2 + r * 3), y + Math.sin(a) * (2 + r * 3), c, RAW);
+  if (on) { const R = 14 + (1 - on) * 26; for (let a = 0; a < Math.PI * 2; a += .05) if (Math.sin(a * 8) > .8 - on * 1.8) easel.put(x + Math.cos(a) * R, y + Math.sin(a) * R * .8, on > .5 ? C.B5 : C.X2, RAW); }
+  if (s && s.playing === undefined && s.tune.indexOf(v.n) < s.done) easel.disc(x, y, 2, C.X2, RAW);
+  return true;
+}
 /** Nakreslený kruh, který ještě schne: znaky v trávě pomalu blednou a zase se rozsvěcují. */
 function circleOnGround(easel, w) {
   const [s] = w.spots('magie'); for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, x = s.x + Math.cos(a) * 74, y = w.ground(x) + 3 + Math.sin(a) * 4; if (Math.sin(a * 7 + S.t) > -.4) easel.put(easel.wx(x), y, Math.sin(S.t * 2 + a * 3) > .2 ? C.X2 : C.X1, RAW); if (i % 6 === 0) { const h = 3 + Math.sin(S.t * 2.4 + i) * 3; easel.seg(easel.wx(x), y - 2, easel.wx(x), y - 2 - Math.max(0, h), C.X1, RAW); } }
