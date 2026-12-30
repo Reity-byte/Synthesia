@@ -28,11 +28,13 @@ npm test
 | promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
 | mapa, výběr cíle (papír dá Kubát u brány) | M |
 | batoh | B |
-| pauza | Esc |
+| pauza: kdo jsem, batoh, co dál, ovládání | Esc |
 
 `Q` vymění zbraň, když nějaká je v batohu. Každá má jiný těžký útok.
 
 Funguje i gamepad.
+
+Co dělat dál, ukazuje v pauze červená nit s uzly. Řádky a jejich podmínky jsou v `design/co-dal.json`, vybírá je `game/aims.js`.
 
 ## Co kde je
 

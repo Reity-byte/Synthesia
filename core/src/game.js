@@ -332,7 +332,8 @@ export class Game {
 
   usable() {
     if (this.locked || this.nearestFoe() || this.player.state !== 'free' || !this.player.onGround) return null;
-    return this.props.find(p => p.use && Math.abs(p.px - this.player.x) < 22 && Math.abs(p.py - this.player.y) < 24) ?? null;
+    const far = p => Math.abs(p.px - this.player.x);       // of two things side by side the nearer one answers
+    return this.props.reduce((best, p) => p.use && far(p) < 22 && Math.abs(p.py - this.player.y) < 24 && (!best || far(p) < far(best)) ? p : best, null);
   }
   use(prop) {
     if (prop.use.event === 'sleep') this.sleep();

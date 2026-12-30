@@ -347,7 +347,7 @@
     },
     {
      "kdo": "mechova",
-     "text": "Mistr Hromek má dneska zavřeno. Já ne, já nemám kdy."
+     "text": "Mistr je vevnitř, dveře vlevo. Venku kuje ten, kdo snese déšť. Takže já."
     }
    ],
    "volby": [
@@ -379,7 +379,7 @@
     },
     {
      "kdo": "sudy",
-     "text": "Tak si pro dnešek zaplatíš."
+     "text": "Tak si zaplatíš jako všichni."
     },
     {
      "kdo": "sudy",
@@ -388,7 +388,7 @@
     },
     {
      "kdo": "sudy",
-     "text": "Lichá dneska nehraje. Vrať se."
+     "text": "Lichá už míchá. Dveře máš za mnou, hlavu si hlídej {sám|sama}."
     }
    ],
    "do": "@konec"

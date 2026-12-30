@@ -1281,6 +1281,10 @@
    ],
    "volby": [
     {
+     "text": "Co je na prodej?",
+     "do": "prace.kolik.nabidka"
+    },
+    {
      "text": "Stánek na trhu za 180.",
      "do": "@prace_koupit_stanek",
      "kdyz": "!ma_stanek&&grose>=180"
@@ -1294,10 +1298,6 @@
      "text": "Sklad karavan za 480.",
      "do": "@prace_koupit_sklad",
      "kdyz": "!ma_sklad&&grose>=480"
-    },
-    {
-     "text": "Co je na prodej?",
-     "do": "prace.kolik.nabidka"
     },
     {
      "text": "Chci něco prodat zpátky.",

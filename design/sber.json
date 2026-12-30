@@ -2,6 +2,7 @@
  "zver": {
   "zajic": {
    "nazev": "Zajíc",
+   "minut": 10,
    "w": 13,
    "h": 11,
    "zivot": 1,
@@ -28,6 +29,7 @@
   },
   "bazant": {
    "nazev": "Bažant",
+   "minut": 10,
    "w": 14,
    "h": 13,
    "zivot": 1,
@@ -54,6 +56,7 @@
   },
   "srnec": {
    "nazev": "Srnec",
+   "minut": 30,
    "w": 26,
    "h": 30,
    "zivot": 2,
@@ -84,6 +87,7 @@
   },
   "kanec": {
    "nazev": "Kanec",
+   "minut": 45,
    "w": 30,
    "h": 24,
    "zivot": 3,
@@ -114,6 +118,7 @@
   },
   "bilyjelen": {
    "nazev": "Bílý jelen",
+   "minut": 45,
    "w": 34,
    "h": 40,
    "zivot": 3,
@@ -374,7 +379,9 @@
    "paroh",
    "kuze_kanec"
   ],
-  "ruda": 0.6
+  "ruda": 0.6,
+  "dost": 6,
+  "nad_dost": 0.6
  },
  "jmena": {
   "rohlena": "Rohlena",
@@ -411,6 +418,10 @@
     "Tohle dnes sháním. {c}.",
     "Po tomhle se ptají. {c}."
    ],
+   "dost": [
+    "Toho už mám dneska dost. {c}.",
+    "Další? Za {c}, jinak si to nech."
+   ],
    "prodal": [
     "Beru.",
     "Platí.",
@@ -426,6 +437,9 @@
    ],
    "shana": [
     "To potřebuju! {c}."
+   ],
+   "dost": [
+    "Už to nemám kam skládat. {c}."
    ],
    "prodal": [
     "Na hranici s tím.",
