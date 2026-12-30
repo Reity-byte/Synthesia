@@ -698,6 +698,162 @@
  },
  "slyset": [
   {
+   "id": "p-vozka-splnit",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Vozka je pod drnem. Kdo teď nakrmí sirotky?",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_splnit"
+  },
+  {
+   "id": "p-vozka-varovat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Oldřich Vozka spí s nožem. Někdo ho varoval.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_varovat"
+  },
+  {
+   "id": "p-vozka-nahrat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Vozka prej umřel. Tělo nikdo neviděl.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_nahrat"
+  },
+  {
+   "id": "p-vozka-udat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Stráž brala lidi pod mosty. Kvůli Vozkovi.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_udat"
+  },
+  {
+   "id": "p-smir-splnit",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Šmír je mrtvej. Nikdo nepláče.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_splnit"
+  },
+  {
+   "id": "p-smir-varovat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Šmír si najal dva hromotluky. Něco ví.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_varovat"
+  },
+  {
+   "id": "p-smir-nahrat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Šmír zmizel. Dluhy prej taky.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_nahrat"
+  },
+  {
+   "id": "p-smir-udat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Šmíra hlídá stráž. Jeho, ne nás.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_udat"
+  },
+  {
+   "id": "p-berta-splnit",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Pečetní našli v řece. Důl mlčí.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_splnit"
+  },
+  {
+   "id": "p-berta-varovat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Berta Pečetní nosí papíry Radě. Pod kabátem.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_varovat"
+  },
+  {
+   "id": "p-berta-nahrat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Berta umřela. A včera mi zamávala.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_nahrat"
+  },
+  {
+   "id": "p-berta-udat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Stráž stojí Pečetní u dveří. Konečně.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_udat"
+  },
+  {
    "id": "h-zvon",
    "misto": "hradby",
    "x": 560,
