@@ -72,7 +72,7 @@ export const DEEP_ENEMIES = {
     walk: 34, run: 70, spacing: 60, think: [0.45, 0.85], patience: null, coins: 45, jump: null, perch: 'kloboucnice', burst: 0.2,
     phases: [{ below: 0.5, pause: 0.75, opener: 'podhoubi' }],
     attacks: [
-      { move: 'kloboucnice', range: [0, 46], weight: 5, cooldown: 0.7 },
+      { move: 'kloboucnice', range: [0, 36], weight: 5, cooldown: 0.7 },
       { move: 'mracno', range: [60, 320], weight: 4, cooldown: 2.6, anyHeight: true },
       { move: 'podhoubi', range: [40, 340], weight: 4, cooldown: 4.5, anyHeight: true },
     ],
@@ -93,7 +93,7 @@ export const DEEP_ENEMIES = {
     phases: [{ below: 0.6, pause: 0.8, opener: 'smola' }, { below: 0.3, pause: 0.65, opener: 'smola' }],
     attacks: [
       { move: 'zezlo', range: [0, 64], weight: 5, cooldown: 0.8 },
-      { move: 'dosednuti', range: [30, 260], weight: 5, cooldown: 3 },
+      { move: 'dosednuti', range: [30, 215], weight: 5, cooldown: 3 },
       { move: 'smola', range: [40, 360], weight: 3, cooldown: 5, anyHeight: true },
     ],
   },
@@ -119,12 +119,12 @@ export const DEEP_ENEMIES = {
     ],
   },
   san: {
-    name: 'Slojová saň', nestvura: true, warden: true, w: 54, h: 44, hp: 1380, poise: 260, poiseRegen: 10, stagger: 1.8, defeat: 'death', steadfast: true, sight: 460, turn: 0.45,
+    name: 'Slojová saň', nestvura: true, warden: true, w: 54, h: 44, hp: 1240, poise: 260, poiseRegen: 10, stagger: 1.8, defeat: 'death', steadfast: true, sight: 460, turn: 0.45,
     walk: 40, run: 78, spacing: 70, think: [0.45, 0.85], patience: null, coins: 140, jump: null, perch: 'tesaky', burst: 0.25,
     phases: [{ below: 0.6, pause: 0.8, opener: 'zar' }, { below: 0.3, pause: 0.65, opener: 'zar' }],
     attacks: [
       { move: 'tesaky', range: [0, 44], weight: 5, cooldown: 0.7 },
-      { move: 'ocas', range: [0, 60], weight: 4, cooldown: 2 },
+      { move: 'ocas', range: [0, 48], weight: 4, cooldown: 2 },
       { move: 'plamen', range: [20, 118], weight: 4, cooldown: 4 },
       { move: 'zar', range: [40, 360], weight: 3, cooldown: 5.5, anyHeight: true },
     ],
