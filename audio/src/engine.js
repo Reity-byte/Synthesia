@@ -257,13 +257,20 @@ export class AudioEngine {
 
   // ---------- loading ----------
 
-  /** Everything needed for the given tracks and places first, then the rest. */
+  /** What to render next: where the hero stands and what plays there, then the sounds of every fight, then the rest. */
+  #rank({ kind, name, key }) {
+    if (kind === 'bed') { const p = PLACES[this.world.place]; return p && (name in p.beds || p.spots?.some(([b]) => b === name)) ? 0 : 5; }
+    if (kind === 'inst') return TRACKS[this.music.track]?.lanes.some((l) => l.inst === name) ? 2 : 6;
+    return key > 0 ? 7 : /^(ui|step|land|move|hero|combat|enemy)\./.test(name) ? 1 : PLACES[this.world.place]?.scatter?.some(([s]) => s === name) ? 3 : 4;
+  }
+
+  /** Renders everything; the order follows the game while it runs. */
   async load({ tracks = Object.keys(TRACKS), onProgress } = {}) {
     const inst = [...new Set(tracks.flatMap((t) => [...TRACKS[t].lanes.map((l) => l.inst), ...Object.keys(TRACKS[t].win || {})]))];
     const jobs = jobsFor({ sfx: Object.keys(SFX), beds: Object.keys(BEDS), instruments: inst })
       .filter((j) => !this.samples.has(`${j.kind}:${j.name}:${j.key}`));
     let done = 0;
-    await this.pool.run(jobs, (job, out) => { this.#store(job, out); onProgress?.(++done / jobs.length, job); });
+    await this.pool.run(jobs, (job, out) => { this.#store(job, out); onProgress?.(++done / jobs.length, job); }, (job) => this.#rank(job));
     this.ready = true;
   }
 

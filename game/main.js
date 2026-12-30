@@ -36,6 +36,8 @@ const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrad
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
+/** Místa pod širým nebem, kde je slyšet déšť. */
+const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice']);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
 /** how: storage = kam se ukládá, ready = co udělat po spuštění (ukázky jednotlivých částí). */
@@ -78,17 +80,18 @@ export function start(canvas, how = {}) {
     const stageName = game.run?.today.flags.stage, id = stage.inWild ? game.level.place : stage.inAlley ? 'ulicka' : stage.inTown ? 'mestecko' : 'ohrada', [where, track, crowd] = SOUND_OF[id];
     stage.crowd = 'klid';
     quietly(a => {
-      a.setPlace(where); a.setRain(['mestecko', 'plane', 'les', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice'].includes(id) ? townRain() : id !== 'ulicka' ? 0 : stageName ? .7 : 1); a.setCrowd(crowd);
+      a.setPlace(where); a.setRain(OPEN_AIR.has(id) ? townRain() : id !== 'ulicka' ? 0 : stageName ? .7 : 1); a.setCrowd(crowd);
       a.music.play(track, { level: stageName === 'tutorial' ? 1 : 0 });
     });
   }
   const townRain = () => { const { day, minutes } = game.run.today; return rainAt(day, minutes) * .6; };
-  /** Zvuk města: kde hrdina je, prší-li a kdo po něm jde. Co se nezměnilo, na to zvuk sám nesáhne. */
+  /** Zvuk města i krajiny: kde hrdina je, prší-li, bojuje-li se a kdo po něm jde. Co se nezměnilo, na to zvuk sám nesáhne. */
   function townSound() {
-    if (!stage.inTown || !game.run || game.mode !== 'play') return;
+    const street = stage.inWild ? game.level.place : stage.inTown ? 'mestecko' : null;
+    if (!street || !game.run || game.mode !== 'play') return;
     const { activity, ambush } = story, foe = game.enemies.find(e => e.fought && !e.dead)?.kind;
-    quietly(a => a.town({ inside: activity?.where, x: game.player.x, rain: townRain(), suspicion: activity?.table?.podezreni,
-      ambush: { rec: 'talk', boj: foe ?? 'talk', konec: 'won' }[ambush?.state] ?? null }));
+    quietly(a => a.town({ street, inside: activity?.where, x: game.player.x, rain: OPEN_AIR.has(street) ? townRain() : 0, fight: stage.inWild && (fought > 0 || Boolean(game.nearestFoe())), suspicion: activity?.table?.podezreni,
+      ambush: stage.inWild ? null : { rec: 'talk', boj: foe ?? 'talk', konec: 'won' }[ambush?.state] ?? null }));
   }
   function toMenu() {
     story.dropActivity();

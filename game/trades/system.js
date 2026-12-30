@@ -9,6 +9,7 @@ import { Floor, floorRefusal } from './floor.js';
 import { SITES, bankDebt, borrow, buySite, canGrow, collect, decide, deposit, eventOf, foreclose, growCost, growSite, loanFor, openWith, owedFor, owned, repay, sellSite, till, vault, withdraw } from './land.js';
 import { Shadow } from './shadow.js';
 
+const SOUNDS = new Map([[Floor, 'burza'], [Desk, 'opisovna'], [Cards, 'karty'], [Shadow, 'stopovani']]);     // podle čeho zvuk pozná, kde hrdina je
 const DOORS = { burza: ['Burza', Floor, floorRefusal], opisovna: ['Opisovna', Desk, null], dum_sedmi: ['Karty v Domě Sedmi', Cards, cardsRefusal] };
 const STAFF = { banka: ['truhlova', 'Banka'], pozemky: ['kolik', 'Prodej pozemků'], kout: ['nitka', 'Nitka'] };
 const BESIDE = 30, live = filled({}), scenes = new WeakMap(), at = w => scenes.get(w);
@@ -30,7 +31,7 @@ function openDoor(w, id) {
 }
 function open(w, Kind) {
   const { story } = w; let activity; const ctx = { game: w.game, ui: story.ui, story, sound: story.sound, music: story.music, stage: story.hooks.stage?.(), done: () => activity.done() };
-  activity = new Kind(ctx); w.open(activity);
+  activity = new Kind(ctx); activity.where ??= SOUNDS.get(Kind); w.open(activity);
 }
 
 export const prace = {
