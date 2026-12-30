@@ -2,6 +2,7 @@
 import { C } from './palette.js';
 import { POSES, blend } from './rig.js';
 import { ARENA_BODIES } from './arena.js';
+import { DEEP_BODIES, deepLights } from './deepspells.js';
 const { F1, F2, F3, F4, P1, P2, V4, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, X1, X2 } = C;
 const RAW = 3, TAU = Math.PI * 2, out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
 
@@ -53,7 +54,7 @@ function roots(easel, v, t) {
   for (const [o, s, l] of [[-9, .75, -4], [8, .85, 5], [0, 1, 2], [-4, .55, -7], [12, .5, 6]]) for (const pass of [2, 1]) for (let j = 0; j < h * s; j++) { const u = j / (v.h * s), r = (1 - u) * 3.4 + (pass > 1 ? 1 : 0), X = x + o + l * u * u * 1.6 + Math.sin(j * .3 + o) * 1.2; for (let i = -r; i <= r; i++) easel.put(X + i, y - j, pass > 1 ? P1 : i < 0 ? W2 : u > .85 ? B4 : j % 7 === 0 ? V4 : W3, 4); }
 }
 const DRAW = {
-  ...ARENA_BODIES,
+  ...ARENA_BODIES, ...DEEP_BODIES,
   kruh: circle, koreny: roots,
   /** Ticho: tenká slupka, na které zvuk zhasíná. Celé slovo je prstenec, co se rozletí. */
   ticho(easel, v, t) {
@@ -96,7 +97,7 @@ export function paintSpell(easel, view, t) { const d = DRAW[view.kind]; if (!d) 
 export function crystalWave(easel, v, t) { const x = easel.wx(v.x), y = v.y; for (const [o, h, l] of [[-7, 9, -2], [5, 11, 3], [-1, 16, 1]]) for (let j = 0; j < h; j++) { const r = (1 - j / h) * 3.4, X = x + (o + l * j / h) * v.facing; for (let i = -r - 1; i <= r + 1; i++) easel.put(X + i, y - j - 1 + (Math.sin(t * 40 + o) > 0 ? 1 : 0), Math.abs(i) > r ? P1 : i > 0 ? C.A3 : j > h - 4 ? B5 : C.A2, 4); } }
 /** Světla kouzel a luceren ve světových souřadnicích: [{ x, y, r }]. */
 export function spellLights(game) {
-  const L = [];
+  const L = deepLights(game);
   for (const b of game.bodies) { if (b.kind === 'kruh') L.push({ x: b.x, y: b.y - 12, r: b.state === 'warn' ? 30 + 20 * b.progress : 78 * (1 - b.progress * .6) }); else if (b.kind === 'bludicka' && b.state !== 'spent') L.push({ x: b.x, y: b.y, r: 34 }); else if (b.kind === 'jiskra') L.push({ x: b.x, y: b.y, r: 40 }); else if (b.kind === 'ticho') L.push({ x: b.x, y: b.y - 14, r: b.form === 'full' ? 120 * (1 - b.t / .4) + 10 : 46 }); else if (b.kind === 'ozvena') L.push({ x: b.x, y: b.y - 14, r: b.state === 'warn' ? 34 : 66 }); else if (b.kind === 'koreny' && b.struck) L.push({ x: b.x, y: b.y - 12, r: 34 }); else if (b.kind === 'jiskraPlna') L.push({ x: b.x, y: b.y - 10, r: 84 }); }
   for (const e of game.enemies) if (e.kind === 'saman' && !e.dead) L.push({ x: e.x + e.facing * 14, y: e.y - 34, r: e.attack ? 52 : 30 }); else if (e.kind === 'svetlonos' && !e.dead) L.push({ x: e.x + e.facing * 22, y: e.y - 34, r: 58 });
   const p = game.player; if (p.state === 'cast') L.push({ x: p.x, y: p.y - 24, r: 34 + 30 * (p.chargeLevel ?? 0) });
