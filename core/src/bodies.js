@@ -103,6 +103,29 @@ export class Wave extends Body {
   }
 }
 
+/** What some leave behind when they fall: swells for a moment, then bursts. Hurts the hero and other enemies alike. */
+export class Aftermath extends Body {
+  constructor(game, enemy) {
+    const { bursts } = enemy.def;
+    super(game, 'vybuch', enemy.x, enemy.y, bursts.w, bursts.h);
+    Object.assign(this, { state: 'warn', bursts, name: bursts.move });
+    this.id = `${enemy.id}.vybuch`; this.from = enemy.def;
+    game.bus.emit('burst.warn', { who: this.id, kind: enemy.kind, x: this.x, y: this.y });
+  }
+  get facing() { return 1; }
+  view(alpha) { return { ...super.view(alpha), progress: Math.min(1, this.state === 'warn' ? this.t / this.bursts.delay : this.t / 0.45) }; }
+  update(dt) {
+    this.t += dt;
+    if (this.state === 'warn' && this.t >= this.bursts.delay) {
+      this.state = 'burst'; this.t = 0; this.arm('vybuch', this.name, MOVES[this.name], this.from);
+      this.game.camera.shake(0.5); this.game.bus.emit('burst', { who: this.id, x: this.x, y: this.y });
+    } else if (this.state === 'burst') {
+      if (this.t > 0.12) this.attack = null;
+      if (this.t > 0.45) this.gone = true;
+    }
+  }
+}
+
 /** Letící řez hrdinova meče. Projde každým soupeřem jednou, zastaví ho až zeď. */
 export class Crescent extends Body {
   constructor(hero, attack) {

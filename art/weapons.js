@@ -2,24 +2,26 @@
 // Barvy dílů, aury a jejich síla jsou tabulky: nový materiál = nový řádek.
 import { C } from './palette.js';
 import { Pix } from './pix.js';
-const { P1, P2, P3, P4, P5, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3, A4, D1, D2, R1, R2, R3 } = C;
+const { P1, P2, P3, P4, P5, S1, S2, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3, A4, D1, D2, R1, R2, R3 } = C;
 
 /** [stín, tělo, světlo, ostří] */
 export const METAL = {
   zelezo: [B1, B2, B3, B4], ocel: [A1, A2, A3, A4], med: [W2, W3, W4, W5], stribro: [B2, B3, B4, B5], zlato: [W3, W4, F3, F4],
   cerny: [P2, P3, P4, A2], kostena: [W4, S4, B4, B5],
+  kalena: [P3, B1, B2, A4], zvonovina: [W2, W4, W5, F4], damasek: [P3, B1, B3, A4], svecene: [B2, B4, B5, F4], ruzove: [P5, D1, D2, B5], zla: [P1, S1, P5, D1],
 };
 /** [tmavá, základ, světlá] */
-export const GRIP = { drevo: [W1, W2, W3], kuze: [W1, W3, W4], tmava: [P2, P3, P4], kost: [B2, B3, B4] };
+export const GRIP = { drevo: [W1, W2, W3], kuze: [W1, W3, W4], tmava: [P2, P3, P4], kost: [B2, B3, B4], uhel: [P1, P2, B1], eben: [P1, P2, P4] };
 /** Omotávka podle suroviny: stejná kůže jako na ponku. [tmavá, základ, světlá] */
 export const WRAP = {
   kuze_zajic: [B2, B3, B4], kuze_srnec: [W3, W4, W5], kuze_kanec: [P2, W1, W2], kozesina_vlci: [P2, B1, B2],
   latka_platno: [B3, B4, B5], latka_goblini: [V2, V3, V5], latka_modra: [A1, A2, A3], latka_hedvabi: [W5, F4, B5],
+  kuze_jester: [V1, V3, V4], kuze_rejnok: [B1, B2, B5], latka_smutek: [P1, P2, P3], latka_samet: [P3, P4, P5], latka_zlatohlav: [W4, F3, F4],
 };
 /** Které sloupce předlohy omotávka kryje; zbytek je holé dřevo. */
-const WRAPPED = { mec: [4, 9], katana: [1, 11], obourucak: [3, 15], dyky: [1, 5], kopi: [22, 33], sekera: [3, 10], kladivo: [3, 10] };
-export const CLOTHS = { bila: [B3, B4, B5], zelena: [V2, V3, V4], modra: [A1, A2, A3], zluta: [W4, W5, F4], hneda: [W1, W2, W3], seda: [B1, B2, B3] };
-export const CHARM = { pirko: [A2, A4], zub: [B3, B5], kamen: [F1, F3], mince: [W4, F4] };
+const WRAPPED = { mec: [4, 9], katana: [1, 11], obourucak: [3, 15], dyky: [1, 5], kopi: [22, 33], sekera: [3, 10], kladivo: [3, 10], kosa: [9, 18] };
+export const CLOTHS = { bila: [B3, B4, B5], zelena: [V2, V3, V4], modra: [A1, A2, A3], zluta: [W4, W5, F4], hneda: [W1, W2, W3], seda: [B1, B2, B3], cerna: [P1, P2, P3], fialova: [P4, P5, D1], zlata: [W5, F3, F4] };
+export const CHARM = { pirko: [A2, A4], zub: [B3, B5], kamen: [F1, F3], mince: [W4, F4], kolecko: [W3, W5], perla: [B3, B5], sklo: [F2, F4], kalna: [P3, B2], pecet: [S1, S2] };
 /** Aura od tmavé po žhavou. Rumělka jen v kletbě hrdinovy zbraně, cizí zelená nikde. */
 export const AURA = {
   zar: [F1, F2, F3, F4], mraz: [A1, A2, A3, A4], stin: [P3, P4, P5, D1], jed: [V3, V4, V5, V6], usvit: [P5, D1, D2, S4],
@@ -111,6 +113,31 @@ const ART = {
     '.........................EEEEEEEEEE....',
     '..........................xxxxxxxx.....'] },
 };
+/** Předloha nakreslená počtem: at(sloupec, řádek) vrátí znak nebo '.'. */
+const grid = (w, h, at) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => at(x, y) || '.').join(''));
+const over = (rows, at) => rows.map((r, y) => [...r].map((ch, x) => at(x, y, ch) ?? ch).join(''));
+const shaft = (x, y, mid, end) => y < mid - 1 || y > mid + 1 || x >= end ? '' : x < 2 ? 'o' : y !== mid ? 'gG'[x % 2] : x % 3 ? 'H' : 'G';
+/** Kosa: násada a z jejího konce dolů a zpátky k ruce zahnuté ostří. */
+ART.kosa = { at: [14, 2], tip: 52, from: 32, rows: grid(56, 25, (x, y) => {
+  const stick = shaft(x, y, 2, 49); if (x >= 46 && x < 52 && y < 6) return x === 46 || x === 51 ? 'x' : 'X'; if (stick) return stick;
+  const u = (y - 5) / 19; if (u < 0 || u > 1) return ''; const out = 51.5 - u * u * 23, thick = 6.4 * (1 - u) ** .55, d = out - x; return d < 0 || d > thick ? '' : d < 1.1 ? 'm' : d > thick - 1.5 ? 'E' : d > thick * .55 ? 'L' : 'M';
+}) };
+/** Druhé tvary téhož druhu. Držení i dosah zůstává, mění se jen to, co hrdina ukoval jinak. */
+const VARIANTS = {
+  mec_plamenec: { ...ART.mec, bend: u => u > 7 && u < 32 ? Math.sin((u - 7) * .62) * 1.25 : 0 },
+  katana_zubata: { ...ART.katana, rows: over(ART.katana.rows, (x, y, ch) => ch === '.' && x > 15 && x < 41 && y === 1 && x % 5 < 2 ? 'm' : ch === '.' && x > 15 && x < 41 && y === 0 && x % 5 === 0 ? 'm' : ch) },
+  obourucak_popravci: { ...ART.obourucak, rows: ART.obourucak.rows.map((r, y) => r.slice(0, 18) + Array.from({ length: 42 }, (_, i) => y < 3 || y > 9 || i > 37 ? '.' : (i === 30 || i === 33) && y === 6 ? '.' : i > 35 ? 'E' : y === 3 ? 'L' : y === 9 ? 'E' : y === 6 && i > 2 && i < 25 ? 'm' : y === 5 && i > 2 && i < 25 ? 'L' : 'M').join('')) },
+  dyky_srpove: { ...ART.dyky, bend: u => u > 4 ? ((u - 4) / 13) ** 2 * 6 : 0 },
+  kopi_trojzubec: { ...ART.kopi, at: [27, 5], rows: grid(65, 11, (x, y) => {
+    if (x < 49) return ART.kopi.rows[y - 2]?.[x]; if (x < 52) return y > 0 && y < 10 ? x === 49 ? 'm' : 'X' : '';
+    const prong = [[1, 60], [5, 64], [9, 60]].find(([c]) => Math.abs(y - c) < 2); if (!prong) return ''; const [c, end] = prong, d = y - c, barb = x > end - 5; return x > end ? '' : d === 0 ? x > end - 2 ? 'E' : 'L' : barb && x < end - Math.abs(d) ? d < 0 ? 'L' : 'E' : x < end - 4 && d === 1 ? 'm' : ''; }) },
+  sekera_dvoubrita: { ...ART.sekera, at: [9, 10], rows: (b => [...b.slice(6).reverse(), '.'.repeat(39), ...b.slice(3, 6), ...b.slice(6)])(ART.sekera.rows) },
+  kladivo_zobak: { ...ART.kladivo, rows: ART.kladivo.rows.map((r, y) => y > 6 ? r : r.slice(0, 25) + Array.from({ length: 14 }, (_, i) => { const w = 1 + y * .65, c = 5 - (6 - y) * .5; return Math.abs(i - c) > w ? '.' : i - c < -w + 1.2 ? 'L' : i - c > w - 1.2 ? 'E' : 'M'; }).join('')) },
+  kosa_valecna: { ...ART.kosa, at: [14, 6], rows: grid(56, 13, (x, y) => {
+    if (x < 32) return shaft(x, y, 6, 32); if (x < 35) return y > 3 && y < 9 ? 'X' : ''; const u = (x - 35) / 20, top = 5 - u * u * 5 + Math.max(0, u - .8) * 4, h = 5.6 * (1 - u) ** .45; const d = y - top; return d < 0 || d > h || u > 1 ? '' : d < 1 ? 'm' : d > h - 1.3 ? 'E' : d > h * .55 ? 'L' : 'M'; }) },
+};
+const artOf = (druh, vzhled) => VARIANTS[`${druh}_${vzhled?.tvar}`] ?? ART[druh];
+export const SHAPED = Object.keys(VARIANTS);
 export const KINDS = Object.keys(ART);
 /** Odkud kam je čepel, měřeno od ruky k hrotu. */
 export const bladeOf = kind => { const a = ART[kind]; return [a.from - a.at[0], a.tip - a.at[0]]; };
@@ -124,6 +151,7 @@ function colors(vzhled, aura, t, hot, druh) {
   const x = ART[druh].at[0]; return (ch, u, v) => { const k = 'gGH'.indexOf(ch), i = Math.floor(u + x + .5); return k >= 0 && i >= span[0] && i <= span[1] ? (i - span[0]) % 3 === 2 ? c[0] : c[Math.max(1, k)] : base(ch, u, v); };
 }
 function metalOf(vzhled, aura, t, hot) {
+  if (vzhled?.kov === 'damasek' && !(aura && (hot > 0 || aura.tier > 2))) { const plain = metalOf({ ...vzhled, kov: 'kalena' }, aura, t, hot), [d, s, m] = METAL.damasek; return (ch, u, v) => ch === 'M' || ch === 'm' ? [d, s, m][Math.round(1 + Math.sin(u * .9 + Math.sin(v * 1.3 + u * .25) * 1.8))] : plain(ch, u, v); }      // vlny vrstvené oceli
   const m = METAL[vzhled?.kov] ?? METAL.zelezo, g = GRIP[vzhled?.rukojet] ?? GRIP.drevo, o = CHARM[vzhled?.ozdoba];
   const map = { m: m[0], M: m[1], L: m[2], E: m[3], x: m[0], X: m[1], g: g[0], G: g[1], H: g[2], o: o ? o[1] : m[0] };
   if (!aura) return (ch, u) => hot && (ch === 'L' || ch === 'M') && Math.abs(u - hot * 60) < 4 ? B5 : map[ch];     // obyčejná čepel jen bleskne
@@ -160,8 +188,8 @@ function ribbon(p, x, y, vzhled, t, sway, len = 11) {
  * sheath, saya: katana v pochvě a úhel pochvy, t, sway, hot 0..1 = právě seká }
  */
 export function drawWeapon(w, { a = 0, len = 1, flip = false, sheath = false, saya = null, hip = [0, 0], t = 0, sway = 0, hot = 0, off = false, only = false } = {}) {
-  const p = off ? back : buf, art = ART[w.druh], aura = auraOf(w), paint = colors(w.vzhled, aura, t, hot, w.druh); p.clear();
-  const pommel = -art.at[0] * (w.druh === 'kopi' ? -.7 : 1), px = O + Math.cos(a) * pommel * len, py = O + Math.sin(a) * pommel * len;
+  const p = off ? back : buf, art = artOf(w.druh, w.vzhled), aura = auraOf(w), paint = colors(w.vzhled, aura, t, hot, w.druh); p.clear();
+  const pommel = -art.at[0] * (w.druh === 'kopi' ? -.7 : w.druh === 'kosa' ? .2 : 1), px = O + Math.cos(a) * pommel * len, py = O + Math.sin(a) * pommel * len;
   if (!off && !sheath && !only) ribbon(p, px, py, w.vzhled, t, sway, w.druh === 'dyky' ? 7 : 11);
   if (saya !== null) {
     const g = [P1, P2, P3], X = O + hip[0], Y = O + hip[1];
@@ -190,7 +218,7 @@ export function drawAura(w, { a = 0, len = 1, t = 0, hot = 0, put }) {
 const icon = new Pix(64, 64);
 /** Celá zbraň bez hrdiny, 64 x 64, hrotem vpravo nahoru. Pro batoh a menu. */
 export function drawWeaponIcon(druh, vzhled = {}, aura = null, t = 0, rarita = 'epic') {
-  const w = { druh, vzhled, aura, rarita }, art = ART[druh], a = -.785, mid = (art.rows[0].length / 2 - art.at[0]); icon.clear();
+  const w = { druh, vzhled, aura, rarita }, art = artOf(druh, vzhled), a = -.785, mid = (art.rows[0].length / 2 - art.at[0]); icon.clear();
   const x = 32 - Math.cos(a) * mid, y = 32 - Math.sin(a) * mid, look = auraOf(w), paint = colors(vzhled, look, t, 0, druh);
   if (druh === 'dyky') plot(icon, art, 42, 44, -2.42, 1, true, paint);
   plot(icon, art, druh === 'dyky' ? 22 : x, druh === 'dyky' ? 44 : y, druh === 'dyky' ? -.72 : a, 1, false, paint);

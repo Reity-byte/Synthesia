@@ -12,6 +12,7 @@
  *     spicka     { from, by }: multiplier when the target is hit with the far end
  *     rozjezd    { step, max }: each hit of the running combo adds to damage
  *     drtic      multiplier of what blows take from a shield; the heavy breaks it always
+ *     sklizen    { under, by }: multiplier against a foe with less than this share of health
  */
 export const WEAPONS = {
   mec:       { name: 'Meč', first: 'mec1', dash: 'mecDash', air: 'mecAir', heavy: 'mecHeavy', slam: 'mecSlam', charge: 0.60, run: 1, dodge: 0.22, trait: { odveta: 'mecOdveta' } },
@@ -21,6 +22,7 @@ export const WEAPONS = {
   kopi:      { name: 'Kopí', first: 'kopi1', dash: 'kopiDash', air: 'kopiAir', heavy: 'kopiHeavy', slam: 'kopiSlam', charge: 0.60, run: 0.98, dodge: 0.22, trait: { spicka: { from: 44, by: 1.3 } } },
   sekera:    { name: 'Sekera', first: 'sekera1', dash: 'sekeraDash', air: 'sekeraAir', heavy: 'sekeraHeavy', slam: 'sekeraSlam', charge: 0.65, run: 0.96, dodge: 0.24, trait: { rozjezd: { step: 0.05, max: 0.4 } } },
   kladivo:   { name: 'Kladivo', first: 'kladivo1', dash: 'kladivoDash', air: 'kladivoAir', heavy: 'kladivoHeavy', slam: 'kladivoSlam', charge: 0.85, run: 0.88, dodge: 0.32, trait: { drtic: 2.5 } },
+  kosa:      { name: 'Kosa', first: 'kosa1', dash: 'kosaDash', air: 'kosaAir', heavy: 'kosaHeavy', slam: 'kosaSlam', charge: 0.70, run: 0.96, dodge: 0.24, trait: { sklizen: { under: 0.4, by: 1.4 } } },
 };
 
 /*
@@ -102,4 +104,14 @@ export const WEAPON_MOVES = {
   kladivoHeavy:{ startup: 0.24, active: 0.10, recovery: 0.50, cancel: 0.34, box: { x: 0, y: -52, w: 46, h: 54 }, damage: 24, poise: 60, lunge: 60, knock: [120, -260], stun: 0.52, hitstop: 0.17, chargeScale: 1.9, heavy: true, armor: true,
                 tech: 'skala', rocks: { first: 58, step: 27, count: [2, 5], delay: 0.07, damage: 11, poise: 24 } },
   kladivoSlam:{ startup: 0.17, active: 0.10, recovery: 0.36, cancel: 0.26, box: { x: -34, y: -22, w: 72, h: 24 }, damage: 22, poise: 50, knock: [150, -240], stun: 0.50, hitstop: 0.14, dive: 500, armor: true },
+
+  // Kosa: široké oblouky na celou skupinu. Kdo už má málo života, toho sklidí. Těžký úder zahákne všechny před sebou, přitáhne je a přejede otočkou.
+  kosa1:      { startup: 0.14, active: 0.12, recovery: 0.23, cancel: 0.09, box: { x: 4, y: -28, w: 54, h: 22 }, damage: 11, poise: 13, lunge: 90, knock: [30, 0], stun: 0.32, hitstop: 0.055, next: 'kosa2' },
+  kosa2:      { startup: 0.12, active: 0.12, recovery: 0.24, cancel: 0.09, box: { x: 0, y: -42, w: 54, h: 40 }, damage: 11, poise: 13, lunge: 90, knock: [40, -30], stun: 0.32, hitstop: 0.055, next: 'kosa3' },
+  kosa3:      { startup: 0.18, active: 0.14, recovery: 0.33, cancel: 0.20, box: { x: -46, y: -32, w: 104, h: 26 }, damage: 18, poise: 24, lunge: 60, knock: [170, -90], stun: 0.44, hitstop: 0.10 },
+  kosaDash:   { startup: 0.07, active: 0.12, recovery: 0.25, cancel: 0.10, box: { x: -6, y: -24, w: 62, h: 18 }, damage: 14, poise: 16, lunge: 270, knock: [60, -110], stun: 0.36, hitstop: 0.08, next: 'kosa2' },
+  kosaAir:    { startup: 0.08, active: 0.13, recovery: 0.14, cancel: 0.05, box: { x: -20, y: -44, w: 70, h: 50 }, damage: 11, poise: 11, knock: [40, -50], stun: 0.26, hitstop: 0.055, hover: -95 },
+  kosaHeavy:  { startup: 0.16, active: 0.16, recovery: 0.38, cancel: 0.24, hits: 2, again: 0.16, box: { x: 0, y: -34, w: 58, h: 34 }, damage: 9, poise: 14, knock: [0, 0], stun: 0.55, hitstop: 0.07, chargeScale: 1.7, heavy: true, armor: 0.6,
+                last: { damage: 19, poise: 28, knock: [200, -130], stun: 0.48, hitstop: 0.13 }, tech: 'zen', range: [84, 150], pull: 30 },
+  kosaSlam:   { startup: 0.13, active: 0.09, recovery: 0.27, cancel: 0.16, box: { x: -24, y: -26, w: 72, h: 28 }, damage: 18, poise: 28, knock: [-60, -190], stun: 0.42, hitstop: 0.10, dive: 460 },
 };

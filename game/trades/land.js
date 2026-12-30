@@ -1,4 +1,5 @@
 // Vlastní podniky a banka: čistá pravidla. Tržba se sčítá sama, majitel si pro ni chodí a rozhoduje.
+import { assign, crew, guildOf } from '../guild/rules.js';
 import { DATA, earn, memoOf, noise, pick, seedOf } from './common.js';
 
 const RULES = DATA.podniky, BANK = DATA.banka;
@@ -18,6 +19,13 @@ export const canGrow = (run, id) => owned(run)[id].stupen < RULES.stupen.length 
 export function growSite(run, id) { if (!canGrow(run, id)) return false; earn(run, -growCost(id)); owned(run)[id].stupen++; return true; }
 /** Správce od cechu: kasa pak bez majitele vydrží déle. who = cokoli, podle čeho ho cech pozná, nebo null. */
 export function setManager(run, id, who) { if (owned(run)[id]) owned(run)[id].spravce = who; }
+/** Kdo na podnik dohlíží. Kdo z cechu odešel nebo padl, už ne. */
+export function managerOf(run, id) { const who = owned(run)[id]?.spravce; return !who || typeof who === 'object' && !guildOf(run)?.lide.some(m => m.id === who.id) ? null : who; }
+/** Kdo z cechu může dohlížet: volní lidé, kteří už nehlídají jinde, výřeční napřed. */
+export const candidates = run => { const taken = Object.values(owned(run)).map(b => b.spravce?.id); return crew(run).filter(m => !taken.includes(m.id)).sort((a, b) => b.umi.rec - a.umi.rec).slice(0, 3); };
+export function appoint(run, id, m) { if (!m || !owned(run)[id] || !assign(run, m.id)) return false; setManager(run, id, { id: m.id, jmeno: m.jmeno, rod: m.rod, rec: m.umi.rec }); return true; }
+/** Výřečný správce prodá víc, zakřiknutý míň: 4 % za bod řeči kolem trojky. */
+const skillOf = who => who?.rec === undefined ? 1 : 1 + (who.rec - 3) * RULES.spravce_rec;
 
 /** Tržba jednoho dne. */
 export function dayTake(seed, id, b, day) {
@@ -28,20 +36,22 @@ export function dayTake(seed, id, b, day) {
 /** Co leží v kase. Plná kasa už nepřibývá. */
 export function till(run, id) {
   const b = owned(run)[id]; if (!b?.druh) return 0;
-  const { day } = run.today, days = Math.min(day - b.vybrano, b.spravce ? RULES.spravce_dni : RULES.kasa_dni); let sum = 0;
+  const { day } = run.today, who = managerOf(run, id), days = Math.min(day - b.vybrano, who ? RULES.spravce_dni : RULES.kasa_dni); let sum = 0;
   for (let d = day - days; d < day; d++) sum += dayTake(seedOf(run), id, b, d);
-  return Math.round(sum);
+  return Math.round(sum * skillOf(who));
 }
 export function collect(run, id) { const take = till(run, id); owned(run)[id].vybrano = run.today.day; return earn(run, take); }
 
 /** Rozhodnutí dne: jedno za den, první až den po otevření. */
 export function eventOf(run, id) {
   const b = owned(run)[id], { day } = run.today; if (!b?.druh || b.udalost === day || b.otevreno === day) return null;
-  return pick(RULES.udalosti, noise(seedOf(run), day, 80 + Object.keys(SITES).indexOf(id)));
+  if (b.dalsi && b.dalsi.den <= day) return RULES.navazuje[b.dalsi.id];                      // co včera začalo, dnes pokračuje
+  const list = RULES.udalosti.filter((e, i) => i !== b.minule && (!e.kde || e.kde === id) && (!e.druh || e.druh === b.druh));      // totéž dvakrát po sobě ne
+  return pick(list, noise(seedOf(run), day, 80 + Object.keys(SITES).indexOf(id)));
 }
 export function decide(run, id, choice) {
-  const c = eventOf(run, id)?.volby[choice]; if (!c) return null; const b = owned(run)[id];
-  b.udalost = run.today.day; b.povest = Math.max(-3, Math.min(3, b.povest + (c.povest ?? 0))); if (c.grose) earn(run, c.grose); return c;
+  const e = eventOf(run, id), c = e?.volby[choice]; if (!c) return null; const b = owned(run)[id]; b.minule = RULES.udalosti.indexOf(e);
+  b.udalost = run.today.day; if (c.dalsi) b.dalsi = { id: c.dalsi, den: run.today.day + 1 }; else if (b.dalsi?.den <= run.today.day) delete b.dalsi; b.povest = Math.max(-3, Math.min(3, b.povest + (c.povest ?? 0))); if (c.grose) earn(run, c.grose); return c;
 }
 
 // --- banka ---

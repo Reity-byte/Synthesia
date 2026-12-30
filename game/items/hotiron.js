@@ -20,6 +20,19 @@ const SHAPES = {
   nuz: { w: 38, h: 7, draw: p => { p.poly([[0, 6], [8, 1], [25, 1], [25, 6]], MID); p.rect(25, 2, 13, 3, MID); } },
 };
 SHAPES.kudla = SHAPES.nuz;
+Object.assign(SHAPES, {
+  kosa: { w: 46, h: 17, draw: p => { for (let x = 0; x < 38; x++) { const u = 1 - x / 38, y = 1 + (1 - u) ** 1 * 1 + 12 * u ** 1.9, h = Math.max(1, 6 * Math.min(1, (1 - u) * 1.7)); for (let j = 0; j < h; j++) p.px(x, y + j, MID); if (h > 4) p.px(x, y + 2, DARK); } p.rect(37, 1, 9, 9, MID); p.rect(41, 4, 3, 3, DARK); } },
+  mec_plamenec: { w: 46, h: 11, draw: p => { for (let x = 0; x < 34; x++) { const c = 5 + Math.round(Math.sin(x * .62) * 1.6), h = Math.min(3, x * .45); for (let y = -h; y <= h; y++) p.px(x, c + y, MID); if (x > 6) p.px(x, c, DARK); } p.rect(34, 4, 12, 3, MID); } },
+  katana_zubata: { w: 48, h: 15, draw: p => { for (let x = 0; x < 37; x++) { const y = 3 + Math.round(((37 - x) / 37) ** 2 * -6 + 6), cut = Math.max(0, 4 - x); for (let j = x > 5 && x < 33 && x % 5 < 2 ? -2 : 0; j < 4 - cut * .7; j++) p.px(x, y + j, MID); if (x > 5) p.px(x, y + 2, HI); } p.rect(37, 10, 11, 2, MID); } },
+  obourucak_popravci: { w: 52, h: 13, draw: p => { p.rect(0, 1, 38, 11, MID); for (const [x, y] of [[4, 4], [4, 8], [8, 6]]) p.rect(x, y, 2, 2, DARK); p.rect(38, 4, 14, 5, MID); p.rect(14, 6, 20, 1, DARK); } },
+  dyky_srpove: { w: 34, h: 19, draw: p => { for (const o of [0, 9]) { for (let x = 0; x < 22; x++) { const u = 1 - x / 22, y = o + 5 * u * u, h = Math.min(5, 1 + x * .5); for (let j = 0; j < h; j++) p.px(x, y + j, MID); } p.rect(22, o + 1, 12, 3, MID); } } },
+  kopi_trojzubec: { w: 38, h: 17, draw: p => { for (const [y, x0] of [[1, 5], [7, 0], [13, 5]]) { p.rect(x0 + 2, y, 20 - x0, 3, MID); p.rect(x0, y + 1, 3, 1, MID); p.rect(x0 + 4, y - 1 < 0 ? 0 : y - 1, 2, 5, MID); } p.rect(20, 1, 4, 15, MID); p.rect(24, 6, 14, 5, MID); p.rect(33, 6, 1, 5, DARK); } },
+  sekera_dvoubrita: { w: 30, h: 22, draw: p => { p.poly([[0, 2], [6, 0], [12, 7], [18, 7], [24, 0], [29, 2], [29, 19], [24, 21], [18, 14], [12, 14], [6, 21], [0, 19]], MID); p.line(3, 3, 3, 18, DARK); p.line(26, 3, 26, 18, DARK); p.rect(13, 9, 4, 4, DARK); } },
+  kladivo_zobak: { w: 32, h: 16, draw: p => { p.poly([[14, 0], [29, 0], [31, 2], [31, 13], [29, 15], [14, 15]], MID); p.poly([[14, 2], [14, 11], [6, 7], [0, 1], [7, 2]], MID); p.rect(27, 1, 1, 14, DARK); p.rect(17, 5, 5, 6, DARK); } },
+  kosa_valecna: { w: 48, h: 12, draw: p => { for (let x = 0; x < 34; x++) { const u = 1 - x / 34, y = 3 - 3 * u * u, h = Math.max(1, 8 * Math.min(1, x / 16) ** .6); for (let j = 0; j < h; j++) p.px(x, y + j, MID); if (h > 5) p.px(x, y + 2, DARK); } p.rect(33, 4, 15, 5, MID); p.rect(42, 4, 1, 5, DARK); } },
+  helma_rohy: { w: 34, h: 23, stand: true, draw: p => { p.disc(16.5, 12, 9.5, MID); p.rect(6, 12, 22, 11, MID); p.rect(9, 13, 16, 2, DARK); p.rect(11, 17, 4, 6, DARK); p.rect(19, 17, 4, 6, DARK); p.rect(16, 12, 2, 10, HI); for (const [a, b, c] of [[5, 2, 0], [28, 31, 33]]) { p.line(a, 10, b, 7, MID, 3); p.line(b, 7, c, 0, MID, 2); } } },
+  zbroj_supiny: { w: 30, h: 22, stand: true, draw: p => { SHAPES.zbroj.draw(p); for (let y = 6; y < 21; y++) for (let x = 5; x < 25; x++) if (p.d[y * 30 + x]) p.d[y * 30 + x] = y % 3 === 0 && (x + (y / 3 & 1) * 2) % 4 < 3 ? DARK : MID; } },
+});
 const built = new Map();
 /** Hotový tvar s hranami: nahoře světlo, dole stín. */
 export function hotShape(id) {

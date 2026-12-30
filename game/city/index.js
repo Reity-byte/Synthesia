@@ -1,13 +1,14 @@
 // Život velkého města: obyvatelé čtvrtí, setník, který čte propustky, nocleh, převoz, věž a řeči na ulici.
 // Je v seznamu systémů poslední: dveře, ke kterým se nikdo jiný nepřihlásil, zavře a dá jim jednu větu.
 import data from '../../design/velke-mesto.json' with { type: 'json' };
+import more from '../../design/mesto-navic.json' with { type: 'json' };
 import { paintFolk } from '../../art/scenes/townsfolk.js';
 import '../../art/scenes/city/folk.js';
 import { check } from '../../ui/src/dialogue.js';
 import { nickname } from '../growth.js';
 import { CITY } from './places.js';
 
-const { ceny, hlasky } = data;
+const { ceny, hlasky } = data, SAID = [...data.slyset, ...more.slyset];
 /** Kdo kde stojí: [čtvrť, x, kam se dívá, co dělá]. */
 export const PEOPLE = { bruna: ['hradby', 296, -1], havlova: ['trh', 396, 1], struska: ['kovarny', 1190, -1], pavouk: ['vahy', 850, -1], ticho: ['zvonice', 1108, -1], kapr: ['podbrodi', 716, -1] };
 const MINE = new Set(['hostinec', 'vez']), BOAT = 1420;          // kde Kapr vysadí v Dolním Brodě
@@ -27,7 +28,7 @@ function overhear(w, dt) {
     w.say(line.kdo, line.text, line.s); story.barkState.city = true; s.pause = line.s + .25; return;
   }
   if ((s.wait -= dt) > 0 || story.barkState) return;
-  const vars = story.vars(), one = data.slyset.find(q => q.misto === w.id && !s.heard.has(q.id) && Math.abs(q.x - p.x) < 80 && check(q.kdyz, vars)); if (!one) return;
+  const vars = story.vars(), one = SAID.find(q => q.misto === w.id && !s.heard.has(q.id) && Math.abs(q.x - p.x) < 80 && check(q.kdyz, vars)); if (!one) return;
   const fill = t => t.replace('{prezdivka}', nickname(w.run)); s.heard.add(one.id); s.at = one.x; s.pause = 0; s.queue = one.radky.map(r => ({ ...r, text: fill(r.text) }));
 }
 
@@ -75,7 +76,7 @@ export const mesto = {
       case '@mesto_dopis_predan': memo.dopis = 2; w.unmark('dopis'); w.sound('ui.page'); return free();
       case '@mesto_dopis_hotovo': memo.dopis = 3; if (memo.dluh) memo.dluh = false; else { today.coins += ceny.dopis; w.sound('world.coin.gain'); } return free();
       case '@mesto_spat': if (today.coins < ceny.nocleh) return free(); pay(ceny.nocleh); w.sleep('trh', CITY.trh.spots.find(q => q.id === 'hostinec').x); return true;
-      case '@mesto_prevoz': if (today.coins < ceny.prevoz) return free(); pay(ceny.prevoz); today.minutes = Math.min(1430, today.minutes + 20); w.go('mestecko', BOAT); return true;
+      case '@mesto_prevoz': if (!story.vars().pramen_dole) { if (today.coins < ceny.prevoz) return free(); pay(ceny.prevoz); } today.minutes = Math.min(1430, today.minutes + 20); w.go('mestecko', BOAT); return true;
       case '@mesto_vez': { const { map } = story.wilds; today.minutes = Math.min(1430, today.minutes + 20); for (const place of Object.keys(CITY)) if (place !== 'kolbiste' && !map.seen.includes(place)) map.seen.push(place); w.sound('ui.page'); story.later(.4, () => w.say('hrdina', w.mood === 'noc' ? hlasky.vez_noc : hlasky.z_veze, 3)); return free(); }
       default: return free();
     }

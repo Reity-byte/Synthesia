@@ -1,5 +1,6 @@
 // Lidé z Ohrady. drawFoe(kdo, stav) vrací { buf, ox, oy }; chodidla jsou na (ox, oy), postava kouká doprava.
 // stav: { anim, phase: 'startup'|'active'|'recovery'|null, progress 0..1, t, stride, look }  (stejná jména jako view v jádru)
+import { DYE, OVER_JIRA, OVER_VRANA } from './streetfoes.js';
 import { ARENA } from './arena.js';
 import { C } from './palette.js';
 import { Pix } from './pix.js';
@@ -80,7 +81,7 @@ function drawJira(v) {
   p.line(sx - 7, sy, x + 8, y - 1, W2, 3); p.rect(Math.round(x) - 10, Math.round(y), 21, 3, W3); p.rect(Math.round(x) + 1, Math.round(y), 4, 3, W5);
   const hx = Math.round(sx + q.lean * .35) - 2, hy = Math.round(sy) - 7 + (q.lean > 9 ? 6 : 0) + (an === 'objeti' && v.phase === 'recovery' ? 1 : 0);
   p.stamp(JHEAD, hx, hy, { o: W1, s: S2, S: S3, e: P1, b: W2, r: q.mad ? P1 : S1 }); if (q.mad) { p.px(hx + 2, hy + 2, P1); p.px(hx + 3, hy + 3, P1); }
-  if (v.kind === 'klin') klinWear(p, sx, sy, x, y, hx, hy);
+  if (v.kind === 'klin') klinWear(p, sx, sy, x, y, hx, hy); else OVER_JIRA[v.kind]?.(p, sx, sy, x, y, hx, hy);
   if (pained(v)) { p.rect(hx + 2, hy + 3, 2, 1, P1); p.rect(hx + 5, hy + 3, 2, 1, P1); p.rect(hx + 4, hy + 4, 2, 2, P1); }
   p.outline(P1);
   const hf = [JX + q.hf[0], JY + q.hf[1]], kf = ik(sx - 8, sy + 4, ...hf, 10.5, 10.5, -1); // loket vždy dolů a dozadu, nikdy dopředu
@@ -143,7 +144,7 @@ function drawVranaFight(v) {
   leg(q.b, -1, P2, S1); leg(q.f, 1, A1, S3);
   p.poly([[sx - 4, sy - 1], [sx + 3, sy - 1], [sx + 4, sy + 3], [hx + 3, hy + 1], [hx - 3, hy + 1]], A1); p.line(sx - 4, sy - 1, sx + 3, sy - 1, A2, 2); p.line(hx - 3, hy - 1, hx + 3, hy - 1, W3); p.line(sx + 3, sy + 2, hx + 2, hy - 3, A2); p.line(sx - 3, sy + 2, hx - 3, hy - 3, P3);
   p.stamp(VHEAD, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, { k: P1, K: P4, S: S3, s: S2, e: P1 });
-  if (v.kind === 'sojka') sojkaWear(p, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, q, v.t);
+  (v.kind === 'sojka' ? sojkaWear : OVER_VRANA[v.kind])?.(p, Math.round(sx + q.hd[0]) - 5, Math.round(sy + q.hd[1]) - 8, q, v.t);
   arm(q.hf, 1, S3, B3, q.beak > .5 && q.beak < 1.5); p.outline(P1);
   const limbAt = (u, o) => { const z = vranaPose(u), X = VX + z.x + z.lean; return o[0] === 'h' ? [X + z[o][0] + 6, VY + z.hy - 9 + z[o][1]] : [VX + z[o][0] + 2, VY + z[o][1] - 2]; };
   const by = { klovnuti: 'hf', klovnuti2: 'hb', finta: 'f', slet: 'f' }[an];
@@ -313,13 +314,20 @@ function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlo
   const w = Math.sin(t * 5) * 1.5; p.limb(X + 1, Y - 1, X - 6 - q.fly * .4, Y - 8 + w, 1.8, .7, A2); p.line(X + 1, Y - 1, X - 5 - q.fly * .4, Y - 7 + w, B5);
 }
 const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
-function drawSojka(v) { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = JAY.get(b[i]) ?? b[i]; return d; }
+const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = map.get(b[i]) ?? b[i]; return d; }, drawSojka = dyed(JAY);
 
-const DRAW = { ...ARENA, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+const DRAW = { ...ARENA, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
-const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'rudozrout', 'hejkal']);
+const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec']);
 export const FOES = Object.keys(DRAW);
+/** Vůdce smečky má za zády praporek, aby ho bylo poznat z dálky. */
+function pennant({ buf: b, ox, oy }, v) {
+  const h = v.h ?? 28, x = ox - Math.max(8, (v.w ?? 14) * .5 + 3), y = Math.max(3, oy - h - 20), wave = i => Math.round(Math.sin(v.t * 7 - i * .7) * 1.4), put = (X, Y, c) => { if (!b.get(X | 0, Y | 0)) b.px(X, Y, c); };
+  for (let j = y; j < oy - h * .4; j++) { put(x, j, C.W4); put(x - 1, j, C.P1); put(x + 1, j, C.P1); }
+  for (let i = 0; i < 15; i++) { const n = 9 - (i > 9 ? Math.abs(i % 2) + 1 : 0); for (let j = -1; j <= n; j++) put(x - 2 - i, y + 1 + j + wave(i), j < 0 || j === n || i === 14 ? C.P1 : j === 4 && i % 3 ? C.P2 : j < 3 ? C.F3 : C.F2); }
+  b.px(x, y - 1, C.B5); b.px(x, y - 2, C.P1);
+}
 export function drawFoe(kind, v) {
-  const d = DRAW[kind](v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
+  const d = DRAW[kind](v); if (v.leader && v.anim !== 'dead') pennant(d, v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
 }

@@ -1,7 +1,7 @@
 // Úrovně bez stropu a skryté vlohy. Čísla jsou z design/prvni-cast.json.
 import { inForm } from '../art/look.js';
 import { bodyOfRun } from './work/drill.js';
-import { magicOf } from './magic.js';
+import { knownSpells, magicOf } from './magic.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
@@ -40,7 +40,7 @@ export function whoState(run) {
   const t = run.today, gift = giftOf(run), stage = run.knowledge.includes('vloha_jmeno') ? 2 : run.knowledge.includes('vloha_naznak') ? 1 : 0;
   const stats = { sila: 1, telo: 1, hbitost: 1, um: 1, jazyk: 1, ...t.stats };
   return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null,
-    points: t.points ?? 0, stats, blessing: null,
+    points: t.points ?? 0, stats, spells: knownSpells(run), blessing: null,
     gifts: [stage && gift ? { stage, name: gift.nazev, effect: `${gift.efekt[0].toUpperCase()}${gift.efekt.slice(1)}.`, hint: gift.napoveda } : { stage: 0 }, { stage: 0 }] };
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */

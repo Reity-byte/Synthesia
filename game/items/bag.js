@@ -3,6 +3,10 @@
 import data from '../../design/predmety.json' with { type: 'json' };
 
 export const MATERIALS = data.suroviny, TYPES = data.typy, RARITIES = data.rarity;
+/** Tvar kusu z dat; základní nemá v kuse nic zapsané. */
+export const shapeOf = ({ typ, tvar }) => TYPES[typ].tvary[tvar] ?? TYPES[typ].tvary.zaklad;
+/** Klíč do tabulek kresby: 'mec', 'mec_plamenec'. */
+export const shapeKey = ({ typ, tvar }) => tvar && TYPES[typ]?.tvary[tvar] && tvar !== 'zaklad' ? `${typ}_${tvar}` : typ;
 export const SLOTS = ['zbran', 'telo', 'hlava'];
 export const rarityOf = item => RARITIES.find(r => r.id === item?.rarita) ?? RARITIES[0];
 
@@ -61,8 +65,8 @@ export function heroWeapon(run) {
   const item = equipped(run); if (!item) return null;
   const s = gearStats(run, ['zbran']); return { druh: item.typ, rarita: item.rarita, poskozeni: s.poskozeni, rychlost: s.rychlost, vydrz: s.otres, aura: item.aura, vzhled: lookOf(item) };
 }
-/** Vzhled zbraně z jejích dílů: { kov, rukojet, latka, ozdoba } */
-export function lookOf({ dily }) {
+/** Vzhled zbraně z jejích dílů: { kov, rukojet, latka, ozdoba, omotka, tvar } */
+export function lookOf({ dily, tvar = null }) {
   const v = id => id ? MATERIALS[id].v ?? null : null;
-  return { kov: v(dily.cepel), rukojet: v(dily.rukojet), latka: v(dily.latka), ozdoba: v(dily.ozdoba), omotka: dily.omotka ?? null };
+  return { kov: v(dily.cepel), rukojet: v(dily.rukojet), latka: v(dily.latka), ozdoba: v(dily.ozdoba), omotka: dily.omotka ?? null, tvar };
 }

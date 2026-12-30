@@ -36,6 +36,7 @@ export const T = {
     hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět' } },
   settings: { music: 'Hudba', sfx: 'Zvuky', amb: 'Déšť a ruch města', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}  (↑ přidat)`,
+    spells: { jiskra: 'Jiskra: C', koreny: 'Kořání: S + C', ticho: 'Ticho: v krytu C', krok: 'Ozvěna: při úskoku C' },
     stats: { sila: ['Síla', 'Jak tvrdě biješ a co uneseš.'], telo: ['Tělo', 'Kolik toho vydržíš, než padneš.'], hbitost: ['Hbitost', 'Uhnout, skočit, zmizet.'], um: ['Um', 'Řemeslo a čísla.'], jazyk: ['Jazyk', 'Obchod, lež a velení.'] },
     unknown: 'Něco v sobě máš. Zatím nevíš co.', sense: 'Něco se ukazuje', gift: 'Vloha: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
   hint: { look: '↑ ↓ co změnit   ← → jak   Enter hotovo   Esc zpět', pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },

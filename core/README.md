@@ -270,15 +270,18 @@ Zkušební ring je `levels/ohrada.js`: `ohrada('jira' | 'vrana' | 'zvon')`.
 Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`), a to i po návratu smrtí. `null` = pěsti, ty se nezměnily.
 
 - `WEAPONS[druh]` říká, kterými pohyby zbraň začíná (`first, dash, air, heavy, slam`), jak dlouho se nabíjí (`charge`), jak rychle se s ní běhá a uskakuje (`run, dodge`) a co umí navíc (`trait`). Údery jsou v `WEAPON_MOVES`, přidávají se do `MOVES`.
-- Vlastnosti: meč odvetí po vykrytí, katana má po přesném úskoku hned plný těžký úder, obouručák nejde při švihu přerušit, dýky bolí do zad 1,5×, kopí špičkou 1,3×, sekera sílí s řetězem zásahů až o 40 %, kladivo láme štíty.
-- Těžký útok je technika (`tech` u pohybu): `srp`, `blesk`, `stin`, `gilotina`, `hvezdopad`, `kolotoc`, `skala`. Je to objekt v `TECHNIQUES` se vstupem, krokem a koncem. Přesuny jdou přes kolize (`Probe`), takže fungují na kopcích, u zdí i u lan.
+- Vlastnosti: meč odvetí po vykrytí, katana má po přesném úskoku hned plný těžký úder, obouručák nejde při švihu přerušit, dýky bolí do zad 1,5×, kopí špičkou 1,3×, sekera sílí s řetězem zásahů až o 40 %, kladivo láme štíty, kosa bolí 1,4× toho, kdo má pod 40 % života.
+- Těžký útok je technika (`tech` u pohybu): `srp`, `blesk`, `stin`, `gilotina`, `hvezdopad`, `kolotoc`, `skala`, `zen`. Je to objekt v `TECHNIQUES` se vstupem, krokem a koncem. Přesuny jdou přes kolize (`Probe`), takže fungují na kopcích, u zdí i u lan.
 - Tělesa navíc v `game.bodies`: `srp` (letící řez) a `kamen` (kameny ze země).
 - Události: `flash { from, to, move, back }` při zmizení; `hit` nese celé `weapon` a `special` (zásah, při kterém zabrala vlastnost).
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
+- `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
 - `heroMods.against?.(enemy)` je násobek poškození podle cíle (například proti nestvůrám).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
 
 ## 9. Venek a magie
 - `data/wild.js` přidává nepřátele a útoky, `enemies.js` a `moves.js` je jen rozbalí. Nové klíče (`sight`, `splits`, `sigil`, `throw.y`, `throw.gravity`) popisuje hlavička souboru.
-- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
+- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, known, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
 - Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.
+- Kouzlo vybírá pohyb: C jiskra, S + C kořání, C v krytu ticho, C při úskoku ozvěna. Neznámé kouzlo se přeskočí. Další události: `ward.break`, `spell.eat`, `echo.burst`, `blink { from, to }`, `enemy.pile`, `enemy.rise`, `burst.warn`, `burst`.
+- Nové klíče nepřítele: `fly` (výška letu), `rises` (jednou vstane), `bursts` (po smrti bouchne); útoku `blink` (zmizí a objeví se za hrdinou).

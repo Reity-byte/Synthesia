@@ -23,6 +23,7 @@ export class Shadow extends Room {
   }
   values() { const { target: t } = this; return { cil_pravda: t.pravda, cil_cena: inflect(t.cena), cil_kdo: t.kdo, cil_firma: Boolean(t.firma) }; }
   heads() { const at = [clamp(this.foe.x - this.cam, 20, 460), G - 44], me = [clamp(this.hero.x - this.cam, 20, 460), G - 42]; return { [this.target.kdo]: at, neznamy: [clamp(at[0] + 26, 20, 460), at[1]], hrdina: me, mysl: me }; }
+  get pace() { return PACE * (this.target.krok ?? 1); }
   get hide() { return HIDES.find(h => Math.abs(h - this.hero.x) < 17); }
   get hidden() { return this.held.has('down') && this.hide !== undefined; }
   get sneaking() { return this.held.has('down') || this.held.has('dodge'); }
@@ -43,7 +44,7 @@ export class Shadow extends Room {
   #walk(dt) {
     const { foe } = this; foe.left -= dt;
     if (foe.state === 'walk') {
-      foe.facing = 1; foe.x += PACE * dt; foe.stride += PACE * dt; const stop = STOPS[foe.stop];
+      foe.facing = 1; foe.x += this.pace * dt; foe.stride += this.pace * dt; const stop = STOPS[foe.stop];
       if (stop !== undefined && foe.x >= stop) { foe.state = 'talk'; foe.left = 4.6; foe.met = true; foe.said = false; return; }
       if (stop === undefined && foe.x > STREET - 130) return this.#end('prace.volba');
       if (foe.left <= 0) { foe.state = 'wary'; foe.left = 1.1; this.say(this.target.kdo, '…', 1.1); }                      // než se otočí, zpomalí: na to se dá čekat
