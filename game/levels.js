@@ -31,7 +31,7 @@ export function alley() {
  * Kdo se ještě nebije, stojí v kruhu jako postava, se kterou se dá mluvit.
  */
 export function yard({ foe = null, armed = false, tutorial = false, cvrcek = false, town = false, rest = [] } = {}) {
-  const home = { jira: 560, vrana: 640, zvon: 580 }[foe];
+  const home = { jira: 560, vrana: 640, zvon: 580 }[foe] ?? 470;
   const post = YARD.posts.map(p => [p.tile, 14 - p.h, '=']);
   return {
     id: `ohrada-${foe ?? 'klid'}-${armed ? 'boj' : 'ceka'}`, name: 'Ohrada', ambience: 'yard-day', legend: LEGEND,
@@ -45,7 +45,7 @@ export function yard({ foe = null, armed = false, tutorial = false, cvrcek = fal
       { type: 'bell', id: 'praskly-zvon', x: at(YARD.bell.x), y: (YARD.bell.y + YARD.bell.h) / 16 - 1 },
       ...(cvrcek ? [npc('cvrcek', YARD.cvrcek.x, -1, { use: { text: 'Cvrček', event: 'mluv' } })] : []),
       ...(foe ? [armed ? { type: 'enemy', kind: foe, id: foe, x: at(home), y: 13, zone: 'ring' } : npc(foe, home, -1, { use: { text: 'Promluvit', event: 'mluv' } })] : []),
-      ...rest.map(([kind, x, facing, anim]) => npc(kind, x, facing, { anim, ...(town ? { use: { text: 'Promluvit', event: 'mluv' } } : {}) })),
+      ...rest.map(([kind, x, facing, anim, form]) => npc(kind, x, facing, { anim, form, ...(town ? { use: { text: 'Promluvit', event: 'mluv' } } : {}) })),
     ],
     zones: [{ id: 'ring', x: YARD.ring[0] / 16, y: 0, w: (YARD.ring[1] - YARD.ring[0]) / 16, h: 17, lockCamera: true, closed: true }],
   };

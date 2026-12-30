@@ -251,6 +251,9 @@ Zkušební ring je `levels/ohrada.js`: `ohrada('jira' | 'vrana' | 'zvon')`.
 
 - **`game.bodies`**: řepa (`repa`), vlna (`vlna`), zvon (`bell`). Pole `id, kind, x, y, w, h, vx, vy, state, t`;
   `x, y` je střed spodní hrany. `drawBody` dostává interpolovaný pohled. Zvon má `state` `hanging / falling / fallen`, spadne jen jednou.
+- **Štít** (`shield` ve `data/enemies.js`): mezi vlastními údery zastaví všechno zepředu a pošle `block` s cílem soupeře. Rány ho opotřebují, nabitý těžký úder ho prorazí hned (`guardBreak`, pak `stagger` s příčinou `shield`). `turn` = jak dlouho se soupeř otáčí, takže úskok skrz otevře záda. Od druhé fáze štít není.
+- **Házené útoky** (`throw` v `data/moves.js`): odražená věc letí zpátky na toho, kdo ji hodil, a zraní ho. **`vault`** je slet, který nepotřebuje kůl.
+- `view` soupeře má navíc `form` (číslo fáze) a `guarding`.
 - **`game.throwAt({ x, y, speed, damage, kind })`** hodí věc na hrdinu a právě jednou pošle `throw.result`:
   `hit`, `blocked`, `parried`, `dodged` (prošel úskokem skrz), `missed` (jinak vedle).
 - **`game.heroMods`** se čte průběžně a přežije smrt i změnu levelu, takže ho po návratu musí nastavit pravidla hry:

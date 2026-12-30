@@ -32,15 +32,20 @@ class Body {
 /** Thrown at the hero. Reports once how it ended: 'throw.result' { result, kind }. */
 export class Thrown extends Body {
   static gravity = 320;
-  constructor(game, { x, y, speed = 230, damage = 0, kind = 'repa' }) {
+  /** owner + move = an enemy's own attack (moves.js `throw`): a parry sends it back at the owner. */
+  constructor(game, { x, y, speed = 230, damage = 0, kind = 'repa', owner = null, move = null }) {
     super(game, kind, x, y, 10, 10);
-    const p = game.player, dx = p.x - x, dy = p.y - 9 - y;
+    this.aim(game.player, speed);
+    this.owner = owner; this.speed = speed;
+    this.arm('foe', kind, move ?? { damage, guardDamage: 12, knock: [70, -30], stun: 0.2, hitstop: 0.05 }, owner?.def ?? { defeat: 'knockout' });
+    this.reported = false;
+  }
+  aim(target, speed) {
+    const dx = target.x - this.x, dy = target.y - 9 - this.y;
     const time = Math.max(0.15, Math.abs(dx) / speed);
     this.vx = dx / time || speed;
     this.vy = dy / time - 0.5 * Thrown.gravity * time;
     this.side = Math.sign(this.vx);
-    this.arm('foe', kind, { damage, guardDamage: 12, knock: [70, -30], stun: 0.2, hitstop: 0.05 }, { defeat: 'knockout' });
-    this.reported = false;
   }
   report(result) {
     if (this.reported) return;
@@ -49,7 +54,13 @@ export class Thrown extends Body {
   }
   onResult(result) {                           // called by combat.js on contact
     if (result === 'dodged') { this.dodged = true; return; }
+    const own = this.attack?.move.throw;
     this.report(result);
+    if (result === 'parried' && own && !this.owner.dead) {
+      this.state = 'returned'; this.t = 0; this.aim(this.owner, this.speed * 1.5);
+      this.arm('hero', this.kind, { damage: own.damage, poise: own.poise, knock: [90, -40], stun: 0.3, hitstop: 0.08 }, {});
+      return;
+    }
     this.state = 'spent';
     const back = result === 'parried' ? 1.4 : 0.3;
     this.vx *= -back; this.vy = -90;
@@ -59,7 +70,8 @@ export class Thrown extends Body {
     this.vy += Thrown.gravity * dt;
     this.x += this.vx * dt; this.y += this.vy * dt;
     const passed = (this.x - this.game.player.x) * this.side > 26;
-    if (passed) this.report(this.dodged ? 'dodged' : 'missed');
+    if (this.state === 'returned' && this.attack?.landed) { this.state = 'spent'; this.attack = null; this.vx *= -0.3; this.vy = -90; }
+    if (passed && this.state === 'flying') this.report(this.dodged ? 'dodged' : 'missed');
     const { level } = this.game;
     if (this.vy > 0 && level.solidAt(this.x, this.y) || this.t > 5) {
       this.report(this.dodged ? 'dodged' : 'missed');

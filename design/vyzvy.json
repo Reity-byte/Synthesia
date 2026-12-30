@@ -1,0 +1,517 @@
+{
+ "verze": 1,
+ "poznamka": "Vyzyvatelé, kteří přicházejí do Ohrady po výhře nad Zvonem. poradi = kdo po kom, za_dni = kolik dní po předchozím souboji. {a|b} = on|ona, {prezdivka} doplní hra.",
+ "poradi": [
+  "vorar",
+  "jiskra",
+  "rytir"
+ ],
+ "za_dni": [
+  2,
+  2,
+  3
+ ],
+ "odmitnuti_dni": 2,
+ "od": 430,
+ "do": 1290,
+ "xp": {
+  "vorar": 140,
+  "jiskra": 200,
+  "rytir": 300
+ },
+ "jmena": {
+  "vorar": "Matouš Bidlo",
+  "jiskra": "Rozárka Jiskra",
+  "rytir": "Rytíř Bořek"
+ },
+ "volani": {
+  "vorar": "Hej! Stůj, musím ti něco říct.",
+  "jiskra": "Počkej na mě! Někdo tě shání.",
+  "rytir": "Stůj! Nebo aspoň choď pomalejc."
+ },
+ "stit": "Tak bez něj!",
+ "dialogy": {
+  "vyzva.vorar.zprava": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Tady jsi. Nohy mám krátký, příště bydli blíž."
+    },
+    {
+     "kdo": "dura",
+     "text": "V Ohradě stojí vorař a chce tebe. Prý jsi porazil{|a} všechny."
+    },
+    {
+     "kdo": "dura",
+     "text": "Říkala jsem mu, že to je pravda. To byla chyba."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.vorar.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.vorar.pozdeji"
+    },
+    {
+     "text": "Ať jde domů.",
+     "do": "vyzva.vorar.odmitnout"
+    },
+    {
+     "text": "[Vzpomínka] Vorař s bidlem, já vím.",
+     "do": "vyzva.vorar.vzpominka",
+     "kdyz": "zna_vorar&&navraty>0"
+    }
+   ]
+  },
+  "vyzva.vorar.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Je dlouhý jen zdálky. Zblízka nemá kam s rukama."
+    },
+    {
+     "kdo": "dura",
+     "text": "…Já ti ještě neřekla, že má bidlo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.vorar.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.vorar.pozdeji"
+    }
+   ]
+  },
+  "vyzva.vorar.jdu": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Tak pojď. Má bidlo delší než dvůr."
+    }
+   ],
+   "do": "@vyzva_jdu"
+  },
+  "vyzva.vorar.pozdeji": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Počká. Opřel se o plot a plot to zatím drží."
+    }
+   ],
+   "do": "@vyzva_ceka"
+  },
+  "vyzva.vorar.odmitnout": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Vyřídím. Ale znám ty jejich hlavy. Za pár dní je tu zas."
+    }
+   ],
+   "do": "@vyzva_ne"
+  },
+  "vyzva.jiskra.zprava": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Zase já. Sedni si, nebo radši ne."
+    },
+    {
+     "kdo": "dura",
+     "text": "Přijela kejklířka s vozem. Viděla, jak o tobě zpívaj, a chce tě vyzvat."
+    },
+    {
+     "kdo": "dura",
+     "text": "Plot jsem polila vodou. Pochopíš, až ji uvidíš."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.jiskra.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.jiskra.pozdeji"
+    },
+    {
+     "text": "Ať jde domů.",
+     "do": "vyzva.jiskra.odmitnout"
+    },
+    {
+     "text": "[Vzpomínka] Kejklířka, co plive oheň.",
+     "do": "vyzva.jiskra.vzpominka",
+     "kdyz": "zna_jiskra&&navraty>0"
+    }
+   ]
+  },
+  "vyzva.jiskra.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Hází kuželky a pak plive oheň. Ty kuželky se dají vrátit."
+    },
+    {
+     "kdo": "dura",
+     "text": "Tos viděl{|a} kde? Vůz přijel před hodinou."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.jiskra.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.jiskra.pozdeji"
+    }
+   ]
+  },
+  "vyzva.jiskra.jdu": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Pojď. A nečesej se, stejně ti to opálí."
+    }
+   ],
+   "do": "@vyzva_jdu"
+  },
+  "vyzva.jiskra.pozdeji": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Počká. Zatím vybírá od lidí vstupný na tebe."
+    }
+   ],
+   "do": "@vyzva_ceka"
+  },
+  "vyzva.jiskra.odmitnout": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Škoda vody na tom plotě. Ona se ještě ozve."
+    }
+   ],
+   "do": "@vyzva_ne"
+  },
+  "vyzva.rytir.zprava": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Tak. Tohle ti chci říct osobně."
+    },
+    {
+     "kdo": "dura",
+     "text": "Vyzývá tě rytíř. Opravdickej. Akorát bez koně."
+    },
+    {
+     "kdo": "dura",
+     "text": "Šel pěšky tři dny, aby se s tebou bil. Buď na něj {hodnej|hodná}. Potom."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.rytir.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.rytir.pozdeji"
+    },
+    {
+     "text": "Ať jde domů.",
+     "do": "vyzva.rytir.odmitnout"
+    },
+    {
+     "text": "[Vzpomínka] Bořek z Prázdné Lhoty.",
+     "do": "vyzva.rytir.vzpominka",
+     "kdyz": "zna_rytir&&navraty>0"
+    }
+   ]
+  },
+  "vyzva.rytir.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Za štítem ho nedostanu. Musím ho rozbít, nebo mu být za zády."
+    },
+    {
+     "kdo": "dura",
+     "text": "To jméno mi řekl do ucha. Kdos stál za mnou?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu s tebou.",
+     "do": "vyzva.rytir.jdu"
+    },
+    {
+     "text": "Přijdu, až budu chtít.",
+     "do": "vyzva.rytir.pozdeji"
+    }
+   ]
+  },
+  "vyzva.rytir.jdu": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Pojď. Celou dobu stojí v pozoru, bojím se, že se převrátí."
+    }
+   ],
+   "do": "@vyzva_jdu"
+  },
+  "vyzva.rytir.pozdeji": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Řeknu mu to. Odpoví, že rytíř čeká. Už to říkal dvakrát."
+    }
+   ],
+   "do": "@vyzva_ceka"
+  },
+  "vyzva.rytir.odmitnout": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "To mu nepůjde do přilby. Přijde znova, je na to dost starej."
+    }
+   ],
+   "do": "@vyzva_ne"
+  },
+  "vyzva.vorar.pred": {
+   "radky": [
+    {
+     "kdo": "vorar",
+     "text": "Matouš Bidlo, vorař. Po řece se povídá, že tu všechny skládáš."
+    },
+    {
+     "kdo": "vorar",
+     "text": "Já skládám dříví. Tak se podíváme, co je těžší."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojď.",
+     "do": "vyzva.vorar.boj"
+    },
+    {
+     "text": "Ještě chvíli.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "vyzva.vorar.boj": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Do dechu! Kdo leží, prohrál."
+    }
+   ],
+   "do": "@vyzva_boj"
+  },
+  "vyzva.vorar.vyhra": {
+   "radky": [
+    {
+     "kdo": "vorar",
+     "text": "No jo. Dříví."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Co?"
+    },
+    {
+     "kdo": "vorar",
+     "text": "Dříví je lehčí. Povím to všude až k moři."
+    },
+    {
+     "kdo": "dura",
+     "text": "Patnáct. A teď o tobě ví celá řeka. Přijdou další."
+    }
+   ],
+   "do": "@vyzva_vyhra"
+  },
+  "vyzva.vorar.ko": {
+   "radky": [
+    {
+     "kdo": "vorar",
+     "text": "Dostal{|a} jsi to koncem. Prostředkem to bolí míň."
+    },
+    {
+     "kdo": "dura",
+     "text": "Dejchá. Slyšíš? Prostředkem to bolí míň."
+    }
+   ],
+   "do": "@konec"
+  },
+  "vyzva.vorar.po": {
+   "radky": [
+    {
+     "kdo": "vorar",
+     "text": "Nohy mě ještě neposlouchaj. Zítra plavu, na vodě je nepotřebuju."
+    }
+   ],
+   "do": "@konec"
+  },
+  "vyzva.jiskra.pred": {
+   "radky": [
+    {
+     "kdo": "jiskra",
+     "text": "Dámy a pánové! Poslední vystoupení… jak se jmenuješ?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "{prezdivka}."
+    },
+    {
+     "kdo": "jiskra",
+     "text": "To na plakát nedám. Něco vymyslíme, až budeš ležet."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojď.",
+     "do": "vyzva.jiskra.boj"
+    },
+    {
+     "text": "Ještě chvíli.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "vyzva.jiskra.boj": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Do dechu! Kdo leží, prohrál."
+    }
+   ],
+   "do": "@vyzva_boj"
+  },
+  "vyzva.jiskra.vyhra": {
+   "radky": [
+    {
+     "kdo": "jiskra",
+     "text": "Au. Potlesk. Ne pro mě, vy troubové, pro {něj|ni}!"
+    },
+    {
+     "kdo": "jiskra",
+     "text": "Tu kuželku si nech. Vlastně ne, mám jenom tři."
+    },
+    {
+     "kdo": "dura",
+     "text": "Pětadvacet. A někdo mi zaplatí ten plot."
+    }
+   ],
+   "do": "@vyzva_vyhra"
+  },
+  "vyzva.jiskra.ko": {
+   "radky": [
+    {
+     "kdo": "jiskra",
+     "text": "A to byl, prosím, začátek programu."
+    },
+    {
+     "kdo": "dura",
+     "text": "Hoříš. Už ne. Dobrý."
+    }
+   ],
+   "do": "@konec"
+  },
+  "vyzva.jiskra.po": {
+   "radky": [
+    {
+     "kdo": "jiskra",
+     "text": "Od zítřka hraju o tobě. Ve hře vyhraju já, to se nezlob."
+    }
+   ],
+   "do": "@konec"
+  },
+  "vyzva.rytir.pred": {
+   "radky": [
+    {
+     "kdo": "rytir",
+     "text": "Bořek z Prázdné Lhoty. Koně jsem prohrál, čest zatím ne."
+    },
+    {
+     "kdo": "rytir",
+     "text": "Slyšel jsem, že tě nikdo neporazil. Potřebuju to vědět, než zestárnu."
+    },
+    {
+     "kdo": "dura",
+     "text": "Než?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojď.",
+     "do": "vyzva.rytir.boj"
+    },
+    {
+     "text": "Ještě chvíli.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "vyzva.rytir.boj": {
+   "radky": [
+    {
+     "kdo": "dura",
+     "text": "Do dechu! To platí i pro šlechtu."
+    }
+   ],
+   "do": "@vyzva_boj"
+  },
+  "vyzva.rytir.vyhra": {
+   "radky": [
+    {
+     "kdo": "rytir",
+     "text": "Třicet let mě nikdo nedostal zpoza toho štítu."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Je na něm kůň."
+    },
+    {
+     "kdo": "rytir",
+     "text": "Byl. Než jsem ho prohrál, tak jsem ho i seškrábal."
+    },
+    {
+     "kdo": "rytir",
+     "text": "Díky. Teď můžu v klidu zestárnout."
+    },
+    {
+     "kdo": "dura",
+     "text": "Čtyřicet. A dál už nikdo není. Vážně, ptala jsem se."
+    }
+   ],
+   "do": "@vyzva_vyhra"
+  },
+  "vyzva.rytir.ko": {
+   "radky": [
+    {
+     "kdo": "rytir",
+     "text": "Vstaň. Na ležícího meč nezvedám a záda už taky ne."
+    },
+    {
+     "kdo": "dura",
+     "text": "Voda je v korytě. Von počká, má to v popisu."
+    }
+   ],
+   "do": "@konec"
+  },
+  "vyzva.rytir.po": {
+   "radky": [
+    {
+     "kdo": "rytir",
+     "text": "Sundat přilbu je úleva. Vidím vás konečně všechny najednou."
+    }
+   ],
+   "do": "@konec"
+  }
+ }
+}

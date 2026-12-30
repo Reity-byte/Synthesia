@@ -17,6 +17,8 @@
  *   feint            share of the startup (s) that is a bluff: hop back, then the real blow
  *   swoop            leaps onto the nearest post at leapAt (takes leapTime), dives at the hero at this speed
  *   wave             sends a ground wave both ways at this speed (the blow itself has no box)
+ *   vault            a swoop that never uses a post: straight up, then down at the hero
+ *   throw            { kind, speed, damage, poise } throws a thing instead of striking; parried, it flies back and does this
  *   through          one well-timed dodge avoids the whole blow, even when it lasts longer than the dodge
  *   ringsBell        brings down a hanging bell above      wallStagger   after running into a wall
  */
@@ -75,4 +77,30 @@ export const MOVES = {
                damage: 18, knock: [130, -190], stun: 0.36, hitstop: 0.09, armor: true, unblockable: true, telegraph: 'unblockable' },
   retez:     { startup: 0.60, active: 0.70, recovery: 1.00, run: 105, keepGoing: true, through: true, box: { x: -46, y: -30, w: 92, h: 24 },
                damage: 16, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
+
+  // --- Vyzyvatelé ---
+  // Matouš Bidlo: dlouhé bidlo, slabý zblízka
+  bodnuti:   { startup: 0.56, active: 0.12, recovery: 0.55, box: { x: 14, y: -26, w: 58, h: 9 },
+               damage: 13, guardDamage: 24, lunge: 70, knock: [220, -50], stun: 0.28, hitstop: 0.07, armor: 0.5 },
+  podmet:    { startup: 0.62, active: 0.16, recovery: 0.65, box: { x: 0, y: -11, w: 62, h: 10 },
+               damage: 15, guardDamage: 30, knock: [120, -170], stun: 0.36, hitstop: 0.08, armor: 0.4 },
+  preskok:   { startup: 0.95, active: 0.60, recovery: 0.85, vault: true, swoop: 360, leapAt: 0.42, leapTime: 0.30, box: { x: -8, y: -18, w: 28, h: 20 },
+               damage: 18, guardDamage: 38, knock: [230, -120], stun: 0.38, hitstop: 0.10, armor: true, telegraph: 'heavy' },
+  // Rozárka Jiskra: kuželky, které jde vrátit, oheň, který krýt nejde
+  kuzelky:   { startup: 0.70, active: 0.06, recovery: 0.60, hits: 3, again: 0.34, box: { x: 0, y: 0, w: 0, h: 0 },
+               damage: 9, guardDamage: 14, knock: [90, -40], stun: 0.22, hitstop: 0.05, throw: { kind: 'kuzelka', speed: 215, damage: 16, poise: 34 } },
+  ohen:      { startup: 0.80, active: 0.40, recovery: 0.90, through: true, box: { x: 6, y: -36, w: 56, h: 34 },
+               damage: 20, knock: [200, -90], stun: 0.38, hitstop: 0.08, armor: 0.5, unblockable: true, telegraph: 'unblockable' },
+  hvezda:    { startup: 0.52, active: 0.62, recovery: 0.60, run: 225, keepGoing: true, through: true, box: { x: -14, y: -32, w: 28, h: 31 },
+               damage: 13, guardDamage: 26, knock: [170, -130], stun: 0.30, hitstop: 0.07, armor: 0.6, telegraph: 'heavy' },
+  // Bořek z Prázdné Lhoty: štít, meč a klání bez koně
+  sek:       { startup: 0.72, active: 0.12, recovery: 1.00, box: { x: 4, y: -46, w: 40, h: 46 },
+               damage: 22, guardDamage: 46, lunge: 80, knock: [210, -130], stun: 0.38, hitstop: 0.11, armor: true, telegraph: 'heavy' },
+  stit:      { startup: 0.44, active: 0.10, recovery: 0.50, box: { x: 4, y: -32, w: 26, h: 26 },
+               damage: 11, guardDamage: 34, lunge: 170, knock: [270, -60], stun: 0.34, hitstop: 0.08, armor: true, chain: 'klani', chainChance: 0.4 },
+  klani:     { startup: 0.85, active: 1.10, recovery: 0.90, box: { x: 2, y: -28, w: 36, h: 14 },
+               damage: 22, run: 285, knock: [280, -170], stun: 0.42, hitstop: 0.12, armor: true, unblockable: true,
+               telegraph: 'unblockable', wallStagger: 1.6 },
+  vir:       { startup: 0.62, active: 0.62, recovery: 0.95, run: 95, keepGoing: true, through: true, box: { x: -44, y: -30, w: 88, h: 18 },
+               damage: 17, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
 };

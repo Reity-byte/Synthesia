@@ -111,3 +111,10 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Déšť je každý třetí den do oběda (`rainAt` v `game/town-life.js`).
 - Řeči jsou v `design/mestecko.json`: `dialogy` (`mesto.<kdo>`), `slyset` (zaslechnuté hovory), `jmena`, `nocleh` (cena).
 - **Krčma** (`scenes/tavern.js`, hra v `game/tavern.js`, texty v `design/krcma.json`): od 10 hodin otevřeno, od 17 plno. Interiéry mají buffer 481x271 (`VW`, `VH`), jinak se obraz zkosí. Co hrdina řekne Brblalovi, je ve `flags.povest` a ulice o tom ráno mluví.
+
+## Vyzyvatelé (`challengers.js`)
+- `vorar`, `jiskra`, `rytir` a `stitNaZemi` se kreslí přes `drawFoe` jako ostatní. Pózy jsou v tabulkách `MT`, `RT`, `QT`, pravidla čitelnosti útoků stejná jako ve `foes.js`.
+- Každý má jednu věc, podle které se pozná na dálku: bidlo přes půl obrazu, pochodeň a stuhy, štít s vybledlým koněm.
+- Navíc čtou `view.form` (1 = se štítem a přilbou, 2 = bez nich) a `view.guarding` (štít před sebou).
+- Kuželky kreslí `drawClub(put, x, y, natočení)`. Pochodeň a oheň svítí přes `S.glow` v `game/scenes/yard.js`.
+- Důra umí `walk` (krok podle `stride`).

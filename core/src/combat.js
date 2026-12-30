@@ -16,7 +16,7 @@ export function resolveCombat(game) {
 function strike(game, attacker, target) {
   const a = attacker.attack, m = a.move;
   const dir = m.dive ? Math.sign(target.x - attacker.x) || attacker.facing : attacker.facing;
-  const at = { who: attacker.id, target: target.id, move: a.name, x: (attacker.x + target.x) / 2 + dir * 4, y: target.y - target.h * 0.62 };
+  const at = { dir, who: attacker.id, target: target.id, move: a.name, x: (attacker.x + target.x) / 2 + dir * 4, y: target.y - target.h * 0.62 };
 
   if (target === game.player) {
     if (target.dodging) {
@@ -76,6 +76,22 @@ function hurtPlayer(game, attacker, player, m, dir, at) {
   if (player.hp <= 0) game.playerDefeated(attacker);
 }
 
+/** The shield takes the blow. It wears down, and a charged heavy breaks through at once. */
+function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
+  enemy.guard -= m.poise * scale;
+  enemy.sinceHurt = 0;
+  if (enemy.guard <= 0 || a.power >= 0.4) {
+    enemy.guard = enemy.def.shield.max;
+    game.freeze(0.12); game.camera.shake(0.5, dir);
+    game.bus.emit('guardBreak', at);
+    enemy.takePush(dir, [120, 0]);
+    return enemy.staggerNow('shield', enemy.def.shield.stun);
+  }
+  game.freeze(m.hitstop * 0.7); game.camera.shake(0.12, dir);
+  if (attacker === game.player && attacker.onGround) attacker.vx = -dir * 70;
+  game.bus.emit('block', at);
+}
+
 function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const m = a.move, mods = game.heroMods;
   const scale = lerp(1, m.chargeScale ?? 1, a.power);
@@ -86,6 +102,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const armored = Boolean(e?.move.armor) && e.phase !== 'recovery'
     && (e.move.armor === true || e.phase === 'active' || enemy.windup >= e.move.armor);
   const strength = clamp(damage / 28, 0.15, 1);
+  if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale, dir, at);
 
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);

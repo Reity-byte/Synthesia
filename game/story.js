@@ -9,13 +9,15 @@ import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
 import { TownLife, fill } from './town-life.js';
 import * as work from './work/index.js';
 import { Ambush } from './work/ambush.js';
+import { CHALLENGERS, Challenge } from './challenge.js';
+import vyzvy from '../design/vyzvy.json' with { type: 'json' };
 import vydelky from '../design/vydelky.json' with { type: 'json' };
 import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
-const NODES = { ...data.dialogy, ...mesto.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
+const NODES = { ...data.dialogy, ...mesto.dialogy, ...vyzvy.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
 const say = id => data.dialogy[id].radky[0].text;
 const CLOCK = { cesta: 540, tutorial: 600, jira: 720, koryto: 870, vrana: 960, zvon: 1110, osud: 1200, konec: 1275 };
 const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle'] };   // poražení postávají u provazů a koukají
@@ -26,7 +28,7 @@ const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle']
 export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
-    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this);
+    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this);
     const on = (name, fn) => game.bus.on(name, fn);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
@@ -36,7 +38,7 @@ export class Story {
     on('hit', e => this.#hit(e));
     on('telegraph', e => { if (e.who === 'jira' && !this.barkState && Math.random() < .3) this.bark('jira', 'Pardon!', 1.1); });
     on('bell.fall', () => { this.flags.zvonem = true; });
-    on('level.loaded', () => this.ambush.reset());
+    on('level.loaded', () => { this.ambush.reset(); this.challenge.reset(); });
     on('misto', e => this.#place(e.prop));
     on('cesta', e => this.#travel(e.prop));
     on('studna', () => { this.#wash(); this.life.touched('studna'); });
@@ -70,6 +72,7 @@ export class Story {
     this.#clear();
     const { stage } = this.flags;
     if (stage === 'konec') { this.game.continueRun(); return this.nextMorning('ohrada'); }   // první část skončila, hraje se dál ránem
+    delete this.flags.vyzva_boj;                     // rozdělaný souboj s vyzyvatelem začne znovu
     if (stage === 'mesto') { this.game.loadLevel(this.#townDef()); this.game.continueRun(); this.applyMods(); return this.#hud(); }
     if (!stage || stage === 'cesta') this.game.loadLevel(alley()); else this.game.loadLevel(this.#yardDef(), { wake: stage !== 'tutorial' });
     this.game.continueRun();
@@ -97,7 +100,7 @@ export class Story {
   vars() {
     const f = this.flags, knows = id => this.run.knowledge.includes(id);
     return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.run.today.coins, zabil_zvon: knows('zabil_zvon') ? 1 : 0,
-      ...this.life.vars(), ...this.ambush.vars(),
+      ...this.life.vars(), ...this.ambush.vars(), ...this.challenge.vars(),
       jira_porazen: knows('jira_porazen'), vrana_vyresena: knows('vrana_vyresena'), dohoda_splnena: Boolean(f.dohoda_splnena) };
   }
   talk(start) {
@@ -118,6 +121,7 @@ export class Story {
     this.talking = null;
     const f = this.flags;
     if (id?.startsWith('@lapka_')) return this.ambush.go(id);
+    if (id?.startsWith('@vyzva_')) return this.challenge.go(id);
     switch (id) {
       case '@volba_prani': this.music.level?.(1); this.sound('world.item.float'); return this.ui.show('wish');
       case '@odchod_do_ohrady': this.#stage('cesta'); this.sitting = false; return this.#hud();
@@ -160,7 +164,7 @@ export class Story {
   // --- Ohrada --------------------------------------------------------------
 
   #yardDef() {
-    if (this.flags.stage === 'mesto') return yard({ town: true, rest: [...this.run.today.minutes < 1020 ? [SIDE.jira, SIDE.vrana] : [], ...this.flags.zvon_osud === 'spojenec' ? [['zvon', HOME.zvon, -1, 'idle']] : []] });
+    if (this.flags.stage === 'mesto') return yard({ town: true, rest: [...this.run.today.minutes < 1020 ? [SIDE.jira, SIDE.vrana] : [], ...this.flags.zvon_osud === 'spojenec' ? [['zvon', this.flags.vyzva === 'ceka' ? 752 : HOME.zvon, -1, 'idle']] : [], ...this.challenge.people()] });
     const { stage, armed } = this.flags;
     const foe = { tutorial: 'jira', jira: 'jira', koryto: 'vrana', vrana: 'vrana', zvon: 'zvon' }[stage] ?? null;
     return yard({ foe, armed: Boolean(armed) && armed === foe, tutorial: stage === 'tutorial', cvrcek: ['koryto', 'vrana'].includes(stage) && !this.flags.cvrcek,
@@ -184,7 +188,7 @@ export class Story {
     const before = game.props;
     game.props = level.entities.filter(e => !['enemy', 'player', 'bell'].includes(e.type)).map(e => ({ ...e }));
     for (const p of game.props) {              // kdo má stát jinde, dojde tam po svých
-      if (!['jira', 'vrana', 'zvon'].includes(p.id)) continue;
+      if (!['jira', 'vrana', 'zvon', ...CHALLENGERS].includes(p.id)) continue;
       const from = before.find(b => b.id === p.id)?.px ?? 800;
       if (Math.abs(from - p.px) < 2) continue;
       Object.assign(p, { goal: p.px, px: from, rest: p.anim ?? 'idle', look: p.facing, anim: 'walk', stride: 0 });
@@ -215,8 +219,8 @@ export class Story {
   /** Po výcviku už může stát v kruhu; pak se vstup do něj sám neohlásí. */
   #nearRing() { if (this.game.player.x > YARD.ring[0]) this.later(.2, () => this.#enterRing()); }
   #talkTo(id) {
-    if (!this.playing) return;
-    if (this.flags.stage === 'mesto') return this.talk(this.life.talkOf(id));
+    if (!this.playing || this.settling) return;
+    if (this.flags.stage === 'mesto') return this.talk(this.challenge.talkOf(id) ?? this.life.talkOf(id));
     if (id === 'dura' && !this.inYard) return this.#gate();
     if (id === 'cvrcek') return this.#offer();
     if (id === 'jira') return this.talk('jira.pred');
@@ -240,7 +244,7 @@ export class Story {
     this.hooks.fade(() => {
       const { flags, game } = this; this.timers = []; this.talking = null;
       if (flags.stage !== 'mesto') { this.barkState = null; delete flags.armed; delete flags.zvonem; }
-      Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined });
+      Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined }); delete flags.vyzva_boj;
       this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
       game.run.today.minutes = 420; game.loadLevel(this.#townDef()); game.sleep();
       this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
@@ -275,7 +279,7 @@ export class Story {
     else { this.quiet = 0; if (e.target === 'vrana') this.flags.trefy = (this.flags.trefy ?? 0) + 1; }
   }
   #won({ who }) {
-    if (this.ambush.won(who)) return;
+    if (this.ambush.won(who) || this.challenge.won(who)) return;
     if (!['jira', 'vrana', 'zvon'].includes(who)) return;
     const f = this.flags;
     this.hooks.crowd('jasot'); delete f.armed; this.settling = true;       // než poražený promluví, nikdo nevyzývá znovu
@@ -297,6 +301,8 @@ export class Story {
   #knockedOut(by) {
     const robbed = this.ambush.lost(by);
     if (robbed) { this.barkState = null; this.timers = []; this.game.level = parseLevel(town({ start: robbed.at, minutes: this.run.today.minutes })); this.afterKo = robbed.talk; return; }
+    const beaten = this.challenge.lost(by);
+    if (beaten) { this.barkState = null; this.timers = []; this.game.level = parseLevel(this.#yardDef()); this.afterKo = beaten; return; }
     const f = this.flags, soldOut = by === 'vrana' && f.dohoda && (f.trefy ?? 0) >= 3;
     this.barkState = null; this.timers = [];
     if (by === 'vrana' && f.sazka) f.sazka = 0;
@@ -353,11 +359,14 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.release?.(); this.release = null; }
+  #clear() { this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.challenge?.reset(); this.release?.(); this.release = null; }
   /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
   hold() { this.#hold(); }
   free() { this.#hud(); }
   calm() { this.hooks.place?.(); }
+  /** Pro vyzyvatele: přestavět Ohradu a dojít do ní. */
+  restage() { this.#swapLevel(); }
+  travel(id) { this.#travel(id); }
   /** Za kolik sekund se něco stane. */
   later(seconds, fn) { this.timers.push({ left: seconds, fn }); }
 
@@ -370,7 +379,7 @@ export class Story {
     this.#walkers(dt);
     if (!this.playing) return;
     this.tutorial?.update(dt);
-    if (this.inTown) { this.ambush.update(dt); if (!this.ambush.busy) this.life.update(dt); return; }
+    if (this.inTown) { this.ambush.update(dt); if (!this.ambush.busy) { this.life.update(dt); this.challenge.update(dt); } return; }
     this.inYard ? this.#yardLife(dt) : this.#alleyLife();
   }
   #walkers(dt) {
@@ -389,7 +398,7 @@ export class Story {
   }
   #yardLife(dt) {
     const { stage } = this.flags, { player: p } = this.game;
-    if (stage === 'mesto') return;
+    if (stage === 'mesto' && !this.flags.vyzva_boj) return this.challenge.update(dt);
     if (this.tutorial && p.x > 350) return this.skipTutorial();
     if (stage === 'koryto') {
       this.#once('pst', p.x < 420 && !this.flags.cvrcek, () => { this.bark('cvrcek', 'Pst. {Mokrej|Mokrá}. Pojď sem.', 3); });

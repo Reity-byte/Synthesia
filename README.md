@@ -4,6 +4,8 @@ Plošinovka v čistém JavaScriptu o žebrákovi bez paměti, který se po smrti
 
 Hotová je první část: mokrá ulička s volbou přání, Ohrada s výcvikem (jde přeskočit), souboje s Jírou a Vránou a boss Zvon.
 
+Po výhře nad Zvonem občas přijde Důra se vzkazem, že v Ohradě někdo hrdinu vyzývá (`game/challenge.js`, texty a časování `design/vyzvy.json`).
+
 ## Spuštění
 
 ```

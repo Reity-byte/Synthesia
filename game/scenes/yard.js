@@ -115,6 +115,7 @@ export function createYard(easel) {
       people?.();
       const flick = Math.sin(t * 11) + Math.sin(t * 17) > .4 ? 2 : 0;
       const lights = [...YARD.torches.map((q, n) => ({ x: wx(q.x), y: q.y - 6, r: turn(dusk, n) * (74 + night * 18 + flick) })), ...back.windows.map((w, n) => ({ x: wx(w.x), y: w.y + 12, r: turn(dusk, n) * 26 }))].filter(l => l.r > 2);
+      if (S.glow) lights.push({ x: wx(S.glow.x), y: S.glow.y, r: S.glow.r + night * 24 + flick });
       if (night > .1) lights.push({ x: wx(S.hero), y: G - 16, r: 46 * night, plain: true });   // hrdina nesmí v noci zmizet; hranu z toho nemá
       const shade = m => shades[m] ??= buildFenceShade(fence, m);
       easel.light({ from: sky.from, mood: sky.to, fade: sky.k, lights, levels: lvl => {      // stíny plotu blednou a naskakují s denní dobou
