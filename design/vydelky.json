@@ -861,7 +861,7 @@
     },
     {
      "kdo": "klin",
-     "text": "Most se platí. {mytne} grošů."
+     "text": "Most se platí. {mytne}."
     }
    ],
    "volby": [
@@ -902,7 +902,7 @@
     },
     {
      "kdo": "klin",
-     "text": "{mytne} grošů. Pak zas umíš počítat normálně."
+     "text": "{mytne}. Pak zas umíš počítat normálně."
     }
    ],
    "volby": [
@@ -934,7 +934,7 @@
     },
     {
      "kdo": "klin",
-     "text": "{mytne} grošů. Teď."
+     "text": "{mytne}. Teď."
     }
    ],
    "volby": [
@@ -1236,7 +1236,7 @@
   "uvnitr": 15
  },
  "lapkove": {
-  "od": 1200,
+  "od": 1260,
   "nos": 35,
   "mytne": 0.34,
   "mytne_min": 5,
