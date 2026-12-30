@@ -321,7 +321,7 @@ const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i 
 const DRAW = { ...ARENA, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
-const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec']);
+const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec', 'netopyr', 'mimik', 'pavouk', 'golem', 'obr', 'bedlak', 'baba', 'krtek', 'san', 'kralovna']);
 export const FOES = Object.keys(DRAW);
 /** Vůdce smečky má za zády praporek, aby ho bylo poznat z dálky. */
 function pennant({ buf: b, ox, oy }, v) {
@@ -330,6 +330,13 @@ function pennant({ buf: b, ox, oy }, v) {
   for (let i = 0; i < 15; i++) { const n = 9 - (i > 9 ? Math.abs(i % 2) + 1 : 0); for (let j = -1; j <= n; j++) put(x - 2 - i, y + 1 + j + wave(i), j < 0 || j === n || i === 14 ? C.P1 : j === 4 && i % 3 ? C.P2 : j < 3 ? C.F3 : C.F2); }
   b.px(x, y - 1, C.B5); b.px(x, y - 2, C.P1);
 }
+/** Hlubší patra mají vlastní barvy: led ve sluji, žár v hlubině, hniloba pod kořeny. Přebarvuje jen srst, kámen a látku, nikdy hrdinovu červenou ani zeleň magie. */
+const TINTS = Object.fromEntries(Object.entries({
+  led: { V1: 'A1', V2: 'A1', V3: 'A2', V4: 'A3', B1: 'A1', B2: 'A2', B3: 'A3', W2: 'P3', W3: 'P4', P3: 'A1', P4: 'A2', F2: 'A3', F3: 'A4' },
+  zar: { V1: 'P1', V2: 'P2', V3: 'F1', V4: 'F2', B1: 'P2', B2: 'P3', B3: 'W3', A2: 'F2', A3: 'F3', A4: 'F4', W2: 'P2', W4: 'F2', F1: 'P3', S2: 'F1' },
+  hniloba: { B2: 'V2', B3: 'V4', B4: 'V5', P3: 'V1', P4: 'V3', W2: 'V1', W3: 'V2', F1: 'V1', F2: 'V3', F3: 'V5', S1: 'V1', S2: 'V3' },
+}).map(([k, m]) => [k, new Map(Object.entries(m).map(([a, b]) => [C[a], C[b]]))]));
+function dye(b, map) { const d = b.d; if (map) for (let i = 0; i < d.length; i++) { const c = map.get(d[i]); if (c !== undefined) d[i] = c; } }
 export function drawFoe(kind, v) {
-  const d = DRAW[kind](v); if (v.leader && v.anim !== 'dead') pennant(d, v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
+  const d = DRAW[kind](v); if (v.tint) dye(d.buf, TINTS[v.tint]); if (v.leader && v.anim !== 'dead') pennant(d, v); return v.anim === 'dead' && !FALLS_OWN_WAY.has(kind) && v.t > .16 ? layDown(d) : d;
 }
