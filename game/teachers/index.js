@@ -42,7 +42,7 @@ function begin(w, kind, style, lesson, fun = false) {
   if (spar) {
     const { tough, might } = outfit({ mods: game.heroMods, weapon: game.heroWeapon });
     e.zone = { id: 'lekce', left: t.kruh[0], right: t.kruh[1], top: 0, bottom: 9999, closed: true, lockCamera: false }; e.hp = e.maxHp = Math.round(e.maxHp * tough); e.might = might * (e.def.strict ?? 1); e.warning = { extra: .15, attacks: 3 };
-  } else { e.def = { ...e.def, passive: true }; e.hp = e.maxHp = 200; w.say(kind, data.navod[lesson], 6); }
+  } else { e.def = { ...e.def, passive: true, lesson: true }; w.say(kind, data.navod[lesson], 6); }
   if (SCHOOLS[style]) Object.assign(TRIAL, { style, lesson });
   story.applyMods(); game.save();
 }
