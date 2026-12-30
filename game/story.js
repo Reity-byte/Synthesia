@@ -260,7 +260,8 @@ export class Story {
     this.#hold(); this.barkState = null;
     this.hooks.fade(() => {
       this.activity = work.openPlace(place, ctx) || null;
-      if (!this.activity) this.talk(this.life.talkOf(kind));
+      if (this.activity) this.activity.where = place;          // podle toho hraje zvuk místa
+      else this.talk(this.life.talkOf(kind));
     });
   }
   #leave() { this.hooks.fade(() => { this.dropActivity(); this.applyMods(); this.#hud(); this.game.save(); }); }

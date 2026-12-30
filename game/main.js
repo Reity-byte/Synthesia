@@ -72,13 +72,12 @@ export function start(canvas) {
     });
   }
   const townRain = () => { const { day, minutes } = game.run.today; return rainAt(day, minutes) * .6; };
-  let evening = null;
-  /** Déšť a hudba města jdou s denní dobou. */
-  function townClock() {
-    if (!stage.inTown || !game.run || story.activity) { evening = null; return; }
-    const now = `${townRain()}|${stage.mood === 'soumrak' || stage.mood === 'noc' ? 1 : 0}`;
-    if (now === evening) return; evening = now; const [rain, level] = now.split('|').map(Number);
-    quietly(a => { a.setRain(rain); a.music.setLevel(level, 'bar'); });
+  /** Zvuk města: kde hrdina je, prší-li a kdo po něm jde. Co se nezměnilo, na to zvuk sám nesáhne. */
+  function townSound() {
+    if (!stage.inTown || !game.run || game.mode !== 'play') return;
+    const { activity, ambush } = story, foe = game.enemies.find(e => e.fought && !e.dead)?.kind;
+    quietly(a => a.town({ inside: activity?.where, x: game.player.x, rain: townRain(), suspicion: activity?.table?.podezreni,
+      ambush: { rec: 'talk', boj: foe ?? 'talk', konec: 'won' }[ambush?.state] ?? null }));
   }
   function toMenu() {
     story.dropActivity();
@@ -206,7 +205,7 @@ export function start(canvas) {
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
-    noises(); townClock();
+    noises(); townSound();
   }
   function draw() {
     const covered = ui.screen === 'menu' || ui.screen === 'look' || ui.screen === 'wish' || ui.under === 'menu';

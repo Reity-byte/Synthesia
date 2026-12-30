@@ -42,7 +42,6 @@ export class Tavern extends Place {
     this.evening = this.today.minutes >= data.vecer; this.people = guests(this.run, this.evening);
     this.hero = { x: TAVERN.door + 12, vx: 0, facing: 1, stride: 0 }; this.art = new HeroArt();
     this.lines = this.gossip(); this.quiet = 2.2; this.cheer = 0;
-    ctx.music?.level?.(this.evening ? 1 : 0);
   }
   vars() { return { ...this.ctx.story.vars(), ...super.vars() }; }
   /** Hlášky, které teď platí, v pořadí ze scénáře: některé na sebe odpovídají. */
@@ -63,7 +62,7 @@ export class Tavern extends Place {
     if (!carrying(this.run)) Object.assign(this.person('kapuce') ?? {}, { name: '???' });
     if (id === '@pivo') { this.pay(-ceny.pivo); this.spend(15); this.save(); return this.talk('pivo'); }
     if (id === '@kase') { this.pay(-ceny.kase); flags.stary = 'najed'; this.save(); return this.talk('stary.kase'); }
-    if (id === '@runda') { this.pay(-ceny.runda); flags.runda = true; this.cheer = 3; this.sound('crowd.cheer'); this.spend(30); this.save(); return this.talk('runda'); }
+    if (id === '@runda') { this.pay(-ceny.runda); flags.runda = true; this.cheer = 3; this.sound('world.toast'); this.sound('crowd.cheer', { delay: .25 }); this.spend(30); this.save(); return this.talk('runda'); }
     this.lines = this.gossip(); this.quiet = 1.5;
   }
   press(name, down) { if (down && name === 'interact') this.spot?.use(); }

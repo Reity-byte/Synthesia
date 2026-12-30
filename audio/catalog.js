@@ -51,6 +51,10 @@ export const GROUPS = [
     ['world.beet.throw', 'Letící řepa'], ['world.beet.splat', 'Řepa trefila'], ['world.trough', 'Voda z koryta'], ['world.bucket', 'Kýbl z okna'],
     ['crowd.ooh', 'Dav užasl'], ['crowd.cheer', 'Dav jásá'], ['crowd.clap', 'Potlesk'], ['crowd.boo', 'Bučení'], ['crowd.stomp', 'Dupání'],
   ] },
+  { id: 'mesto', title: 'Místa ve městě', items: [
+    ['world.door', 'Dveře do domu'], ['world.toast', 'Přípitek'], ['world.sand', 'Písek do očí'], ['amb.ember', 'Uhlík praskl'], ['amb.mug', 'Korbely'], ['amb.bench', 'Lavice'], ['amb.laugh', 'Smích v krčmě'],
+    ['amb.timber', 'Trámy lodi'], ['amb.dice.far', 'Kostky u vedlejšího stolu'], ['amb.cart', 'Vozík'], ['amb.hen', 'Slepice'], ['amb.scale', 'Kupecké váhy'], ['amb.owl', 'Sova'], ['amb.frog', 'Žába'], ['amb.fish', 'Ryba v řece'],
+  ] },
   { id: 'okoli', title: 'Drobnosti v okolí', items: [
     ['amb.drip', 'Kapka'], ['amb.gutter', 'Okap'], ['amb.shutter', 'Okenice'], ['amb.thunder', 'Hrom'], ['amb.bell', 'Zvon v dálce'], ['amb.dog', 'Pes'], ['amb.bird', 'Pták'], ['amb.crow', 'Vrána na plotě'],
     ['amb.sparring', 'Trénink v dálce'], ['amb.anvil', 'Kovárna'], ['amb.rope', 'Lano'], ['amb.anvil.near', 'Kovadlina zblízka'], ['amb.goose', 'Husa'], ['world.chime', 'Zvonky u zámečníka'], ['amb.cricket', 'Cvrčci'], ['amb.crowd', 'Hlasy lidí'],

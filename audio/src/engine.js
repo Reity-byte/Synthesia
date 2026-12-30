@@ -29,12 +29,22 @@ const ROOMS = {
   alley: { wet: 0.5, ir: { seconds: 1.9, decay: 0.42, bright: 5200, dark: 1500, tail: 0.5, seed: 3, taps: [[0.011, 0.9, -0.8], [0.017, 0.8, 0.8], [0.029, 0.6, -0.5], [0.041, 0.5, 0.6], [0.067, 0.3, -0.3]] } },
   // open yard: almost dry, with a slap from the fence
   yard: { wet: 0.34, ir: { seconds: 1.3, decay: 0.24, bright: 3800, dark: 1100, tail: 0.32, seed: 8, taps: [[0.034, 0.8, -0.9], [0.047, 0.7, 0.9], [0.081, 0.35, -0.4], [0.098, 0.3, 0.5]] } },
+  // the smithy: stone on three sides, open to the street
+  stone: { wet: 0.42, ir: { seconds: 1.4, decay: 0.3, bright: 4600, dark: 1300, tail: 0.5, seed: 21, taps: [[0.009, 0.9, 0.7], [0.015, 0.8, -0.7], [0.026, 0.5, 0.4]] } },
+  // the House of Seven: a boat's belly, all wood, nothing rings for long
+  hull: { wet: 0.4, ir: { seconds: 0.9, decay: 0.15, bright: 2600, dark: 800, tail: 0.4, seed: 34, taps: [[0.006, 0.9, -0.6], [0.01, 0.8, 0.6], [0.019, 0.5, 0.2]] } },
+  // the tavern: a low hall full of people
+  hall: { wet: 0.4, ir: { seconds: 1.3, decay: 0.26, bright: 3200, dark: 900, tail: 0.5, seed: 55, taps: [[0.013, 0.8, -0.7], [0.021, 0.7, 0.8], [0.037, 0.4, -0.3]] } },
   // nowhere: the moment between dying and waking
   void: { wet: 0.8, ir: { seconds: 4.5, decay: 1.5, bright: 2400, dark: 500, tail: 1, seed: 13, predelay: 0.04 } },
 };
 
+const EVENING = 0.702, DUSK = 0.772, NIGHT = 0.982; // 17:00, 18:00 and 21:00 on the setTime scale
+const day = (s) => s.time < DUSK, dry = (s) => s.rain < 0.2;
+
 // Which loops and which scattered sounds make up a place. `k` reads the live state: rain, time of day, crowd.
-const PLACES = {
+// `spots` are loops with an address in the street: [bed, x, half width, reach, k]. A scattered sound may have an x too.
+export const PLACES = {
   ulicka: {
     room: 'alley',
     beds: { rain: (s) => s.rain, stream: (s) => 0.35 + s.rain * 0.65, wind: () => 0.25 },
@@ -55,14 +65,42 @@ const PLACES = {
   // small town: a lived-in street with the river in the middle; birds by day, crickets and voices by night
   mestecko: {
     room: 'yard',
-    beds: { rain: (s) => s.rain, stream: () => 0.22, wind: () => 0.35 },
+    beds: { rain: (s) => s.rain, stream: (s) => s.rain * 0.5, wind: (s) => (s.time > NIGHT ? 0.5 : 0.3) },
+    spots: [
+      ['river', 1448, 100, 420, (s) => (s.time > NIGHT ? 1 : 0.85)], ['wheel', 1352, 10, 230, (s) => (day(s) ? 1 : 0.6)], ['market', 870, 90, 330, (s) => (day(s) ? (dry(s) ? 1 : 0.5) : 0)],
+      ['forge', 1216, 20, 130, (s) => (day(s) ? 0.8 : 0)], ['tavernWall', 1860, 24, 260, (s) => (s.time > EVENING ? 0.8 : 0)],
+    ],
     scatter: [
-      ['amb.bird', 1.8, 6, (s) => (s.rain < 0.3 && s.time < 0.72 ? 0.8 : 0)], ['amb.crowd', 4, 11, (s) => (s.time < 0.9 ? 0.55 : 0)], ['amb.goose', 16, 44, (s) => (s.time < 0.7 ? 0.4 : 0)],
+      ['amb.hen', 7, 20, (s) => (day(s) ? 0.8 : 0), 560], ['amb.cart', 18, 44, (s) => (day(s) ? 0.8 : 0)], ['amb.scale', 5, 13, (s) => (day(s) ? 0.8 : 0), 934], ['amb.fish', 9, 26, (s) => (s.time < 0.2 || s.time > 0.6 ? 1 : 0.3), 1470],
+      ['amb.frog', 1.5, 6, (s) => (s.time > DUSK ? 1 : 0), 1530], ['amb.timber', 7, 18, () => 0.8, 1676], ['amb.laugh', 6, 18, (s) => (s.time > EVENING ? 0.7 : 0), 1860], ['amb.owl', 18, 46, (s) => (s.time > NIGHT ? 1 : 0)],
+      ['amb.bird', 1.8, 6, (s) => (s.rain < 0.3 && s.time < 0.72 ? 0.8 : 0)], ['amb.crowd', 4, 11, (s) => (s.time < 0.9 ? 0.55 : 0)], ['amb.goose', 16, 44, (s) => (s.time < 0.7 ? 0.4 : 0), 1420],
       ['amb.dog', 26, 70, (s) => (s.time > 0.7 ? 1 : 0.5)], ['amb.shutter', 16, 40, () => 0.8], ['amb.quarrel', 26, 60, (s) => (s.time > 0.5 ? 0.8 : 0.4)], ['amb.rope', 8, 20, () => 0.7],
       ['amb.drip', 0.6, 2.4, (s) => s.rain], ['amb.cricket', 0.8, 2.6, (s) => (s.time > 0.75 && s.rain < 0.2 ? 1 : 0)],
     ],
   },
+  kovarna: {
+    room: 'stone',
+    beds: { forge: () => 1, rain: (s) => s.rain * 0.45, wind: () => 0.12 },
+    scatter: [['amb.ember', 0.8, 3.4, () => 1], ['amb.dog', 40, 90, () => 0.4], ['amb.cart', 26, 60, (s) => (day(s) ? 0.5 : 0)], ['amb.drip', 1, 3, (s) => s.rain * 0.7]],
+  },
+  herna: {
+    room: 'hull',
+    beds: { hull: () => 1, roof: (s) => s.rain * 0.6, tavernQuiet: () => 0.7 },
+    scatter: [['amb.timber', 5, 13, () => 1], ['amb.dice.far', 5, 14, () => 1], ['amb.mug', 9, 24, () => 0.5], ['amb.bench', 14, 36, () => 0.7]],
+  },
+  trziste: {
+    room: 'yard',
+    beds: { market: (s) => (day(s) ? 1.25 : 0.4), rain: (s) => s.rain * 0.8, wind: () => 0.2 },
+    scatter: [['amb.hen', 4, 13, (s) => (day(s) ? 1 : 0)], ['amb.scale', 3, 9, () => 1], ['amb.cart', 12, 30, (s) => (day(s) ? 1 : 0)], ['amb.crowd', 3, 8, (s) => (day(s) ? 0.7 : 0.2)], ['amb.goose', 20, 50, (s) => (day(s) ? 0.5 : 0)], ['amb.drip', 0.8, 2.6, (s) => s.rain]],
+  },
+  krcma: {
+    room: 'hall',
+    beds: { hearth: () => 1, roof: (s) => s.rain * 0.7, tavernQuiet: (s) => (s.time > EVENING ? 0 : 1), tavernFull: (s) => (s.time > EVENING ? 1 : 0) },
+    scatter: [['amb.ember', 3, 10, () => 0.7], ['amb.mug', 1.2, 5, (s) => (s.time > EVENING ? 1 : 0.35)], ['amb.bench', 5, 16, (s) => (s.time > EVENING ? 1 : 0.5)], ['amb.laugh', 4, 12, (s) => (s.time > EVENING ? 1 : 0)]],
+  },
 };
+const INDOORS = { kovarna: 'kovarna', herna: 'herna', trziste: 'trziste', krcma: 'krcma' };
+const DOORS = new Set(['herna', 'krcma']);
 const CROWD_BED = { calm: 'crowdCalm', hot: 'crowdHot', angry: 'crowdAngry', hush: 'hush' };
 
 export class AudioEngine {
@@ -258,7 +296,7 @@ export class AudioEngine {
     }
   }
 
-  /** 'ulicka' | 'ohrada' | null. Fades between places. */
+  /** 'ulicka' | 'ohrada' | 'mestecko' | 'kovarna' | 'herna' | 'trziste' | 'krcma' | null. Fades between places. */
   setPlace(place, fade = 1.5) {
     this.world.place = place;
     if (PLACES[place]) this.setRoom(PLACES[place].room, fade);
@@ -268,36 +306,82 @@ export class AudioEngine {
   /** 0 dry .. 1 downpour */
   setRain(v) { this.world.rain = clamp(v, 0, 1); this.#refreshPlace(2); }
   /** 0 morning .. 1 night; changes which creatures are heard */
-  setTime(v) { this.world.time = clamp(v, 0, 1); }
+  setTime(v) {
+    this.world.time = v = clamp(v, 0, 1);
+    if (Math.abs(v - (this.shownTime ?? -1)) > 0.004) { this.shownTime = v; this.#refreshPlace(3); }
+  }
   /** 'calm' | 'hot' | 'angry' | 'hush' | null */
   setCrowd(mood) { if (mood === this.world.crowd) return; this.world.crowd = mood; this.#refreshPlace(0.7); }
 
   #refreshPlace(fade = 1.5) {
     const place = PLACES[this.world.place], want = new Map();
     if (place) for (const [bed, k] of Object.entries(place.beds)) want.set(bed, k(this.world));
+    const spots = new Set();
+    for (const [bed, , , , k] of place?.spots ?? []) if (k(this.world) > 0) { spots.add(bed); want.set(bed, 1); }
     if (this.world.crowd) want.set(CROWD_BED[this.world.crowd], 1);
     for (const [bed, h] of this.beds) if (!want.get(bed)) { h.stop(fade); this.beds.delete(bed); }
     for (const [bed, k] of want) {
       if (k <= 0) continue;
+      if (this.beds.has(bed) && (spots.has(bed) || this.beds.get(bed).gain !== undefined)) { // one of the two is a spot
+        if (spots.has(bed) && this.beds.get(bed).gain !== undefined) continue;
+        this.beds.get(bed).stop(fade); this.beds.delete(bed);
+      }
       if (this.beds.has(bed)) this.beds.get(bed).set({ gain: k }, fade / 3);
       else if (this.samples.has(`bed:${bed}:0`)) {
         const s = this.samples.get(`bed:${bed}:0`);
         const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[bed].gain, bus: this.nodes.amb, send: 0.05, loop: true, fade, from: this.r() * 3 });
-        h.set({ gain: k }, fade / 3); this.beds.set(bed, h);
+        if (spots.has(bed)) { h.gain = 0; h.pan = 0; h.set({ gain: 0 }, 0.001); } else h.set({ gain: k }, fade / 3);
+        this.beds.set(bed, h);
       }
+    }
+  }
+
+  /**
+   * Everything the town needs, safe to call every frame: compares the wish with what is playing and changes only the difference.
+   * inside: null | 'kovarna' | 'herna' | 'trziste' | 'krcma'.  x: the hero.  rain 0..1.  Time of day comes from setTime.
+   * suspicion: 0..1 at the dice table.  ambush: null | 'talk' | 'klin' | 'sojka' | 'won'.
+   */
+  town({ inside = null, x, rain = 0, suspicion = 0, ambush = null } = {}) {
+    if (this.dying) return;
+    const { world, music } = this, place = INDOORS[inside] ?? 'mestecko', from = world.place;
+    if (x !== undefined) this.listener.x = x;
+    if (Math.abs(rain - world.rain) > 0.02 || (rain === 0 && world.rain !== 0)) this.setRain(rain);
+    if (place !== from) {
+      if (DOORS.has(place) ? from === 'mestecko' : DOORS.has(from) && place === 'mestecko') this.play('world.door');
+      this.setPlace(place, 0.9);
+    }
+    const fight = place === 'mestecko' && { talk: 1, klin: 2, sojka: 3 }[ambush];
+    const [track, level] = fight ? ['most', fight]
+      : place === 'mestecko' ? ['mestecko', world.time >= NIGHT ? 2 : world.time >= DUSK ? 1 : 0]
+      : place === 'herna' ? ['herna', suspicion > 0.55 ? 1 : 0]
+      : place === 'krcma' ? ['krcma', world.time > EVENING ? 1 : 0] : [place, 0];
+    if (music.track !== track) music.play(track, { level, fade: fight ? 0.5 : 1.4 });
+    else music.setLevel(level, fight ? 'beat' : 'bar');
+    if (ambush === 'won' && this.ambush !== 'won') music.win();
+    this.ambush = ambush;
+  }
+
+  /** Loops with an address get louder and turn towards their place as the hero walks. */
+  #spots(tc = 0.12) {
+    for (const [bed, x, half, reach, k] of PLACES[this.world.place]?.spots ?? []) {
+      const h = this.beds.get(bed); if (!h) continue;
+      const d = x - this.listener.x, near = clamp(1 - Math.max(0, Math.abs(d) - half) / reach, 0, 1) ** 2;
+      const gain = Math.round(k(this.world) * near * 200) / 200, pan = clamp((Math.sign(d) * Math.max(0, Math.abs(d) - half)) / 260, -0.75, 0.75);
+      if (gain === h.gain && Math.abs(pan - h.pan) < 0.01) continue;
+      h.gain = gain; h.pan = pan; h.set({ gain, pan }, tc);
     }
   }
 
   #scatter() {
     const place = PLACES[this.world.place], t = this.ctx.currentTime;
     if (!place) return;
-    for (const [name, lo, hi, k] of place.scatter) {
+    for (const [name, lo, hi, k, x] of place.scatter) {
       const due = this.scatterAt.get(name), wait = lo + this.r() * (hi - lo);
       if (due === undefined) { this.scatterAt.set(name, t + this.r() * wait); continue; }
       if (t < due) continue;
       const g = k(this.world);
       this.scatterAt.set(name, t + wait / Math.max(0.3, g));
-      if (g > 0) this.play(name, { pan: this.r() * 1.7 - 0.85, gain: (0.4 + this.r() * 0.6) * g });
+      if (g > 0 && x !== undefined) { if (Math.abs(x - this.listener.x) < 620) this.play(name, { x: x + this.r() * 40 - 20, gain: (0.6 + this.r() * 0.6) * g }); } else if (g > 0) this.play(name, { pan: this.r() * 1.7 - 0.85, gain: (0.4 + this.r() * 0.6) * g });
     }
   }
 
@@ -384,7 +468,7 @@ export class AudioEngine {
   tick() {
     if (this.ctx.state === 'suspended' && !this.ctx.startRendering) return;
     this.music.tick(this.ctx.currentTime + LOOKAHEAD);
-    if (!this.dying) this.#scatter();
+    if (!this.dying) { this.#scatter(); this.#spots(); }
     if (this.low > 0 && this.ctx.currentTime >= this.nextBeat) {
       this.nextBeat = this.ctx.currentTime + 1.05 - this.low * 0.4;
       this.play('hero.heartbeat', { gain: 0.45 + this.low * 0.55 });

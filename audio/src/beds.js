@@ -31,6 +31,10 @@ const drops = (perSecond, lo, hi, amp) => (s, len) => {
   }
 };
 
+const crackle = (perSecond, amp) => (s, len) => {
+  for (let i = 0; i < perSecond * len; i++) s.noise(s.r() * (len - 0.05), { a: 0.0003, d: s.rand(0.0008, 0.006), type: 'hp', f: s.rand(900, 5200), amp: amp * s.r() ** 3 });
+};
+
 const babble = (count, lo, hi, vowels, amp) => (s, len) => {
   for (let i = 0; i < count; i++) {
     const f = s.rand(lo, hi), d = s.rand(0.15, 0.7), v = () => vowels[Math.floor(s.r() * vowels.length)];
@@ -50,6 +54,26 @@ export const BEDS = {
   crowdHot: { gain: 0.26, render: () => bed(8, 5, [{ type: 'bp', f: 1100, q: 0.5, amp: 0.6, depth: 0.3 }], babble(130, 130, 330, ['a', 'e', 'a', 'o'], 0.6)) },
   crowdAngry: { gain: 0.24, render: () => bed(8, 6, [{ type: 'bp', f: 420, q: 0.6, amp: 0.5, depth: 0.3 }], babble(110, 85, 170, ['u', 'o', 'u', 'uh'], 0.7)) },
   hush: { gain: 0.05, render: () => bed(6, 7, [{ type: 'lp', f: 300, amp: 0.5, depth: 0.2 }]) },
+  // Town. `spot` beds sit at one point of the street and are heard only near it.
+  river: { gain: 0.2, render: () => bed(9, 9, [{ type: 'bp', f: 420, q: 0.6, amp: 0.6, depth: 0.25, fDepth: 0.12 }, { type: 'bp', f: 1900, q: 0.5, amp: 0.16, depth: 0.4 }], drops(45, 260, 1000, 0.6)) },
+  wheel: { gain: 0.24, render: () => bed(6, 10, [{ type: 'bp', f: 900, q: 0.5, amp: 0.5, depth: 0.45 }], (s, len) => { // paddles dip, the axle groans
+    for (let t = 0.1; t < len - 0.8; t += 0.75) { s.noise(t, { a: 0.05, d: 0.09, f: 1200, f2: 500, q: 0.5, amp: 0.9 }); s.thump(t + 0.04, { f0: 150, f1: 85, d: 0.06, amp: 0.5 }); for (let k = 0; k < 9; k++) s.modes(t + 0.2 + k * 0.034, [[205 + k * 5, 0.3, 0.02], [560 + k * 9, 0.16, 0.012]], 0.5); }
+  }) },
+  forge: { gain: 0.24, render: () => bed(7, 11, [{ type: 'lp', f: 260, amp: 0.9, depth: 0.35 }, { type: 'bp', f: 780, q: 0.5, amp: 0.28, depth: 0.4 }], crackle(26, 0.9)) },
+  hearth: { gain: 0.13, render: () => bed(7, 12, [{ type: 'lp', f: 200, amp: 0.55, depth: 0.4 }, { type: 'bp', f: 1100, q: 0.5, amp: 0.08, depth: 0.5 }], crackle(14, 1)) },
+  roof: { gain: 0.2, render: () => bed(8, 13, [{ type: 'lp', f: 520, amp: 0.7, depth: 0.14 }, { type: 'bp', f: 1300, q: 0.5, amp: 0.1, depth: 0.2 }], drops(60, 240, 700, 0.6)) },
+  hull: { gain: 0.2, render: () => bed(9, 14, [{ type: 'lp', f: 190, amp: 0.8, depth: 0.5 }], (s, len) => { // water slapping the planks from outside
+    for (let i = 0; i < 9; i++) { const t = s.r() * (len - 1); s.noise(t, { a: 0.09, d: 0.12, type: 'lp', f: 620, f2: 240, amp: s.rand(0.4, 1) }); s.thump(t + 0.08, { f0: 120, f1: 70, d: 0.06, a: 0.01, amp: 0.35 }); }
+  }) },
+  market: { gain: 0.16, render: () => bed(9, 15, [{ type: 'bp', f: 650, q: 0.5, amp: 0.22, depth: 0.3 }], babble(110, 105, 280, ['a', 'e', 'o', 'uh', 'i'], 0.5)) },
+  tavernQuiet: { gain: 0.09, render: () => bed(8, 16, [{ type: 'lp', f: 300, amp: 0.3, depth: 0.3 }], babble(22, 90, 170, ['uh', 'o', 'a'], 0.6)) },
+  tavernFull: { gain: 0.17, render: () => bed(10, 17, [{ type: 'bp', f: 600, q: 0.5, amp: 0.3, depth: 0.3 }], (s, len) => {
+    babble(150, 95, 260, ['a', 'o', 'e', 'uh', 'a'], 0.5)(s, len);
+    for (let i = 0; i < 14; i++) { const t = s.r() * (len - 0.3), f = s.rand(420, 760); s.modes(t, [[f, 0.6, 0.03], [f * 2.3, 0.4, 0.02], [f * 4.1, 0.2, 0.01]], s.rand(0.3, 0.8)); } // mugs
+  }) },
+  tavernWall: { gain: 0.3, render: () => bed(10, 18, [{ type: 'lp', f: 240, amp: 0.3, depth: 0.3 }], (s, len) => { // the same evening through a door
+    babble(120, 95, 230, ['a', 'o', 'uh'], 0.6)(s, len); s.filter('lp', 420).filter('lp', 600);
+  }) },
   drag: { gain: 0.5, render: () => bed(4, 8, [
     { type: 'lp', f: 420, amp: 0.9, depth: 0.35 }, { type: 'bp', f: 1500, q: 0.8, amp: 0.22, depth: 0.5 },
   ], (s, len) => { // iron catching on stones

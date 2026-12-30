@@ -38,12 +38,34 @@ Jádro tyhle události zatím neposílá, volejte je přímo:
 Útoky se poznají podle id z `design/prvni-cast.json` (`srdce`, `rozmach`, `retez`, `uder_na_zvon`, `slet`, `beran`), jakmile je jádro pošle v `move`.
 `vrana.whistle` je vždy úplně stejný, bez náhodné odchylky, protože se podle něj hraje.
 
+## Městečko
+
+Jedno volání, může běžet každý snímek. Samo porovná, co hraje, a změní jen rozdíl. Během umírání nedělá nic.
+
+```js
+audio.setTime((minuty - 420) / 855);
+audio.town({ inside, x, rain, suspicion, ambush });
+```
+
+- `inside`: `null` (ulice), `'kovarna'`, `'herna'`, `'trziste'`, `'krcma'`. Každé místo má vlastní ozvěnu, smyčky, drobné zvuky a hudbu. Krčma a herna mají při vstupu a odchodu dveře.
+- `x`: poloha hrdiny. Řeka, mlýnské kolo, trh, výheň a hluk krčmy mají adresu na ulici (`spots` v `src/engine.js`, čísla podle `TOWN` v `art/scenes/town.js`). Když se město posune, posuňte i je.
+- `rain` 0..1, `suspicion` 0..1 (`table.podezreni`; nad 0,55 herní hudba přitvrdí).
+- `ambush`: `null`, `'talk'`, `'klin'`, `'sojka'`, `'won'`.
+
+Písek do očí hraje z události `stagger` s `cause: 'sand'`. `node tools/town.mjs` přehraje všechna místa, změří hlasitost a vypíše, co kde znělo.
+
 ## Hudba
 
 | Skladba | Úrovně |
 |---|---|
 | `ulicka` | 0 bloudění, 1 volba přání, 2 nebezpečí |
 | `ohrada` | 0 procházka, 1 tutorial, 2 Jíra, 3 Vrána |
+| `mestecko` | 0 den, 1 večer od šesti, 2 noc od devíti |
+| `kovarna` | 0; záměrně bez bicích, rytmus tam patří kladivu |
+| `herna` (sedm dob) | 0 hraje se, 1 dům hrdinu podezírá |
+| `trziste` | 0 |
+| `krcma` | 0 odpoledne, 1 plno od pěti |
+| `most` | 0 nikdo, 1 rozhovor, 2 Klín, 3 Sojka |
 | `zvon` (sedm dob) | 0 příchod, 1 první fáze, 2 druhá fáze, 3 poslední čtvrtina |
 
 `audio.music.play(skladba, { level })`, `setLevel(n)`, `win()`, `stop()`. Změna přijde na nejbližší dobu, melodie se nerestartuje.
