@@ -393,6 +393,20 @@ test('posts: no post is a safe place from Vrána', () => {
   }
 });
 
+test('vrana: never flinches, but leaps out of a beating', () => {
+  const w = world();
+  w.game.loadLevel(ohrada('vrana'));
+  const p = w.game.player, e = w.game.enemies.find(x => x.kind === 'vrana'); let escapes = 0, flinches = 0;
+  const escape = e.escape.bind(e); e.escape = () => { escapes++; escape(); };
+  p.hp = p.maxHp = 9999; e.hp = e.maxHp = 9999; e.maxPoise = e.poise = 9999;
+  w.sim(20, t => {
+    p.x = e.x - 18; p.facing = 1;
+    if (t % 0.3 < 1 / 60) { w.input.press('light'); w.input.release('light'); }
+    if (e.state === 'hurt') flinches++;
+  });
+  assert.equal(flinches, 0); assert.ok(escapes > 0);
+});
+
 test('zvon: second phase opens with the bell strike, the wave runs both ways and can be jumped', () => {
   const w = ring('zvon', 420, 320);
   w.e.hurtBy(215, 'test'); w.sim(0.1);

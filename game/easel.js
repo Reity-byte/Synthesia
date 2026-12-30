@@ -48,13 +48,13 @@ export class Easel {
   /** Stín je tmavší barva země, ne průhledná skvrna. */
   shadow(x, y, w, c) { for (let j = 0; j < 3; j++) for (let i = -w; i <= w; i++) if ((i / w) ** 2 + ((j - 1) / 1.8) ** 2 < 1) this.put(this.wx(x) + i, y + j, c); }
 
-  /** Nasvítí svět. Při změně nálady se obě prolnou rastrem. levels(lvl) smí před přebarvením dopsat stíny. */
+  /** Nasvítí svět. Mezi dvěma náladami (fade 0..1) jde každá barva svou cestou po paletě. levels(lvl) smí před přebarvením dopsat stíny. */
   light({ from, mood, fade = 1, lights, shade = [], keep = 255, levels }) {
     const { fb, depth, lvl, fin } = this, seen = lights.filter(l => l.x > -l.r * 1.5 && l.x < VW + l.r * 1.5);
     lightLevels(lvl, VW, VH, seen, shade);
     levels?.(lvl);
     shadeWorld(fin, fb.d, depth, lvl, VW, { from, mood, fade, keep });
-    rimActors(fin, fb.d, depth, VW, VH, { mood, lights: seen });
+    rimActors(fin, fb.d, depth, VW, VH, { from, mood, fade, lights: seen });
   }
 }
 

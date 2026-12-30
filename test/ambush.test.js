@@ -30,8 +30,8 @@ test('čekají jen v noci a jen na toho, kdo za to stojí', () => {
   assert.equal(motive(night({ coins: 0 }, { dluh_domu: { castka: 15, splatno: 2 } })), 'dluh'); assert.equal(motive(night({}, { lapka_klid: 4 })), null); assert.equal(motive(night({}, { lapka_znamy: true })), null);
   for (const why of ['penize', 'dum', 'dluh']) for (const coins of [0, 1, 7, 60]) { const t = night({ coins }, { dluh_domu: { castka: 15, splatno: 2 } }); assert.ok(loot(t, why) >= 0 && loot(t, why) <= coins); assert.ok(toll(t, why) > 0); }
 });
-test('bijí se stejnými čísly jako lidé z Ohrady', () => {
-  for (const [a, b] of [['klin', 'jira'], ['sojka', 'vrana']]) for (const k of ['hp', 'poise', 'walk', 'run', 'attacks', 'defeat']) assert.deepEqual(ENEMIES[a][k], ENEMIES[b][k]);
+test('bijí se údery lidí z Ohrady, jen vydrží víc', () => {
+  for (const [a, b] of [['klin', 'jira'], ['sojka', 'vrana']]) { for (const k of ['walk', 'run', 'attacks', 'defeat']) assert.deepEqual(ENEMIES[a][k], ENEMIES[b][k]); assert.ok(ENEMIES[a].hp > ENEMIES[b].hp && ENEMIES[a].poise > ENEMIES[b].poise); }
 });
 test('zaplatit: stojí to mýto a tu noc je klid', () => {
   const v = bridge(); assert.equal(v.meet(), 'lapka.penize'); const cost = toll(v.today, 'penize');

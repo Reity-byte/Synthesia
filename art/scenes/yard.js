@@ -1,6 +1,6 @@
 // Vnitřek Ohrady. Svět 960 px (60 dlaždic), země y = 224, kruh 240-720, zvon nad středem 480.
 import { C } from '../palette.js';
-import { Pix, rng } from '../pix.js';
+import { Pix, bayer, rng } from '../pix.js';
 import { buildHouse, timber, wallStone, STONE, PAD } from '../houses.js';
 import { crate, barrel } from './paint.js';
 import { windAt } from '../wind.js';
@@ -91,8 +91,8 @@ export function buildFenceShade(fence, mood) {
   return out;
 }
 /** Zapíše stín do úrovní světla. Postav se netýká, viz light.js. */
-export function applyShade(lvl, w, h, shade, cam) {
-  for (let y = G; y < Math.min(h, 270); y++) for (let x = 0; x < w; x++) if (shade[(y - G) * W + x + cam] && x + cam < W && lvl[y * w + x] === 1) lvl[y * w + x] = 0;
+export function applyShade(lvl, w, h, shade, cam, power = 1) {
+  for (let y = G; y < Math.min(h, 270); y++) for (let x = 0; x < w; x++) if (shade[(y - G) * W + x + cam] && x + cam < W && lvl[y * w + x] === 1 && bayer[(y & 3) * 4 + (x & 3)] < 16 * power) lvl[y * w + x] = 0;
 }
 
 /** Popředí po stranách. Posouvá se 1,3x rychleji a je vidět jen na krajích Ohrady, nikdy nad kruhem. */

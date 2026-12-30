@@ -96,6 +96,13 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - `height` a `build` jsou plynulá čísla, editor nabízí -1 až 1, kresba drží do 2. Tudy může jednou jít výcvik postavy: přičíst natrénované k vybranému a počítat míry v `bodyOf`. Plocha zásahu v jádru se nemění.
 - Červená nit, dobré boty a světlý pramen ve vlasech patří k příběhu, proto se nevybírají.
 
+## Přechod dne, večera a noci (2026-12-30, přání Lucase)
+- Světlo se nikdy nepřepne naráz. Posledních 60 herních minut každé denní doby se mění v další (`skyAt(minuty)` v `scenes/sky.js` vrací `{ from, to, k }`). V začátku denní doby je hotovo, takže plná noc je přesně ve 21:00.
+- Barvy jdou po nejbližších odstínech palety a mezi sousedy se prolínají rastrem (`mixColor`, `toneOf` v `light.js`). Sílu světel, stínů a hvězd dává `amount(sky, { nálada: síla })`.
+- Slunce klesá za střechy, měsíc nad ně vychází. Mezi soumrakem a nocí má obloha modrou hodinu (`BLUE`).
+- Okna, lampy a pochodně se rozsvěcují po jednom (`turn` ve scénách). Nová scéna bere `setSky({ from, to, k })`.
+- Když příběh přeskočí hodiny, `game/stage.js` je dožene během několika vteřin.
+
 ## Městečko (`scenes/town.js`, `scenes/townsfolk.js`)
 - Ulice má 2400 px a běží zleva: vrata Ohrady, nocleh, studna, vývěska, tržiště, kovárna, řeka s mostem a kolem, herna v převrácené lodi, krčma, kupec, městská brána. Všechna x jsou v `TOWN`, kresba i hra je berou odtud.
 - Obrys P1 mají jen obyvatelé, se kterými se dá mluvit (`FOLK_KINDS`). Chodci (`WALKERS`) jsou bez obrysu.

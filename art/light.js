@@ -40,7 +40,7 @@ export const MOODS = {
 MOODS.soumrak.actor = lut([.98, .86, .86], [6, 2, 4]); MOODS.noc.actor = lut([.74, .78, .92], [2, 4, 8]);
 
 // ---- Hloubka: čím dál, tím blíž k barvě oblohy a tím menší kontrast ----
-export const LAYER = { BACK: 7, MID: 6, FAR: 2, DEEP: 5, NEAR: 1, RAW: 3, ACTOR: 4, CROWD: 8 };   // za plotem, blízké střechy, město, žebra; diváci mají vlastní
+export const LAYER = { BACK: 7, MID: 6, FAR: 2, DEEP: 5, NEAR: 1, RAW: 3, ACTOR: 4, CROWD: 8, REAR: 9 };   // za plotem, blízké střechy, město, žebra; diváci mají vlastní, zadní řada je přes den v oparu
 const AIR = { dopoledne: [150, 196, 204], poledne: [168, 206, 206], odpoledne: [222, 206, 178], soumrak: [196, 116, 92], usvit: [214, 170, 158], noc: [46, 76, 104] };
 const THICK = { [LAYER.BACK]: .15, [LAYER.MID]: .26, [LAYER.FAR]: .5, [LAYER.DEEP]: .56 };
 const DARK = new Set(['soumrak', 'noc', 'usvit']);        // kdy se ve městě svítí
@@ -58,7 +58,7 @@ const CROWD_DIM = {
   soumrak: [[[.34, .25, .32], [14, 6, 18]], [[.52, .37, .34], [16, 8, 12]], [[.74, .54, .42], [18, 8, 8]]],
   noc: [[[.2, .22, .32], [10, 8, 18]], [[.46, .34, .33], [14, 8, 12]], [[.68, .5, .4], [16, 8, 8]]],
 };
-const LAYERS = 9;
+const LAYERS = 10;
 // Jedna plochá tabulka na náladu: [vrstva << 8 | úroveň << 6 | barva]
 for (const [name, m] of Object.entries(MOODS)) {
   const deep = m[`haze${LAYER.DEEP}`] = haze(name, THICK[LAYER.DEEP]), tone = BONE[name].split(' ').map(k => C[k]);
@@ -66,23 +66,57 @@ for (const [name, m] of Object.entries(MOODS)) {
   if (name === 'soumrak') { const b = m[`haze${LAYER.BACK}`] = haze(name, THICK[LAYER.BACK]); b[C.B1] = C.P3; b[C.B2] = C.B1; }   // železo by jinak splynulo s oblohou
   const tab = m.table = new Uint8Array(LAYERS << 8), crowd = CROWD_DIM[name]?.map(([mul, add]) => lut(mul, add));
   for (let d = 0; d < LAYERS; d++) for (let l = 0; l < 4; l++) for (let c = 0; c < 64; c++) {
-    const from = d === LAYER.CROWD && crowd ? crowd[Math.max(0, l - 1)] : THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
+    const from = (d === LAYER.CROWD || d === LAYER.REAR) && crowd ? crowd[Math.max(0, l - 1)] : THICK[d] && !(d === LAYER.BACK && l !== 1) ? (m[`haze${d}`] ??= haze(name, THICK[d]))
       : d === LAYER.ACTOR && l < 2 ? m.actor ?? m.levels[1] : m.levels[l];         // stín mraku ani plotu postavy neztmaví
-    tab[d << 8 | l << 6 | c] = d === LAYER.RAW || c >= N ? c : from[c];
+    tab[d << 8 | l << 6 | c] = d === LAYER.REAR && !crowd ? tab[LAYER.BACK << 8 | l << 6 | c] : d === LAYER.RAW || c >= N ? c : from[c];
   }
+}
+// ---- Přechod mezi náladami ----
+// Paleta nemá mezibarvy, proto každá barva dojde k cílové přes nejbližší odstíny palety a mezi sousedy se prolne rastrem.
+// Každá dvojice má jinak dlouhou cestu, takže se nic nepřepne naráz.
+const WAY = new Map();
+const WOOD = new Set(['W1', 'W2', 'W3'].map(k => C[k]));
+function way(a, b, sky) {
+  const key = a << 9 | b << 1 | sky; let list = WAY.get(key); if (list) return list;
+  list = [a]; const p = LAB[a], q = LAB[b];
+  if (a !== b && a < N && b < N && a && b) for (let s = 1; s < 24; s++) {
+    const m = p.map((v, i) => v + (q[i] - v) * s / 24); let best = 1e9, c = a;
+    for (let j = 1; j < N; j++) { if ((reserved.has(j) || sky && WOOD.has(j)) && j !== a && j !== b) continue; const l = LAB[j], d = 1.6 * (m[0] - l[0]) ** 2 + (m[1] - l[1]) ** 2 + (m[2] - l[2]) ** 2; if (d < best) { best = d; c = j; } }
+    if (!list.includes(c)) list.push(c);
+  }
+  if (list.at(-1) !== b) { if (list.includes(b)) list.splice(list.indexOf(b), 1); list.push(b); }
+  WAY.set(key, list); return list;
+}
+/** Barva na cestě z a do b. k = 0..1, cell = políčko rastru 0..15 (bez něj bez rastru). sky: obloha nejde přes hnědou. */
+export function mixColor(a, b, k, cell = 7.5, sky = false) {
+  if (a === b || k <= 0) return a; if (k >= 1) return b;
+  const list = way(a, b, sky), f = k * (list.length - 1), i = Math.min(list.length - 2, f | 0);
+  return list[(f - i - .5) * 1.5 + .5 > (cell + .5) / 16 ? i + 1 : i];
+}
+/** Hodnota pro náladu, nebo mezi dvěma. sky = název nálady, nebo { from, to, k }. */
+export const amount = (sky, of) => typeof sky === 'string' ? of[sky] ?? 0 : (of[sky.from] ?? 0) * (1 - sky.k) + (of[sky.to] ?? 0) * sky.k;
+/** Barva z tabulky podle nálad, stejně. */
+export const toneOf = (sky, of, i, cell) => typeof sky === 'string' ? of[sky][i] : mixColor(of[sky.from][i], of[sky.to][i], sky.k, cell);
+const steps = Array.from({ length: 16 }, () => new Uint8Array(LAYERS << 8)); let stepKey = '';
+/** Šestnáct tabulek, pro každé políčko rastru jedna. Přepočítají se, jen když se světlo pohne. */
+function blended(from, mood, fade) {
+  const k = Math.round(fade * 240) / 240, key = `${from}|${mood}|${k}`; if (key === stepKey) return steps; stepKey = key;
+  const A = MOODS[from].table, B = MOODS[mood].table;
+  for (let i = 0; i < A.length; i++) { const a = A[i], b = B[i]; if (a === b) for (let c = 0; c < 16; c++) steps[c][i] = a; else for (let c = 0; c < 16; c++) steps[c][i] = mixColor(a, b, k, c); }
+  return steps;
 }
 /** Přebarví celý snímek podle vrstvy a světla. keep = značka, která projde beze změny (voda). */
 export function shadeWorld(fin, src, depth, lvl, w, { from, mood, fade = 1, keep = 255 }) {
-  const B = MOODS[mood].table, A = (MOODS[from] ?? MOODS[mood]).table, n = fin.length;
-  if (fade >= 1) for (let i = 0; i < n; i++) fin[i] = B[depth[i] << 8 | lvl[i] << 6 | src[i]];
-  else for (let i = 0; i < n; i++) fin[i] = ((bayer[((i / w | 0) & 3) * 4 + (i % w & 3)] + .5) / 16 > fade ? A : B)[depth[i] << 8 | lvl[i] << 6 | src[i]];
+  const B = MOODS[mood].table, n = fin.length;
+  if (fade >= 1 || !MOODS[from] || from === mood) for (let i = 0; i < n; i++) fin[i] = B[depth[i] << 8 | lvl[i] << 6 | src[i]];
+  else { const T = blended(from, mood, fade); for (let i = 0, y = 0; i < n; y++) for (let x = 0; x < w; x++, i++) fin[i] = T[bayer[(y & 3) * 4 + (x & 3)]][depth[i] << 8 | lvl[i] << 6 | src[i]]; }
   if (keep < 64) for (let i = 0; i < n; i++) if (src[i] === keep) fin[i] = keep;
 }
 // ---- Světlá hrana postav ----
 // Přebarvuje jen obrys (P1) na straně ke světlu. Odvrácená strana zůstane tmavá, takže tělo drží tvar.
 const SKYRIM = { dopoledne: [-1, C.W3], poledne: [0, C.W3], odpoledne: [-1, C.W4], usvit: [-1, C.P5], soumrak: [1, C.S2], noc: [-1, C.A2] };
-export function rimActors(fin, src, depth, w, h, { mood, lights = [] }) {
-  const [side, tone] = SKYRIM[mood], P1 = C.P1, ACTOR = LAYER.ACTOR, near = lights.filter(l => !l.plain);
+export function rimActors(fin, src, depth, w, h, { from = null, mood, fade = 1, lights = [] }) {
+  const A = SKYRIM[from] ?? SKYRIM[mood], side = (fade < .5 ? A : SKYRIM[mood])[0], tone = mixColor(A[1], SKYRIM[mood][1], fade), P1 = C.P1, ACTOR = LAYER.ACTOR, near = lights.filter(l => !l.plain);
   for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) {
     if (depth[i] !== ACTOR || src[i] !== P1) continue;
     const up = depth[i - w] !== ACTOR, l = depth[i - 1] !== ACTOR, r = depth[i + 1] !== ACTOR;

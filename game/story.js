@@ -309,6 +309,7 @@ export class Story {
 
   #bossEnters() {
     this.#stage('zvon'); this.#hold(); this.ui.show('hud'); this.hooks.crowd('klid');
+    const { player } = this.game; player.hp = player.maxHp;      // Vrána bere víc sil než dřív, Zvon tím nesmí ztěžknout
     this.later(1, () => this.#bossArrives());
   }
   /** Zvon jde pomalu od svého domu a srdce za ním ryje rýhu. */
