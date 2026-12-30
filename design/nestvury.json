@@ -76,7 +76,7 @@
     "krok": ["Šaman nezmizel. Jen byl dřív jinde. Vím jak.", "Při úskoku C: ozvěna mě přenese za nepřítele. Na místě po mně to práskne."]
   },
   "kameny": {"uvod": "Čtyři kameny. Každý drží jeden tón.", "poslouchej": "Zpívají. Mám to po nich zopakovat.", "spatne": "Tak to nebylo. Znovu.", "text": "Dotknout se kamene", "znacka": "Zpívající kameny"},
-  "hloubka": {"zivot": 0.1, "rana": 0.06, "xp": 0.15},
+  "hloubka": {"zivot": 0.06, "rana": 0.035, "xp": 0.15},
   "vyskyt": {
     "goblin": ["plane", "les", "kruh", "stola", "doupe", "hlubina"],
     "prakac": ["les", "kruh", "doupe", "hlubina"],
