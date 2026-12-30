@@ -21,7 +21,7 @@ export class HeroArt {
   tick(v, { wind = 0 } = {}) {
     this.t += 1 / 60;
     if (Math.hypot(v.x - this.thread[0].x, v.y - this.thread[0].y) > 80) this.reset(v.x, v.y);
-    const goal = heroPose({ ...v, fight: v.fight ?? this.fx?.fighting, anim: v.anim === 'run' && Math.abs(v.vx) < 75 ? 'walk' : v.anim });
+    const goal = v.pose ?? heroPose({ ...v, fight: v.fight ?? this.fx?.fighting, anim: v.anim === 'run' && Math.abs(v.vx) < 75 ? 'walk' : v.anim });
     this.pose = this.pose ? blend(this.pose, goal, v.phase ? .75 : SNAPPY.has(v.anim) ? 1 : .4) : goal;
     // hadr a vlasy: pružina, tělo a ruce zůstávají přesné
     if (v.facing !== this.face) { this.sway *= -1; this.swing *= -1; this.face = v.facing; }

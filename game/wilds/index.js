@@ -1,0 +1,178 @@
+// Venek: chození mezi místy, papírová mapa, cíl a zapojení systémů (lov, těžba, nestvůry...). Pravidla jednotlivých systémů tu nejsou.
+import { parseLevel } from '../../core/src/level.js';
+import { Enemy } from '../../core/src/enemy.js';
+import { moodAt } from '../../art/scenes/sky.js';
+import { TOWN } from '../../art/scenes/town.js';
+import texts from '../../design/venek.json' with { type: 'json' };
+import { inflect } from '../work/place.js';
+import { town } from '../levels.js';
+import { wildLevel } from './levels.js';
+import { NODES, PLACES, WICKET, arrival, exitX, wayTo } from './places.js';
+import { SYSTEMS } from './systems.js';
+
+const LAST_MINUTE = 1434, NEAR_MARK = 90;
+const hash = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+function seeded(seed) { return () => { let t = seed = (seed + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+/** Místa ve městě, kam si jde dát cíl od začátku: hrdina je zná. */
+const TOWN_MARKS = texts.mesto.map(([id, x, label, icon]) => ({ id, x: x ?? TOWN[id], label, icon, place: 'mestecko' }));
+
+export class Wilds {
+  constructor(story, systems = SYSTEMS) {
+    this.story = story; this.systems = systems; this.place = null; this.hero = null; this.fresh = null; this.arrived = 0;
+    this.worlds = new Map(systems.map(s => [s, this.#world(s)]));
+    story.game.bus.on('stezka', e => this.#door(e.prop));
+    story.game.bus.on('venek', e => { const p = this.prop(e.prop), s = p && systems.find(q => q.id === p.system); s?.use?.(this.worlds.get(s), p); });
+  }
+  get game() { return this.story.game; }
+  get run() { return this.story.run; }
+  get flags() { return this.run.today.flags; }
+  get here() { const { id } = this.game.level; return this.place?.id ?? (id.startsWith('ohrada') ? 'ohrada' : id in NODES ? id : null); }
+  prop(id) { return this.game.props.find(p => p.id === id); }
+
+  // --- mapa -----------------------------------------------------------------
+  /** Co hrdina ví, přežije smrt. Papír ne: ten mu Kubát ráno dá znovu. */
+  get map() { const { keep } = this.run; return keep.mapa ??= { seen: [], marks: {}, goal: null }; }
+  get hasPaper() { return Boolean(this.run && this.flags.papir); }
+  marks() { return [...TOWN_MARKS, ...Object.values(this.map.marks)]; }
+  setGoal(goal) { this.map.goal = goal && { place: goal.place, x: goal.x ?? null, label: goal.label ?? NODES[goal.place].name, id: goal.id ?? null }; this.game.save(); }
+  open(exit) { return exit.id !== 'dira' || Boolean(this.flags.dira); }
+  /** Kam má nit ukazovat tady a teď: { x, y?, here }, nebo null. */
+  lead() {
+    const goal = this.hasPaper && this.map.goal, { here } = this;
+    if (!goal || !here) return null;
+    if (goal.place === here) return { x: goal.x ?? NODES[here].width / 2, here: true, y: goal.y };
+    const e = wayTo(here, goal.place, exit => this.open(exit)); return e && { x: exitX(NODES[here], e), y: e.y, side: e.side ?? 0, here: false };
+  }
+  #mark(system, m) {
+    const id = `${system.id}.${m.id}`, place = m.place ?? this.place?.id, old = this.map.marks[id];
+    this.map.marks[id] = { ...m, id, place, icon: typeof m.icon === 'string' ? m.icon : m.id, known: Boolean(old?.known || (m.known ?? true)) };
+    if (typeof m.icon === 'function') this.icons.set(m.id, m.icon);
+  }
+  icons = new Map();
+
+  // --- cesty ----------------------------------------------------------------
+  /** Přenese hrdinu na jiné místo. x bez udání = kde ústí cesta odsud. */
+  go(id, x) {
+    const { story } = this, from = this.here, at = x === undefined ? arrival(id, from) : { x };
+    story.hold(); story.sound('move.step.far');
+    story.hooks.fade(() => {
+      this.game.loadLevel(id === 'mestecko' ? town({ start: at.x, minutes: this.run.today.minutes }) : wildLevel(id, at));
+      if (at.facing) this.game.player.facing = at.facing;
+      story.barkState = null; story.applyMods(); this.#where(id, at); story.free(); this.sync(); this.game.save();
+    });
+  }
+  #where(id, at) { if (id in PLACES) this.flags.venek = { place: id, x: at.x, y: at.y }; else delete this.flags.venek; }
+  /** Pokračování uložené hry venku. Vrací level, nebo null, když hrdina venku nebyl. */
+  resumeLevel() { const at = this.flags.venek; return at && at.place in PLACES ? wildLevel(at.place, at) : null; }
+  #door(id) {
+    if (!this.story.playing) return;
+    if (id === 'branka') return this.hasPaper ? this.go('plane') : this.story.talk('mesto.kubat');
+    const e = this.place?.exits.find(q => `cesta-${q.id}` === id); if (!e) return;
+    if (e.id === 'dira' && this.place.id === 'doupe') this.flags.dira = true;
+    if (!this.open(e)) return this.story.bark('hrdina', texts.hlasky.dira, 2.6);
+    this.go(e.to);
+  }
+
+  // --- život na místě -------------------------------------------------------
+  /** Jádro staví svět znovu při načtení, smrti i omráčení. Pozná se to podle nového hrdiny. */
+  sync() {
+    const { player, level } = this.game; if (this.hero === player) return;
+    if (this.place) for (const s of this.systems) s.leave?.(this.worlds.get(s));
+    this.hero = player; this.place = level.wild ? PLACES[level.place] : null; this.arrived = 0;
+    if (!this.place || !this.run) return;
+    for (const s of this.systems) { const w = this.worlds.get(s); w.reseed(); s.enter?.(w); }
+    if (!this.map.seen.includes(this.place.id)) { this.map.seen.push(this.place.id); this.fresh = this.place.id; }
+    this.game.save();
+  }
+  update(dt) {
+    const { game, place } = this, { player: p } = game, { today } = this.run;
+    if (!place) return;
+    if (today.minutes < 420 || today.minutes > LAST_MINUTE) today.minutes = LAST_MINUTE;     // po půlnoci čeká noc, dokud si hrdina nelehne
+    this.arrived += dt; this.#where(place.id, { x: Math.round(p.x), y: place.height ? Math.round(p.y) : undefined });
+    if (this.fresh && this.arrived > 1.2 && !game.nearestFoe()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
+    for (const m of Object.values(this.map.marks)) if (!m.known && m.place === place.id && Math.abs(m.x - p.x) < NEAR_MARK) { m.known = true; this.story.sound('ui.page'); }
+    this.#follow(p);
+    if (!place.terrain) return this.#edges(p) || this.#tick(dt);
+    for (const q of game.props) if (q.goal !== undefined && !q.flying) q.py = game.level.ground(q.px);
+    this.#edges(p) || this.#tick(dt);
+  }
+  #tick(dt) { for (const s of this.systems) s.update?.(this.worlds.get(s), dt); }
+  /** Cíl splněný: nit uváže uzel a pustí. */
+  #follow(p) {
+    const goal = this.lead(); if (!goal?.here || Math.abs(goal.x - p.x) > 16 || goal.y !== undefined && Math.abs(goal.y - p.y) > 60) return;
+    this.story.hooks.knot?.(goal.x, p.y); this.story.sound('fate.choose'); this.setGoal(null);
+  }
+  /** Cíl se plní i ve městě a v Ohradě. */
+  follow() { if (this.hasPaper) this.#follow(this.game.player); }
+  #edges(p) {
+    if (p.dead) return false;
+    const e = this.place.exits.find(q => q.side && (q.side < 0 ? p.x < 12 && p.vx <= 0 : p.x > this.place.width - 12 && p.vx >= 0) && (q.y === undefined || Math.abs(q.y - p.y) < 60));
+    if (!e || this.arrived < .4) return false;
+    this.go(e.to); return true;
+  }
+  /** Stisk klávesy: systém, který vrátí true, si ho nechá a hrdina ho nedostane. */
+  input(action, down) { return Boolean(this.place && (this.story.playing || !down) && this.each((s, w) => s.input?.(w, action, down))); }
+  /** Kam míří myš ve světě, nebo null. */
+  aim = null;
+  tick() { if (this.place) for (const s of this.systems) s.tick?.(this.worlds.get(s)); }
+
+  // --- rozhovory a souboje --------------------------------------------------
+  each(fn) { for (const s of this.systems) { const r = fn(s, this.worlds.get(s)); if (r) return r; } return null; }
+  vars() {
+    const f = this.flags, { seen } = this.map, all = Object.keys(PLACES).length, shown = f.mapa_ukazano ?? 0;
+    return Object.assign({ papir: Boolean(f.papir), mapa_n: seen.length, mapa_novych: Math.max(0, seen.length - shown), mapa_cela: seen.length >= all, razitko: Boolean(f.razitko) }, ...this.systems.map(s => this.run && s.vars?.(this.worlds.get(s)) || {}));
+  }
+  get #reward() { return Math.max(0, this.map.seen.length - (this.flags.mapa_ukazano ?? 0)) * texts.odmena; }
+  /** Čísla do textů. */
+  numbers() { return { mapa_odmena: inflect(this.#reward) }; }
+  talkOf(id) { return this.each((s, w) => s.talkOf?.(w, id)); }
+  /** Konec rozhovoru. Vrací true, když patřil sem. */
+  end(id) {
+    const { story, flags, run } = this;
+    if (id === '@venek_papir') { flags.papir = true; this.game.save(); story.free(); story.later(.5, () => story.hooks.map?.()); return true; }
+    if (id === '@venek_ukaz') { run.today.coins += this.#reward; flags.mapa_ukazano = this.map.seen.length; if (this.vars().mapa_cela) flags.razitko = true; story.sound('world.coin.gain'); this.game.save(); story.free(); return true; }
+    return Boolean(this.each((s, w) => s.go?.(w, id)));
+  }
+  won(who, by) { return Boolean(this.place && this.each((s, w) => s.won?.(w, who, by))); }
+  /** Hrdina leží venku. Vrací { level, talk }; bez vlastního přání systému ho někdo dovleče k bráně. */
+  lost(by) {
+    if (!this.place) return null;
+    const own = this.each((s, w) => s.lost?.(w, by)) ?? {}, { today } = this.run, id = own.place ?? 'mestecko', x = own.x ?? (id === 'mestecko' ? WICKET - 40 : arrival(id).x);
+    today.minutes = Math.min(LAST_MINUTE, today.minutes + 60); this.#where(id, { x });
+    return { level: parseLevel(id === 'mestecko' ? town({ start: x, minutes: today.minutes }) : wildLevel(id, { x })), talk: own.talk ?? null };
+  }
+
+  // --- co dostane systém ----------------------------------------------------
+  #world(system) {
+    const wilds = this, { story } = this; let random = seeded(1);
+    const box = (root, name) => { const all = root[`venek_${name}`] ??= {}; return all[system.id] ??= {}; };
+    return {
+      get id() { return wilds.place?.id ?? null; }, get place() { return wilds.place; }, get game() { return story.game; }, get story() { return story; }, get run() { return wilds.run; },
+      get day() { return wilds.run.today.day; }, get minutes() { return wilds.run.today.minutes; }, get mood() { return moodAt(wilds.run.today.minutes); },
+      reseed() { random = seeded(hash(`${wilds.run.today.day}|${wilds.place?.id}|${system.id}`)); },
+      random: () => random(), ground: x => story.game.level.ground(x),
+      spots: kind => (wilds.place?.spots ?? []).filter(s => s.kind === kind).map(s => ({ ...s, y: s.y ?? story.game.level.ground(s.x) })),
+      visible: (x, margin = 20) => Math.abs(x - story.game.camera.x) < 240 + margin,
+      add({ x, y, text, type = 'npc', ...more }) {
+        const p = { facing: 1, anim: 'idle', stride: 0, ...more, type, system: system.id, x, px: x, py: y ?? story.game.level.ground(x), ...(text ? { use: { text, event: more.event ?? 'venek', hold: more.hold } } : {}) };
+        story.game.props = [...story.game.props.filter(q => q.id !== p.id), p]; return p;
+      },
+      remove(id) { story.game.props = story.game.props.filter(p => p.id !== id); },
+      prop: id => wilds.prop(id),
+      enemy({ id, kind, x, y, range }) {
+        const { game } = story; if (game.run.today.defeated.includes(id)) return null;
+        const e = new Enemy(game, { id, kind, px: x, py: y ?? game.level.ground(x) }); e.system = system.id;
+        if (range) e.zone = { id: `kolem-${id}`, left: range[0], right: range[1], top: 0, bottom: 9999, closed: false, lockCamera: false };
+        game.enemies.push(e); game.actors = [game.player, ...game.enemies]; return e;
+      },
+      /** Dnešek: ráno se smaže. */
+      get today() { const f = wilds.flags; if (f.venek_den !== wilds.run.today.day) { f.venek_den = wilds.run.today.day; f.venek_dnes = {}; } return box(f, 'dnes'); },
+      get memo() { return box(wilds.flags, 'memo'); },
+      get keep() { return box(wilds.run.keep, 'keep'); },
+      say: (who, text, seconds = 2.4) => story.bark(who, text, seconds), talk: id => story.talk(id), sound: (name, x) => story.sound(name, x === undefined ? undefined : { x }),
+      get aim() { return wilds.aim; }, open: activity => story.openActivity(activity), go: (id, x) => wilds.go(id, x),
+      mark: m => wilds.#mark(system, m), unmark: id => { delete wilds.map.marks[`${system.id}.${id}`]; },
+    };
+  }
+}
