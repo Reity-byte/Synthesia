@@ -58,7 +58,7 @@ export const PLACES = {
       ...spots('nepratele', [[560, { y: 224, rank: 1, range: [340, 730] }], [1180, { y: 224, rank: 2, range: [860, 1330] }], [1780, { y: 224, rank: 2, range: [1470, 1890] }], [340, { y: 496, rank: 2, range: [150, 700] }], [1240, { y: 496, rank: 2, range: [1090, 1480] }], [1700, { y: 496, rank: 3, range: [1480, 1880] }]])],
   },
   doupe: {
-    id: 'doupe', name: 'Skřetí doupě', width: 1680, biome: 'doupe', ambience: 'doupe', map: [384, 164], dark: true,
+    id: 'doupe', name: 'Skřetí doupě', width: 1680, biome: 'doupe', ambience: 'doupe', map: [374, 160], dark: true,
     terrain: [[0, 224], [220, 228], [420, 210], [600, 230], [900, 230], [1040, 206], [1200, 222], [1680, 224]],
     ledges: [{ id: 'patro-0', x0: 470, x1: 540, y: 180, surface: 'wood' }, { id: 'patro-1', x0: 560, x1: 680, y: 142, surface: 'wood' }, { id: 'patro-2', x0: 720, x1: 800, y: 142, surface: 'wood' }, { id: 'patro-3', x0: 826, x1: 890, y: 186, surface: 'wood' }, { id: 'patro-4', x0: 1230, x1: 1310, y: 178, surface: 'wood' }, { id: 'patro-5', x0: 1330, x1: 1420, y: 136, surface: 'wood' }],
     exits: [{ id: 'stola', to: 'stola', side: -1 }, { id: 'dira', to: 'kruh', x: 1600, text: 'Vylézt ven' }],
@@ -71,7 +71,7 @@ export const WICKET = 2376;
 /** Město a Ohrada z pohledu mapy: jen cesty a kde leží na papíru. */
 export const HOMELAND = {
   mestecko: { id: 'mestecko', name: 'Dolní Brod', width: TOWN.w, map: [72, 142], exits: [{ id: 'branka', to: 'plane', x: WICKET }, { id: 'ohrada', to: 'ohrada', x: TOWN.gate }] },
-  ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [36, 176], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
+  ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [34, 190], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
 };
 export const NODES = { ...HOMELAND, ...PLACES };
 

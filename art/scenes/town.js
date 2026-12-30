@@ -120,6 +120,8 @@ function gate(p) { // městská brána, dál zatím nejde
   for (let x = a + 5; x < b; x += 9) for (let y = 138; y < G - 3; y++) if (y > 160 || (x - m) ** 2 + (y - 160) ** 2 < h * h) { p.px(x, y, B2); p.px(x + 1, y, B1); } for (let y = 150; y < G - 6; y += 13) for (let x = a + 2; x < b - 2; x++) if (y > 160 || (x - m) ** 2 + (y - 160) ** 2 < h * h) p.px(x, y, B1);
   for (const [x, c, d] of [[2244, A2, A1], [2352, A2, A1]]) { p.rect(x - 2, 76, 20, 2, W4); for (let j = 0; j < 46; j++) for (let i = 0; i < 16; i++) if (j < 40 || Math.abs(i - 8) > j - 40) p.px(x + i, 78 + j, i > 12 ? d : i % 8 === 0 ? d : c); for (let k = 0; k < 7; k++) { const q = Math.PI * 2 * k / 7; p.rect(x + 7 + Math.cos(q) * 5, 96 + Math.sin(q) * 5, 2, 2, B5); } } // sedm brodů na praporu
   for (const x of [2262, 2368]) { p.rect(x, 140, 4, 14, P1); p.rect(x - 1, 154, 6, 2, B3); } ivy(p, 2392, G, 120, 12, 6);
+  const d = 2376; p.disc(d, 189, 14, P4); p.disc(d, 190, 12.5, B2); p.rect(d - 14, 189, 28, G - 189, P4); p.rect(d - 13, 189, 26, G - 189, B2); for (let y = 194; y < G; y += 9) { p.rect(d - 13, y, 26, 1, P3); } p.rect(d - 12, 188, 2, G - 188, B3);   // branka pro pěší: tudy se chodí za zeď
+  for (let y = 180; y < G; y++) for (let i = -9; i <= 9; i++) if (y > 189 || i * i + (y - 189) ** 2 < 84) p.px(d + i, y, i === -9 || i === 9 ? P1 : (i + 9) % 6 === 0 ? W1 : (i + 9) % 6 === 1 ? W4 : W3); for (const y of [194, 212]) { p.rect(d - 8, y, 17, 2, B1); p.px(d - 6, y, B4); } p.disc(d + 5, 205, 1.6, B4); p.rect(d - 14, G - 2, 28, 2, B3); p.rect(d + 11, 168, 3, 9, P1); p.rect(d + 10, 166, 5, 2, B3);
 }
 /** Studna: zídka, rumpál, stříška. Kbelík kreslí hra. */
 export function drawWell(put, x, t, pull = 0) {

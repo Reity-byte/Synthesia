@@ -7,11 +7,12 @@ import { Returning } from './returning.js';
 import { Dialogue, drawSpeech } from './dialogue.js';
 import { Board } from './board.js';
 import { Inner, SETTINGS } from './inner.js';
+import { MapSheet } from './map.js';
 import { Rain } from './rain.js';
 /**
  * Rozhraní hry. Stav = to, co vrací game.hud() z ../core, plus volitelné `who`, `tutorial`, `bark` (viz README).
  * Stav jen čte, nikdy ho nemění; o záměrech hráče dává vědět přes emit.
- * ui.show('menu' | 'look' | 'wish' | 'hud' | 'talk' | 'pause' | 'returning', data)
+ * ui.show('menu' | 'look' | 'wish' | 'hud' | 'talk' | 'pause' | 'returning' | 'map', data)
  * každý snímek: ui.update(dt, state, { confirm: drží se potvrzení? }); ui.draw(ctx, state)
  */
 export function createUI({ emit = () => {}, calm = false, settings = {} } = {}) {
@@ -19,7 +20,7 @@ export function createUI({ emit = () => {}, calm = false, settings = {} } = {}) 
   let name = 'menu', under = null, img = null;
   // pauza se zavírá sama a vrátí obrazovku pod sebou tak, jak byla
   const send = (e, d) => { if (e === 'ui:resume' && name === 'pause') { const back = under || 'menu'; under = null; name = back; if (back === 'menu') S.menu.enter(); } emit(e, d); };
-  const S = { menu: new Menu(send, opts), wish: new Wish(send, opts), look: new Look(send, opts), hud: new Hud(send, opts), talk: new Dialogue(send, opts), pause: new Inner(send, opts), returning: new Returning(send, opts) }, board = new Board(send, opts);
+  const S = { menu: new Menu(send, opts), wish: new Wish(send, opts), look: new Look(send, opts), hud: new Hud(send, opts), talk: new Dialogue(send, opts), pause: new Inner(send, opts), returning: new Returning(send, opts), map: new MapSheet(send, opts) }, board = new Board(send, opts);
   const full = n => n === 'menu' || n === 'wish' || n === 'look';
   return {
     settings: opts.settings, opts, get screen() { return name; }, /** obrazovka pod pauzou */ get under() { return under; },
