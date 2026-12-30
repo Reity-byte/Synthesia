@@ -21,6 +21,7 @@ export class Enemy extends Actor {
     this.cooldowns = new Map();
     this.guard = def.shield?.max ?? def.cover?.max ?? 0; this.turnT = 0;
     this.plate = this.plateMax = def.plate?.max ?? 0;          // armour left
+    if (def.sleeps) this.setState('sleep');
     this.burn = null; this.chill = null;       // { t, dps }, { t, rate }: set on fire, stiff with cold
     this.coverT = 0; this.blocked = 0;         // guard raised on purpose, blows it has stopped
   }
@@ -32,7 +33,7 @@ export class Enemy extends Actor {
   /** Pieces of armour still on, 3 to 0. */
   get pieces() { return this.def.plate ? Math.ceil(this.plate / this.plateMax * 3) : 0; }
   view(alpha) {
-    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false };
+    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false, tint: this.tint ?? null };
     return this.def.plate ? { ...base, pieces: this.pieces, mirror: this.game.heroWeapon } : base;
   }
 
@@ -132,6 +133,7 @@ export class Enemy extends Actor {
   hurtBy(damage, by) {
     this.flash = 1; this.sinceHurt = 0;
     if (this.def.passive) return;
+    if (this.state === 'sleep') this.wakeUp();
     if (this.state === 'pile') { if (this.stateT > 0.35) { this.setState('dead'); this.game.enemyDied(this, by); } return; }      // scattered before it could get up
     this.hp = Math.max(0, this.hp - damage);
     if (this.hp <= 0 && this.def.rises && !this.risen) { this.risen = true; this.setState('pile', this.def.rises.after); this.emit('enemy.pile', { kind: this.kind }); return; }
@@ -341,6 +343,15 @@ export class Enemy extends Actor {
     this.physics(dt);
     if (this.stateT >= this.stateLen) { this.poise = this.maxPoise; this.pressure = 0; this.rest(); }
   }
+
+  /** Pretends to be a thing. The first blow is always announced like any other. */
+  _sleep(dt) {
+    this.friction(500, dt); this.physics(dt);
+    const p = this.target, { wake, opener } = this.def.sleeps;
+    if (!p || Math.abs(p.x - this.x) - (this.w + p.w) / 2 > wake || Math.abs(p.y - this.y) > 40) return;
+    this.wakeUp(); this.facing = Math.sign(p.x - this.x) || this.facing; this.queued = opener;
+  }
+  wakeUp() { this.setState('free'); this.awake = true; this.think = 0.5; this.emit('enemy.alert', { kind: this.kind }); }
 
   /** A heap on the ground. Gets up again unless someone strikes it. */
   _pile(dt) {
