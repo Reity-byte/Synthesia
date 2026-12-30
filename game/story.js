@@ -8,12 +8,14 @@ import mesto from '../design/mestecko.json' with { type: 'json' };
 import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
 import { TownLife, fill } from './town-life.js';
 import * as work from './work/index.js';
+import { Ambush } from './work/ambush.js';
+import vydelky from '../design/vydelky.json' with { type: 'json' };
 import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
-const NODES = { ...data.dialogy, ...mesto.dialogy };
+const NODES = { ...data.dialogy, ...mesto.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
 const say = id => data.dialogy[id].radky[0].text;
 const CLOCK = { cesta: 540, tutorial: 600, jira: 720, koryto: 870, vrana: 960, zvon: 1110, osud: 1200, konec: 1275 };
 const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle'] };   // poražení postávají u provazů a koukají
@@ -24,7 +26,7 @@ const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle']
 export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
-    this.life = new TownLife(this, mesto);
+    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this);
     const on = (name, fn) => game.bus.on(name, fn);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
@@ -34,6 +36,7 @@ export class Story {
     on('hit', e => this.#hit(e));
     on('telegraph', e => { if (e.who === 'jira' && !this.barkState && Math.random() < .3) this.bark('jira', 'Pardon!', 1.1); });
     on('bell.fall', () => { this.flags.zvonem = true; });
+    on('level.loaded', () => this.ambush.reset());
     on('misto', e => this.#place(e.prop));
     on('cesta', e => this.#travel(e.prop));
     on('studna', () => { this.#wash(); this.life.touched('studna'); });
@@ -94,14 +97,14 @@ export class Story {
   vars() {
     const f = this.flags, knows = id => this.run.knowledge.includes(id);
     return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.run.today.coins, zabil_zvon: knows('zabil_zvon') ? 1 : 0,
-      ...this.life.vars(),
+      ...this.life.vars(), ...this.ambush.vars(),
       jira_porazen: knows('jira_porazen'), vrana_vyresena: knows('vrana_vyresena'), dohoda_splnena: Boolean(f.dohoda_splnena) };
   }
   talk(start) {
     this.#hold(); this.barkState = null; this.anchors ??= {};
     this.talking = start;
     this.hooks.anchors(this.anchors);
-    this.ui.show('talk', { nodes: fill(NODES, this.run), start, vars: this.vars(), at: this.anchors });
+    this.ui.show('talk', { nodes: fill(NODES, this.run, this.ambush.vars()), start, vars: this.vars(), at: this.anchors });
   }
   /** ui:choice nastaví příznak z dat, např. "dohoda=true" nebo "sazka=min(grose,10)". */
   chose({ set }) {
@@ -114,6 +117,7 @@ export class Story {
   go(id) {
     this.talking = null;
     const f = this.flags;
+    if (id?.startsWith('@lapka_')) return this.ambush.go(id);
     switch (id) {
       case '@volba_prani': this.music.level?.(1); this.sound('world.item.float'); return this.ui.show('wish');
       case '@odchod_do_ohrady': this.#stage('cesta'); this.sitting = false; return this.#hud();
@@ -270,6 +274,7 @@ export class Story {
     else { this.quiet = 0; if (e.target === 'vrana') this.flags.trefy = (this.flags.trefy ?? 0) + 1; }
   }
   #won({ who }) {
+    if (this.ambush.won(who)) return;
     if (!['jira', 'vrana', 'zvon'].includes(who)) return;
     const f = this.flags;
     this.hooks.crowd('jasot'); delete f.armed;
@@ -289,6 +294,8 @@ export class Story {
     game.props = game.props.filter(p => p.id !== id);
   }
   #knockedOut(by) {
+    const robbed = this.ambush.lost(by);
+    if (robbed) { this.barkState = null; this.timers = []; this.game.level = parseLevel(town({ start: robbed.at, minutes: this.run.today.minutes })); this.afterKo = robbed.talk; return; }
     const f = this.flags, soldOut = by === 'vrana' && f.dohoda && (f.trefy ?? 0) >= 3;
     this.barkState = null; this.timers = [];
     if (by === 'vrana' && f.sazka) f.sazka = 0;
@@ -344,7 +351,11 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.timers = []; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.release?.(); this.release = null; }
+  #clear() { this.timers = []; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.release?.(); this.release = null; }
+  /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
+  hold() { this.#hold(); }
+  free() { this.#hud(); }
+  calm() { this.hooks.place?.(); }
   /** Za kolik sekund se něco stane. */
   later(seconds, fn) { this.timers.push({ left: seconds, fn }); }
 
@@ -357,11 +368,12 @@ export class Story {
     this.#walkers(dt);
     if (!this.playing) return;
     this.tutorial?.update(dt);
-    this.inTown ? this.life.update(dt) : this.inYard ? this.#yardLife(dt) : this.#alleyLife();
+    if (this.inTown) { this.ambush.update(dt); if (!this.ambush.busy) this.life.update(dt); return; }
+    this.inYard ? this.#yardLife(dt) : this.#alleyLife();
   }
   #walkers(dt) {
     for (const p of this.game.props) if (p.goal !== undefined) {
-      const dir = Math.sign(p.goal - p.px), go = Math.min(46 * dt, Math.abs(p.goal - p.px));
+      const dir = Math.sign(p.goal - p.px), go = Math.min((p.speed ?? 46) * dt, Math.abs(p.goal - p.px));
       p.px += dir * go; p.stride += go; p.facing = dir || p.facing;
       if (Math.abs(p.goal - p.px) < .5) { const { done } = p; delete p.goal; p.anim = p.rest; p.facing = p.look; done?.(); }
     }

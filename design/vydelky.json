@@ -117,7 +117,9 @@
   "licha": "Lichá",
   "cvrcek": "Cvrček",
   "pytlik": "Pytlík",
-  "kout": "Muž v koutě"
+  "kout": "Muž v koutě",
+  "klin": "Klín",
+  "sojka": "Sojka"
  },
  "dialogy": {
   "kovar.poprve": {
@@ -850,6 +852,297 @@
     }
    ],
    "do": "@upis"
+  },
+  "lapka.penize": {
+   "radky": [
+    {
+     "kdo": "sojka",
+     "text": "Hezkej večer. A hezkej měšec, cinká až sem."
+    },
+    {
+     "kdo": "klin",
+     "text": "Most se platí. {mytne} grošů."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "kdyz": "ma_na_mytne",
+     "do": "lapka.zaplaceno"
+    },
+    {
+     "text": "Zítra tudy půjde Pytlík. S plnou kasou.",
+     "do": "lapka.pytlik"
+    },
+    {
+     "text": "Nosím balíčky pro Lichou.",
+     "kdyz": "nosic",
+     "do": "lapka.nosic"
+    },
+    {
+     "text": "Klín vpředu, Sojka vzadu. Tuhle noc znám.",
+     "kdyz": "lapky_znam",
+     "do": "lapka.znam"
+    },
+    {
+     "text": "Prásknout Klínovi pískem do očí.",
+     "do": "@lapka_pisek"
+    },
+    {
+     "text": "Tak pojďte.",
+     "do": "@lapka_boj"
+    }
+   ]
+  },
+  "lapka.dum": {
+   "radky": [
+    {
+     "kdo": "sojka",
+     "text": "Lichá pozdravuje. Prej umíš počítat líp než ona."
+    },
+    {
+     "kdo": "klin",
+     "text": "{mytne} grošů. Pak zas umíš počítat normálně."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "kdyz": "ma_na_mytne",
+     "do": "lapka.zaplaceno"
+    },
+    {
+     "text": "Klín vpředu, Sojka vzadu. Tuhle noc znám.",
+     "kdyz": "lapky_znam",
+     "do": "lapka.znam"
+    },
+    {
+     "text": "Prásknout Klínovi pískem do očí.",
+     "do": "@lapka_pisek"
+    },
+    {
+     "text": "Tak pojďte.",
+     "do": "@lapka_boj"
+    }
+   ]
+  },
+  "lapka.dluh": {
+   "radky": [
+    {
+     "kdo": "sojka",
+     "text": "Dluh je jako most. Jednou přes něj musíš."
+    },
+    {
+     "kdo": "klin",
+     "text": "{mytne} grošů. Teď."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Splatit celý dluh.",
+     "kdyz": "ma_na_mytne",
+     "do": "lapka.zaplaceno"
+    },
+    {
+     "text": "Klín vpředu, Sojka vzadu. Tuhle noc znám.",
+     "kdyz": "lapky_znam",
+     "do": "lapka.znam"
+    },
+    {
+     "text": "Prásknout Klínovi pískem do očí.",
+     "do": "@lapka_pisek"
+    },
+    {
+     "text": "Tak pojďte.",
+     "do": "@lapka_boj"
+    }
+   ]
+  },
+  "lapka.zaplaceno": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Vidíš. A nic tě nebolí."
+    }
+   ],
+   "do": "@lapka_plat"
+  },
+  "lapka.pytlik": {
+   "radky": [
+    {
+     "kdo": "sojka",
+     "text": "S plnou kasou, jo? To je od tebe hezký."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Pytlík ti nic neudělal."
+    }
+   ],
+   "do": "@lapka_pytlik"
+  },
+  "lapka.nosic": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Sojko, {ten|ta} je {náš|naše}."
+    },
+    {
+     "kdo": "sojka",
+     "text": "Tak běž. A nikomu, že jsme se ptali."
+    }
+   ],
+   "do": "@lapka_nosic"
+  },
+  "lapka.znam": {
+   "radky": [
+    {
+     "kdo": "sojka",
+     "text": "Jak víš, jak se jmenujem?"
+    },
+    {
+     "kdo": "sojka",
+     "text": "Klíne, {ten|ta} mě děsí. Já jdu domů."
+    }
+   ],
+   "do": "@lapka_znam"
+  },
+  "lapka.vyhra": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Dost. Dost! Já mám záda."
+    },
+    {
+     "kdo": "sojka",
+     "text": "Já ho neznám."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Naval měšec.",
+     "do": "lapka.mesec"
+    },
+    {
+     "text": "Padej. A pamatuj si mě.",
+     "do": "lapka.pusten"
+    }
+   ]
+  },
+  "lapka.vyhra_sam": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Dost. Dost! Já mám záda."
+    },
+    {
+     "kdo": "klin",
+     "text": "Kde je Sojka? Zas jsem na to sám."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Naval měšec.",
+     "do": "lapka.mesec"
+    },
+    {
+     "text": "Padej. A pamatuj si mě.",
+     "do": "lapka.pusten"
+    }
+   ]
+  },
+  "lapka.mesec": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Tohle bylo na zimní boty."
+    }
+   ],
+   "do": "@lapka_mesec"
+  },
+  "lapka.pusten": {
+   "radky": [
+    {
+     "kdo": "klin",
+     "text": "Budu. Tebe most nic nestojí."
+    }
+   ],
+   "do": "@lapka_pustit"
+  },
+  "lapka.prohra": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Studená zem. Měšec je lehčí, hlava těžší."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Žiju. To si řekli o míň, než mohli."
+    }
+   ],
+   "do": "@ke_stanku"
+  },
+  "lapka.prohra_nic": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Studená zem. V měšci nic nebylo, tak si odnesli aspoň radost."
+    }
+   ],
+   "do": "@ke_stanku"
+  },
+  "pytlik.okraden": {
+   "radky": [
+    {
+     "kdo": "pytlik",
+     "text": "Málo zboží, co? Včera v noci mě na mostě obrali."
+    },
+    {
+     "kdo": "pytlik",
+     "text": "Věděli, kudy jdu. I kolik nesu."
+    }
+   ],
+   "volby": [
+    {
+     "text": "To je hrůza.",
+     "do": "pytlik.hruza"
+    },
+    {
+     "text": "Řekl{|a} jsem jim to já.",
+     "do": "pytlik.priznal"
+    }
+   ]
+  },
+  "pytlik.hruza": {
+   "radky": [
+    {
+     "kdo": "pytlik",
+     "text": "Ty jsi hodn{ej|á}. Ostatní se smáli."
+    }
+   ],
+   "do": "@ke_stanku"
+  },
+  "pytlik.priznal": {
+   "radky": [
+    {
+     "kdo": "pytlik",
+     "text": "..."
+    },
+    {
+     "kdo": "pytlik",
+     "text": "Aspoň to říkáš do očí. Deset grošů a zapomenu."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Tady jsou.",
+     "kdyz": "grose>=10",
+     "do": "@pytlik_smir"
+    },
+    {
+     "text": "Nemám.",
+     "do": "@ke_stanku"
+    }
+   ]
   }
  },
  "trh": {
@@ -941,5 +1234,38 @@
  "pochuzka": {
   "odmena": 12,
   "uvnitr": 15
+ },
+ "lapkove": {
+  "od": 1200,
+  "nos": 35,
+  "mytne": 0.34,
+  "mytne_min": 5,
+  "lup": 0.5,
+  "dum": 30,
+  "mesec": 10,
+  "kapsa": {
+   "klin": 4,
+   "sojka": 6
+  },
+  "xp": {
+   "penize": 25,
+   "dluh": 40,
+   "dum": 45
+  },
+  "stoji": 70,
+  "dosah": 78,
+  "utek": 75,
+  "breh": 30,
+  "pisek": 1.8,
+  "stuj": "Stůj.",
+  "pisek_rec": "Moje oči!",
+  "utekl": "Dneska ne.",
+  "druha": "Tak ukaž, co umíš na mě.",
+  "pokrik": [
+   "Klíne, za tebou!",
+   "Do kolen, do kolen!",
+   "Měšec mi nech celej!",
+   "Nehraj si s {ním|ní}!"
+  ]
  }
 }

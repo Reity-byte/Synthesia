@@ -28,7 +28,7 @@ const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jum
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null] };
 /** Čím mluví lidé z města: [zvuk, výška]. */
-const VOICES = { zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
+const VOICES = { klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
@@ -50,7 +50,7 @@ export function start(canvas) {
     hooks: {
       fade: fn => overlay.fade(fn), bucket: () => stage.scenes.alley.bucket(), anchors: into => stage.anchors(into),
       crowd: mood => { if (stage.crowd === mood) return; stage.crowd = mood; quietly(a => a.setCrowd(game.enemies.some(e => e.kind === 'zvon') && mood !== 'jasot' ? 'hush' : CROWD[mood])); },
-      stage: () => stage,
+      stage: () => stage, place: () => place(),
       townTouch: id => { if (id === 'studna') stage.scene.draw(); },
       levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }),
       end: data => overlay.end(data),

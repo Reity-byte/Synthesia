@@ -83,6 +83,8 @@ export function purse(ctx, coins, change, t) {
   const box = (x, y, a, b, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), a, b); };
   for (let j = -1; j <= h; j++) { const k = clamp(j / h), r = Math.round(w * Math.sin(Math.min(1, .18 + k * .95) * Math.PI * .62) + (j > h - 2 ? -2 : 0)); box(cx - r - 1, base - h + j - jump, r * 2 + 3, 1, PAL.ink); if (j >= 0 && j < h) { box(cx - r, base - h + j - jump, r * 2 + 1, 1, PAL.wood[2]); box(cx - r, base - h + j - jump, Math.ceil(r * .7), 1, PAL.wood[3]); if (j > h * .6) box(cx + r * .2, base - h + j - jump, Math.ceil(r * .6), 1, PAL.wood[1]); } }
   box(cx - 5, base - h - 5 - jump, 11, 5, PAL.ink); box(cx - 4, base - h - 5 - jump, 3, 3, PAL.wood[3]); box(cx, base - h - 4 - jump, 4, 3, PAL.wood[2]); box(cx - 4, base - h - 1 - jump, 9, 2, PAL.hemp[3]); box(cx + 5, base - h - jump, 1, 5, PAL.hemp[2]);
+  drawBrush(ctx, cx + w - 1, base - 12, measure(String(coins)) + 30, 15, PAL.ink, { seed: 9 });      // číslo musí jít přečíst na každé podlaze
   drawText(ctx, String(coins), cx + w + 8, base - 8, PAL.text[3]);
+  if (change) drawBrush(ctx, cx + w - 1, base - 24 - Math.min(6, change.t * 14), 34, 14, PAL.ink, { seed: 4 });
   if (change) drawText(ctx, `${change.amount > 0 ? '+' : '–'}${Math.abs(change.amount)}`, cx + w + 8, base - 20 - Math.min(6, change.t * 14), change.amount > 0 ? PAL.lamp.fire[2] : PAL.text[1], { alpha: clamp((2.2 - change.t) * 2) });
 }

@@ -9,9 +9,9 @@ import { nickname } from './growth.js';
 const values = run => ({ prezdivka: nickname(run), navraty: run.deaths, grose: run.today.coins });
 const put = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 /** Doplní do rozhovorů přezdívku a čísla. */
-export function fill(nodes, run) {
-  const v = values(run);
-  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, id.startsWith('mesto.') ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
+export function fill(nodes, run, more) {
+  const v = { ...values(run), ...more };
+  return Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, /^(mesto|lapka)\./.test(id) ? { ...n, radky: n.radky.map(r => ({ ...r, text: put(r.text, v) })) } : n]));
 }
 const partOfDay = minutes => ({ noc: 'noc', soumrak: 'vecer' })[moodAt(minutes)] ?? 'den';
 /** Každý třetí den dopoledne prší. Den se opakuje stejně, proto o počasí rozhoduje jen číslo dne. */

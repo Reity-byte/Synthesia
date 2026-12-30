@@ -16,9 +16,10 @@ export class Market extends Place {
   constructor(ctx) {
     super(ctx); stall ??= buildStall(); far ??= buildStreetFar();
     this.pick = 0; this.gesture = 0; this.hop = 0; this.fly = [];
-    if (this.today.trh?.den !== this.today.day) this.today.trh = { den: this.today.day, zasoba: Object.fromEntries(IDS.map(id => [id, RULES.zasoba])) };
+    const robbed = this.flags.pytlik_okraden === this.today.day - 1, stock = robbed ? 2 : RULES.zasoba;
+    if (this.today.trh?.den !== this.today.day) this.today.trh = { den: this.today.day, zasoba: Object.fromEntries(IDS.map(id => [id, stock])) };
     this.today.zbozi ??= {}; this.ledger = new Ledger(this.run); this.part = this.now; this.ledger.see(this.part); this.save();
-    this.later(.5, () => { if (!this.flags.pytlik) { this.flags.pytlik = true; this.talk('pytlik.poprve'); } else if (!this.today.trh.zprava) this.gossip(); });
+    this.later(.5, () => { if (!this.flags.pytlik) { this.flags.pytlik = true; this.talk('pytlik.poprve'); } else if (robbed && !this.today.trh.zprava) this.talk('pytlik.okraden'); else if (!this.today.trh.zprava) this.gossip(); });
   }
   get now() { return partOf(this.today.minutes, RULES.casti); }
   get id() { return IDS[this.pick]; }
@@ -49,6 +50,7 @@ export class Market extends Place {
   move(way) { this.gesture = 1; this.hop = 1; this.sound('world.pickup'); this.fly.push({ id: this.id, way, t: 0 }); }
   go(id) {
     if (id === '@odejit') return this.leave();
+    if (id === '@pytlik_smir') this.pay(-10);
     if (id === '@zprava' || !this.today.trh.zprava) this.gossip();
     if (id === '@cekat' && this.part < 2) { this.today.minutes = RULES.casti[this.part + 1]; this.sound('ui.page'); }
   }

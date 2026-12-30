@@ -2,8 +2,8 @@
 // Nothing here touches the game state; it only listens.
 import { SFX } from './sfx.js';
 
-const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1] };
-const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74 };
+const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1], klin: ['ohrada', 2], sojka: ['ohrada', 3] };
+const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35 };
 const PLACE_OF = { 'yard-day': ['ohrada', 0], ulicka: ['ulicka', 1], alley: ['ulicka', 1], mestecko: ['mestecko', 0] };
 // Attacks with a sound of their own: [wind-up, strike]. Others use the general pair.
 const MOVE_SOUND = {
