@@ -115,6 +115,8 @@ export function wear(look, { vyska = 0, svaly = 0 } = {}, armor = null) {
   if (armor) worn = { ...worn, armor };                     // zbroj: { telo, plast, hlava, chochol }, každé čtyři tóny nebo null
 }
 export const current = () => worn;
+/** Něco nakreslí v cizí podobě: lidé cechu mají stejnou kostru i zbraně jako hrdina. Podoba hrdiny se vždycky vrátí. */
+export function dressed(look, fn) { const mine = worn; worn = look; try { return fn(); } finally { worn = mine; } }
 
 /** Tvar podle hrdiny: 'Umřel{|a} jsem.', '{Mokrej|Mokrá}'. Vlevo on, vpravo ona. Text bez závorek vrátí beze změny. */
 export const inForm = (text, form = worn.form) => text.replace(/\{([^{|}]*)\|([^{|}]*)\}/g, form === 'ona' ? '$2' : '$1');
