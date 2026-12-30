@@ -21,9 +21,9 @@ const MOVE_SOUND = {
 const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit', 'pestiKonec', 'pestiUskok', 'pestiOdveta']);
 
 /** Zvuk zbraní: [švih, zásah, výška]. Velké rány mají vlastní dvojici. */
-const STEEL = { mec: ['blade.swing', 'blade.hit', 1], katana: ['blade.swing', 'blade.hit', 1.15], dyky: ['blade.swing', 'blade.hit', 1.4], kopi: ['blade.swing', 'blade.hit', 0.92],
+const STEEL = { mec: ['blade.swing', 'blade.hit', 1], katana: ['blade.swing', 'blade.hit', 1.15], dyky: ['blade.swing', 'blade.hit', 1.4], kopi: ['blade.swing', 'blade.hit', 0.92], kosa: ['blade.swing.big', 'blade.hit', 0.96],
   sekera: ['blade.swing.big', 'blade.hit.big', 1.1], obourucak: ['blade.swing.big', 'blade.hit.big', 0.88], kladivo: ['blade.swing.big', 'hammer.hit', 0.75] };
-const steelOf = (move) => STEEL[/^(mec|katana|dyky|kopi|sekera|obourucak|kladivo)(?=[A-Z0-9])/.exec(move ?? '')?.[0]];
+const steelOf = (move) => STEEL[/^(mec|katana|dyky|kopi|kosa|sekera|obourucak|kladivo)(?=[A-Z0-9])/.exec(move ?? '')?.[0]];
 
 export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   const off = [];

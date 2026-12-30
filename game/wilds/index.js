@@ -66,7 +66,7 @@ export class Wilds {
     return { here: { place: start, k: start === here ? Math.max(0, Math.min(1, p.x / (NODES[here].width || 1))) : 1 }, goal: map.goal && ids.has(map.goal.place) ? map.goal : null, rub, flip: other ? rub ? t.lic : t.rub : null, places, paths, route, known, icons: this.icons, marks: this.marks().filter(m => ids.has(m.place) && seen(m.place) && !(rub && m.place === 'mestecko')), text: { ...t, prazdno: say(t.prazdno) } };
   }
   #mark(system, m) {
-    const id = `${system.id}.${m.id}`, place = m.place ?? this.place?.id, old = this.map.marks[id];
+    const id = `${system.znacky ?? system.id}.${m.id}`, place = m.place ?? this.place?.id, old = this.map.marks[id];
     this.map.marks[id] = { ...m, id, place, icon: typeof m.icon === 'string' ? m.icon : m.id, known: Boolean(old?.known || (m.known ?? true)) };
     if (typeof m.icon === 'function') this.icons.set(m.id, m.icon);
   }
@@ -200,7 +200,7 @@ export class Wilds {
       get keep() { return box(wilds.run.keep, 'keep'); },
       say: (who, text, seconds = 2.4) => story.bark(who, text, seconds), talk: id => story.talk(id), sound: (name, x) => story.sound(name, x === undefined ? undefined : { x }),
       get aim() { return wilds.aim; }, open: activity => story.openActivity(activity), go: (id, x) => wilds.go(id, x),
-      mark: m => wilds.#mark(system, m), unmark: id => { delete wilds.map.marks[`${system.id}.${id}`]; },
+      mark: m => wilds.#mark(system, m), unmark: id => { delete wilds.map.marks[`${system.znacky ?? system.id}.${id}`]; },
     };
   }
 }

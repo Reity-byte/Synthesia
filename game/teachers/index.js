@@ -154,4 +154,4 @@ export const ucitele = {
 };
 const { dialogy, jmena, hlasy, vyska, vars, numbers, go, ...body } = ucitele;
 /** Totéž pro čtvrti velkého města: slova už zná první záznam. */
-export const uciteleVeMeste = { ...body, id: 'ucitele_mesto', mesto: true };
+export const uciteleVeMeste = { ...body, id: 'ucitele_mesto', znacky: 'ucitele', mesto: true };
