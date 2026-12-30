@@ -1,7 +1,7 @@
 // Vzduch: piliny ve slunci, jiskry nad pochodněmi, kouř z komínů, prach v poryvu a stín mraku. Všechno nese stejný vítr.
 import { C } from '../palette.js';
 import { rng, bayer } from '../pix.js';
-import { LAYER } from '../light.js';
+import { LAYER, toneOf } from '../light.js';
 import { windAt } from '../wind.js';
 const { P4, P5, W3, W4, W5, B1, B2, B3, B4, F1, F2, F3, F4, A1, A2, D1, D2 } = C;
 const MOTE = { dopoledne: [W5, D2], poledne: [W5, B4], odpoledne: [W5, D2], usvit: [D2, D1], soumrak: [S(), W4], noc: [A2, A1] };
@@ -26,7 +26,7 @@ export function createAir({ ground, width, chimneys = [], torches = [], ring = [
     },
     /** Kouř z komínů, kreslit hned za střechy. put(x, y, barva, vrstva) */
     smoke(put, cam, t, mood) {
-      const [a, b] = SMOKE[mood];
+      const a = toneOf(mood, SMOKE, 0), b = toneOf(mood, SMOKE, 1);
       for (const q of puffs) {
         const X = q.x - Math.round(cam * q.k); if (X < -90 || X > 500) continue;
         for (let i = 0; i < 18; i++) {
@@ -37,21 +37,21 @@ export function createAir({ ground, width, chimneys = [], torches = [], ring = [
     },
     /** Piliny a jiskry, kreslit před postavy, tedy pod ně: nikdy nezakryjí tělo. */
     paint(put, cam, t, mood) {
-      const [a, b] = MOTE[mood];
+      const a = toneOf(mood, MOTE, 0), b = toneOf(mood, MOTE, 1);
       for (const m of motes) { const tw = Math.sin(t * 1.6 + m.p * 3); if (tw < -.25) continue; const x = ((m.x - cam * m.z) % 520 + 520) % 520 - 20; put(x, m.y, tw > .55 ? a : b, LAYER.RAW); }
       for (const s of sparks) { const k = s.life / s.max; put(s.x - cam, s.y, k > .6 ? F4 : k > .35 ? F3 : k > .15 ? F2 : F1, LAYER.RAW); if (k > .6) put(s.x - cam, s.y + 1, F3, LAYER.RAW); }
       for (const d of dust) for (let i = 0; i < d.n; i++) put(d.x - cam + i, d.y - (i > d.n / 2 ? 1 : 0), d.c);
     },
   };
 }
-/** Stín mraku přejede zem i plot. Volat po lightLevels, jen přes den. Vrací true, když je mrak v záběru. */
-export function cloudShade(lvl, w, h, cam, t, width = 960) {
+/** Stín mraku přejede zem i plot. Volat po lightLevels, jen přes den (power 0..1 = jak moc je den). Vrací true, když je mrak v záběru. */
+export function cloudShade(lvl, w, h, cam, t, width = 960, power = 1) {
   const span = width + 1500, at = (t * 21) % span - 420 - cam, len = 330;
   if (at > w + 60 || at + len < -60) return false;
   const X0 = Math.max(0, at - 40 | 0), X1 = Math.min(w, at + len + 40 | 0);
   for (let y = 60; y < h; y++) {
     const o = Math.sin(y * .05) * 9 + Math.sin(y * .13 + 2) * 4 + (y > 224 ? (y - 224) * -.8 : 0);
-    for (let x = X0; x < X1; x++) { const e = Math.min(x - at - o, at + len + o - x); if (e > 0 && (e > 16 || bayer[(y & 3) * 4 + (x & 3)] < e) && lvl[y * w + x] === 1) lvl[y * w + x] = 0; }
+    for (let x = X0; x < X1; x++) { const e = Math.min(x - at - o, at + len + o - x); if (e > 0 && bayer[(y & 3) * 4 + (x & 3)] < Math.min(e, 16) * power && lvl[y * w + x] === 1) lvl[y * w + x] = 0; }
   }
   return true;
 }

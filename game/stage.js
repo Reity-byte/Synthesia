@@ -1,6 +1,6 @@
 // Jeviště: ze stavu jádra a příběhu složí jeden snímek světa. Nic nerozhoduje, jen kreslí.
 import { C } from '../art/palette.js';
-import { moodAt } from '../art/scenes/sky.js';
+import { moodAt, skyAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { Effects } from '../art/effects.js';
@@ -17,7 +17,7 @@ const TALKING = { dura: 'point', cvrcek: 'whisper' };
 
 export class Stage {
   constructor({ game, easel, screen }) {
-    Object.assign(this, { game, easel, screen, t: 0, late: 0, crowd: 'klid', calm: false, sitting: false, speaker: null, tutorial: null });
+    Object.assign(this, { game, easel, screen, t: 0, late: 0, clock: 420, rush: 0, crowd: 'klid', calm: false, sitting: false, speaker: null, tutorial: null });
     this.hero = new HeroArt();
     this.effects = new Effects(game.bus, easel);
     this.scenes = { yard: createYard(easel), alley: createAlley(easel) };
@@ -40,7 +40,19 @@ export class Stage {
   get inAlley() { return this.game.level.id === 'ulicka'; }
   get inTown() { return this.game.level.id === 'mestecko'; }
   get scene() { return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
-  get mood() { const m = moodAt(this.game.run?.today.minutes ?? 420); if (this.inTown) return m; return this.inAlley ? m === 'noc' ? m : 'usvit' : m === 'usvit' ? 'dopoledne' : m; }
+  get minutes() { return this.game.run?.today.minutes ?? 420; }
+  /** Světlo jde za hodinami. Když příběh poskočí o hodiny, dožene je během pár vteřin, aby se nesetmělo naráz. */
+  #clock(dt) {
+    const gap = this.minutes - this.clock;
+    if (Math.abs(gap) > 2 && !this.rush) this.rush = Math.max(20, Math.abs(gap) / 6);
+    this.clock = Math.abs(gap) < .02 ? this.minutes : this.clock + (this.rush ? Math.sign(gap) * Math.min(Math.abs(gap), this.rush * dt) : gap * Math.min(1, dt * 3));
+    if (Math.abs(this.minutes - this.clock) < 1) this.rush = 0;
+  }
+  get sky() {
+    const s = skyAt(this.clock), name = m => this.inTown ? m : m === 'usvit' ? 'dopoledne' : m, from = name(s.from), to = name(s.to);
+    return { from, to, k: from === to ? 1 : s.k };
+  }
+  get mood() { const m = moodAt(this.clock); if (this.inTown) return m; return this.inAlley ? m === 'noc' ? m : 'usvit' : m === 'usvit' ? 'dopoledne' : m; }
 
   /** Po změně místa: nic se nedolétává z minulé scény. */
   enter() {
@@ -48,7 +60,8 @@ export class Stage {
     this.effects.clear(); this.effects.wet = this.inAlley;
     if (this.inTown) this.scene.S.voices = {};
     const { player } = this.game; this.hero.reset(player.x, player.y - this.easel.drop);
-    this.inAlley ? this.scene.setMood(this.mood) : this.scene.setMood(this.mood, true);
+    this.clock = this.minutes; this.rush = 0;
+    this.inAlley ? this.scene.setMood(this.mood) : this.scene.setSky(this.sky, true);
   }
 
   heroView(alpha = 1) {
@@ -75,7 +88,7 @@ export class Stage {
     const { game, scene } = this, v = this.heroView();
     if (this.tutorial?.throwing > 0) { this.throwing = this.tutorial.throwing; this.tutorial.throwing = 0; }
     if (this.throwing > 0) this.throwing -= TICK;
-    scene.setMood(this.mood);
+    this.#clock(TICK); this.inAlley ? scene.setMood(this.mood) : scene.setSky(this.sky);
     if (this.inTown) { const { day, minutes } = game.run.today, at = this.voices ?? {}; Object.assign(scene.S, { danger: Boolean(this.danger), rain: rainAt(day, minutes), voices: Object.assign(scene.S.voices, { at }), noise: this.noise ?? (() => {}), forging: game.props.some(p => p.id === 'mechova' && p.anim === 'work') && this.speaker !== 'mechova' }); }
     if (this.inTown) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, vy: v.vy, face: v.facing, ground: v.onGround, free: !game.locked, calm: this.calm });
     else if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
