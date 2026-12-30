@@ -26,3 +26,6 @@ test('kniha otevřená z pauzy vrátí pauzu a pod ní i rozhovor', () => {
   ui.show('talk', { nodes: { a: { radky: [{ kdo: 'dura', text: 'Ahoj.' }] } }, start: 'a' }); ui.show('pause'); ui.show('book', book); ui.update(.1, {}); ui.action('back'); for (let i = 0; i < 4; i++) ui.update(.1, {});
   assert.equal(ui.screen, 'pause'); assert.equal(ui.under, 'talk'); assert.ok(!out.includes('ui:bookClose'));
 });
+test('u rudy s účinkem kniha řekne, co umí jako zbraň i jako zbroj', () => {
+  for (const [id, m] of Object.entries(MATERIALS).filter(([, q]) => q.efekt)) { const said = chapter('suroviny').entries.find(e => e.id === id).body.map(b => b.text); assert.ok(said.includes(m.efekt.zbran) && said.includes(m.efekt.zbroj), id); }
+});
