@@ -3,6 +3,7 @@ import data from '../../design/cechy.json' with { type: 'json' };
 import { ENEMIES } from '../../core/data/enemies.js';
 import { C } from '../../art/palette.js';
 import { paintFoe } from '../../art/cast.js';
+import { street } from '../../art/scenes/city/davy.js';
 import { bannerPix } from '../../art/rivals.js';
 import { inflect } from '../work/place.js';
 import { DUEL, HELP, IDS, RIVALS, bond, canDuel, canHelp, hireHelp, ladder, nudge } from './rivals.js';
@@ -24,14 +25,22 @@ function standing(run, id) {
 const clear = w => { const { game } = w; game.enemies = game.enemies.filter(e => !(e.kind in WHO)); game.actors = [game.player, ...game.enemies]; };
 
 export const cechy = {
-  id: 'cechy', mesto: true, dialogy: nodes, jmena: Object.fromEntries(IDS.map(id => [RIVALS[id].zastup.id, RIVALS[id].zastup.jmeno])), hlasy: Object.fromEntries(IDS.map(id => [RIVALS[id].zastup.id, RIVALS[id].zastup.hlas])), vyska: Object.fromEntries(IDS.map(id => [RIVALS[id].zastup.id, RIVALS[id].zastup.vyska])),
+  id: 'cechy', mesto: true, dialogy: nodes, jmena: Object.fromEntries(IDS.map(id => [RIVALS[id].zastup.id, RIVALS[id].zastup.jmeno])), hlasy: Object.fromEntries(IDS.flatMap((id, i) => [[RIVALS[id].zastup.id, RIVALS[id].zastup.hlas], [`cech_${id}`, [RIVALS[id].zastup.hlas[0], 1.35 - i * .06]]])), vyska: Object.fromEntries(IDS.map(id => [RIVALS[id].zastup.id, RIVALS[id].zastup.vyska])),
   fight: null, t: 0,
   enter(w) { this.fight = null; this.wait = 6; for (const id of IDS) if (RIVALS[id].sidlo[0] === w.id) { this.stand(w, id); w.mark({ id, x: RIVALS[id].sidlo[1], label: RIVALS[id].jmeno, icon: 'hvezda' }); } },
-  leave() { this.fight = null; },
+  leave() { this.fight = this.speaker = null; },
   stand(w, id, x = RIVALS[id].zastup.x) { const z = RIVALS[id].zastup; w.remove(z.id); w.add({ id: z.id, kind: z.id, x, facing: -1, text: 'Promluvit' }); },
   update(w, dt) {
     const p = w.game.player; for (const [who, id] of Object.entries(WHO)) { const q = w.prop(who); if (!q) continue; if (Math.abs(p.x - q.px) < 150) q.facing = Math.sign(p.x - q.px) || q.facing; const key = `${w.day}.${who}`; if (!called.has(key) && Math.abs(p.x - q.px) < 100 && !w.story.barkState && !w.game.nearestFoe()) { called.add(key); w.say(who, RIVALS[id].volani, 3); } }
+    this.mumble(w, dt);
   },
+  /** Člen cizího cechu si cestou něco řekne; každá věta zazní jednou za den. */
+  mumble(w, dt) {
+    if (this.speaker && !w.story.barkState) this.speaker = null; if ((this.wait -= dt) > 0 || w.story.barkState || w.game.nearestFoe() || street.id !== w.id) return;
+    const p = w.game.player, f = street.folk.find(q => q.kind.startsWith('cech_') && Math.abs(q.x - p.x) < 70); if (!f) return; const id = f.kind.slice(5), n = data.ulice[id]?.findIndex((_, i) => !called.has(`${w.day}.${id}.${i}`)) ?? -1; if (n < 0) return;
+    called.add(`${w.day}.${id}.${n}`); this.speaker = f; this.wait = 14; w.say(f.kind, data.ulice[id][n], 3.2);
+  },
+  voices() { return this.speaker ? { [this.speaker.kind]: [this.speaker.x, 184] } : {}; },
   use(w, p) { if (p.id in WHO) w.talk(`cechy.${WHO[p.id]}`); },
   talkOf: (w, id) => id in WHO ? `cechy.${WHO[id]}` : null,
   vars(w) { return Object.fromEntries(IDS.flatMap(id => [[`cechy_boj_${id}`, canDuel(w.run, id)], [`cechy_pomoc_${id}`, canHelp(w.run, id) && w.run.today.coins >= HELP.cena]])); },

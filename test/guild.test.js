@@ -74,7 +74,7 @@ test('všechny texty se dají napsat a vejdou se', () => {
   const run = guild(['milka', 'boris', 'otakar']), all = [vydraNodes(run), ...data.lide.map(p => benchNodes(run, p.id)), ...data.lide.map(p => benchNodes(start(), p.id)), ...['milka', 'boris', 'otakar'].map(id => memberNodes(run, id)), ...Object.keys(data.udalosti).map(id => eventNodes(run, { id, a: 'milka', b: 'boris', p: 'vit' }))];
   for (const nodes of all) for (const [id, n] of Object.entries(nodes)) { for (const r of n.radky) { assert.doesNotMatch(r.text, /\{[a-z_]+\}|undefined/, `${id}: ${r.text}`); assert.ok(wrap(r.text, 214).length <= 4, `${id}: ${r.text}`); } for (const c of n.volby ?? []) { assert.doesNotMatch(c.text, /\{[a-z_]+\}|undefined/); assert.ok(measure(c.text) < 330, c.text); if (c.do[0] !== '@') assert.ok(nodes[c.do] || data.dialogy[c.do], c.do); } }
   assert.ok(check(data.dialogy['cech.vydra.jak'].volby[0].kdyz, vydraVars(run)));
-  for (const z of ['skvele', 'dobre', 'zle', 'krev']) for (const s of reportText(run, { druh: 'vyprava', job: 'vlci', lide: ['milka'], vysledek: z, grose: 12, korist: ['maso', 2], jmenoKoristi: 'maso', zranen: 'milka', padl: 'boris' })) assert.doesNotMatch(s, /\{|undefined/, s);
+  for (const z of ['skvele', 'dobre', 'zle', 'krev']) for (const s of reportText(run, { druh: 'vyprava', job: 'vlci', lide: ['milka'], vysledek: z, grose: 12, korist: [['maso', 2]], zranen: 'milka', padl: 'boris' })) assert.doesNotMatch(s, /\{|undefined/, s);
   for (const j of [...data.zakazky, ...data.cedule]) { assert.ok(ICONS.includes(j.obraz), j.obraz); assert.ok(wrap(j.nazev, 74).length <= 2, j.nazev); assert.ok(wrap(j.text, 400).length <= 2, j.text); }
 });
 test('rumělka patří hrdinovi: lidé cechu ji na sobě nemají', () => {
@@ -102,8 +102,8 @@ test('ve městě: lavice, založení, najmutí, stůl, návrat i odchod', () => 
   h2.waitForThem(); v.run(9); assert.equal(R.guildOf(v.game.run).venku.length, 0); if (v.ui.screen === 'talk') v.answer('@cech_nic'); h2.back(); v.run(.2); assert.equal(v.story.activity, null); assert.ok(!v.game.locked);
 });
 test('vývěska dá jeden papír denně a ten leží na stole', () => {
-  const v = visit(); v.go('hradby', 520); v.use('cedule'); assert.equal(v.ui.talk.start, 'cech.cedule.nic'); v.answer('@cech_nic'); R.found(v.game.run, 'x'); v.use('cedule'); const pick = v.ui.talk.nodes['cech.cedule.papir'].volby[0].do; v.answer(pick); v.answer('@cech_nic');
-  assert.ok(R.tableOf(v.game.run).some(j => pick.endsWith(j.id))); v.use('cedule'); assert.equal(v.ui.talk.start, 'cech.cedule.prazdna');
+  const v = visit(); v.go('hradby', 520); v.use('cedule'); assert.equal(v.ui.talk.start, 'cech.cedule.start'); assert.equal(v.story.vars().cech_ma, false); v.answer('@cech_cesta'); assert.equal(v.story.wilds.map.goal.place, 'trh'); R.found(v.game.run, 'x'); v.use('cedule'); v.answer('@cech_papiry'); const pick = v.ui.talk.nodes['cech.cedule.papir'].volby[0].do; v.answer(pick); v.answer('@cech_nic');
+  assert.ok(R.tableOf(v.game.run).some(j => pick.endsWith(j.id))); assert.equal(v.story.vars().cech_papir, false); v.go('hradby', 520); v.use('cedule'); v.answer('@cech_mapa'); assert.ok(v.story.activity?.desk); v.story.activity.back(); v.run(.3); assert.equal(v.story.activity, null); v.use('cedule'); v.answer('@cech_zebricek'); assert.ok(v.story.activity?.rows.length === 6); v.story.activity.back(); v.run(.3); assert.ok(!v.game.locked);
 });
 test('parťák jde ven, bojuje, vítězství zůstává tomu, komu patří, a po třech ranách si sedne', () => {
   const v = visit(); R.found(v.game.run, 'x'); const g = R.guildOf(v.game.run); g.lide.push({ id: 'zuzka', nalada: 60, zkus: 0, uspechy: {}, spolu: 0 }); g.spolu = 'zuzka'; v.go('trh', 700); assert.ok(!v.game.bodies.some(b => b.who)); v.go('kolbiste', 200); assert.ok(!v.game.bodies.some(b => b.who), 'v kruhu je hrdina sám'); v.go('plane', 400);

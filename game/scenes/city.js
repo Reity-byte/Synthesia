@@ -45,7 +45,7 @@ export function createCity(easel, id) {
   const walkers = [], chats = (art.chats ?? []).map(([x, kind, seed, face, when]) => ({ x, kind, seed, face, when, on: false }));
 
   function recast(all = false) {
-    const phase = under ? S.phase === 'usvit' ? 'usvit' : S.phase : S.phase, want = [...art.walkers?.[phase] ?? [], ...crowdAt(id, phase)];
+    const phase = under ? S.phase === 'usvit' ? 'usvit' : S.phase : S.phase, want = [...art.walkers?.[phase] ?? [], ...crowdAt(id, phase, walkers)];
     for (const c of chats) if (all || !seen(c.x)) c.on = c.when === phase || c.when === 'vecer' && phase === 'noc' && under;
     for (let i = walkers.length; i--;) if ((all || !seen(walkers[i].x)) && !want.some(([k, s]) => k === walkers[i].kind && s === walkers[i].seed)) walkers.splice(i, 1);
     want.forEach(([kind, seed], i) => {

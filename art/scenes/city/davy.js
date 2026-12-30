@@ -10,4 +10,6 @@ export const CROWD = {
   zvonice: { usvit: [...M(['inkoust', 21])], den: [...M(['inkoust', 21], ['inkoust', 24], ['sova', 23]), ['mnich', 25], ['kosik', 26], ['pani', 27]], vecer: [...M(['inkoust', 21], ['inkoust', 24]), ['hul', 28], ['mnich', 25]], noc: [...M(['inkoust', 24])] },
   podbrodi: { usvit: [...M(['psi', 21])], den: [...M(['psi', 21], ['psi', 24], ['psi', 27]), ['kosik', 25], ['ucen', 26], ['nuse', 28]], vecer: [...M(['psi', 21], ['psi', 24], ['ruze', 23]), ['nosic', 29], ['pani', 30], ['zoldak', 31]], noc: [...M(['psi', 21], ['psi', 24]), ['kapuce', 32]] },
 };
-export const crowdAt = (id, phase) => CROWD[id]?.[phase] ?? [];
+/** Kdo právě teď po čtvrti chodí; scéna sem dá svůj seznam, aby se členové cechů mohli ozvat. */
+export const street = { id: null, folk: [] };
+export const crowdAt = (id, phase, folk = null) => { if (folk) Object.assign(street, { id, folk }); return CROWD[id]?.[phase] ?? []; };

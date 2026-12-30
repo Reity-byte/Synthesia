@@ -26,7 +26,7 @@
    "uvod": "Kovaná růže. Každý z nás nosí jen to, co si sám ukoval. Proto máme málo členů a hodně popálenin.",
    "kdo": ["Mistr ukoval jeden meč, o který se prala tři království. Pak ho ztratil v hospodě.", "Říkají, že vyhráváme jen díky výstroji. To je pravda. Tu výstroj děláme my."],
    "vyzva": "Brnění si nechám. Je to půlka mě.", "vyhra": "Promáčkl{|a} jsi mi růži. Tu jsem koval týden. Ruku sem.", "ko": "To nebyla rána, to byla ukázka. Prodávám i menší.", "pomoc": "Půjčíme vám štíty. Vraťte je. Poznám každý škrábanec." },
-  "rukavice": { "jmeno": "Bílá rukavice", "tretipad": "Bílé rukavici", "zaklad": 196, "denne": 1.5, "sidlo": ["vahy", 1360], "zastup": { "id": "cechy_livie", "jmeno": "Lívie Běloručka", "x": 1300, "telo": "vrana", "hp": 290, "poise": 135, "hlas": ["licha", 1.05], "vyska": 42 },
+  "rukavice": { "jmeno": "Bílá rukavice", "tretipad": "Bílé rukavici", "zaklad": 196, "denne": 1.5, "sidlo": ["vahy", 1250], "zastup": { "id": "cechy_livie", "jmeno": "Lívie Běloručka", "x": 1150, "telo": "vrana", "hp": 290, "poise": 135, "hlas": ["licha", 1.05], "vyska": 42 },
    "volani": "Pěkný cech. Kolik za něj chceš?",
    "uvod": "Bílá rukavice. První v žebříčku. Druhé místo jsme nikdy neviděli, prý je tam výhled na naše záda.",
    "kdo": ["Najímáme jen nejlepší. Ostatní kupujeme, aby nebyli nejlepší jinde.", "Rukavice nikdy neperu. Beru si nové. To platí o rukavicích i o lidech."],
