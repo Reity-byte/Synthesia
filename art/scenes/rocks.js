@@ -7,10 +7,13 @@ const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, 
 export const HIDEOUT = 1180, MOUTH = 2010;
 const mod = (a, b) => ((a % b) + b) % b;
 const hash = (a, b, s) => { const n = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+const cells = new Map();
+/** Střepy si pamatujeme: velká štola by se jinak počítala vteřinu. */
+const cellsOf = s => { let m = cells.get(s); if (!m) { m = new Float32Array(65536 * 3); for (let a = 0; a < 256; a++) for (let c = 0; c < 256; c++) { const i = (a << 8 | c) * 3, A = a > 127 ? a - 256 : a, D = c > 127 ? c - 256 : c; m[i] = hash(A, D, s); m[i + 1] = .1 + m[i] * .8; m[i + 2] = .1 + hash(D, A, s + 3) * .8; } cells.set(s, m); } return m; };
 /** Lomená stěna: nepravidelné střepy, každý nakloněný jinak. Světlo zleva shora chytá jen některé hrany. tones = [spára, stín, tělo, světlo, hrana] */
 function facet(x, y, s, [d, l, b, h, e]) {
-  const u = (x + y * .35) / 27, v = (y - x * .12) / 21, a = Math.floor(u), c = Math.floor(v); let m = 9, n = 9, M = 0, vx = 0, vy = 0, wx = 0, wy = 0;
-  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const k = hash(a + i, c + j, s), px = a + i + .1 + k * .8, py = c + j + .1 + hash(c + j, a + i, s + 3) * .8, q = Math.abs(px - u) * .8 + Math.abs(py - v) + Math.max(Math.abs(px - u), Math.abs(py - v)) * .5; if (q < m) { n = m; wx = vx; wy = vy; m = q; M = k; vx = px; vy = py; } else if (q < n) { n = q; wx = px; wy = py; } }
+  const u = (x + y * .35) / 27, v = (y - x * .12) / 21, a = Math.floor(u), c = Math.floor(v), mem = cellsOf(s); let m = 9, n = 9, M = 0, vx = 0, vy = 0, wx = 0, wy = 0;
+  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const o = ((a + i & 255) << 8 | c + j & 255) * 3, k = mem[o], px = a + i + mem[o + 1], py = c + j + mem[o + 2], dx = Math.abs(px - u), dy = Math.abs(py - v), q = dx * .8 + dy + (dx > dy ? dx : dy) * .5; if (q < m) { n = m; wx = vx; wy = vy; m = q; M = k; vx = px; vy = py; } else if (q < n) { n = q; wx = px; wy = py; } }
   const edge = n - m, lit = (wx - vx) * .8 + (wy - vy); if (edge < .07) return M > .35 ? d : l; if (edge < .16 && lit < -.25) return M > .45 ? e : h; if (edge < .2 && lit > .3) return l;
   return M < .3 ? l : M > .8 ? h : b;
 }
