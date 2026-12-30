@@ -17,6 +17,7 @@
  *   feint            share of the startup (s) that is a bluff: hop back, then the real blow
  *   swoop            leaps onto the nearest post at leapAt (takes leapTime), dives at the hero at this speed
  *   wave             sends a ground wave both ways at this speed (the blow itself has no box)
+ *   through          one well-timed dodge avoids the whole blow, even when it lasts longer than the dodge
  *   ringsBell        brings down a hanging bell above      wallStagger   after running into a wall
  */
 export const MOVES = {
@@ -72,6 +73,6 @@ export const MOVES = {
                damage: 12, guardDamage: 20, lunge: 60, knock: [230, -70], stun: 0.28, hitstop: 0.07, armor: 0.4 },
   uder_na_zvon: { startup: 0.90, active: 0.15, recovery: 0.90, wave: 260, box: { x: 0, y: 0, w: 0, h: 0 },
                damage: 18, knock: [130, -190], stun: 0.36, hitstop: 0.09, armor: true, unblockable: true, telegraph: 'unblockable' },
-  retez:     { startup: 0.60, active: 0.70, recovery: 1.00, run: 105, keepGoing: true, box: { x: -46, y: -30, w: 92, h: 24 },
+  retez:     { startup: 0.60, active: 0.70, recovery: 1.00, run: 105, keepGoing: true, through: true, box: { x: -46, y: -30, w: 92, h: 24 },
                damage: 16, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
 };

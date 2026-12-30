@@ -105,7 +105,7 @@ export class Enemy extends Actor {
     this.leapGravity = Math.max(GRAVITY, rise / (0.2 * time * time));
     this.vx = (x - this.x) / time;
     this.vy = -rise / time - 0.5 * this.leapGravity * time;
-    if (this.vy >= 0) this.dropT = 0.15;       // straight down through the post
+    if (rise < 0) this.dropT = time * 0.85;    // on the way down it must not land on the post it left
     this.onGround = false; this.squash = 1.2;
     this.facing = Math.sign(x - this.x) || this.facing;
     this.emit('jump', { surface: this.surface, strength: 0.6 });
@@ -132,7 +132,10 @@ export class Enemy extends Actor {
     if (this.hopCd > 0 || !this.onGround) return;
     const close = Math.abs(p.x - this.x) < 62;
     if (this.perched && this.think <= 0) {
-      this.leap(p.x - Math.sign(p.x - this.x || 1) * 34, this.floor, 0.42);
+      let x = p.x - Math.sign(p.x - this.x || 1) * 34;
+      const z = this.zone;                     // no room on this side of the hero: come down on the other
+      if (z && (x < z.left + 10 || x > z.right - 10)) x = 2 * p.x - x;
+      this.leap(x, this.floor, 0.42);
       this.hopCd = 1.2;
       return;
     }
@@ -168,12 +171,15 @@ export class Enemy extends Actor {
     this.emit('telegraph', { move: name, kind: this.attack.move.telegraph ?? 'normal' });
   }
 
-  /** Up onto the nearest post, or straight up where there is none. Stays put when already on one. */
-  leapToPost(time) {
+  /** Up onto the nearest post the dive can reach the hero from. Without one: straight up, hanging in the air until the dive. */
+  leapToPost(time, untilDive) {
     if (this.perched) return;
-    const near = this.posts().sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
-    if (near && Math.abs(near.x - this.x) < 150) this.leap(near.x, near.y, time);
-    else this.leap(this.x, this.y - 40, time);
+    const near = this.posts().filter(l => Math.abs(l.x - this.x) < 150 && Math.abs(l.x - this.game.player.x) < 200)
+      .sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
+    if (near) return this.leap(near.x, near.y, time);
+    this.leap(this.x, this.y - 40, time);
+    this.leapGravity = 2 * 48 / untilDive ** 2;                          // the top, 48 px up, comes exactly at the dive
+    this.vx = 0; this.vy = -this.leapGravity * untilDive;
   }
 
   _attack(dt) {
@@ -182,7 +188,7 @@ export class Enemy extends Actor {
     if (feinted && !a.feinted) { a.feinted = true; this.vx = -this.facing * 140; this.emit('feint', { move: a.name }); }
     if (feinted) this.friction(500, dt);
     else if (m.swoop) {
-      if (a.phase === 'startup' && !a.leapt && a.t >= m.leapAt + a.extra) { a.leapt = true; this.leapToPost(m.leapTime / this.rate); }
+      if (a.phase === 'startup' && !a.leapt && a.t >= m.leapAt + a.extra) { a.leapt = true; this.leapToPost(m.leapTime / this.rate, (this.phaseLength - a.t) / this.rate); }
       if (a.phase === 'startup' && this.onGround) { this.vx = 0; this.facing = Math.sign(p.x - this.x) || this.facing; }
       else if (a.phase === 'active' && this.onGround) a.t = m.active;
       else if (a.phase === 'recovery') this.friction(620, dt);
@@ -208,7 +214,7 @@ export class Enemy extends Actor {
   release(m, p) {
     if (m.swoop) {
       const dx = p.x - this.x, dy = Math.min(p.y, this.floor) - this.y, time = Math.max(0.16, Math.hypot(dx, dy) / m.swoop);
-      this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(120, dy / time);
+      this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(30, dy / time);   // comes down where the hero stands, also from far away
       this.dropT = 0.2; this.onGround = false;
     }
     if (m.wave) this.game.makeWaves(this);
