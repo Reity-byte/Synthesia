@@ -175,6 +175,8 @@ export function start(canvas) {
   addEventListener('blur', () => { held.clear(); if (ui.screen === 'hud' || ui.screen === 'talk') pause(); });
   addEventListener('pagehide', () => game.save());
   game.bus.on('mode', () => input.clearBuffer());
+  let fought = 0;                                        // venku se po boji vrací hudba místa
+  const settle = dt => { if (!stage.inWild) fought = 0; else if (game.nearestFoe()) fought = 6; else if (fought > 0 && (fought -= dt) <= 0) place(); };
   game.bus.on('level.loaded', () => { if (game.mode === 'play') place(); });
   for (const key of Object.keys(VOLUME)) setting(key, ui.settings[key]);
   setting('shake', ui.settings.shake);
@@ -230,7 +232,7 @@ export function start(canvas) {
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
-    noises(); townSound();
+    noises(); townSound(); settle(dt);
   }
   function draw() {
     const covered = ui.screen === 'menu' || ui.screen === 'look' || ui.screen === 'wish' || ui.under === 'menu';
