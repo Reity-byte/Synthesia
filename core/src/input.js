@@ -17,6 +17,8 @@ const PAD = { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 4: 'guard', 5: 'gua
 
 export class Input {
   captured = false;          // true while a menu owns the input
+  filter = null;             // (action, down) => true: the game rules took this press, the hero never sees it
+  #taken = new Set();
   #time = 0;
   #sources = new Map();      // action -> set of physical buttons holding it
   #pressedAt = new Map();    // action -> time of an unconsumed press
@@ -29,12 +31,14 @@ export class Input {
     if (held.has(source)) return;
     held.add(source);
     this.#sources.set(action, held);
-    if (!this.captured) this.#pressedAt.set(action, this.#time);
+    if (!this.captured && this.filter?.(action, true)) this.#taken.add(action);
+    else if (!this.captured) this.#pressedAt.set(action, this.#time);
     for (const fn of this.#listeners) fn(action, true);
   }
 
   release(action, source = 'code') {
     if (!this.#sources.get(action)?.delete(source)) return;
+    if (!this.#sources.get(action).size && this.#taken.delete(action)) this.filter?.(action, false);
     for (const fn of this.#listeners) fn(action, false);
   }
 
@@ -45,7 +49,7 @@ export class Input {
 
   /** Not called during hitstop, so a press made during a freeze is still fresh afterwards. */
   tick(dt) { this.#time += dt; }
-  held(action) { return !this.captured && (this.#sources.get(action)?.size ?? 0) > 0; }
+  held(action) { return !this.captured && !this.#taken.has(action) && (this.#sources.get(action)?.size ?? 0) > 0; }
   buffered(action, window = 0.15) {
     return this.#pressedAt.has(action) && this.#time - this.#pressedAt.get(action) <= window;
   }
