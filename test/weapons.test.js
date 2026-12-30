@@ -79,7 +79,9 @@ test('Q goes through the weapons in the bag and back to fists, never in the midd
   assert.ok(swap.next()); assert.equal(game.heroWeapon.druh, 'mec');
   w.input.press('light'); w.input.release('light'); w.sim(.05); assert.equal(swap.next(), false); w.sim(1);
   assert.ok(swap.next()); assert.equal(game.heroWeapon.druh, 'katana');
-  assert.ok(swap.next()); assert.equal(game.heroWeapon, null); assert.equal(equipped(game.run), null);
+  addItem(game.run, { typ: 'dyky', rarita: 'epic', aura: 'kleta', dily: {}, staty: { vysati: .1 } });
+  assert.ok(swap.next()); assert.equal(game.heroMods.drain, .1);
+  assert.ok(swap.next()); assert.equal(game.heroMods.drain, 0); assert.equal(game.heroWeapon, null); assert.equal(equipped(game.run), null);
 });
 
 test('every material the forge can use has its colours on the weapon', () => {

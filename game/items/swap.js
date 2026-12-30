@@ -3,10 +3,12 @@ import { WEAPONS } from '../../core/data/weapons.js';
 import { drawText, measure } from '../../ui/src/font.js';
 import { drawBrush } from '../../ui/src/brush.js';
 import { PAL } from '../../ui/src/palette.js';
-import { SLOTS, equip, equipped, heroWeapon, itemsOf, unequip } from './bag.js';
+import { wearGear } from './index.js';
+import { SLOTS, equip, equipped, itemsOf, unequip } from './bag.js';
 
 export class Swap {
-  constructor(game) { this.game = game; this.t = 0; this.text = ''; }
+  /** apply přepočítá všechny vlastnosti výstroje, ne jen zbraň v ruce. */
+  constructor(game, apply = () => wearGear(game)) { this.game = game; this.apply = apply; this.t = 0; this.text = ''; }
   /** Vrátí true, když se zbraň změnila. Uprostřed rány to nejde. */
   next() {
     const { game } = this, { run, player } = game;
@@ -14,7 +16,7 @@ export class Swap {
     const own = itemsOf(run).filter(k => WEAPONS[k.typ]); if (!own.length) return false;
     const i = own.indexOf(equipped(run)), item = own[i + 1] ?? null;
     if (item) equip(run, item.id); else unequip(run, SLOTS[0]);
-    game.heroWeapon = heroWeapon(run); game.save();
+    this.apply(); game.save();
     this.show(item ? item.jmeno ?? WEAPONS[item.typ].name : 'Holé pěsti'); return true;
   }
   show(text) { this.text = text; this.t = 1.4; }
