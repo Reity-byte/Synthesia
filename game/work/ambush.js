@@ -5,6 +5,7 @@ import { ENEMIES } from '../../core/data/enemies.js';
 import { Enemy } from '../../core/src/enemy.js';
 import { TOWN } from '../../art/scenes/town.js';
 import { debtOf, overdue } from './dice.js';
+import { inflect } from './place.js';
 
 const R = data.lapkove, MID = (TOWN.bridge[0] + TOWN.bridge[1]) / 2, G = TOWN.ground, OUT = 330;
 /** Kde se perou: most a kousek břehu. Dál za hrdinou nejdou, proto se dá utéct. */
@@ -33,7 +34,7 @@ export class Ambush {
   /** Během setkání a rvačky město nemluví. */
   get busy() { return this.state !== null && this.state !== 'ceka'; }
   get knows() { const { run } = this.game; return run.deaths > 0 && run.keep.lapky === this.today.day; }
-  vars() { const cost = this.why ? toll(this.today, this.why) : 0; return { mytne: cost, ma_na_mytne: this.today.coins >= cost, lapky_znam: this.knows, nosic: this.today.flags.balicek === 'predal' && this.today.flags.pochuzka === 'hotovo' }; }
+  vars() { const cost = this.why ? toll(this.today, this.why) : 0; return { mytne: inflect(cost), ma_na_mytne: this.today.coins >= cost, lapky_znam: this.knows, nosic: this.today.flags.balicek === 'predal' && this.today.flags.pochuzka === 'hotovo' }; }
 
   // --- čekání ---
   update(dt) {

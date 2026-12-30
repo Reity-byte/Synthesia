@@ -69,5 +69,11 @@ test('texty lapků: odkazy vedou někam, jména sedí a volba je vždycky', () =
     for (const to of [n.do, ...(n.volby ?? []).map(o => o.do)].filter(Boolean)) assert.ok(to[0] === '@' || data.dialogy[to], `${id} -> ${to}`);
     if (n.volby) assert.ok(n.volby.some(o => check(o.kdyz, {})), id);
   }
-  assert.ok(R.od >= 1080);
+  assert.ok(R.od >= 1260);
+});
+test('zbytek dluhu se skloňuje', () => {
+  for (const castka of [1, 2, 4, 5]) {
+    const v = bridge({ coins: 0, flags: { dluh_domu: { castka, splatno: 1 } }, day: 2 }), owed = toll(v.today, 'dluh'); assert.equal(v.meet(), 'lapka.dluh');
+    const said = v.ui.talk.nodes['lapka.dluh'].radky[1].text; assert.ok(said.startsWith(`${owed} ${owed === 1 ? 'groš' : owed < 5 ? 'groše' : 'grošů'}. `), `${castka}: ${said}`);
+  }
 });
