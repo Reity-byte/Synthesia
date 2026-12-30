@@ -146,6 +146,7 @@ export class Story {
       case '@odmena_dohoda': this.run.today.coins += data.grose.dohoda; this.sound('world.coin.gain'); return this.#bossEnters();
       case '@volny_pohyb': f.odklad = true; this.game.save(); return this.#hud();
       case '@konec_casti': return this.#finish();
+      case '@klika': return this.#open('klika');
       case '@spat_ohrada': return this.nextMorning('ohrada');
       case '@spat_nocleh': if (this.run.today.coins < mesto.nocleh) return this.#hud(); this.run.today.coins -= mesto.nocleh; this.sound('world.coin.spend'); return this.nextMorning('nocleh');
       default: return this.#hud();
@@ -281,11 +282,16 @@ export class Story {
   #place(id) {
     if (!this.playing) return;
     const { place, kind } = this.game.props.find(p => p.id === id);
-    const ctx = { game: this.game, ui: this.ui, story: this, sound: this.sound, music: this.music, stage: this.hooks.stage?.(), done: () => this.#leave() };
-    if (work.isOpen?.(place, ctx) === false) return this.talk(this.life.talkOf(kind));       // zbytečně nezhasínat
+    if (work.isOpen?.(place, this.#context()) === false) return this.talk(this.life.talkOf(kind));       // zbytečně nezhasínat
+    this.#open(place, kind);
+  }
+  #context() { return { game: this.game, ui: this.ui, story: this, sound: this.sound, music: this.music, stage: this.hooks.stage?.(), done: () => this.#leave() }; }
+  /** Zatmí a otevře místo; kind = kdo odpoví, když místo nic neumí. */
+  #open(place, kind) {
+    this.#hud();
     this.#hold(); this.barkState = null;
     this.hooks.fade(() => {
-      this.activity = work.openPlace(place, ctx) || null;
+      this.activity = work.openPlace(place, this.#context()) || null;
       if (this.activity) this.activity.where = place;          // podle toho hraje zvuk místa
       else this.talk(this.life.talkOf(kind));
     });

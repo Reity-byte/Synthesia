@@ -6,6 +6,7 @@ import { parseLevel } from '../core/src/level.js';
 import { check } from '../ui/src/dialogue.js';
 import { SYSTEMS } from './wilds/systems.js';
 import { nickname } from './growth.js';
+import { pledgeVars } from './work/pledges.js';
 
 const MINE = new Set(SYSTEMS.flatMap(s => Object.keys(s.dialogy ?? {})));
 const values = run => ({ prezdivka: nickname(run), navraty: run.deaths, grose: run.today.coins });
@@ -25,7 +26,7 @@ export class TownLife {
 
   vars() {
     const { today } = this.story.run, f = today.flags;
-    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids, povest: f.povest, runda: f.runda, stary: f.stary };
+    return { den: today.day, osud: f.zvon_osud ?? '', cas: partOfDay(today.minutes), deti: this.kids, povest: f.povest, runda: f.runda, stary: f.stary, ...pledgeVars(this.story.run) };
   }
   talkOf(id) { return `mesto.${id}`; }
   board() { return `mesto.vyveska.${(this.story.run.today.day + 1) % 3}`; }
