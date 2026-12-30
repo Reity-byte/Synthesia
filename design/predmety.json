@@ -84,7 +84,7 @@
    "druh": "kov",
    "stupen": 5,
    "cena": 150,
-   "kde": "jedna jediná, úplně vzadu",
+   "kde": "vzadu v doupěti, Sluj od 8. patra",
    "popis": "Spadla. Ještě je na to trochu pyšná.",
    "v": "zlato",
    "staty": {
@@ -99,7 +99,7 @@
    "druh": "kov",
    "stupen": 6,
    "cena": 500,
-   "kde": "nemožný nález",
+   "kde": "Sluj, 10. patro",
    "popis": "Město stojí v obrovi. Tohle je kousek z něj.",
    "v": "kostena",
    "staty": {
@@ -108,6 +108,314 @@
    },
    "aura": "usvit",
    "prid": "Obří"
+  },
+  "ruda_cin": {
+   "nazev": "Cínová ruda",
+   "druh": "kov",
+   "stupen": 1,
+   "cena": 4,
+   "kde": "Hlubina, první patra",
+   "popis": "Měkká a hlučná. Jako kapela na svatbě.",
+   "v": "cin",
+   "prid": "Cínov",
+   "efekt": {
+    "id": "cin",
+    "nazev": "Ozvěna",
+    "zbran": "Každá čtvrtá rána zazní dvakrát a bolí o polovinu víc.",
+    "zbroj": "První rána v boji tě bolí jen z půlky."
+   }
+  },
+  "ruda_sirna": {
+   "nazev": "Sirná ruda",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 11,
+   "kde": "Hlubina, 3. až 6. patro",
+   "popis": "Nečichat. Vážně.",
+   "v": "sirna",
+   "prid": "Sirn",
+   "aura": "zar",
+   "efekt": {
+    "id": "sirna",
+    "nazev": "Oheň",
+    "zbran": "Zásah zapálí a ještě chvíli pálí.",
+    "zbroj": "Kdo tě zasáhne, ten se popálí."
+   }
+  },
+  "ruda_ledova": {
+   "nazev": "Ledová ruda",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 11,
+   "kde": "Sluj, první patra",
+   "popis": "V kapse nikdy neroztála.",
+   "v": "ledova",
+   "prid": "Ledov",
+   "aura": "mraz",
+   "efekt": {
+    "id": "ledova",
+    "nazev": "Mráz",
+    "zbran": "Zásah soupeře na chvíli zpomalí.",
+    "zbroj": "Kdo tě zasáhne, tomu ztuhnou ruce."
+   }
+  },
+  "ruda_solna": {
+   "nazev": "Solná ruda",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 10,
+   "kde": "Sluj, první patra",
+   "popis": "Babky ji sypou přes práh. Ví proč.",
+   "v": "solna",
+   "prid": "Soln",
+   "aura": "duch",
+   "efekt": {
+    "id": "solna",
+    "nazev": "Sůl",
+    "zbran": "Nestvůry bolí o pětinu víc.",
+    "zbroj": "Rány od nestvůr bolí o pětinu míň."
+   }
+  },
+  "ruda_magnet": {
+   "nazev": "Magnetovec",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 22,
+   "kde": "Hlubina, 4. až 8. patro",
+   "popis": "Hřebíky ho mají rády až moc.",
+   "v": "magnet",
+   "prid": "Magnetov",
+   "aura": "stin",
+   "efekt": {
+    "id": "magnet",
+    "nazev": "Tah",
+    "zbran": "Štíty a zbroj láme o polovinu rychleji.",
+    "zbroj": "Kryt ti vydrží o třetinu víc ran."
+   }
+  },
+  "ruda_rtutova": {
+   "nazev": "Rtuťová ruda",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 26,
+   "kde": "Kořeny, 3. až 7. patro",
+   "popis": "Chvíli nedává pozor a je o kus dál.",
+   "v": "rtutova",
+   "prid": "Rtuťov",
+   "staty": {
+    "rychlost": 0.03
+   },
+   "aura": "duch",
+   "efekt": {
+    "id": "rtutova",
+    "nazev": "Hbitost",
+    "zbran": "První rána po úskoku bolí mnohem víc.",
+    "zbroj": "Úskok tě chrání o třetinu déle."
+   }
+  },
+  "ruda_blesk": {
+   "nazev": "Bouřková ruda",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 28,
+   "kde": "Sluj, 3. až 7. patro",
+   "popis": "Uhodilo do ní. Stokrát. Asi se jí to líbí.",
+   "v": "blesk",
+   "prid": "Bouřkov",
+   "aura": "mraz",
+   "efekt": {
+    "id": "blesk",
+    "nazev": "Blesk",
+    "zbran": "Každá pátá rána pustí blesk do nejbližšího dalšího soupeře.",
+    "zbroj": "Po přesném krytu uhodí blesk do útočníka."
+   }
+  },
+  "ruda_krevel": {
+   "nazev": "Krevel",
+   "druh": "kov",
+   "stupen": 3,
+   "cena": 24,
+   "kde": "Hlubina, 4. až 8. patro",
+   "popis": "Na prstech po ní zůstane rez. Snad rez.",
+   "v": "krevel",
+   "prid": "Krevelov",
+   "aura": "zar",
+   "efekt": {
+    "id": "krevel",
+    "nazev": "Krev",
+    "zbran": "Za každého poraženého se ti kousek života vrátí.",
+    "zbroj": "Když jsi na dně, bolí tě rány o třetinu míň."
+   }
+  },
+  "ruda_manova": {
+   "nazev": "Manová ruda",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 58,
+   "kde": "Kořeny, od 6. patra",
+   "popis": "Bzučí. Čaroděj by řekl, že zpívá.",
+   "v": "manova",
+   "prid": "Manov",
+   "aura": "duch",
+   "efekt": {
+    "id": "manova",
+    "nazev": "Pramen",
+    "zbran": "Zásahy ti vracejí dvojnásob many.",
+    "zbroj": "Rány, co schytáš, se mění v manu."
+   }
+  },
+  "ruda_opal": {
+   "nazev": "Opálová ruda",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 64,
+   "kde": "Kořeny, od 6. patra",
+   "popis": "Pokaždé jiná barva. Hádáte se o ni už tři.",
+   "v": "opal",
+   "prid": "Opálov",
+   "aura": "usvit",
+   "efekt": {
+    "id": "opal",
+    "nazev": "Duha",
+    "zbran": "Zásahy střídají oheň, mráz a blesk.",
+    "zbroj": "Útočníka popálí, nebo zmrazí. Podle nálady."
+   }
+  },
+  "ruda_sopecna": {
+   "nazev": "Sopečná ruda",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 62,
+   "kde": "Hlubina, od 7. patra",
+   "popis": "Ještě nevychladla. Čeká od stvoření světa.",
+   "v": "sopecna",
+   "prid": "Sopečn",
+   "aura": "zar",
+   "efekt": {
+    "id": "sopecna",
+    "nazev": "Výbuch",
+    "zbran": "Poražený soupeř bouchne a zraní ty kolem.",
+    "zbroj": "Jednou za čas rána, co schytáš, odhodí všechny kolem."
+   }
+  },
+  "ruda_mesicni": {
+   "nazev": "Měsíční ruda",
+   "druh": "kov",
+   "stupen": 4,
+   "cena": 60,
+   "kde": "Sluj, od 5. patra",
+   "popis": "Ve dne vypadá jako obyčejný kámen. Stydí se.",
+   "v": "mesicni",
+   "prid": "Měsíční",
+   "aura": "stin",
+   "efekt": {
+    "id": "mesicni",
+    "nazev": "Noc",
+    "zbran": "V noci a pod zemí bije o čtvrtinu víc.",
+    "zbroj": "V noci a pod zemí tě rány bolí o pětinu míň."
+   }
+  },
+  "ruda_draci": {
+   "nazev": "Dračí ruda",
+   "druh": "kov",
+   "stupen": 5,
+   "cena": 155,
+   "kde": "Hlubina, 9. a 10. patro",
+   "popis": "Drak na ní spal sto let. Pořád je teplá.",
+   "v": "draci",
+   "prid": "Dračí",
+   "staty": {
+    "poskozeni": 0.04
+   },
+   "aura": "zar",
+   "efekt": {
+    "id": "draci",
+    "nazev": "Drak",
+    "zbran": "Těžké údery bijí o třetinu víc a zapalují.",
+    "zbroj": "Nejtěžší rány bolí o třetinu míň."
+   }
+  },
+  "ruda_srdce": {
+   "nazev": "Srdce hory",
+   "druh": "kov",
+   "stupen": 6,
+   "cena": 480,
+   "kde": "10. patro každého dolu",
+   "popis": "Tluče. Pomalu, ale tluče.",
+   "v": "srdce",
+   "prid": "Horsk",
+   "staty": {
+    "poskozeni": 0.08,
+    "otres": 0.1
+   },
+   "aura": "usvit",
+   "efekt": {
+    "id": "srdce",
+    "nazev": "Srdce",
+    "zbran": "Každý poražený přidá sílu, až o polovinu. Vydrží to do rána.",
+    "zbroj": "Jednou za čas za tebe hora schytá celou ránu."
+   }
+  },
+  "ruda_olovo": {
+   "nazev": "Olověná ruda",
+   "druh": "kov",
+   "stupen": 1,
+   "cena": 4,
+   "kde": "Hlubina, první patra",
+   "popis": "Kdo ji nese, ten nespěchá.",
+   "v": "olovo",
+   "prid": "Olověn",
+   "staty": {
+    "otres": 0.12,
+    "rychlost": -0.05
+   },
+   "efekt": {
+    "id": "olovo",
+    "nazev": "Váha",
+    "zbran": "Těžké údery otřesou soupeřem o třetinu víc.",
+    "zbroj": "Rány tě odhodí jen z půlky."
+   }
+  },
+  "ruda_mechova": {
+   "nazev": "Mechová ruda",
+   "druh": "kov",
+   "stupen": 2,
+   "cena": 10,
+   "kde": "Kořeny, první patra",
+   "popis": "Roste. Pomalu, ale kámen by neměl růst vůbec.",
+   "v": "mechova",
+   "prid": "Mechov",
+   "aura": "duch",
+   "efekt": {
+    "id": "mechova",
+    "nazev": "Mech",
+    "zbran": "Mimo boj se ti pomalu vrací život.",
+    "zbroj": "Mimo boj se ti pomalu vrací život."
+   }
+  },
+  "ruda_slunecni": {
+   "nazev": "Sluneční ruda",
+   "druh": "kov",
+   "stupen": 5,
+   "cena": 160,
+   "kde": "Kořeny, 9. a 10. patro",
+   "popis": "Svítila v jantaru dřív, než někdo vymyslel den.",
+   "v": "slunecni",
+   "prid": "Slunečn",
+   "aura": "svata",
+   "znak": "holy",
+   "vlastnosti": [
+    "svetlo",
+    "milost",
+    "vdek",
+    "odpusteni"
+   ],
+   "efekt": {
+    "id": "slunecni",
+    "nazev": "Den",
+    "zbran": "Přes den pod nebem bije o čtvrtinu víc.",
+    "zbroj": "Přes den pod nebem tě rány bolí o pětinu míň."
+   }
   },
   "slit_ocel": {
    "nazev": "Kalená ocel",
@@ -257,7 +565,7 @@
    "druh": "drevo",
    "stupen": 3,
    "cena": 11,
-   "kde": "huť, zboží z karavan",
+   "kde": "hvozd, strom po blesku, nebo huť",
    "popis": "Dům shořel. Tenhle kus odmítl.",
    "v": "uhel",
    "staty": {
@@ -275,6 +583,40 @@
    "v": "eben",
    "staty": {
     "otres": 0.08,
+    "poskozeni": 0.03
+   }
+  },
+  "drevo_borovice": {
+   "nazev": "Borové dřevo",
+   "druh": "drevo",
+   "stupen": 1,
+   "cena": 2,
+   "kde": "hvozd",
+   "popis": "Lepí. Aspoň ti zbraň neupadne.",
+   "v": "borovice"
+  },
+  "drevo_javor": {
+   "nazev": "Javorové dřevo",
+   "druh": "drevo",
+   "stupen": 2,
+   "cena": 6,
+   "kde": "hvozd",
+   "popis": "Hladké jako stůl u boháčů.",
+   "v": "javor",
+   "staty": {
+    "rychlost": 0.02
+   }
+  },
+  "drevo_zeleznik": {
+   "nazev": "Železník",
+   "druh": "drevo",
+   "stupen": 4,
+   "cena": 38,
+   "kde": "hluboko ve hvozdu",
+   "popis": "Potopí se. Sekery z něj mají strach.",
+   "v": "zeleznik",
+   "staty": {
+    "otres": 0.06,
     "poskozeni": 0.03
    }
   },
@@ -640,6 +982,82 @@
    ],
    "aura": "svata",
    "prid": "Zapečetěn"
+  },
+  "rubin": {
+   "nazev": "Rubín",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 34,
+   "kde": "Hlubina, v patrech pod štolou",
+   "popis": "Horký i v zimě. Hodí se k hádkám.",
+   "v": "rubin",
+   "prid": "Rubínov",
+   "staty": {
+    "poskozeni": 0.07
+   },
+   "aura": "zar"
+  },
+  "safir": {
+   "nazev": "Safír",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 34,
+   "kde": "Sluj, v ledu",
+   "popis": "Kdo se do něj dívá, tomu se pletou slova. Ta správná.",
+   "v": "safir",
+   "prid": "Safírov",
+   "aura": "mraz",
+   "efekt": {
+    "id": "safir",
+    "nazev": "Hloubka",
+    "zbran": "Vejde se do tebe o jedno kouzlo víc.",
+    "zbroj": "Vejde se do tebe o jedno kouzlo víc."
+   }
+  },
+  "smaragd": {
+   "nazev": "Smaragd",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 34,
+   "kde": "Kořeny, mezi kořeny",
+   "popis": "Stromy ho nosí místo srdce.",
+   "v": "smaragd",
+   "prid": "Smaragdov",
+   "staty": {
+    "zdravi": 18
+   },
+   "aura": "duch"
+  },
+  "topaz": {
+   "nazev": "Topaz",
+   "druh": "ozdoba",
+   "stupen": 3,
+   "cena": 34,
+   "kde": "Hlubina, v patrech pod štolou",
+   "popis": "Nevydrží na jednom místě. Ani v kapse.",
+   "v": "topaz",
+   "prid": "Topazov",
+   "staty": {
+    "rychlost": 0.06
+   },
+   "aura": "usvit"
+  },
+  "ametyst": {
+   "nazev": "Ametyst",
+   "druh": "ozdoba",
+   "stupen": 4,
+   "cena": 66,
+   "kde": "Sluj, tmavé krystaly",
+   "popis": "Kouzla kolem něj ztrácejí chuť do života.",
+   "v": "ametyst",
+   "prid": "Ametystov",
+   "aura": "stin",
+   "efekt": {
+    "id": "ametyst",
+    "nazev": "Klid",
+    "zbran": "Tvoje kouzla bijí o pětinu víc.",
+    "zbroj": "Cizí kouzla tě bolí o třetinu míň."
+   }
   },
   "maso": {
    "nazev": "Zvěřina",
