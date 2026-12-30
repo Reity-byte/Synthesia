@@ -66,7 +66,8 @@ export class Player extends Actor {
   view(alpha) {
     const a = this.attack;
     return { ...super.view(alpha), weapon: this.arms === FISTS ? null : this.game.heroWeapon, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
-      blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0 };
+      blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
+      mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null };
   }
 
   update(dt, input) {
@@ -174,7 +175,7 @@ export class Player extends Actor {
   // --- actions ----------------------------------------------------------
 
   steer(dt, axis, turn = true) {
-    const target = axis * FEEL.run * this.arms.run;
+    const target = axis * FEEL.run * this.arms.run * (this.game.heroMods.pace ?? 1);
     let rate;
     if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
     else if (!axis) rate = FEEL.brake;
@@ -267,6 +268,5 @@ export class Player extends Actor {
     return this.squash < 0.93 ? 'land' : 'idle';
   }
 
-  view(alpha) { return { ...super.view(alpha), mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null }; }
 }
 installCasting(Player);

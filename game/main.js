@@ -239,7 +239,7 @@ export function start(canvas) {
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
-      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); }
+      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy && !story.wilds.each((q, w) => q.busy?.(w))) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); if (ui.screen === 'hud' && !overlay.busy) story.wilds.each((q, w) => { q.overlay?.(w, ctx); }); }
       overlay.draw(ctx);
     });
   }
@@ -256,5 +256,5 @@ export function start(canvas) {
   }
   refresh();
   requestAnimationFrame(frame);
-  if (location.hash === '#ladit') globalThis.hra = { game, ui, story, stage, overlay, input, audio, tick, state };
+  if (location.hash === '#ladit') globalThis.hra = { sber: SYSTEMS.find(s => s.id === 'sber'), game, ui, story, stage, overlay, input, audio, tick, state };
 }

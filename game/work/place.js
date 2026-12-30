@@ -69,12 +69,14 @@ export class Place {
     if (this.said && this.ctx.ui.screen !== 'talk') { const at = this.heads()[this.said.who] ?? [240, 100]; drawSpeech(ctx, this.said.who, this.said.text, at, { t: this.said.t, calm: this.ctx.ui.settings?.calm }); }
     purse(ctx, this.today.coins, this.money, this.t);
   }
-  /** Nápověda dole: jen dokud je potřeba. rows = [[klávesa, co dělá]] */
-  hints(ctx, rows, y = 250, right = 462) {
-    const w = rows.reduce((n, [k, s]) => n + measure(k) + measure(s) + 24, -14); let x = right - w;
-    drawBrush(ctx, x - 14, y - 4, w + 40, 15, PAL.ink, { seed: 6 });
-    for (const [k, s] of rows) { drawText(ctx, k, x, y, PAL.hemp[3], { shade: null }); x += measure(k) + 6; drawText(ctx, s, x, y, PAL.text[2], { shade: null }); x += measure(s) + 18; }
-  }
+  hints(ctx, rows, y, right) { hints(ctx, rows, y, right); }
+}
+
+/** Nápověda dole: jen dokud je potřeba. rows = [[klávesa, co dělá]] */
+export function hints(ctx, rows, y = 250, right = 462) {
+  const w = rows.reduce((n, [k, s]) => n + measure(k) + measure(s) + 24, -14); let x = right - w;
+  drawBrush(ctx, x - 14, y - 4, w + 40, 15, PAL.ink, { seed: 6 });
+  for (const [k, s] of rows) { drawText(ctx, k, x, y, PAL.hemp[3], { shade: null }); x += measure(k) + 6; drawText(ctx, s, x, y, PAL.text[2], { shade: null }); x += measure(s) + 18; }
 }
 
 /** Měšec: s penězi tloustne. Číslo se ukáže vedle něj, přírůstek nad ním. */

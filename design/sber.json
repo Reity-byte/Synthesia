@@ -1,0 +1,704 @@
+{
+ "zver": {
+  "zajic": {
+   "nazev": "Zajíc",
+   "w": 13,
+   "h": 11,
+   "zivot": 1,
+   "zrak": 150,
+   "sluch": 1,
+   "cich": 0.6,
+   "krok": 26,
+   "beh": 232,
+   "xp": 10,
+   "hodiny": [
+    300,
+    1200
+   ],
+   "korist": [
+    [
+     "maso",
+     1
+    ],
+    [
+     "kuze_zajic",
+     1
+    ]
+   ]
+  },
+  "bazant": {
+   "nazev": "Bažant",
+   "w": 14,
+   "h": 13,
+   "zivot": 1,
+   "zrak": 120,
+   "sluch": 0.8,
+   "cich": 0.2,
+   "krok": 22,
+   "beh": 120,
+   "xp": 14,
+   "hodiny": [
+    330,
+    1140
+   ],
+   "korist": [
+    [
+     "maso",
+     1
+    ],
+    [
+     "peri",
+     3
+    ]
+   ]
+  },
+  "srnec": {
+   "nazev": "Srnec",
+   "w": 26,
+   "h": 30,
+   "zivot": 2,
+   "zrak": 190,
+   "sluch": 1.25,
+   "cich": 1,
+   "krok": 24,
+   "beh": 250,
+   "xp": 26,
+   "hodiny": [
+    0,
+    1440
+   ],
+   "korist": [
+    [
+     "maso",
+     3
+    ],
+    [
+     "kuze_srnec",
+     2
+    ],
+    [
+     "paroh",
+     1
+    ]
+   ]
+  },
+  "kanec": {
+   "nazev": "Kanec",
+   "w": 30,
+   "h": 24,
+   "zivot": 3,
+   "zrak": 95,
+   "sluch": 0.9,
+   "cich": 1.2,
+   "krok": 20,
+   "beh": 190,
+   "xp": 45,
+   "hodiny": [
+    0,
+    1440
+   ],
+   "korist": [
+    [
+     "maso",
+     4
+    ],
+    [
+     "kuze_kanec",
+     2
+    ],
+    [
+     "kel",
+     2
+    ]
+   ]
+  },
+  "bilyjelen": {
+   "nazev": "Bílý jelen",
+   "w": 34,
+   "h": 40,
+   "zivot": 3,
+   "zrak": 230,
+   "sluch": 1.5,
+   "cich": 1.2,
+   "krok": 26,
+   "beh": 270,
+   "xp": 140,
+   "hodiny": [
+    1050,
+    1260
+   ],
+   "korist": [
+    [
+     "maso",
+     4
+    ],
+    [
+     "kuze_srnec",
+     3
+    ],
+    [
+     "paroh_bily",
+     1
+    ]
+   ]
+  }
+ },
+ "luk": {
+  "sipu": 6,
+  "natah": 0.7,
+  "vydrzi": 1.6,
+  "rychlost": [
+   190,
+   470
+  ],
+  "tiha": 330,
+  "poskozeni": 22,
+  "do_nevedomeho": 2.2
+ },
+ "stromy": {
+  "briza": {
+   "nazev": "Bříza",
+   "drevo": "drevo_briza",
+   "tvrdost": 4,
+   "kusu": 3,
+   "vyska": 118,
+   "xp": 12,
+   "minut": 25
+  },
+  "jasan": {
+   "nazev": "Jasan",
+   "drevo": "drevo_jasan",
+   "tvrdost": 5,
+   "kusu": 3,
+   "vyska": 132,
+   "xp": 16,
+   "minut": 30
+  },
+  "dub": {
+   "nazev": "Dub",
+   "drevo": "drevo_dub",
+   "tvrdost": 7,
+   "kusu": 4,
+   "vyska": 126,
+   "xp": 26,
+   "minut": 40
+  },
+  "tis": {
+   "nazev": "Tis",
+   "drevo": "drevo_tis",
+   "tvrdost": 8,
+   "kusu": 2,
+   "vyska": 96,
+   "xp": 44,
+   "minut": 45
+  }
+ },
+ "doroste": 4,
+ "zily": {
+  "med": {
+   "nazev": "Měděná žíla",
+   "ruda": "ruda_med",
+   "tvrdost": 3,
+   "kousku": 4,
+   "strop": 9,
+   "beh": 0.95,
+   "xp": 6,
+   "rank": 1
+  },
+  "zelezo": {
+   "nazev": "Železná žíla",
+   "ruda": "ruda_zelezo",
+   "tvrdost": 3,
+   "kousku": 4,
+   "strop": 8,
+   "beh": 0.85,
+   "xp": 7,
+   "rank": 1
+  },
+  "stribro": {
+   "nazev": "Stříbrná žíla",
+   "ruda": "ruda_stribro",
+   "tvrdost": 4,
+   "kousku": 3,
+   "strop": 7,
+   "beh": 0.72,
+   "xp": 12,
+   "rank": 2
+  },
+  "modra": {
+   "nazev": "Modrá žíla",
+   "ruda": "ruda_modra",
+   "tvrdost": 4,
+   "kousku": 3,
+   "strop": 6,
+   "beh": 0.62,
+   "xp": 20,
+   "rank": 3
+  },
+  "nocni": {
+   "nazev": "Noční žíla",
+   "ruda": "ruda_nocni",
+   "tvrdost": 5,
+   "kousku": 2,
+   "strop": 5,
+   "beh": 0.55,
+   "xp": 34,
+   "rank": 3
+  },
+  "hvezdna": {
+   "nazev": "Hvězdná žíla",
+   "ruda": "ruda_hvezdna",
+   "tvrdost": 6,
+   "kousku": 1,
+   "strop": 5,
+   "beh": 0.48,
+   "xp": 80,
+   "rank": 3
+  }
+ },
+ "obnovi": 3,
+ "mista": {
+  "plane": [
+   [
+    "zajic",
+    3
+   ],
+   [
+    "bazant",
+    3
+   ],
+   [
+    "srnec",
+    3
+   ]
+  ],
+  "les": [
+   [
+    "srnec",
+    4
+   ],
+   [
+    "kanec",
+    3
+   ],
+   [
+    "zajic",
+    2
+   ],
+   [
+    "bazant",
+    1
+   ]
+  ],
+  "skaly": [
+   [
+    "zajic",
+    3
+   ],
+   [
+    "srnec",
+    1
+   ]
+  ]
+ },
+ "zeme": {
+  "plane": [
+   "briza",
+   "jasan",
+   "briza"
+  ],
+  "les": [
+   "briza",
+   "jasan",
+   "briza",
+   "dub",
+   "jasan",
+   "briza",
+   "dub",
+   "jasan",
+   "dub",
+   "tis"
+  ],
+  "kruh": [
+   "jasan",
+   "tis"
+  ]
+ },
+ "rudy": {
+  "skaly": [
+   "med",
+   "zelezo",
+   "med",
+   "zelezo",
+   "stribro"
+  ],
+  "stola": [
+   "zelezo",
+   "med",
+   "zelezo",
+   "stribro",
+   "stribro",
+   "zelezo",
+   "stribro",
+   "stribro",
+   "zelezo",
+   "stribro",
+   "modra",
+   "modra"
+  ],
+  "doupe": [
+   "stribro",
+   "nocni",
+   "hvezdna"
+  ]
+ },
+ "hvezdna_obnovi": 9,
+ "zakazka": {
+  "kusu": 4,
+  "odmena": {
+   "briza": 8,
+   "jasan": 12,
+   "dub": 18
+  },
+  "xp": 30,
+  "sekera_po": 3
+ },
+ "poptavka": {
+  "nasobek": 1.5,
+  "co": [
+   "maso",
+   "kuze_zajic",
+   "peri",
+   "kuze_srnec",
+   "maso",
+   "paroh",
+   "kuze_kanec"
+  ],
+  "ruda": 0.6
+ },
+ "jmena": {
+  "rohlena": "Rohlena",
+  "parez": "Pařez"
+ },
+ "hlasky": {
+  "bez_sekery": "Holýma rukama? Potřebuju sekeru.",
+  "bez_krumpace": "Nehty na to nestačí. Chce to krumpáč.",
+  "krumpac": "Rezavý, ale celý. Toho, kdo ho tu nechal, radši nehledám.",
+  "doroste": "Tady už se kácelo.",
+  "vytezeno": "Vykutaná. Musí se to usadit.",
+  "bez_sipu": "Prázdno. Šípy má Rohlena.",
+  "pada": "Padá!",
+  "uvizla": "Drží ji!",
+  "strop": "Sype se to!",
+  "otoc": "Zásek je. Teď z druhé strany.",
+  "jelen": "To snad není možné.",
+  "stopy": "Trefa. Teď po zlámané trávě.",
+  "utekl": "Slyšel mě.",
+  "plno": "Další úlovek počká.",
+  "jantar": "V kořenech něco svítí.",
+  "krystal": "Tohle není ruda. Bzučí to.",
+  "navrh": "Do návrhu ještě {n}.",
+  "navrh_dost": "Tohohle už mám na návrh dost."
+ },
+ "obchod": {
+  "rohlena": {
+   "nabidka": [
+    "Dám {c}.",
+    "Za {c}.",
+    "{c}. Víc ne."
+   ],
+   "shana": [
+    "Tohle dnes sháním. {c}.",
+    "Po tomhle se ptají. {c}."
+   ],
+   "prodal": [
+    "Beru.",
+    "Platí.",
+    "Hm. Slušný."
+   ],
+   "nic": "Prázdnej stůl. Přijď, až něco složíš.",
+   "konec": "Tak zase někdy."
+  },
+  "parez": {
+   "nabidka": [
+    "{c}, ani o groš víc.",
+    "Dám {c}."
+   ],
+   "shana": [
+    "To potřebuju! {c}."
+   ],
+   "prodal": [
+    "Na hranici s tím.",
+    "To bude hřát.",
+    "Rovný. Dobrý."
+   ],
+   "nic": "Kde nic není, tam netopím.",
+   "konec": "Hlavu nahoru. Doslova."
+  }
+ },
+ "dialogy": {
+  "sber.rohlena.poprve": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Dupeš jako kráva. Slyšela jsem tě už u brány."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Jsem Rohlena. Vykupuju maso, kůže a parohy. A taky kámen, když v něm něco je."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Luk ti půjčím. Šípy taky, když je budeš po sobě sbírat."
+    }
+   ],
+   "do": "sber.rohlena.uceni"
+  },
+  "sber.rohlena.uceni": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Drž pravé tlačítko, luk napneš. Levým pustíš šíp. Napni ho celý, jinak jen škrábne."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "S držíš u země. V trávě tě pak nevidí, ale cítí tě. Jdi proti větru."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Čistá rána, celá kůže. Pěstmi ji potrháš a dám ti půlku."
+    }
+   ],
+   "do": "@sber_luk"
+  },
+  "sber.rohlena.rec": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Potichu. Co neseš?",
+     "kdyz": "sber_neseno"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Prázdný ruce. To se stává.",
+     "kdyz": "!sber_neseno"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním zvěřinu.",
+     "kdyz": "sber_shani==0"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním zaječí kůže.",
+     "kdyz": "sber_shani==1"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním peří.",
+     "kdyz": "sber_shani==2"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním srnčí kůže.",
+     "kdyz": "sber_shani==3"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním parohy.",
+     "kdyz": "sber_shani==5"
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Dnes sháním kančí kůže. Hodně štěstí.",
+     "kdyz": "sber_shani==6"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vyložit to na stůl.",
+     "do": "@sber_prodej_rohlena",
+     "kdyz": "sber_neseno"
+    },
+    {
+     "text": "Došly mi šípy.",
+     "do": "@sber_sipy",
+     "kdyz": "sber_malo_sipu"
+    },
+    {
+     "text": "Řekni mi to ještě jednou.",
+     "do": "sber.rohlena.uceni_znovu"
+    },
+    {
+     "text": "Co se tu loví?",
+     "do": "sber.rohlena.zver"
+    },
+    {
+     "text": "Nic.",
+     "do": "@sber_konec"
+    }
+   ]
+  },
+  "sber.rohlena.uceni_znovu": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Pravé drž, levým pusť. S u země. Proti větru. A nedýchej nahlas."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.rohlena.zver": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Tady zajíci, bažanti a srnci. V lese kanci. Kanec neutíká."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Za soumraku prý v lese chodí bílý jelen. Já ho viděla jednou a nevystřelila."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.rohlena.nasla": {
+   "radky": [
+    {
+     "kdo": "rohlena",
+     "text": "Ležíš. Dýcháš. Dobře."
+    },
+    {
+     "kdo": "rohlena",
+     "text": "Kance nech projet kolem. Do stromu se trefí sám."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.parez.poprve": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Pozor! Ne, dobrý. Už to spadlo."
+    },
+    {
+     "kdo": "parez",
+     "text": "Pařez mi říkají. Kvůli tý noze. Tu starou má pod sebou dub, támhle kousek."
+    },
+    {
+     "kdo": "parez",
+     "text": "Sekeru ti půjčím. Dřevo beru a za zakázku platím navíc."
+    }
+   ],
+   "do": "sber.parez.uceni"
+  },
+  "sber.parez.uceni": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Strom se kýve. Sekni, když se kloní od tebe, to se zásek otevře. Jinak ti sekeru sevře."
+    },
+    {
+     "kdo": "parez",
+     "text": "Střídej to. Levé tlačítko shora, kolečko nebo R zdola."
+    },
+    {
+     "kdo": "parez",
+     "text": "Kde zasekneš první, tam spadne. Pak obejdi kmen a dodělej to zezadu."
+    }
+   ],
+   "do": "@sber_sekera"
+  },
+  "sber.parez.rec": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Zakázka na dnešek: čtyři břízy. Na oheň.",
+     "kdyz": "sber_zakazka==0"
+    },
+    {
+     "kdo": "parez",
+     "text": "Zakázka na dnešek: čtyři jasany. Na topůrka.",
+     "kdyz": "sber_zakazka==1"
+    },
+    {
+     "kdo": "parez",
+     "text": "Zakázka na dnešek: čtyři duby. Na trámy.",
+     "kdyz": "sber_zakazka==2"
+    },
+    {
+     "kdo": "parez",
+     "text": "Dneska máš splněno. Zítra zas.",
+     "kdyz": "sber_zakazka==9"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Tady jsou.",
+     "do": "@sber_zakazka",
+     "kdyz": "sber_splni"
+    },
+    {
+     "text": "Prodat dřevo.",
+     "do": "@sber_prodej_parez",
+     "kdyz": "sber_drevo"
+    },
+    {
+     "text": "Jak se to kácí?",
+     "do": "sber.parez.znovu"
+    },
+    {
+     "text": "Kde roste tis?",
+     "do": "sber.parez.tis"
+    },
+    {
+     "text": "Jdu na to.",
+     "do": "@sber_konec"
+    }
+   ]
+  },
+  "sber.parez.znovu": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Kloní se od tebe, sekneš. Shora, zdola, shora. První zásek tam, kam má padnout. A pak uteč."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.parez.tis": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Až na konci lesa. Tmavej, červená kůra. Tvrdej jako tchyně."
+    },
+    {
+     "kdo": "parez",
+     "text": "Druhej stojí v Kamenným kruhu. Tam já nechodím."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.parez.hotovo": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Rovný, suchý. Tady máš a něco navrch."
+    }
+   ],
+   "do": "@sber_konec"
+  },
+  "sber.parez.sekera": {
+   "radky": [
+    {
+     "kdo": "parez",
+     "text": "Rovný, suchý. A poslouchej."
+    },
+    {
+     "kdo": "parez",
+     "text": "Tuhle jsem brousil pro sebe. Já už se k ničemu velkýmu neohnu. Vem si ji."
+    }
+   ],
+   "do": "@sber_konec"
+  }
+ }
+}

@@ -78,7 +78,7 @@ export class Stage {
   heroView(alpha = 1) {
     const v = this.game.player.view(alpha);
     v.y -= this.easel.drop;
-    const posed = this.#each((s, w) => s.pose?.(w, v)); if (posed) v.pose = posed;
+    const posed = this.#each((s, w) => s.pose?.(w, v)); if (posed) { v.pose = posed; v.weapon = null; }        // obě ruce má na nástroji
     if (this.sitting) Object.assign(v, { anim: 'sit', t: this.t, phase: null });
     return v;
   }
