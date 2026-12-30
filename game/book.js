@@ -19,6 +19,7 @@ import { itemPix, materialPix } from './items/art.js';
 import { MATERIALS, RARITIES, TYPES, countOf, priceOf } from './items/bag.js';
 import { statLines, traitsFrom } from './items/plan.js';
 import { NODES } from './wilds/places.js';
+import { MINES } from './wilds/depths.js';
 import { inflect } from './work/place.js';
 
 const S = text.slova, up = s => s && s[0].toUpperCase() + s.slice(1), low = s => s[0].toLowerCase() + s.slice(1), join = list => [...new Set(list.filter(Boolean))].join(', ');
@@ -27,6 +28,10 @@ const XP = { ...hra.xp, ...vyzvy.xp, ...nestvury.xp, ...navic.jama?.xp, ...arena
 const entry = (id, name, body, more) => ({ id, name: inForm(name), body: body.flat().filter(Boolean).map(b => typeof b === 'string' ? { text: inForm(b) } : { ...b, text: inForm(b.text) }), ...more });
 const plain = list => list.map(a => entry(a.id, a.nazev, a.text));
 const placed = (table, id) => Object.entries(table).filter(([, list]) => list.some(q => (Array.isArray(q) ? q[0] : q) === id)).map(([place]) => NODES[place]?.name);
+/** Ve kterých patrech dolů žíla bývá. Poklady leží jen za strážcem. */
+const below = id => [...Object.entries(sber.hlubiny).flatMap(([dul, list]) => list.filter(q => q[0] === id).map(([, a, b]) => `${MINES[dul].name} ${a}. až ${b}. patro`)), ...Object.entries(sber.poklady).flatMap(([n, by]) => Object.entries(by).filter(([, list]) => list.includes(id)).map(([dul]) => `${MINES[dul].name} za strážcem v ${n}. patře`))];
+const POVAHA = { zar: ' Je horká: když mineš, popálí.', blesk: ' Když mineš, kopne.', krehka: ' Je křehká: silná rána ji rozdrtí.', tah: ' Přitahuje krumpáč jinam, než míříš.' };
+const regrow = z => z.obnovi ?? sber.obnovi;
 const pixel = (pix, k) => ({ w: pix.w * k, h: pix.h * k, paint(put) { for (let y = 0; y < pix.h * k; y++) for (let x = 0; x < pix.w * k; x++) { const c = pix.d[(y / k | 0) * pix.w + (x / k | 0)]; if (c) put(x, y, c); } } });
 
 /** Podobizna soupeře: ořízne prázdno kolem postavy. Koho neumí nakreslit, ten prostě obrázek nemá. */
@@ -75,9 +80,9 @@ const BUILD = {
     const thing = id => ({ pic: MATERIALS[id] ? pixel(materialPix(id), 2) : null }), clock = m => `${Math.floor(m / 60)}`;
     return [...Object.entries(sber.zver).map(([id, z]) => entry(id, z.nazev, [row(S.behaji, join(placed(sber.mista, id)) || (id === 'bilyjelen' ? NODES.les.name : '')), row('Kdy', z.hodiny[1] - z.hodiny[0] >= 1440 ? 've dne i v noci' : `od ${clock(z.hodiny[0])} do ${clock(z.hodiny[1])} hodin`), row(S.sklizen, z.korist.map(([m, n]) => `${low(MATERIALS[m].nazev)} ${n}x`).join(', ')), row(S.nastroj, `${z.minut} minut`), row(S.zkusenosti, times(z.xp))], { group: 'Zvěř', ...thing(z.korist.at(-1)[0]) })),
       ...Object.entries(sber.stromy).map(([id, s]) => entry(id, s.nazev, [row(S.roste, join(placed(sber.zeme, id))), row(S.sklizen, `${low(MATERIALS[s.drevo].nazev)} ${s.kusu}x`), row(S.nastroj, `${s.minut} minut`), row(S.zkusenosti, times(s.xp)), `Nový doroste za ${sber.doroste} dny. Sekni, když se strom kloní od tebe.`], { group: 'Stromy', ...thing(s.drevo) })),
-      ...Object.entries(sber.zily).map(([id, z]) => entry(id, z.nazev, [row(S.roste, join(placed(sber.rudy, id))), row(S.sklizen, `${low(MATERIALS[z.ruda].nazev)}, nejvýš ${z.kousku}x`), row(S.zkusenosti, `${times(z.xp)} za kus`), `Obnoví se za ${id === 'hvezdna' ? sber.hvezdna_obnovi : sber.obnovi} ${(id === 'hvezdna' ? sber.hvezdna_obnovi : sber.obnovi) > 4 ? 'dní' : 'dny'}. Kopej tam, kde se skála leskne, a poslouchej strop.`], { group: 'Žíly', ...thing(z.ruda) }))];
+      ...Object.entries(sber.zily).map(([id, z]) => entry(id, z.nazev, [row(S.roste, join([...placed(sber.rudy, id), ...below(id)])), row(S.sklizen, `${low(MATERIALS[z.ruda].nazev)}, nejvýš ${z.kousku}x`), row(S.zkusenosti, `${times(z.xp)} za kus`), `Obnoví se za ${regrow(z)} ${regrow(z) > 4 ? 'dní' : 'dny'}. Kopej tam, kde se skála leskne, a poslouchej strop.${POVAHA[z.povaha] ?? ''}`], { group: 'Žíly', ...thing(z.ruda) }))];
   },
-  mista: run => Object.entries(NODES).map(([id, p]) => entry(id, p.name, [text.mista[id], row(S.vede, join(p.exits.map(e => NODES[e.to]?.name)))], { group: p.city ? 'Velké město' : 'Krajina', mark: run?.keep.mapa?.seen?.includes(id) })),
+  mista: run => Object.entries(NODES).filter(([, p]) => !(p.patro > 1)).map(([id, p]) => entry(id, p.dul ? MINES[p.dul].name : p.name, [text.mista[id], row(S.vede, join(p.exits.map(e => NODES[e.to]?.name)))], { group: p.city ? 'Velké město' : p.dul ? 'Doly' : 'Krajina', mark: run?.keep.mapa?.seen?.includes(id) })),
   lide: () => [...plain(text.lide), ...Object.entries(ucitele.ucitele).map(([id, u]) => entry(id, ucitele.jmena[id], [row(S.kde, NODES[u.misto]?.name), row(S.ucitel, u.styly.length ? join(u.styly.map(s => TYPES[s]?.nazev.toLowerCase() ?? 'holé ruce')) : 'kouzla'), row('Lekce', u.styly.length ? `konec řady ${ucitele.ceny.konec}, úskok ${ucitele.ceny.uskok}, mistrovská ${ucitele.ceny.mistr} grošů` : `kouzla ${ucitele.ceny.koreny} až ${ucitele.ceny.krok} grošů`)], { group: 'Učitelé', pic: portrait(id) }))].map(e => ({ group: '', ...e })),
   cech: () => [...plain(text.cech).map(e => ({ group: '', ...e })), ...cech.urovne.map(u => entry(u.nazev, u.nazev, [row('Místa', `${u.lidi} lidí`), row(S.potreba, join([u.povest && `pověst ${u.povest}`, u.verni && `${u.verni} věrní`]) || 'jen založit')], { group: 'Úrovně' })),
     ...Object.entries(cech.vybaveni).map(([id, v]) => entry(id, v.nazev, [v.popis, row(S.cena, inflect(v.cena))], { group: 'Vybavení' })),

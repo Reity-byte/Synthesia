@@ -172,6 +172,7 @@ export function start(canvas, how = {}) {
   }, true);
   const swap = new Swap(game, () => story.applyMods());
   addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && ui.screen === 'hud' && !overlay.busy && !story.activity && swap.next()) sound('katana.sheath'); });
+  addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'Tab') && ui.screen === 'map' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.action('list', state); } });
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'map' ? act('back') : openMap(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; ui.screen === 'book' ? act('back') : openBook(); });
   addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlay.busy || overlay.ending || ui.screen !== 'hud') return; story.activity?.satchel ? story.activity.back() : story.openBag(); });
@@ -245,10 +246,9 @@ export function start(canvas, how = {}) {
   });
   game.bus.on('bell.fall', () => sound('bell.fall'));
   game.bus.on('swing', e => { if (e.move === 'uder_na_zvon') sound('zvon.wave', { x: e.x, delay: .1 }); });
-  game.bus.on('throw', e => sound('world.beet.throw', { x: e.x, pitch: e.kind === 'repa' ? 1 : 1.3 }));
   game.bus.on('throw.land', e => {
-    if (e.kind === 'kuzelka') { sound('dice.knock', { x: e.x }); return stage.effects.spray(e.x, e.y - stage.easel.drop, 6, C.W5, 1.5); }
-    sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
+    if (e.kind === 'kuzelka') return stage.effects.spray(e.x, e.y - stage.easel.drop, 6, C.W5, 1.5);
+    stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
 
   let last = performance.now(), pending = 0;
   /** Chyba v simulaci by se opakovala každý krok a svět by stál. Místo toho se pokračuje od posledního uložení. */

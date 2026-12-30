@@ -58,7 +58,11 @@ const MOVE_SOUND = {
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
 /** Things that fly and break without magic, and what comes out of the ground or the ceiling. */
-const BOLT = { balvan: 'mon.kamen.hurt', mince: 'world.coin.spend', kahan: 'ruda.zazeh', pavucina: 'mon.sliz.hit', vytrus: 'mon.bedlak', pisk: 'mon.netopyr' };
+const THROWN = { // [leaves the hand, lands, pitch]; null = the move or the spell already says it
+  repa: ['world.beet.throw', 'world.beet.splat', 1], kuzelka: ['world.beet.throw', 'dice.knock', 1.3], kamen: ['world.beet.throw', 'mon.kamen.hurt', 1.3], balvan: ['world.beet.throw', 'mon.kamen.die', 0.6], mince: ['world.beet.throw', 'world.coin.spend', 1.3],
+  kahan: ['world.beet.throw', 'ruda.zazeh', 1.1], pavucina: ['world.beet.throw', 'mon.sliz.hit', 1.2], vytrus: [null, 'mon.bedlak', 1], sipka: [null, 'sber.sip', 1], bludicka: [null, 'kouzlo.zhaslo', 1],
+  pisk: [], prach: [], ozSrp: [], ozStrep: [null, 'ruda.jiskra', 1], odlesk: [],
+};
 const SIGIL = { koreny: 'mon.koren', kruh: 'zvon.wave', zaval: 'sber.zaval', rampouch: 'mon.krystal', zar: 'ruda.zazeh', houby: 'mon.bedlak', smola: 'mon.sliz.hit' };
 const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit', 'pestiKonec', 'pestiUskok', 'pestiOdveta']);
 
@@ -154,11 +158,9 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('cast', (e) => { charging?.stop(0.06); charging = null; audio.play(spell(e), { x: e.x }); });
   on('magic.empty', (e) => audio.play('kouzlo.prazdno', { x: e.x }));
   on('mana', (e) => audio.play('kouzlo.uzel', { x: e.x }));
-  on('bolt.end', (e) => {
-    const own = BOLT[e.kind];
-    if (own) { if (e.how === 'hit' || e.how === 'wall') audio.play(own, { x: e.x, gain: e.how === 'hit' ? 1 : 0.6 }); }
-    else if (e.how === 'hit') audio.play('kouzlo.zasah', { x: e.x }); else if (e.how === 'wall') audio.play('kouzlo.zhaslo', { x: e.x });
-  });
+  on('bolt.end', (e) => { if (e.how === 'hit') audio.play('kouzlo.zasah', { x: e.x }); else if (e.how === 'wall') audio.play('kouzlo.zhaslo', { x: e.x }); });
+  on('throw', (e) => { const [out, , pitch] = THROWN[e.kind] ?? THROWN.kamen; if (out) audio.play(out, { x: e.x, pitch }); });
+  on('throw.land', (e) => { const land = (THROWN[e.kind] ?? THROWN.kamen)[1]; if (land) audio.play(land, { x: e.x, gain: 0.7 }); });
   on('sigil.burst', (e) => audio.play(SIGIL[e.kind] ?? 'mon.krystal', { x: e.x }));
   for (const name of ['ward.break', 'spell.eat']) on(name, (e) => audio.play('kouzlo.ticho.rana', { x: e.x }));
   on('echo.burst', (e) => audio.play('kouzlo.ozvena', { x: e.x }));

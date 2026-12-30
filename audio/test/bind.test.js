@@ -84,7 +84,8 @@ test('ores, bolts, sigils and guardians have sounds, mines get louder with depth
   const fire = (name, e) => { audio.calls.length = 0; handlers[name].forEach((f) => f({ who: 'f', x: 1, y: 1, ...e }, name)); check(audio); return audio.calls; };
   for (const kind of ['zazeh', 'horeni', 'zmrazeni', 'blesk', 'jiskra', 'ozvena', 'uskok', 'vybuch', 'krev', 'hora', 'stit']) assert.equal(fire('ore', { kind }).length, 1, kind);
   for (const kind of ['chlad', 'mech']) assert.equal(fire('ore', { kind }).length, 0, kind);
-  for (const kind of ['balvan', 'mince', 'kahan', 'pavucina', 'vytrus', 'pisk', 'jine']) assert.equal(fire('bolt.end', { kind, how: 'hit' }).length, 1, kind);
+  for (const kind of ['repa', 'kuzelka', 'kamen', 'balvan', 'mince', 'kahan', 'pavucina', 'vytrus', 'sipka', 'nezname']) assert.equal(fire('throw.land', { kind }).length, 1, kind);
+  for (const kind of ['pisk', 'prach', 'repa', 'nezname']) fire('throw', { kind });
   for (const kind of ['koreny', 'kruh', 'zaval', 'rampouch', 'zar', 'houby', 'smola']) assert.equal(fire('sigil.burst', { kind }).length, 1, kind);
   assert.ok(fire('enemy.phase', {}).some(([k, l]) => k === 'level' && l === 3));
   for (const mine of ['hlubina', 'koreni', 'sluj']) { let last = 0; for (let n = 1; n <= 10; n++) { const s = soundOf(`${mine}-${n}`); assert.ok(PLACES[s.place] && TRACKS[s.track] && s.level >= last, `${mine}-${n}`); last = s.level; } assert.equal(last, 3); }

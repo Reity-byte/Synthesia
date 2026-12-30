@@ -49,8 +49,8 @@ export const sber = {
   /** Co se dá právě udělat pro Pařeza a Rohlenu. Nic nemění, čte to magická mapa. */
   ukoly(w) {
     if (!w.run) return []; const { order } = new Trade({ w }), t = data.ukoly, out = [], hot = MATERIALS[data.poptavka.co[wanted(w.day)]].nazev;
-    if (!order.done) out.push({ id: 'sber.zakazka', nazev: t.zakazka, text: t.zakazka_text.replace('{n}', MATERIALS[order.id].nazev.toLowerCase()).replace('{m}', order.have), place: 'les', x: 500, druh: w.memo.sekera ? 'ukol' : 'nabidka' });
-    out.push({ id: 'sber.shani', nazev: t.shani, text: t.shani_text.replace('{n}', hot), place: 'plane', x: 432, druh: 'nabidka' }); return out;
+    if (!order.done) out.push({ id: 'zakazka', nazev: t.zakazka, text: t.zakazka_text.replace('{n}', MATERIALS[order.id].nazev.toLowerCase()).replace('{m}', order.have), place: 'les', x: 500, druh: w.memo.sekera ? 'ukol' : 'nabidka' });
+    out.push({ id: 'shani', nazev: t.shani, text: t.shani_text.replace('{n}', hot), place: 'plane', x: 432, druh: 'nabidka' }); return out;
   },
   won(w, who) { return Boolean(at(w)?.hunt.won(who)); },
   lost(w, by) { if (String(by).startsWith('kanec-')) return { talk: 'sber.rohlena.nasla', place: 'plane', x: 440 }; },

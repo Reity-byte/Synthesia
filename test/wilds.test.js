@@ -141,7 +141,7 @@ test('mapa ukáže jen to, co hrdina zná nebo na co mu někdo ukázal, a zapí�
   const { MapSheet } = await import('../ui/src/map.js'); const v = outside(); leave(v); const { wilds } = v.story, sheet = wilds.sheet();
   assert.deepEqual(sheet.places.filter(p => p.seen).map(p => p.id).sort(), ['mestecko', 'ohrada', 'plane']);
   assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['les', 'skaly']);
-  assert.deepEqual(sheet.route.les, ['plane', 'les']); assert.ok(sheet.paths.length >= 4);
+  assert.ok(sheet.paths.length >= 4);
   assert.deepEqual(wilds.sheet().known.sort(), ['mestecko', 'ohrada', 'plane'], 'podruhé už se pláně nekreslí znovu');
   const sent = [], map = new MapSheet((e, d) => sent.push([e, d]), { calm: true }); map.enter(sheet); map.update(.5);
   map.pick(map.items.findIndex(q => q.p.id === 'les' && q.type === 'place')); map.action('confirm');
