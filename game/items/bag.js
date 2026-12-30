@@ -18,7 +18,9 @@ const known = id => { if (!Object.hasOwn(MATERIALS, id)) throw new Error(`Nezná
 export const stackOf = (run, id) => [...run.today.batoh?.suroviny?.[id] ?? [0, 0, 0]];
 export const countOf = (run, id) => stackOf(run, id).reduce((a, b) => a + b, 0);
 /** Přidá surovinu a vrátí, kolik jí teď je. */
-export function addMaterial(run, id, n = 1, jakost = 2) { const pile = stackOf(run, known(id)); pile[Math.max(1, Math.min(3, jakost)) - 1] += n; bagOf(run).suroviny[id] = pile; return countOf(run, id); }
+export function addMaterial(run, id, n = 1, jakost = 2) { const pile = stackOf(run, known(id)); pile[Math.max(1, Math.min(3, jakost)) - 1] += n; bagOf(run).suroviny[id] = pile; (run.keep.videl ??= {})[id] = true; return countOf(run, id); }
+/** Držel ji už někdy v ruce? Tohle si pamatuje i po smrti. */
+export const hasSeen = (run, id) => Boolean(run.keep.videl?.[id] || MATERIALS[id].hromek);
 /**
  * Odebere surovinu a vrátí jakosti odebraných kusů, např. [3, 2]. Když jí není dost, nevezme nic a vrátí null.
  * jakost = jen z té hromádky; jinak bere od nejhorší, s best od nejlepší.
