@@ -275,7 +275,7 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Tělesa navíc v `game.bodies`: `srp` (letící řez) a `kamen` (kameny ze země).
 - Události: `flash { from, to, move, back }` při zmizení; `hit` nese celé `weapon` a `special` (zásah, při kterém zabrala vlastnost).
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
-- `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo má `steadfast`, toho nestáhne.
+- `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
 - `heroMods.against?.(enemy)` je násobek poškození podle cíle (například proti nestvůrám).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
 
