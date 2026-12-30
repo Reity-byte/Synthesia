@@ -2,16 +2,17 @@
 // Barvy dílů, aury a jejich síla jsou tabulky: nový materiál = nový řádek.
 import { C } from './palette.js';
 import { Pix } from './pix.js';
-const { P1, P2, P3, P4, P5, S1, S2, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3, A4, D1, D2, R1, R2, R3 } = C;
+const { P1, P2, P3, P4, P5, S1, S2, S3, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S4, B1, B2, B3, B4, B5, F1, F2, F3, F4, A1, A2, A3, A4, D1, D2, R1, R2, R3 } = C;
 
 /** [stín, tělo, světlo, ostří] */
 export const METAL = {
   zelezo: [B1, B2, B3, B4], ocel: [A1, A2, A3, A4], med: [W2, W3, W4, W5], stribro: [B2, B3, B4, B5], zlato: [W3, W4, F3, F4],
   cerny: [P2, P3, P4, A2], kostena: [W4, S4, B4, B5],
   kalena: [P3, B1, B2, A4], zvonovina: [W2, W4, W5, F4], damasek: [P3, B1, B3, A4], svecene: [B2, B4, B5, F4], ruzove: [P5, D1, D2, B5], zla: [P1, S1, P5, D1],
+  cin: [P3, B2, B3, B4], sirna: [W3, W5, F4, B5], ledova: [A2, A3, A4, B5], solna: [B2, D2, B4, B5], magnet: [P1, P3, B1, B3], rtutova: [P4, B2, B4, B5], blesk: [P3, A1, A3, F4], krevel: [P2, F1, S2, S3], manova: [A1, V4, A3, A4], opal: [P5, D2, A4, B5], sopecna: [P1, W1, F2, F4], mesicni: [P2, P4, A3, B5], draci: [W1, F1, F3, F4], srdce: [S1, D1, S4, B5], olovo: [P2, P4, B2, B3], mechova: [V1, V2, V4, V5], slunecni: [W4, F3, F4, B5],
 };
 /** [tmavá, základ, světlá] */
-export const GRIP = { drevo: [W1, W2, W3], kuze: [W1, W3, W4], tmava: [P2, P3, P4], kost: [B2, B3, B4], uhel: [P1, P2, B1], eben: [P1, P2, P4] };
+export const GRIP = { drevo: [W1, W2, W3], kuze: [W1, W3, W4], tmava: [P2, P3, P4], kost: [B2, B3, B4], uhel: [P1, P2, B1], eben: [P1, P2, P4], borovice: [W3, W5, S4], javor: [S1, S2, S4], zeleznik: [P2, B1, B2] };
 /** Omotávka podle suroviny: stejná kůže jako na ponku. [tmavá, základ, světlá] */
 export const WRAP = {
   kuze_zajic: [B2, B3, B4], kuze_srnec: [W3, W4, W5], kuze_kanec: [P2, W1, W2], kozesina_vlci: [P2, B1, B2],
@@ -21,7 +22,7 @@ export const WRAP = {
 /** Které sloupce předlohy omotávka kryje; zbytek je holé dřevo. */
 const WRAPPED = { mec: [4, 9], katana: [1, 11], obourucak: [3, 15], dyky: [1, 5], kopi: [22, 33], sekera: [3, 10], kladivo: [3, 10], kosa: [9, 18] };
 export const CLOTHS = { bila: [B3, B4, B5], zelena: [V2, V3, V4], modra: [A1, A2, A3], zluta: [W4, W5, F4], hneda: [W1, W2, W3], seda: [B1, B2, B3], cerna: [P1, P2, P3], fialova: [P4, P5, D1], zlata: [W5, F3, F4] };
-export const CHARM = { pirko: [A2, A4], zub: [B3, B5], kamen: [F1, F3], mince: [W4, F4], kolecko: [W3, W5], perla: [B3, B5], sklo: [F2, F4], kalna: [P3, B2], pecet: [S1, S2] };
+export const CHARM = { pirko: [A2, A4], zub: [B3, B5], kamen: [F1, F3], mince: [W4, F4], kolecko: [W3, W5], perla: [B3, B5], sklo: [F2, F4], kalna: [P3, B2], pecet: [S1, S2], rubin: [S1, F2], safir: [A1, A3], smaragd: [V2, V5], topaz: [W5, F4], ametyst: [P5, D1] };
 /** Aura od tmavé po žhavou. Rumělka jen v kletbě hrdinovy zbraně, cizí zelená nikde. */
 export const AURA = {
   zar: [F1, F2, F3, F4], mraz: [A1, A2, A3, A4], stin: [P3, P4, P5, D1], jed: [V3, V4, V5, V6], usvit: [P5, D1, D2, S4],

@@ -376,7 +376,7 @@ export class Story {
   // --- odměny a konec ------------------------------------------------------
 
   reward(xp, delay = .6) {
-    const up = gainXp(this.run, xp);
+    const up = gainXp(this.run, Math.round(xp * (data.xp.nasobek ?? 1)));      // jediné místo, kudy zkušenosti přicházejí
     if (!up) return;
     this.applyMods(); this.game.player.hp = this.game.player.maxHp = this.game.heroMods.maxHp;
     this.game.save();
