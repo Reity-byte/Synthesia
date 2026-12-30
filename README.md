@@ -3,6 +3,7 @@
 Plošinovka v čistém JavaScriptu o žebrákovi bez paměti, který se po smrti vrací na ráno téhož dne. „Beze jména“ je zatím jen pracovní název ve hře.
 
 Hotová je první část: mokrá ulička s volbou přání, Ohrada s výcvikem (jde přeskočit), souboje s Jírou a Vránou a boss Zvon.
+V městské části jde v Ohradě u Zvonova domu cvičit: kláda přidává svaly, hrazda výšku. Hrdina se změní ráno po výcviku (`game/work/training.js`, čísla v `design/vycvik.json`).
 
 Po výhře nad Zvonem občas přijde Důra se vzkazem, že v Ohradě někdo hrdinu vyzývá (`game/challenge.js`, texty a časování `design/vyzvy.json`).
 

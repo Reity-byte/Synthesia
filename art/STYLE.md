@@ -93,7 +93,7 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Všechny volby editoru jsou tabulky v `look.js`: účesy (`HAIR`), barvy vlasů, pleť, oči, hadr, tvář. Nová volba = řádek v tabulce a název v `ui/src/strings.cs.js` (hlídá to `test/look.test.js`).
 - `wear(look)` oblékne hrdinu všude, kde se kreslí. `drawHero(q, { look })` nakreslí jiného. Výchozí `DEFAULT` je původní hrdina pixel po pixelu.
 - Vzhled leží v `run.keep.look`, takže přežije návrat po smrti. Neznámé hodnoty nahradí `asLook` výchozími.
-- `height` a `build` jsou plynulá čísla, editor nabízí -1 až 1, kresba drží do 2. Tudy může jednou jít výcvik postavy: přičíst natrénované k vybranému a počítat míry v `bodyOf`. Plocha zásahu v jádru se nemění.
+- `height` a `build` jsou plynulá čísla, editor nabízí -1 až 1, kresba drží do 2. Tudy jde výcvik: `wear(look, { vyska, svaly })` přičte natrénované k vybranému, nejvýš do `PEAK`. Od poloviny stupně svalů má hrdina holé paže. Plocha zásahu v jádru se nemění.
 - Červená nit, dobré boty a světlý pramen ve vlasech patří k příběhu, proto se nevybírají.
 
 ## Přechod dne, večera a noci (2026-12-30, přání Lucase)

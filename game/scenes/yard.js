@@ -7,6 +7,7 @@ import { windAt } from '../../art/wind.js';
 import { buildRibs, buildSkyline, mistBand } from '../../art/scenes/paint.js';
 import { bunting, cloudShade, createAir, pennant } from '../../art/scenes/air.js';
 import { FRONT_W, YARD, applyShade, buildFenceShade, buildYardBack, buildYardFence, buildYardFront, buildYardGround, crowdWave, drawBell, drawCrowd, drawCrowdNear, drawCrowdRear, drawSky, drawTorch, drawTrough } from '../../art/scenes/yard.js';
+import { drawGym } from '../work/trainart.js';
 import { VH, VW } from '../easel.js';
 
 const { P1, P2, P3, P4, P5, D1, W1, W2, W3, W4, W5, B1, B2, B3, S2, S3, F3, V3, V4, V5 } = C;
@@ -42,7 +43,7 @@ export function createYard(easel) {
   const air = createAir({ ground: G, width: YARD.w, torches: YARD.torches, chimneys: [...town.chimneys.map(([x, y]) => [x, y, .3]), ...roofs.chimneys.map(([x, y]) => [x, y, .5])] });
   const put = (x, y, c, d) => easel.put(x, y, c, d);
   const layer = new Pix(VW, 270), groove = new Uint8Array(YARD.w);
-  const S = { t: 0, mood: 'dopoledne', sky: { from: 'dopoledne', to: 'dopoledne', k: 1 }, crowd: 'klid', bell: { a: 0, v: 0, fall: 0, down: false }, bench: false, planks: 0, hero: 480, cam: 0, waves: [], calm: false };
+  const S = { t: 0, mood: 'dopoledne', sky: { from: 'dopoledne', to: 'dopoledne', k: 1 }, crowd: 'klid', bell: { a: 0, v: 0, fall: 0, down: false }, bench: false, planks: 0, hero: 480, cam: 0, waves: [], calm: false, gym: null };
 
   const bellStep = () => {
     const b = S.bell;
@@ -108,6 +109,7 @@ export function createYard(easel) {
       for (let i = 0; i < VW; i++) if (groove[i + cam]) { easel.put(i, G + 5, P2); easel.put(i, G + 6, W1); easel.put(i, G + 4, W4); }
       drawTrough(put, cam, t);
       if (S.bench) bench();
+      if (S.gym && cam > 200) drawGym(easel, t, S.gym);
       if (zone) ropes(zone);
       if (S.bell.down) { layer.clear(); drawBell(layer, cam, S.bell.a, S.bell.fall); layer.blit(fb, 0, 0, false, 1, depth); }
       layer.clear(); YARD.torches.forEach((q, n) => { if (turn(dusk, n) > 0) drawTorch(layer, wx(q.x), q.y, t, q.x); }); layer.blit(fb, 0, 0, false, 1, depth);

@@ -1,5 +1,6 @@
 // Jeviště: ze stavu jádra a příběhu složí jeden snímek světa. Nic nerozhoduje, jen kreslí.
 import { C } from '../art/palette.js';
+import { bodyOf, current } from '../art/look.js';
 import { moodAt, skyAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
@@ -8,6 +9,7 @@ import { drawClub } from '../art/challengers.js';
 import { createAlley } from './scenes/alley.js';
 import { rainAt } from './town-life.js';
 import { createTown } from './scenes/town.js';
+import { gymMarks } from './work/training.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
@@ -94,7 +96,7 @@ export class Stage {
     if (this.inTown) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, vy: v.vy, face: v.facing, ground: v.onGround, free: !game.locked, calm: this.calm });
     else if (this.inAlley) scene.step({ x: v.x, y: v.y, vx: v.vx / 60, face: v.facing, ground: v.onGround, free: !game.locked });
     else {
-      scene.S.crowd = this.crowd; scene.S.calm = this.calm; scene.S.bench = Boolean(this.tutorial);
+      scene.S.crowd = this.crowd; scene.S.calm = this.calm; scene.S.bench = Boolean(this.tutorial); if (!this.activity) scene.S.gym = game.run?.today.flags.stage === 'mesto' ? { marks: gymMarks(game.run) } : null;
       const bell = game.bodies.find(b => b.kind === 'bell');
       if (bell) scene.hang(bell.state === 'hanging' ? null : bell.y - YARD.bell.y - YARD.bell.h);
       const zvon = this.#dragging(); if (zvon) scene.drag(zvon.x - zvon.facing * 40);
@@ -155,7 +157,7 @@ export class Stage {
   above(px, y) { return [Math.max(14, Math.min(466, Math.round(px - this.easel.cam))), Math.max(46, Math.round(y - (this.top ?? 0)))]; }
   anchors(into) {
     const { game } = this, hero = this.heroView();
-    into.hrdina = this.above(hero.x, hero.y - (this.sitting ? 26 : HEIGHT.hrdina));
+    into.hrdina = this.above(hero.x, hero.y - (this.sitting ? 26 : HEIGHT.hrdina + Math.max(0, Math.round(bodyOf(current()).leg + bodyOf(current()).torso))));
     if (this.inAlley) { into.kvicala = this.above(...KVICALA); into.okno = this.above(game.player.x + 40, 96); }
     for (const [id, at] of Object.entries(ELSEWHERE)) into[id] = this.above(...at);
     for (const p of [...game.props.filter(q => q.type === 'npc'), ...game.enemies]) into[p.kind] = this.above(p.px ?? p.x, (p.py ?? p.y) - this.easel.drop - (p.anim === 'sit' ? 32 : HEIGHT[p.kind] ?? 36));

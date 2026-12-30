@@ -116,7 +116,7 @@ export function start(canvas) {
   }
   function pause() {
     if (game.mode !== 'play' || overlay.busy) return;
-    game.pause(); ui.show('pause');
+    story.activity?.held?.clear(); game.pause(); ui.show('pause');     // puštění během pauzy by se k činnosti nedostalo
   }
 
   // --- ovládání --------------------------------------------------------------
@@ -165,7 +165,7 @@ export function start(canvas) {
 
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
-    wear(game.run?.keep.look);
+    wear(game.run?.keep.look, story.body);
     Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
     stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
     stage.effects.force = Math.min(1, game.settings.shake);
