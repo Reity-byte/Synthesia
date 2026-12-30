@@ -74,7 +74,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
     buf.limb(sx + off, sy + 1 + low, k[0], k[1], 1.6 + thick + muscle * .25, 1.3 + thick + muscle * .2, muscle > .5 ? skin === s3 ? s2 : s1 : shade); if (muscle > .5) buf.px(Math.round(mix(sx + off, k[0], .5)), Math.round(mix(sy + 1, k[1], .5)) - 1, skin); buf.limb(k[0], k[1], x, y, 1.2 + thick, 1.2 + thick, skin); buf.disc(x, y, 1.7, skin);
     return [x, y];
   };
-  arm(q.hb, -2 - bw, s2, s1);
+  const wrist2 = arm(q.hb, -2 - bw, s2, s1);
   leg(q.b, -1.5, s1, P2, [W2, P1, W4]);
   leg(q.f, 1.5, s3, P3, [W3, W1, W5]);
   // pytlovina: velký cizí hadr, hlavní silueta
@@ -107,7 +107,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
     buf.poly([[sx - 6, sy + 5], [sx + 6, sy - 1], [wrist[0] + 5, wrist[1] - 2], [wrist[0] + 7, wrist[1] + 1], [wrist[0] + 3, wrist[1] + 3], [sx + 6, sy + 4]], B5);
     buf.line(sx + 2, sy + 4, wrist[0], wrist[1] + 3, R3);
   }
-  return { buf, wrist: [wrist[0] - OX - 1, wrist[1] - OY] };
+  return { buf, wrist: [wrist[0] - OX - 1, wrist[1] - OY], wrist2: [wrist2[0] - OX - 1, wrist2[1] - OY] };
 }
 
 // ---- Jíra Špalek: čtverec s malou hlavou

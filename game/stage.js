@@ -6,6 +6,7 @@ import { HeroArt, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { Effects } from '../art/effects.js';
 import { drawClub } from '../art/challengers.js';
+import { drawCrescent, drawStone } from '../art/weapons.js';
 import { createAlley } from './scenes/alley.js';
 import { rainAt } from './town-life.js';
 import { createTown } from './scenes/town.js';
@@ -165,6 +166,8 @@ export class Stage {
     for (const b of game.bodies) {
       const v = b.view(alpha);
       if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'kuzelka') drawClub((x, y, c) => easel.put(x, y, c, 3), easel.wx(v.x), v.y - easel.drop - 5, v.t * 13 * v.facing); else if (v.kind === 'vlna') drawWave(easel, v, v.t);
+      else if (v.kind === 'srp') drawCrescent((x, y, c) => easel.put(easel.wx(v.x) + x * v.facing, v.y - easel.drop + y, c, 3), v);
+      else if (v.kind === 'kamen') drawStone((x, y, c) => easel.put(easel.wx(v.x) + x * v.facing, v.y - easel.drop + y, c, 4), v);
     }
     effects.paint(easel);
   }

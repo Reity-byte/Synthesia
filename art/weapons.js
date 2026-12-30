@@ -148,17 +148,17 @@ function ribbon(p, x, y, vzhled, t, sway, len = 11) {
  * Zbraň do bufferu, ruka je v (ox, oy). s: { a úhel (0 = vpřed, záporný = nahoru), len -1..1 zkrácení vodorovného švihu, flip ostří nahoru,
  * sheath, saya: katana v pochvě a úhel pochvy, t, sway, hot 0..1 = právě seká }
  */
-export function drawWeapon(w, { a = 0, len = 1, flip = false, sheath = false, saya = null, hip = [0, 0], t = 0, sway = 0, hot = 0, off = false } = {}) {
+export function drawWeapon(w, { a = 0, len = 1, flip = false, sheath = false, saya = null, hip = [0, 0], t = 0, sway = 0, hot = 0, off = false, only = false } = {}) {
   const p = off ? back : buf, art = ART[w.druh], aura = auraOf(w), paint = colors(w.vzhled, aura, t, hot); p.clear();
   const pommel = -art.at[0] * (w.druh === 'kopi' ? -.7 : 1), px = O + Math.cos(a) * pommel * len, py = O + Math.sin(a) * pommel * len;
-  if (!off && !sheath) ribbon(p, px, py, w.vzhled, t, sway, w.druh === 'dyky' ? 7 : 11);
+  if (!off && !sheath && !only) ribbon(p, px, py, w.vzhled, t, sway, w.druh === 'dyky' ? 7 : 11);
   if (saya !== null) {
     const g = [P1, P2, P3], X = O + hip[0], Y = O + hip[1];
     plot(p, SAYA, X, Y, saya, 1, true, ch => ch === 'x' ? (METAL[w.vzhled?.kov] ?? METAL.zelezo)[1] : ch === 'X' ? (METAL[w.vzhled?.kov] ?? METAL.zelezo)[2] : g['gGH'.indexOf(ch)]);
     if (sheath) { const c = Math.cos(saya), s = Math.sin(saya), G = GRIP[w.vzhled?.rukojet] ?? GRIP.drevo; for (let i = 1; i < 12; i++) { p.disc(X - c * i, Y - s * i, 1.3, i & 1 ? G[1] : G[0]); } p.disc(X - c * 1.5, Y - s * 1.5, 2.3, (METAL[w.vzhled?.kov] ?? METAL.zelezo)[1]); }
     if (sheath) ribbon(p, X - Math.cos(saya) * 12, Y - Math.sin(saya) * 12, w.vzhled, t, sway, 8);
   }
-  if (!sheath) plot(p, art, O, O, a, len, flip, paint);
+  if (!sheath && !only) plot(p, art, O, O, a, len, flip, paint);
   p.outline(aura && aura.tier > 2 && !sheath ? aura.ramp[0] : P1);
   if (sheath && aura && Math.sin(t * 5) > -.3) { const c = Math.cos(saya), s = Math.sin(saya); p.px(O + hip[0] + c, O + hip[1] + s - 1, aura.ramp[3]); p.px(O + hip[0] + c * 2, O + hip[1] + s * 2 - 1, aura.ramp[2]); }   // světlo prosvítá škvírou pochvy
   return { buf: p, ox: O, oy: O };
@@ -181,8 +181,8 @@ const icon = new Pix(64, 64);
 export function drawWeaponIcon(druh, vzhled = {}, aura = null, t = 0, rarita = 'epic') {
   const w = { druh, vzhled, aura, rarita }, art = ART[druh], a = -.785, mid = (art.rows[0].length / 2 - art.at[0]); icon.clear();
   const x = 32 - Math.cos(a) * mid, y = 32 - Math.sin(a) * mid, look = auraOf(w), paint = colors(vzhled, look, t, 0);
-  if (druh === 'dyky') plot(icon, art, 40, 46, -2.2, 1, true, paint);
-  plot(icon, art, druh === 'dyky' ? 22 : x, druh === 'dyky' ? 46 : y, druh === 'dyky' ? -.9 : a, 1, false, paint);
+  if (druh === 'dyky') plot(icon, art, 42, 44, -2.42, 1, true, paint);
+  plot(icon, art, druh === 'dyky' ? 22 : x, druh === 'dyky' ? 44 : y, druh === 'dyky' ? -.72 : a, 1, false, paint);
   icon.outline(P1);
   if (look) drawAura(w, { a, t, put: (i, j, c) => { i = Math.round(x + i); j = Math.round(y + j); if (!icon.get(i, j)) icon.px(i, j, c); } });
   return icon;
