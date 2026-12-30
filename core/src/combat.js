@@ -32,6 +32,7 @@ function strike(game, attacker, target) {
     }
     if (target.invulnT > 0) return;
     a.hit.add(target.id);
+    if (target.ward) return swallowed(game, attacker, target, dir, at);
     if (target.state === 'guard' && target.facing === -dir && !m.unblockable) return guard(game, attacker, target, m, dir, at);
     a.landed = true;
     attacker.onResult?.('hit');
@@ -40,6 +41,15 @@ function strike(game, attacker, target) {
   a.hit.add(target.id);
   a.landed = true;
   hurtEnemy(game, attacker, target, a, dir, at);
+}
+
+/** The silence around the hero takes the blow, whatever it was, and is gone. */
+function swallowed(game, attacker, player, dir, at) {
+  player.ward = null; player.invulnT = 0.35; player.vx = dir * 60;
+  attacker.takePush(-dir, [90, 0]);
+  attacker.onResult?.('blocked');
+  game.freeze(0.08); game.slow(0.5, 0.18); game.camera.shake(0.2, dir);
+  game.bus.emit('ward.break', at);
 }
 
 function guard(game, attacker, player, m, dir, at) {
@@ -151,6 +161,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
+  if (enemy.state === 'pile') return;          // fell apart, but not for good
   if (enemy.dead) enemy.takePush(dir, [Math.max(200, push[0] * 1.3), -190]);
   else if (shotDown) { enemy.takePush(dir, [60, 40]); enemy.staggerNow('air', enemy.def.airFall); }
   else if (critical) enemy.takePush(dir, push, enemy.def.passive ? 0.15 : 0.6);

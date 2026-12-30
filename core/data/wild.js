@@ -5,6 +5,10 @@
  *   enemy.nestvura true = a monster, holy weapons hurt it more
  *   enemy.sight     how far it notices the hero (220 when missing)
  *   enemy.splits    { kind, count }: what crawls out of it when it falls
+ *   enemy.fly       how high above the hero it hangs; falls when staggered and rests on the ground after a dive
+ *   enemy.rises     { after, hp }: falls apart once and gets up `after` s later, unless the heap is struck
+ *   enemy.bursts    { move, delay, w, h }: what is left of it bursts, among its own as well
+ *   move.blink      { at, behind }: vanishes that far into the wind-up and stands behind the hero
  *   move.sigil      { kind, delay, count, gap, w, h }: marks the ground under the hero, `delay` s later it strikes there
  *   move.throw.y    height it is thrown from      move.throw.gravity   0 = flies straight
  */
@@ -34,6 +38,16 @@ export const WILD_ENEMIES = {
       { move: 'bludicky', range: [50, 300], weight: 5, cooldown: 2, anyHeight: true },
       { move: 'kruh', range: [30, 260], weight: 4, cooldown: 3.4, anyHeight: true },
       { move: 'lucerna', range: [0, 31], weight: 5, cooldown: 0.8 },
+    ],
+  },
+  saman: {
+    name: 'Skřetí šaman', nestvura: true, w: 15, h: 27, hp: 190, poise: 85, poiseRegen: 9, stagger: 1.3, defeat: 'knockout', sight: 320,
+    walk: 60, run: 104, spacing: 126, think: [0.45, 0.9], patience: 4, counter: 'escape', steadfast: true, coins: 10, jump: null,
+    phases: [{ below: 0.5, pause: 0.8, opener: 'zablesk' }],
+    attacks: [
+      { move: 'trojhlas', range: [40, 280], weight: 4, cooldown: 3.6, anyHeight: true },
+      { move: 'zablesk', range: [60, 260], weight: 5, cooldown: 3 },
+      { move: 'hul', range: [0, 31], weight: 5, cooldown: 0.8 },
     ],
   },
   // --- bandité ---
@@ -66,6 +80,31 @@ export const WILD_ENEMIES = {
     name: 'Slizek', nestvura: true, w: 14, h: 12, hp: 24, poise: 18, poiseRegen: 8, stagger: 1, defeat: 'death',
     walk: 52, run: 96, spacing: 34, think: [0.7, 1.3], patience: null, coins: 0, jump: null,
     attacks: [{ move: 'skocek', range: [0, 120], weight: 1, cooldown: 1.6 }],
+  },
+  sliz_jantar: {
+    name: 'Jantarový sliz', nestvura: true, w: 28, h: 22, hp: 190, poise: 130, poiseRegen: 8, stagger: 1.4, defeat: 'death',
+    bursts: { move: 'vybuch', delay: 0.95, w: 92, h: 58 },
+    walk: 28, run: 52, spacing: 40, think: [0.6, 1.1], patience: null, steadfast: true, coins: 6, jump: null,
+    attacks: [
+      { move: 'chapadlo', range: [0, 34], weight: 5, cooldown: 0.8 },
+      { move: 'placnuti', range: [20, 170], weight: 3, cooldown: 3.4 },
+    ],
+  },
+  mura: {
+    name: 'Noční můra', nestvura: true, w: 22, h: 20, hp: 84, poise: 46, poiseRegen: 8, stagger: 1.5, defeat: 'death', sight: 260, fly: 58, airFall: 1.3,
+    walk: 58, run: 118, spacing: 64, think: [0.5, 1], patience: null, coins: 0, jump: null,
+    attacks: [
+      { move: 'strmhlav', range: [0, 190], weight: 5, cooldown: 1.6, anyHeight: true },
+      { move: 'prach', range: [30, 220], weight: 4, cooldown: 2.8, anyHeight: true },
+    ],
+  },
+  kostlivec: {
+    name: 'Kostlivec', nestvura: true, w: 15, h: 32, hp: 120, poise: 80, poiseRegen: 8, stagger: 1.1, defeat: 'death', rises: { after: 2.6, hp: 0.5 },
+    walk: 54, run: 92, spacing: 48, think: [0.4, 0.8], patience: null, coins: 0, jump: null,
+    attacks: [
+      { move: 'rez', range: [0, 35], weight: 5, cooldown: 0.5 },
+      { move: 'vypad', range: [36, 96], weight: 4, cooldown: 2 },
+    ],
   },
   rudozrout: {
     name: 'Rudožrout', nestvura: true, w: 34, h: 25, hp: 300, poise: 150, poiseRegen: 9, stagger: 1.5, defeat: 'death',
@@ -108,6 +147,13 @@ export const WILD_MOVES = {
                damage: 20, knock: [60, -230], stun: 0.42, hitstop: 0.10, armor: 0.5, unblockable: true, telegraph: 'unblockable' },
   lucerna:   { startup: 0.58, active: 0.14, recovery: 0.75, box: { x: 2, y: -34, w: 38, h: 32 },
                damage: 14, guardDamage: 30, lunge: 90, knock: [200, -90], stun: 0.32, hitstop: 0.09, armor: 0.5, telegraph: 'heavy' },
+  // Skřetí šaman: zmizí v záblesku a stojí za zády, tři znamení po sobě, hůl se zvonci
+  zablesk:   { startup: 1.12, active: 0.12, recovery: 0.95, blink: { at: 0.46, behind: 27 }, box: { x: 0, y: -34, w: 36, h: 34 },
+               damage: 16, guardDamage: 30, knock: [200, -110], stun: 0.34, hitstop: 0.09, armor: 0.7, telegraph: 'heavy' },
+  trojhlas:  { startup: 0.80, active: 0.10, recovery: 1.00, sigil: { kind: 'kruh', delay: 0.62, count: 3, gap: 76, w: 42, h: 70, stagger: 0.3 }, box: { x: 0, y: 0, w: 0, h: 0 },
+               damage: 17, knock: [60, -220], stun: 0.38, hitstop: 0.09, armor: 0.5, unblockable: true, telegraph: 'unblockable' },
+  hul:       { startup: 0.52, active: 0.10, recovery: 0.65, box: { x: 1, y: -36, w: 33, h: 34 },
+               damage: 12, guardDamage: 22, lunge: 90, knock: [210, -70], stun: 0.28, hitstop: 0.07 },
   // Vyhnaný sedlák: cep
   cep:       { startup: 0.78, active: 0.13, recovery: 0.95, box: { x: 8, y: -50, w: 48, h: 50 },
                damage: 20, guardDamage: 44, lunge: 60, knock: [190, -130], stun: 0.38, hitstop: 0.11, armor: 0.5, telegraph: 'heavy' },
@@ -125,6 +171,18 @@ export const WILD_MOVES = {
                damage: 16, guardDamage: 34, knock: [180, -120], stun: 0.36, hitstop: 0.09, armor: true, telegraph: 'heavy' },
   skocek:    { startup: 0.66, active: 0.50, recovery: 0.60, vault: true, swoop: 270, leapAt: 0.30, leapTime: 0.26, box: { x: -8, y: -12, w: 16, h: 13 },
                damage: 6, guardDamage: 10, knock: [90, -50], stun: 0.20, hitstop: 0.04 },
+  vybuch:    { startup: 0.1, active: 0.12, recovery: 0.1, box: { x: 0, y: 0, w: 0, h: 0 }, dive: 1,
+               damage: 24, poise: 130, knock: [260, -170], stun: 0.42, hitstop: 0.11, unblockable: true },
+  // Noční můra: složí křídla a padá, nebo setřepe prach
+  strmhlav:  { startup: 0.86, active: 0.70, recovery: 1.05, swoop: 340, box: { x: -13, y: -20, w: 26, h: 22 },
+               damage: 14, guardDamage: 26, knock: [150, -110], stun: 0.30, hitstop: 0.08, telegraph: 'heavy' },
+  prach:     { startup: 0.84, active: 0.06, recovery: 0.60, box: { x: 0, y: 0, w: 0, h: 0 },
+               damage: 10, guardDamage: 16, knock: [70, -40], stun: 0.34, hitstop: 0.05, throw: { kind: 'prach', speed: 105, y: 8, gravity: 0, damage: 20, poise: 40 } },
+  // Kostlivec
+  rez:       { startup: 0.56, active: 0.10, recovery: 0.60, box: { x: 2, y: -38, w: 36, h: 34 },
+               damage: 14, guardDamage: 24, lunge: 110, knock: [150, -60], stun: 0.28, hitstop: 0.07 },
+  vypad:     { startup: 0.78, active: 0.24, recovery: 0.85, box: { x: 4, y: -26, w: 40, h: 12 },
+               damage: 17, guardDamage: 32, lunge: 330, knock: [210, -70], stun: 0.32, hitstop: 0.08, armor: 0.7, telegraph: 'heavy' },
   // Rudožrout: krunýř z rudy, zepředu ho nerozbiješ
   chramst:   { startup: 0.54, active: 0.10, recovery: 0.70, box: { x: 12, y: -26, w: 30, h: 24 },
                damage: 15, guardDamage: 32, lunge: 130, knock: [200, -80], stun: 0.34, hitstop: 0.09, armor: true },

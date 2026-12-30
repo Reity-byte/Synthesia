@@ -1,4 +1,4 @@
-import { Bell, Thrown, Wave } from './bodies.js';
+import { Aftermath, Bell, Thrown, Wave } from './bodies.js';
 import { Camera } from './camera.js';
 import { resolveCombat } from './combat.js';
 import { Enemy } from './enemy.js';
@@ -161,6 +161,7 @@ export class Game {
     const at = { who: enemy.id, x: enemy.x, y: enemy.y };
     this.bus.emit('enemy.died', { ...at, kind: enemy.kind, by });
     if (enemy.def.splits) this.split(enemy);
+    if (enemy.def.bursts) this.bodies.push(new Aftermath(this, enemy));
     if (amount) this.bus.emit('coins', { ...at, amount });
     this.save();
   }
