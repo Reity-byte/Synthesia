@@ -2,7 +2,7 @@
 // Buffer 64x64, chodidla na (32, 56), postava kouká doprava.
 import { C } from './palette.js';
 import { Pix } from './pix.js';
-import { HAIR, HAIR_COLOR, SKIN, EYES, CLOTH, bodyOf, current, drawFace, drawTail, headOf } from './look.js';
+import { HAIR, HAIR_COLOR, SKIN, EYES, CLOTH, bodyOf, current, drawFace, drawTail, headOf, drawHelm, drawPlate } from './look.js';
 
 export const OX = 32, OY = 56;
 const { P1, P2, P3, P4, V1, V2, V3, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, R2, R3 } = C;
@@ -60,7 +60,7 @@ let buf; const heroBuf = new Pix(64, 64), foeBuf = new Pix(64, 64);
 // Vrací buffer a místo zápěstí, kde je uvázaná červená nit.
 export function drawHero(q, { blink = false, smear = 0, hurt = false, look = current() } = {}) {
   buf = heroBuf; buf.clear();
-  const SK = SKIN[look.skin], [s1, s2, s3] = SK, HC = HAIR_COLOR[look.hairColor], [c0, c1, c2, c3, c4] = CLOTH[look.cloth], body = bodyOf(look), { wide: bw, thick } = body, muscle = look.muscle ?? 0; // muscle = vytrénované svaly: rukávy povolí a paže zesílí
+  const SK = SKIN[look.skin], [s1, s2, s3] = SK, HC = HAIR_COLOR[look.hairColor], [c0, c1, c2, c3, c4] = look.armor?.plast ? [...look.armor.plast.slice(1), look.armor.plast[1], look.armor.plast[3]] : CLOTH[look.cloth], body = bodyOf(look), { wide: bw, thick } = body, muscle = look.muscle ?? 0; // muscle = vytrénované svaly: rukávy povolí a paže zesílí
   const hx = OX + q.hx, hy = OY + q.hy + body.leg * q.hy / 11, sx = hx + q.lean, sy = hy - 9 - body.torso; // ramena
   const leg = (f, off, skin, cloth, boot) => {
     const x = OX + f[0], y = OY + f[1] - 1, L = 5.6 + body.leg / 2, k = ik(hx + off, hy, x, y, L, L, 1);
@@ -87,6 +87,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
   buf.line(sx + 1, sy + 5, ...at(.62, 0), c0); buf.line(sx + 3, sy + 7, ...at(.82, 0), c0);
   buf.line(sx - 1, sy, sx + 4 + bw, sy, c2); buf.px(sx + 4 + bw, sy + 2, c2); buf.px(sx + 5 + bw, sy + 3, c2);
   buf.rect(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), 3, 3, c3); buf.px(Math.round(mix(sx, hx, .6)) - 3, Math.round(mix(sy, hy, .75)), c4); // záplata
+  if (look.armor?.telo) drawPlate(buf, look.armor.telo, [sx, sy], [hx, hy], bw);
   buf.limb(sx - 4, sy, sx + 2, sy - 1, 1.6, 1.4, c0); // kapuce za krkem
   const hd = [Math.round(sx - 7 + q.hd[0]), Math.round(sy - 13 + q.hd[1])];
   const sw = q.hair ?? 0, up = lift * .9 + Math.abs(sw) * .35; // dva volné prameny vzadu, jeden z nich světlý
@@ -97,6 +98,7 @@ export function drawHero(q, { blink = false, smear = 0, hurt = false, look = cur
   if (hurt) { for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, P1); buf.px(hd[0] + x + (x < 9 ? 1 : -1), hd[1] + 8, P1); } buf.rect(hd[0] + 8, hd[1] + 11, 2, 1, P1); }
   if (blink && !hurt) for (const x of [7, 11]) { buf.px(hd[0] + x, hd[1] + 8, s3); buf.px(hd[0] + x, hd[1] + 9, s1); }
   if (look.face !== 'cista') drawFace(buf, look.face, ...hd, { skin: SK, hair: HC });
+  if (look.armor?.hlava) drawHelm(buf, look.armor.hlava, look.armor.chochol, ...hd, sw);
   let wrist;
   if (q.out > .5) wrist = arm(q.hf, 2 + bw, s3, c0);
   else { wrist = [sx + q.hf[0], sy + 1 + q.hf[1]]; if (muscle > .5) { // vytrénovaná paže visí před hadrem holá

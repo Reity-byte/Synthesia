@@ -20,7 +20,8 @@
    "v": "med",
    "staty": {
     "rychlost": 0.03
-   }
+   },
+   "prid": "Měděn"
   },
   "ruda_zelezo": {
    "nazev": "Železná ruda",
@@ -33,7 +34,8 @@
    "hromek": 6,
    "staty": {
     "otres": 0.03
-   }
+   },
+   "prid": "Železn"
   },
   "ruda_stribro": {
    "nazev": "Stříbrná ruda",
@@ -46,7 +48,8 @@
    "staty": {
     "rychlost": 0.04
    },
-   "aura": "duch"
+   "aura": "duch",
+   "prid": "Stříbrn"
   },
   "ruda_modra": {
    "nazev": "Modrá ruda",
@@ -59,7 +62,8 @@
    "staty": {
     "rychlost": 0.06
    },
-   "aura": "mraz"
+   "aura": "mraz",
+   "prid": "Modr"
   },
   "ruda_nocni": {
    "nazev": "Noční ruda",
@@ -72,7 +76,8 @@
    "staty": {
     "poskozeni": 0.08
    },
-   "aura": "stin"
+   "aura": "stin",
+   "prid": "Noční"
   },
   "ruda_hvezdna": {
    "nazev": "Hvězdná ruda",
@@ -86,7 +91,8 @@
     "poskozeni": 0.06,
     "otres": 0.12
    },
-   "aura": "zar"
+   "aura": "zar",
+   "prid": "Hvězdn"
   },
   "kost_zeber": {
    "nazev": "Kost z Žeber",
@@ -100,7 +106,8 @@
     "poskozeni": 0.12,
     "otres": 0.12
    },
-   "aura": "usvit"
+   "aura": "usvit",
+   "prid": "Obří"
   },
   "drevo_briza": {
    "nazev": "Bříza",
@@ -270,7 +277,8 @@
    "v": "pirko",
    "staty": {
     "rychlost": 0.02
-   }
+   },
+   "prid": "Opeřen"
   },
   "kel": {
    "nazev": "Kančí kel",
@@ -282,7 +290,8 @@
    "v": "zub",
    "staty": {
     "poskozeni": 0.03
-   }
+   },
+   "prid": "Kančí"
   },
   "zub_goblini": {
    "nazev": "Gobliní zub",
@@ -294,7 +303,8 @@
    "v": "zub",
    "staty": {
     "otres": 0.04
-   }
+   },
+   "prid": "Gobliní"
   },
   "jantar": {
    "nazev": "Jantar",
@@ -307,7 +317,8 @@
    "staty": {
     "zdravi": 6
    },
-   "aura": "zar"
+   "aura": "zar",
+   "prid": "Jantarov"
   },
   "krystal_many": {
    "nazev": "Krystal many",
@@ -320,7 +331,8 @@
    "staty": {
     "poskozeni": 0.06
    },
-   "aura": "duch"
+   "aura": "duch",
+   "prid": "Křišťálov"
   },
   "strep_proklety": {
    "nazev": "Prokletý střep",
@@ -331,7 +343,8 @@
    "popis": "Chce, aby sis ho vzal{|a}.",
    "v": "kamen",
    "znak": "cursed",
-   "aura": "kleta"
+   "aura": "kleta",
+   "prid": "Proklet"
   },
   "zvonek_svaty": {
    "nazev": "Svěcený zvonek",
@@ -342,7 +355,8 @@
    "popis": "Nezvoní. Jen ty víš, že by mohl.",
    "v": "mince",
    "znak": "holy",
-   "aura": "svata"
+   "aura": "svata",
+   "prid": "Svat"
   },
   "oko_draci": {
    "nazev": "Dračí oko",
@@ -355,7 +369,8 @@
    "staty": {
     "poskozeni": 0.12
    },
-   "aura": "zar"
+   "aura": "zar",
+   "prid": "Dračí"
   },
   "maso": {
    "nazev": "Zvěřina",
@@ -863,7 +878,7 @@
    "nazev": "Obyčejn",
    "od": 0,
    "sila": 1,
-   "cena": 0.8,
+   "cena": 1,
    "aura": false,
    "barva": "B2"
   },
@@ -872,7 +887,7 @@
    "nazev": "Neobyčejn",
    "od": 1.2,
    "sila": 1.1,
-   "cena": 1.3,
+   "cena": 2,
    "aura": false,
    "barva": "V5"
   },
@@ -881,7 +896,7 @@
    "nazev": "Vzácn",
    "od": 2.2,
    "sila": 1.22,
-   "cena": 2.4,
+   "cena": 4,
    "aura": false,
    "barva": "A2"
   },
@@ -890,7 +905,7 @@
    "nazev": "Epick",
    "od": 3.2,
    "sila": 1.38,
-   "cena": 5,
+   "cena": 9,
    "aura": true,
    "barva": "D1"
   },
@@ -899,7 +914,7 @@
    "nazev": "Legendární",
    "od": 4.2,
    "sila": 1.58,
-   "cena": 11,
+   "cena": 22,
    "aura": true,
    "barva": "F3"
   },
@@ -908,7 +923,7 @@
    "nazev": "Mýtick",
    "od": 5,
    "sila": 1.82,
-   "cena": 26,
+   "cena": 55,
    "aura": true,
    "barva": "F4"
   },
@@ -917,7 +932,7 @@
    "nazev": "Božsk",
    "od": 5.7,
    "sila": 2.2,
-   "cena": 70,
+   "cena": 150,
    "aura": true,
    "barva": "B5"
   }
@@ -990,5 +1005,97 @@
     }
    ]
   }
+ },
+ "minut_za_vlastni": 120,
+ "vykup": 0.7,
+ "kaleni": {
+  "zar": 0.54,
+  "okno": 0.085,
+  "chladne": 0.2
+ },
+ "dialogy": {
+  "kovar.kladivo": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Pět kusů, za který bych se nestyděl. Visej támhle, ať je vidím."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Tohle je moje první kladivo. Nic na něm není. Proto na něm poznáš každou chybu."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je lehčí, než vypadá. Násadu má vyhlazenou od cizí dlaně."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Odteď si u mě můžeš kovat svoje. Ponk je pod oknem. Rozvrhni si to a sežeň, co chybí."
+    }
+   ],
+   "do": "@zpet"
+  },
+  "kovar.ponk": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Uhel, deska, hlava. Co máš, to polož. Co nemáš, to si nakresli."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Železo, jasan a kůži ti prodám. Všechno lepší je venku za zdí."
+    }
+   ],
+   "do": "@ponk"
+  },
+  "kovar.dost.vlastni": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Pro dnešek dost. Unavená ruka kazí železo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jen si něco rozvrhnu.",
+     "do": "@ponk"
+    },
+    {
+     "text": "Prodám ti, co jsem ukoval{|a}.",
+     "kdyz": "kusu>=1",
+     "do": "@vykup"
+    },
+    {
+     "text": "Dobře, zítra.",
+     "do": "@zpet"
+    }
+   ]
+  }
+ },
+ "hlasky": {
+  "mistr": [
+   "Tohle si pověsím. První z pěti.",
+   "Druhej. Neusni na tom.",
+   "Třetí. Začínáš mě štvát.",
+   "Čtvrtej. Ještě jeden, a promluvíme si."
+  ],
+  "kalit": "Do vody, až bude jak zralá třešeň.",
+  "brzo": "Moc brzo! Slyšíš, jak praská?",
+  "pozde": "Pozdě. Zůstane měkká.",
+  "akorat": "Slyšíš? Zpívá.",
+  "vlastni": {
+   "common": "No. Drží to pohromadě.",
+   "uncommon": "Tohle má tvář. Tvoji.",
+   "rare": "S tímhle bych šel do hradeb.",
+   "epic": "Ono to svítí. Nesahej na to!",
+   "legendary": "Tohle… tohle jsem viděl jednou. Za sklem.",
+   "mythical": "Zavři dveře. A nikomu ani slovo.",
+   "godly": "Já už nemám, co tě učit."
+  },
+  "vykup": [
+   "Vezmu ji. Nerad, ale vezmu.",
+   "Za tohle dám slušný peníze.",
+   "Dobrá ruka. Tady máš."
+  ]
  }
 }

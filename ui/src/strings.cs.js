@@ -32,7 +32,7 @@ export const T = {
   keys: { left: 'A', right: 'D', jump: 'mezerník', down: 'S', light: 'J', heavy: 'R', guard: 'F', dodge: 'Shift', interact: 'E' }, // E v souboji bude jednou léčit; léčení zatím není, tak ho neukazovat
   mouse: { light: 'left', guard: 'right', heavy: 'wheel' }, // na prkně se kreslí jako vyrytá myš před klávesou
   tutorial: { hold: 'podržet', skip: 'podrž Enter: jdu rovnou do kruhu' },
-  pause: { root: 'Chvíle klidu', settings: 'Nastavení', who: '', items: [['resume', 'Pokračovat'], ['who', 'Kdo jsem'], ['settings', 'Nastavení'], ['quit', 'Do hlavního menu']],
+  pause: { root: 'Chvíle klidu', settings: 'Nastavení', who: '', items: [['resume', 'Pokračovat'], ['who', 'Kdo jsem'], ['bag', 'Batoh'], ['settings', 'Nastavení'], ['quit', 'Do hlavního menu']],
     hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět' } },
   settings: { music: 'Hudba', sfx: 'Zvuky', amb: 'Déšť a ruch města', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}  (↑ přidat)`,

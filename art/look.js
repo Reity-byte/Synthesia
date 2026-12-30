@@ -61,6 +61,17 @@ export function drawFace(b, id, x, y, { skin: [dark, mid], hair: [h0, h1] }) {
     case 'paska': for (let i = 2; i < 13; i++) b.px(x + i, y + 8 - Math.round((i - 2) * .3), P1); return p(P1, [10, 7], [11, 7], [12, 7], [11, 8], [12, 8], [11, 9], [12, 9], [10, 8]);
   }
 }
+/** Kyrys přes hadr. s = ramena, h = boky. */
+export function drawPlate(b, [d, s, m, l], [sx, sy], [hx, hy], bw) {
+  const w = 5 + bw * .8; b.poly([[sx - w, sy], [sx + w, sy], [sx + w, sy + 4], [hx + w - .5, hy], [hx - w + 1, hy], [sx - w, sy + 4]], m); b.poly([[sx - w, sy], [sx - 1, sy], [hx - 1, hy], [hx - w + 1, hy], [sx - w, sy + 4]], s);
+  b.line(sx + 1, sy + 1, sx + w - 1, sy + 1, l); b.line(sx + 2, sy + 1, hx + 1, hy - 1, l); b.line(hx - w + 1, hy - 1, hx + w - 1, hy - 1, d); b.line(hx - w + 2, hy - 4, hx + w - 1, hy - 4, d);
+  b.disc(sx - w, sy + 1, 2.4, s); b.disc(sx + w, sy + 1, 2.6, m); b.px(sx + w, sy, l); b.px(sx + w + 1, sy, l); b.px(sx - w - 1, sy, m);
+}
+/** Přilba s otevřeným obličejem. x, y = levý horní roh hlavy. */
+export function drawHelm(b, [d, s, m, l], plume, x, y, sw = 0) {
+  if (plume) for (let i = 0; i < 12; i++) { const X = x + 7 - i, Y = y - 2 + i * i * .07 + Math.sin(i * .5) * .6 + Math.abs(sw) * i * .02; b.rect(X + sw * i * .05, Y, 2, 3 - i * .12, i % 3 ? plume[2] : plume[1]); b.px(X + sw * i * .05, Y, plume[3]); }
+  b.stamp(['.....mmmmm.....', '...smmllmmmm...', '..ssmllmmmmmm..', '.sssmlmmmmmmmm.', '.sssmlmmmmmmmm.', '.sssmmmmmmmmmm.', '.dddddddddddddd', '.sssm....m.....', '.sssm....m.....', '.sssm..........', '..ssm..........', '...ds..........'], x, y - 1, { d, s, m, l });
+}
 /** Volné vlasy za krkem. sw = vlání do strany, up = nadzvednutí při pádu. */
 export function drawTail(b, kind, [x, y], sw, up, [h0, h1, w]) {
   if (kind === 'volne') {
@@ -95,12 +106,13 @@ export const randomLook = (rnd = Math.random) => Object.fromEntries(Object.entri
 export const bodyOf = ({ height, build }) => ({ leg: height * 1.5, torso: height, arm: height * .5, wide: build, thick: build * .35 });
 
 export const PEAK = 2;                                      // výš už kresba nesahá
-let worn = DEFAULT, from = null, grown = '';
+let worn = DEFAULT, from = null, grown = '', clad = null;
 /** Obleče hrdinu všude, kde se kreslí. Volá se klidně každý snímek. Druhé číslo je, co k vybrané podobě přidal výcvik. */
-export function wear(look, { vyska = 0, svaly = 0 } = {}) {
-  const key = `${vyska} ${svaly}`; if (look === from && key === grown) return;
-  from = look; grown = key; worn = asLook(look);
+export function wear(look, { vyska = 0, svaly = 0 } = {}, armor = null) {
+  const key = `${vyska} ${svaly}`; if (look === from && key === grown && armor === clad) return;
+  from = look; grown = key; clad = armor; worn = asLook(look);
   if (vyska || svaly) worn = { ...worn, height: Math.min(PEAK, worn.height + vyska), build: Math.min(PEAK, worn.build + svaly), muscle: svaly };
+  if (armor) worn = { ...worn, armor };                     // zbroj: { telo, plast, hlava, chochol }, každé čtyři tóny nebo null
 }
 export const current = () => worn;
 
