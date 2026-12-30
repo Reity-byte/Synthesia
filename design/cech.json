@@ -1,0 +1,1479 @@
+{
+ "_": "Cech: lidé k najmutí, zakázky, vybavení domu a texty. Pravidla počítá game/guild/rules.js, tvar pro ostatní vlákna popisuje cech-rozhrani.md.",
+ "zalozeni": {
+  "cena": 80,
+  "dluh": 110,
+  "nalada": 60,
+  "zapis_dni": 2
+ },
+ "jmena_cechu": [
+  "Sedmé veslo",
+  "Bez pána",
+  "Mokrá ruka",
+  "Zlomený zvon"
+ ],
+ "urovne": [
+  {
+   "nazev": "Parta",
+   "povest": 0,
+   "lidi": 3,
+   "verni": 0
+  },
+  {
+   "nazev": "Cech",
+   "povest": 18,
+   "lidi": 5,
+   "verni": 1
+  },
+  {
+   "nazev": "Velký cech",
+   "povest": 80,
+   "lidi": 8,
+   "verni": 3
+  }
+ ],
+ "obory": {
+  "boj": "boj",
+  "stopa": "stopování",
+  "rec": "řeči"
+ },
+ "vybaveni": {
+  "prapor": {
+   "nazev": "Prapor",
+   "cena": 45,
+   "popis": "Na lavici čeká víc lidí a jméno se šíří rychleji."
+  },
+  "zvonek": {
+   "nazev": "Zvonek pro posly",
+   "cena": 70,
+   "popis": "O jednu zakázku denně víc."
+  },
+  "kotel": {
+   "nazev": "Kotel a kuchyně",
+   "cena": 40,
+   "popis": "Kdo jí doma, neodchází. Nálada roste."
+  },
+  "panak": {
+   "nazev": "Cvičný panák",
+   "cena": 60,
+   "popis": "Kdo zůstane doma, učí se."
+  },
+  "postele": {
+   "nazev": "Postele",
+   "cena": 50,
+   "popis": "Zranění se hojí o den rychleji."
+  }
+ },
+ "lide": [
+  {
+   "id": "boris",
+   "jmeno": "Boris Klát",
+   "rod": "m",
+   "od": 0,
+   "mzda": 5,
+   "zbran": "kladivo",
+   "kov": "zelezo",
+   "umi": {
+    "boj": 4,
+    "stopa": 1,
+    "rec": 1
+   },
+   "prednost": "stena",
+   "vada": "jedlik",
+   "prani": {
+    "druh": "surovina",
+    "id": "maso",
+    "n": 3
+   },
+   "hlas": [
+    "jira",
+    0.78
+   ],
+   "doplnek": [
+    "vousy",
+    "pas"
+   ],
+   "vzhled": {
+    "form": "on",
+    "hair": "hole",
+    "hairColor": "rez",
+    "skin": "svetla",
+    "face": "vousy",
+    "eyes": "modre",
+    "cloth": "hlina",
+    "height": 1.3,
+    "build": 1.8
+   },
+   "uvod": "Nosil jsem piana. Pak to piano spadlo.",
+   "umi_rec": "Stoupnu si před lidi. Většinou to stačí.",
+   "doma": "Je něco k jídlu?",
+   "vada_rec": "Ten chlap sní za dva. A pak se omluví, a sní za třetího.",
+   "prani_rec": "Tři kusy zvěřiny. Upečené najednou. Jednou v životě.",
+   "splneno": "Já… já to nejdřív jenom přivoním.",
+   "dobre": "Stál jsem tam. Oni pak odešli.",
+   "zle": "Stál jsem tam. Oni přišli zezadu.",
+   "venku": "Půjdu první. Vejdeš se za mě."
+  },
+  {
+   "id": "milka",
+   "jmeno": "Milka Drobná",
+   "rod": "f",
+   "od": 0,
+   "mzda": 4,
+   "zbran": "dyky",
+   "kov": "ocel",
+   "umi": {
+    "boj": 2,
+    "stopa": 4,
+    "rec": 2
+   },
+   "prednost": "sama",
+   "vada": "krade",
+   "prani": {
+    "druh": "penize",
+    "n": 40
+   },
+   "hlas": [
+    "vrana",
+    1.3
+   ],
+   "doplnek": [
+    "kapuce"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "kratke",
+    "hairColor": "uhel",
+    "skin": "osmahla",
+    "face": "pihy",
+    "eyes": "zelene",
+    "cloth": "bridlice",
+    "height": -1,
+    "build": -1
+   },
+   "uvod": "Tu tvoji kapsu jsem našla otevřenou. Tak jsem ji zavřela.",
+   "umi_rec": "Najdu cokoli. I když to nikdo neztratil.",
+   "doma": "Nic nechybí. Klidně to spočítej.",
+   "vada_rec": "Každá odměna, kterou Milka nese, cestou zhubne.",
+   "prani_rec": "Sestra dluží čtyřicet grošů. Tam, kde se dluží jen jednou.",
+   "splneno": "Tohle ti neukradnu. To je u mě hodně.",
+   "dobre": "Byla jsem tam a zpátky, než si toho všimli.",
+   "zle": "Všimli si toho.",
+   "venku": "Já půjdu tak, že o mně nebudeš vědět."
+  },
+  {
+   "id": "otakar",
+   "jmeno": "Otakar z Lípy",
+   "rod": "m",
+   "od": 0,
+   "mzda": 6,
+   "zbran": "mec",
+   "kov": "stribro",
+   "umi": {
+    "boj": 3,
+    "stopa": 1,
+    "rec": 3
+   },
+   "prednost": "jmeno",
+   "vada": "cest",
+   "prani": {
+    "druh": "kus",
+    "typ": "mec"
+   },
+   "hlas": [
+    "zvon",
+    1.35
+   ],
+   "doplnek": [
+    "sal"
+   ],
+   "zbroj": "ocel",
+   "vzhled": {
+    "form": "on",
+    "hair": "dlouhe",
+    "hairColor": "slama",
+    "skin": "svetla",
+    "face": "cista",
+    "eyes": "sede",
+    "cloth": "modrina",
+    "height": 1,
+    "build": 0
+   },
+   "uvod": "Rod z Lípy. Lípa už nestojí, rod taky ne.",
+   "umi_rec": "Se mnou platí i ti, kdo platit nechtěli. Kvůli tomu jménu.",
+   "doma": "Vyleštil jsem kliku. Dveře k ní bohužel ne.",
+   "vada_rec": "Pan Otakar na špinavou práci nesáhne. Ani za trojnásobek.",
+   "prani_rec": "Tenhle meč je půjčený. Chtěl bych jednou držet svůj.",
+   "splneno": "Tolik k tomu, že rod z Lípy nic nemá.",
+   "dobre": "Dohodli jsme se jako lidé. Já víc než oni.",
+   "zle": "Čest jsme zachránili. Zbytek ne.",
+   "venku": "Po tobě. Trvám na tom."
+  },
+  {
+   "id": "hedvika",
+   "jmeno": "Hedvika Suk",
+   "rod": "f",
+   "od": 0,
+   "mzda": 5,
+   "zbran": "sekera",
+   "kov": "zelezo",
+   "umi": {
+    "boj": 3,
+    "stopa": 2,
+    "rec": 1
+   },
+   "prednost": "parta",
+   "vada": "vztek",
+   "prani": {
+    "druh": "vybaveni",
+    "id": "kotel"
+   },
+   "hlas": [
+    "dura",
+    0.92
+   ],
+   "doplnek": [
+    "satek"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "cop",
+    "hairColor": "rez",
+    "skin": "svetla",
+    "face": "pihy",
+    "eyes": "jantar",
+    "cloth": "mech",
+    "height": 0.6,
+    "build": 1.3
+   },
+   "uvod": "V lese padají stromy. Tady padají lidi. Rozdíl skoro žádnej.",
+   "umi_rec": "Dej mě k lidem. Sama toho moc nezmůžu, v partě za tři.",
+   "doma": "Naštípala jsem dříví. A pak i stoličku.",
+   "vada_rec": "Když se jí něco nepovede, létají věci. Někdy i kolegové.",
+   "prani_rec": "Pořádnej kotel. Dům, kde se nevaří, je jenom bouda.",
+   "splneno": "Teď je to dům. Sedni si, jíš první.",
+   "dobre": "Šlo to od ruky. Všem.",
+   "zle": "Nechtěj vidět, co jsem udělala s těma dveřma.",
+   "venku": "Konečně vzduch. Ukaž, koho."
+  },
+  {
+   "id": "vit",
+   "jmeno": "Vít Pero",
+   "rod": "m",
+   "od": 0,
+   "mzda": 4,
+   "zbran": null,
+   "umi": {
+    "boj": 1,
+    "stopa": 1,
+    "rec": 4
+   },
+   "prednost": "pise",
+   "vada": "bojacny",
+   "prani": {
+    "druh": "prace",
+    "obor": "rec",
+    "n": 2
+   },
+   "hlas": [
+    "cvrcek",
+    1.15
+   ],
+   "doplnek": [
+    "pero",
+    "brasna"
+   ],
+   "vzhled": {
+    "form": "on",
+    "hair": "rozcuch",
+    "hairColor": "kastan",
+    "skin": "olivova",
+    "face": "cista",
+    "eyes": "tmave",
+    "cloth": "svestka",
+    "height": 0,
+    "build": -1
+   },
+   "uvod": "Vyhodili mě z opisovny. Opravil jsem tam zákon.",
+   "umi_rec": "Smlouvy, stížnosti, omluvy. A pak o tom napíšu, ať se to ví.",
+   "doma": "Píšu kroniku. Zatím je to jedna věta a tři škrty.",
+   "vada_rec": "Kde teče krev, tam Vít neteče. Vít tam prostě není.",
+   "prani_rec": "Dvě dobrá jednání, pod kterými bude moje jméno. Ne cizí.",
+   "splneno": "Podívej. Tady dole. To jsem já.",
+   "dobre": "Podepsali. Oba si myslí, že vyhráli.",
+   "zle": "Měl jsem krásnou řeč. Nenechali mě ji dokončit.",
+   "venku": "Já? Ven? Dobře. Budu… zapisovat."
+  },
+  {
+   "id": "zuzka",
+   "jmeno": "Zuzka Tříska",
+   "rod": "f",
+   "od": 0,
+   "mzda": 2,
+   "zbran": "katana",
+   "kov": "med",
+   "umi": {
+    "boj": 2,
+    "stopa": 2,
+    "rec": 2
+   },
+   "prednost": "uci",
+   "vada": "zbrkla",
+   "prani": {
+    "druh": "spolu",
+    "n": 4
+   },
+   "hlas": [
+    "dura",
+    1.4
+   ],
+   "doplnek": [
+    "celenka"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "jezek",
+    "hairColor": "slama",
+    "skin": "osmahla",
+    "face": "rasy",
+    "eyes": "modre",
+    "cloth": "hlina",
+    "height": -1,
+    "build": -0.5
+   },
+   "uvod": "Viděla jsem tě v Ohradě! Teda přes plot. Teda škvírou.",
+   "umi_rec": "Zatím nic! Ale učím se dvakrát rychleji než ostatní.",
+   "doma": "Dneska jsem se sekla jenom jednou!",
+   "vada_rec": "Zuzka vběhne do dveří dřív, než je někdo otevře.",
+   "prani_rec": "Vem mě ven. Chci stát vedle tebe, ne za plotem.",
+   "splneno": "Viděl{|a} jsi to? Viděl{|a}?! To jsem byla já!",
+   "dobre": "Povedlo se! Skoro všechno schválně!",
+   "zle": "Příště to bude lepší. Já už vím, co byla ta díra.",
+   "venku": "Teď? Teď hned? Už jdu! Už běžím!"
+  },
+  {
+   "id": "runa",
+   "jmeno": "Runa ze severu",
+   "rod": "f",
+   "od": 0,
+   "mzda": 6,
+   "zbran": "kopi",
+   "kov": "kostena",
+   "umi": {
+    "boj": 3,
+    "stopa": 4,
+    "rec": 1
+   },
+   "prednost": "rychla",
+   "vada": "samotarka",
+   "prani": {
+    "druh": "surovina",
+    "id": "paroh",
+    "n": 2
+   },
+   "hlas": [
+    "vrana",
+    0.8
+   ],
+   "doplnek": [
+    "kozesina"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "dlouhe",
+    "hairColor": "snih",
+    "skin": "svetla",
+    "face": "jizva",
+    "eyes": "modre",
+    "cloth": "bridlice",
+    "height": 1.4,
+    "build": 0.4
+   },
+   "uvod": "U nás se nečeká na lavici. U nás se chodí.",
+   "umi_rec": "Stopa mi vydrží tři dny. A jdu rychleji než ostatní.",
+   "doma": "Máte tu málo sněhu.",
+   "vada_rec": "Runa jde svým krokem. Kdo jde s ní, ten jí překáží.",
+   "prani_rec": "Dva parohy nad dveře. Doma by mi bez nich nikdo neotevřel.",
+   "splneno": "Teď vím, které dveře jsou moje.",
+   "dobre": "Šla jsem. Našla jsem. Jsem zpátky.",
+   "zle": "Stopa vedla do vody. Voda nemluví.",
+   "venku": "Drž krok."
+  },
+  {
+   "id": "jachym",
+   "jmeno": "Jáchym Kočka",
+   "rod": "m",
+   "od": 0,
+   "mzda": 5,
+   "zbran": "mec",
+   "kov": "zlato",
+   "umi": {
+    "boj": 2,
+    "stopa": 2,
+    "rec": 4
+   },
+   "prednost": "stesti",
+   "vada": "hraje",
+   "prani": {
+    "druh": "penize",
+    "n": 60
+   },
+   "hlas": [
+    "cvrcek",
+    0.85
+   ],
+   "doplnek": [
+    "klobouk"
+   ],
+   "vzhled": {
+    "form": "on",
+    "hair": "kratke",
+    "hairColor": "kastan",
+    "skin": "medena",
+    "face": "strniste",
+    "eyes": "jantar",
+    "cloth": "svestka",
+    "height": 0.5,
+    "build": 0
+   },
+   "uvod": "Vsadím se, že mě vezmeš. Jestli ne, stejně jsem vyhrál jinde.",
+   "umi_rec": "Mám štěstí. Když se něco pokazí, většinou jen napůl.",
+   "doma": "Panna, nebo orel? Neboj, jen tak. Zatím.",
+   "vada_rec": "Odměna jde u Jáchyma přes karty. Někdy se vrátí větší.",
+   "prani_rec": "Šedesát grošů a jsem u Domu Sedmi čistej. Poprvé od křtu.",
+   "splneno": "Tak tohle jsem si nevsadil. To bych prohrál.",
+   "dobre": "Říkal jsem jim, ať nesázejí proti mně.",
+   "zle": "Karta nešla. Lidi taky ne.",
+   "venku": "Kdo první padne, platí večeři."
+  },
+  {
+   "id": "matous",
+   "jmeno": "Matouš Ouško",
+   "rod": "m",
+   "od": 0,
+   "mzda": 4,
+   "zbran": "sekera",
+   "kov": "cerny",
+   "umi": {
+    "boj": 3,
+    "stopa": 3,
+    "rec": 1
+   },
+   "prednost": "stin",
+   "vada": "minulost",
+   "prani": {
+    "druh": "prace",
+    "obor": "stopa",
+    "n": 2
+   },
+   "hlas": [
+    "jira",
+    1.2
+   ],
+   "doplnek": [
+    "kukla"
+   ],
+   "vzhled": {
+    "form": "on",
+    "hair": "podholene",
+    "hairColor": "uhel",
+    "skin": "tmava",
+    "face": "jizva",
+    "eyes": "jantar",
+    "cloth": "mech",
+    "height": 0,
+    "build": 0.6
+   },
+   "uvod": "Přepadl jsem pár vozů. Tebe ne, viď?",
+   "umi_rec": "Znám cesty, co nejsou na mapě. Zvlášť ty v noci.",
+   "doma": "Sedím zády ke zdi. Zvyk.",
+   "vada_rec": "Lidi Matouše poznávají. Slávu z jeho práce nečekej.",
+   "prani_rec": "Dvě poctivý stopy. Chci jednou někoho najít, ne přepadnout.",
+   "splneno": "Ten kluk mi poděkoval. Mně. Nevěděl jsem, co s rukama.",
+   "dobre": "Nikdo nás neviděl. To umím.",
+   "zle": "Čekali nás. Taky jsem tak čekával.",
+   "venku": "Znám zkratku. Nikomu ji neukazuj."
+  },
+  {
+   "id": "dorota",
+   "jmeno": "Sestra Dorota",
+   "rod": "f",
+   "od": 1,
+   "mzda": 5,
+   "zbran": "kopi",
+   "kov": "stribro",
+   "umi": {
+    "boj": 1,
+    "stopa": 2,
+    "rec": 4
+   },
+   "prednost": "leci",
+   "vada": "cest",
+   "prani": {
+    "druh": "vybaveni",
+    "id": "postele"
+   },
+   "hlas": [
+    "dura",
+    1.1
+   ],
+   "doplnek": [
+    "zavoj"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "drdol",
+    "hairColor": "popel",
+    "skin": "olivova",
+    "face": "cista",
+    "eyes": "sede",
+    "cloth": "pytlovina",
+    "height": 0,
+    "build": 0
+   },
+   "uvod": "Řád ticha mě propustil. Mluvila jsem.",
+   "umi_rec": "Zašiju, co jde zašít. S ostatním si aspoň promluvím.",
+   "doma": "Ukaž ruku. Ne tu. Tu druhou, co schováváš.",
+   "vada_rec": "Špinavou práci Dorota nevezme. A ještě ti řekne proč.",
+   "prani_rec": "Postele. Nemůžu věčně zašívat lidi na stole, kde se jí.",
+   "splneno": "Čisté prostěradlo. Skoro mi chybí slova. Skoro.",
+   "dobre": "Vyslechla jsem je. To jim nikdo předtím neudělal.",
+   "zle": "Modlit se jde i za běhu. Teď už to vím.",
+   "venku": "Vezmu obvazy. Pro oba."
+  },
+  {
+   "id": "agata",
+   "jmeno": "Agáta Mlčka",
+   "rod": "f",
+   "od": 1,
+   "mzda": 7,
+   "zbran": "dyky",
+   "kov": "cerny",
+   "umi": {
+    "boj": 4,
+    "stopa": 3,
+    "rec": 1
+   },
+   "prednost": "sama",
+   "vada": "samotarka",
+   "prani": {
+    "druh": "kus",
+    "typ": "dyky"
+   },
+   "hlas": [
+    "vrana",
+    0.65
+   ],
+   "doplnek": [
+    "rouska"
+   ],
+   "vzhled": {
+    "form": "ona",
+    "hair": "cop",
+    "hairColor": "uhel",
+    "skin": "tmava",
+    "face": "cista",
+    "eyes": "zelene",
+    "cloth": "bridlice",
+    "height": 0.4,
+    "build": -0.4
+   },
+   "uvod": "…",
+   "umi_rec": "Sama.",
+   "doma": "…",
+   "vada_rec": "Agáta pracuje sama. Ostatní to zjistí, až když je hotovo.",
+   "prani_rec": "Dvě dýky. Od tebe.",
+   "splneno": "Děkuju.",
+   "dobre": "Hotovo.",
+   "zle": "Ne.",
+   "venku": "Dobře."
+  },
+  {
+   "id": "ctibor",
+   "jmeno": "Ctibor Železný",
+   "rod": "m",
+   "od": 1,
+   "mzda": 9,
+   "zbran": "obourucak",
+   "kov": "zelezo",
+   "umi": {
+    "boj": 5,
+    "stopa": 1,
+    "rec": 1
+   },
+   "prednost": "veteran",
+   "vada": "pije",
+   "prani": {
+    "druh": "prace",
+    "obor": "boj",
+    "n": 3
+   },
+   "hlas": [
+    "zvon",
+    1.1
+   ],
+   "doplnek": [
+    "vousy"
+   ],
+   "zbroj": "zelezo",
+   "vzhled": {
+    "form": "on",
+    "hair": "podholene",
+    "hairColor": "popel",
+    "skin": "svetla",
+    "face": "paska",
+    "eyes": "sede",
+    "cloth": "hlina",
+    "height": 1,
+    "build": 1.5
+   },
+   "uvod": "Dvě války. Obě jsme vyhráli. Já ani jednu.",
+   "umi_rec": "Čím hůř, tím líp mi to jde. V míru jsem k ničemu.",
+   "doma": "To je jenom voda. Voní tak ta sklenice.",
+   "vada_rec": "Ctibor se vrací s výhrou. A oklikou přes každou krčmu.",
+   "prani_rec": "Tři vyhrané boje. Pak si pověsím meč na zeď a budu jen kecat.",
+   "splneno": "Tři. A všichni došli domů. To je poprvé.",
+   "dobre": "Padli. My ne. Víc v tom není.",
+   "zle": "Couvli jsme včas. To je taky umění.",
+   "venku": "Drž se u mě. A nedělej hrdinu, od toho jsou mladší."
+  }
+ ],
+ "zakazky": [
+  {
+   "id": "krysy",
+   "obor": "boj",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3,
+   "plat": 14,
+   "hodin": 3,
+   "obraz": "krysa",
+   "nazev": "Krysy ve sklepě",
+   "text": "Hostinský přísahá, že jedna z nich nosí jeho klobouk."
+  },
+  {
+   "id": "kocka",
+   "obor": "stopa",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3,
+   "plat": 13,
+   "hodin": 3,
+   "obraz": "kocka",
+   "nazev": "Kocour paní radové",
+   "text": "Slyší na Jeho Milost. Teda neslyší, proto je pryč."
+  },
+  {
+   "id": "dluh",
+   "obor": "rec",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3,
+   "plat": 15,
+   "hodin": 3,
+   "obraz": "mince",
+   "nazev": "Nezaplacené boty",
+   "text": "Švec chce peníze, nebo boty. Ideálně bez zákazníka uvnitř."
+  },
+  {
+   "id": "straz",
+   "obor": "boj",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3.6,
+   "plat": 17,
+   "hodin": 5,
+   "obraz": "lucerna",
+   "nazev": "Noc ve skladu",
+   "text": "Něco tam chodí. Hlídač to viděl a už tam nechodí on."
+  },
+  {
+   "id": "posel",
+   "obor": "stopa",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3.4,
+   "plat": 16,
+   "hodin": 4,
+   "obraz": "dopis",
+   "nazev": "Dopis mlynáři",
+   "text": "Doručit do ruky. Mlynář se prý před dopisy schovává."
+  },
+  {
+   "id": "sousedi",
+   "obor": "rec",
+   "uroven": 0,
+   "nebezpeci": 1,
+   "narok": 3.6,
+   "plat": 17,
+   "hodin": 4,
+   "obraz": "plot",
+   "nazev": "Spor o hrušku",
+   "text": "Strom stojí vlevo, hrušky padají vpravo. Trvá to čtrnáct let."
+  },
+  {
+   "id": "vlci",
+   "obor": "boj",
+   "uroven": 0,
+   "nebezpeci": 2,
+   "narok": 4.6,
+   "plat": 25,
+   "hodin": 5,
+   "obraz": "vlk",
+   "nazev": "Vlci u stáda",
+   "text": "Pastýř počítá ovce. Ne na spaní, ale protože ubývají.",
+   "korist": [
+    "kuze_kanec",
+    1
+   ]
+  },
+  {
+   "id": "dite",
+   "obor": "stopa",
+   "uroven": 0,
+   "nebezpeci": 2,
+   "narok": 4.6,
+   "plat": 24,
+   "hodin": 5,
+   "obraz": "stopa",
+   "nazev": "Ztracený kluk",
+   "text": "Šel k řece pro kámen. Kámen se našel."
+  },
+  {
+   "id": "sul",
+   "obor": "stopa",
+   "uroven": 0,
+   "nebezpeci": 2,
+   "narok": 4.2,
+   "plat": 36,
+   "hodin": 5,
+   "obraz": "sud",
+   "nazev": "Sůl bez razítka",
+   "text": "Tři sudy, jedna noc, žádná otázka. Zvlášť ne od stráže.",
+   "spina": true
+  },
+  {
+   "id": "karavana",
+   "obor": "boj",
+   "uroven": 1,
+   "nebezpeci": 2,
+   "narok": 5.8,
+   "plat": 38,
+   "hodin": 7,
+   "obraz": "vuz",
+   "nazev": "Doprovod karavany",
+   "text": "Kupec chce šest lidí. Zaplatí tři. Přežít mají všichni.",
+   "korist": [
+    "latka_modra",
+    1
+   ]
+  },
+  {
+   "id": "pecet",
+   "obor": "rec",
+   "uroven": 1,
+   "nebezpeci": 1,
+   "narok": 5.4,
+   "plat": 34,
+   "hodin": 5,
+   "obraz": "vahy",
+   "nazev": "Smír dvou dílen",
+   "text": "Oba mistři tvrdí, že začal ten druhý. V roce, kdy se nenarodili."
+  },
+  {
+   "id": "ruda",
+   "obor": "stopa",
+   "uroven": 1,
+   "nebezpeci": 2,
+   "narok": 5.6,
+   "plat": 33,
+   "hodin": 6,
+   "obraz": "krumpac",
+   "nazev": "Ztracená žíla",
+   "text": "Horník ji našel, opil se a zapomněl kde. Mapu má na ubruse.",
+   "korist": [
+    "ruda_stribro",
+    2
+   ]
+  },
+  {
+   "id": "umlcet",
+   "obor": "boj",
+   "uroven": 1,
+   "nebezpeci": 2,
+   "narok": 5,
+   "plat": 54,
+   "hodin": 4,
+   "obraz": "maska",
+   "nazev": "Rozmluvit svědka",
+   "text": "Nikdo nemá umřít. Jen má mít pocit, že by mohl.",
+   "spina": true
+  },
+  {
+   "id": "goblini",
+   "obor": "boj",
+   "uroven": 1,
+   "nebezpeci": 3,
+   "narok": 7.2,
+   "plat": 56,
+   "hodin": 7,
+   "obraz": "zub",
+   "nazev": "Goblini na mostě",
+   "text": "Vybírají mýtné. Berou i boty. Levé.",
+   "korist": [
+    "zub_goblini",
+    3
+   ]
+  },
+  {
+   "id": "rukojmi",
+   "obor": "rec",
+   "uroven": 2,
+   "nebezpeci": 3,
+   "narok": 8,
+   "plat": 74,
+   "hodin": 6,
+   "obraz": "provaz",
+   "nazev": "Výkupné",
+   "text": "Dcera kupce píše, že se jí tam líbí. Otec platí stejně.",
+   "korist": [
+    "latka_hedvabi",
+    1
+   ]
+  },
+  {
+   "id": "hejkal",
+   "obor": "stopa",
+   "uroven": 2,
+   "nebezpeci": 3,
+   "narok": 7.8,
+   "plat": 70,
+   "hodin": 8,
+   "obraz": "strom",
+   "nazev": "Hlas z lesa",
+   "text": "Kdo odpoví, nevrátí se. Hledáme někoho, kdo umí mlčet.",
+   "korist": [
+    "drevo_tis",
+    2
+   ]
+  },
+  {
+   "id": "pevnost",
+   "obor": "boj",
+   "uroven": 2,
+   "nebezpeci": 3,
+   "narok": 9,
+   "plat": 90,
+   "hodin": 9,
+   "obraz": "vez",
+   "nazev": "Tvrz loupežníků",
+   "text": "Hradní stráž tam byla dvakrát. Podruhé hledat tu první.",
+   "korist": [
+    "ruda_modra",
+    2
+   ]
+  }
+ ],
+ "cedule": [
+  {
+   "id": "medved",
+   "obor": "boj",
+   "uroven": 0,
+   "nebezpeci": 3,
+   "narok": 6,
+   "plat": 56,
+   "hodin": 6,
+   "obraz": "drap",
+   "nazev": "Šelma ze Skal",
+   "text": "Dřív tu visel seznam těch, co to zkusili. Došlo místo.",
+   "korist": [
+    "kozesina_vlci",
+    1
+   ]
+  },
+  {
+   "id": "zbeh",
+   "obor": "stopa",
+   "uroven": 0,
+   "nebezpeci": 2,
+   "narok": 5.4,
+   "plat": 44,
+   "hodin": 6,
+   "obraz": "stopa",
+   "nazev": "Zběh od posádky",
+   "text": "Živého. Posádka by se ho ráda na něco zeptala."
+  },
+  {
+   "id": "vyjednavac",
+   "obor": "rec",
+   "uroven": 0,
+   "nebezpeci": 2,
+   "narok": 5.4,
+   "plat": 46,
+   "hodin": 5,
+   "obraz": "provaz",
+   "nazev": "Vyměnit zajatce",
+   "text": "Za jednoho našeho dva jejich. Prý vyjedou i na jídle."
+  },
+  {
+   "id": "drapanec",
+   "obor": "boj",
+   "uroven": 1,
+   "nebezpeci": 3,
+   "narok": 7.6,
+   "plat": 74,
+   "hodin": 7,
+   "obraz": "zub",
+   "nazev": "Doupě za řekou",
+   "text": "Posádka zaplatí za každé ucho. Pravé, ať se nepodvádí.",
+   "korist": [
+    "krystal_many",
+    1
+   ]
+  },
+  {
+   "id": "kronika",
+   "obor": "stopa",
+   "uroven": 1,
+   "nebezpeci": 3,
+   "narok": 7.2,
+   "plat": 68,
+   "hodin": 8,
+   "obraz": "vez",
+   "nazev": "Ztracená hlídka",
+   "text": "Čtyři muži a pes. Pes se vrátil.",
+   "korist": [
+    "ruda_stribro",
+    3
+   ]
+  }
+ ],
+ "odhad": [
+  [
+   0.85,
+   "To daj i poslepu."
+  ],
+  [
+   0.68,
+   "To by mělo klapnout."
+  ],
+  [
+   0.5,
+   "Půl na půl. Já bych nesázela."
+  ],
+  [
+   0.3,
+   "Spíš ne. Přidej někoho."
+  ],
+  [
+   0,
+   "Tam pošleš lidi, zpátky přijdou boty."
+  ]
+ ],
+ "hrob": "Jestli se to zvrtne, někoho pohřbíme.",
+ "jmena": {
+  "vydra": "Vydra",
+  "cedule": "Vývěska žoldnéřů",
+  "posel": "Posel",
+  "zenska": "Žena ve dveřích",
+  "kluk": "Mokrej kluk",
+  "bily": "Muž v rukavicích",
+  "pevec": "Pěvec"
+ },
+ "hlasky": {
+  "vydra": [
+   "Každé veslo na zdi někdo držel.",
+   "Mosty nás připravily o řeku. O dům ne.",
+   "Já jen zapisuju. Umírat musíte vy.",
+   "Tu loď na stropě stavěl můj děda. Nahoru ji dal most."
+  ],
+  "vsichni_venku": "Ticho. Tak zní, když se vydělává.",
+  "nestihne": "Dneska už se nevrátí. Budou tu ráno.",
+  "nejde": {
+   "cest": "Na tohle nesáhnu.",
+   "zraneni": "Ještě se to nezahojilo.",
+   "nezaplaceno": "Nejdřív výplata. Pak práce.",
+   "venku": "Dnes jdu s tebou ven."
+  },
+  "poslani": [
+   "Jdem.",
+   "Než řekneš most, jsme zpátky.",
+   "Nechte nám něco k jídlu."
+  ],
+  "druh_zasah": [
+   "Tss!",
+   "To nic.",
+   "Au. To je moje."
+  ],
+  "druh_padl": "Sednu si. Jen na chvíli.",
+  "druh_vstal": "Dobrý. Jdeme.",
+  "bez_cechu": "Na ty papíry nesahej. Nemáš na ně lidi ani hlavu.",
+  "ceka": "Sedni si. Voda taky neteče rychlejc, když na ni koukáš.",
+  "nema": "Na to nemáme. Křída nic nestojí, tak ať to tam zatím visí.",
+  "koupeno": "No vidíš. Skoro jako dům.",
+  "stav": "Lidí máme {n} z {max}. Denně stojí {denne}.",
+  "stav_dluzis": " Dlužíš jim {mzdy}.",
+  "dal": "Jméno: máme {povest}, chce to {chce}. Věrných: {verni} z {trebaverni}.",
+  "vyplaceno": "Bez reptání. To se nestává.",
+  "splaceno": "Město dostalo svý. Teď je to náš dům.",
+  "lavice": "Čekají na práci. Každý kouká jinam a každý na mě.",
+  "lavice_prazdna": "Prázdná. Ještě teplá."
+ },
+ "dialogy": {
+  "cech.vydra.poprve": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "Zavřeno. Cech převozníků má plnej stav. Jednoho člena."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kde jsou ostatní?"
+    },
+    {
+     "kdo": "vydra",
+     "text": "Na zdi. Každý veslo je jeden. Když postavili mosty, nebylo koho vozit."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Papír na cech ale platí. Městu je jedno, jestli vozí lidi, nebo je posílá na smrt. Chybí mu jen hlava."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jak se člověk stane hlavou cechu?",
+     "do": "cech.vydra.jak"
+    },
+    {
+     "text": "Jen se tu schovávám před deštěm.",
+     "do": "@cech_nic"
+    }
+   ]
+  },
+  "cech.vydra.jak": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "Zaplatí, co dům dluží městu. Osmdesát grošů. Já dostanu židli a ty všechny starosti."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Lidi čekají venku na lavici, papíry s prací ležej tady na stole. Zbytek je na tobě."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Tady je osmdesát.",
+     "do": "cech.vydra.jmeno",
+     "kdyz": "grose>=80",
+     "nastav": "cech_jak=hned"
+    },
+    {
+     "text": "Zaplatím z toho, co vyděláme.",
+     "do": "cech.vydra.dluh"
+    },
+    {
+     "text": "Rozmyslím si to.",
+     "do": "@cech_nic"
+    }
+   ]
+  },
+  "cech.vydra.dluh": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "Pak je to sto deset a z každý odměny půjde půlka městu, dokud to nesplatíš."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Tak začínali všichni na tý zdi. Někteří i dobře skončili."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru to na dluh.",
+     "do": "cech.vydra.jmeno",
+     "nastav": "cech_jak=dluh"
+    },
+    {
+     "text": "Tak to počkám.",
+     "do": "@cech_nic"
+    }
+   ]
+  },
+  "cech.vydra.jmeno": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "A jak se budem jmenovat? Na štít se vejdou dvě slova."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Sedmé veslo.",
+     "do": "@cech_zaloz_0"
+    },
+    {
+     "text": "Bez pána.",
+     "do": "@cech_zaloz_1"
+    },
+    {
+     "text": "Mokrá ruka.",
+     "do": "@cech_zaloz_2"
+    },
+    {
+     "text": "Zlomený zvon.",
+     "do": "@cech_zaloz_3"
+    }
+   ]
+  },
+  "cech.vydra.zalozeno": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "Tak. {nazev}. Hlava cechu je mokrá, ale je."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Běž na lavici pro lidi. Každej něco umí a každej má něco, o čem ti neřekne."
+    }
+   ],
+   "do": "@cech_nic"
+  },
+  "cech.vydra.rec": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "{stav}"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vyplatit mzdy: {mzdy}.",
+     "do": "@cech_vyplata",
+     "kdyz": "cech_mzdy>0&&cech_ma_mzdy"
+    },
+    {
+     "text": "Doplatit dluh městu: {dluh}.",
+     "do": "@cech_dluh",
+     "kdyz": "cech_dluh>0&&cech_ma_dluh"
+    },
+    {
+     "text": "Co potřebujeme, abysme byli víc?",
+     "do": "cech.vydra.dal",
+     "kdyz": "cech_uroven<2"
+    },
+    {
+     "text": "Nic. Piš dál.",
+     "do": "@cech_nic"
+    }
+   ]
+  },
+  "cech.vydra.dal": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "{dal}"
+    },
+    {
+     "kdo": "vydra",
+     "text": "Věrnej je ten, komu dáš, co doopravdy chce. Ptej se jich."
+    }
+   ],
+   "do": "@cech_nic"
+  },
+  "cech.vydra.povyseni": {
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "Přišel papír z Vah. Už nejsme, co jsme byli. Teď jsme {uroven}."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Znamená to víc háků na zdi. A těžší papíry na stole."
+    }
+   ],
+   "do": "@cech_dalsi"
+  },
+  "cech.lavice.nic": {
+   "radky": [
+    {
+     "kdo": "{kdo}",
+     "text": "{uvod}"
+    },
+    {
+     "kdo": "{kdo}",
+     "text": "Čekám na práci. Ten dům naproti byl cech. Teď tam sedí jedna bába a čeká na hlavu."
+    }
+   ],
+   "do": "@cech_nic"
+  },
+  "cech.cedule.nic": {
+   "radky": [
+    {
+     "kdo": "cedule",
+     "text": "Zakázky jen pro cechy. Kdo nemá lidi, ať se dá najmout."
+    }
+   ],
+   "do": "@cech_nic"
+  },
+  "cech.cedule.prazdna": {
+   "radky": [
+    {
+     "kdo": "cedule",
+     "text": "Dnešní papíry jsou pryč. Zůstaly po nich hřebíky."
+    }
+   ],
+   "do": "@cech_nic"
+  },
+  "cech.cedule.vzato": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Leží nám to na stole. Teď k tomu najít lidi."
+    }
+   ],
+   "do": "@cech_nic"
+  }
+ },
+ "udalosti": {
+  "hadka": {
+   "potreba": 2,
+   "radky": [
+    {
+     "kdo": "{a}",
+     "text": "Buď já, nebo {b_jmeno}. V jednom domě se nevyspím."
+    },
+    {
+     "kdo": "{b}",
+     "text": "Tak spi venku. Je tam lavice."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pravdu má {a_jmeno}.",
+     "a": 10,
+     "b": -12
+    },
+    {
+     "text": "Pravdu má {b_jmeno}.",
+     "a": -12,
+     "b": 10
+    },
+    {
+     "text": "Jdeme na pivo. Platím já.",
+     "grose": -4,
+     "a": 5,
+     "b": 5
+    }
+   ]
+  },
+  "nabidka": {
+   "potreba": 1,
+   "uroven": 1,
+   "radky": [
+    {
+     "kdo": "bily",
+     "text": "Bílá rukavice zdraví. {a_jmeno} by u nás {a_mel} dvojnásobek. Přišel jsem se zeptat slušně."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Přidám. O groš denně.",
+     "a": 14,
+     "mzda": 1
+    },
+    {
+     "text": "Za odstupné třicet grošů.",
+     "grose": 30,
+     "odejde": true,
+     "ostatni": -8
+    },
+    {
+     "text": "Rozhodne se {a_sam}.",
+     "volba": true
+    }
+   ]
+  },
+  "zlodej": {
+   "potreba": 1,
+   "vada": "krade",
+   "radky": [
+    {
+     "kdo": "vydra",
+     "text": "V pokladně chybí osm grošů. A {a_jmeno} si dneska koupila švestky."
+    },
+    {
+     "kdo": "{a}",
+     "text": "Byly ve slevě."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Příště si řekni. Dám ti je.",
+     "grose": -8,
+     "a": 16
+    },
+    {
+     "text": "Vrátíš to do večera.",
+     "grose": 8,
+     "a": -14,
+     "ostatni": 3
+    },
+    {
+     "text": "Já o ničem nevím. A ty taky ne.",
+     "a": 4,
+     "ostatni": -5
+    }
+   ]
+  },
+  "pozustali": {
+   "padly": true,
+   "radky": [
+    {
+     "kdo": "zenska",
+     "text": "{p_jmeno} mi psal{p_a}, že je to tu dobrý. Přišla jsem pro věci."
+    },
+    {
+     "kdo": "zenska",
+     "text": "Jsou jen jedny boty. Kde je druhá?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dvacet grošů. A je mi to líto.",
+     "grose": -20,
+     "ostatni": 10,
+     "povest": 2
+    },
+    {
+     "text": "Veslo zůstane na zdi. Napořád.",
+     "ostatni": 4
+    },
+    {
+     "text": "Věděl{p_a}, do čeho jde.",
+     "ostatni": -10,
+     "povest": -1
+    }
+   ]
+  },
+  "kluk": {
+   "potreba": 0,
+   "radky": [
+    {
+     "kdo": "kluk",
+     "text": "Hledáte lidi? Umím nosit. A nejíst."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je promočenej. Boty má každou jinou."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Sedni si ke kotli. Dva groše na chleba.",
+     "grose": -2,
+     "ostatni": 5,
+     "povest": 1
+    },
+    {
+     "text": "Doručíš dopis? Zaplatím předem.",
+     "grose": -4,
+     "povest": 2
+    },
+    {
+     "text": "Tady se umírá. Běž domů.",
+     "ostatni": 0
+    }
+   ]
+  },
+  "pisen": {
+   "potreba": 1,
+   "uroven": 0,
+   "radky": [
+    {
+     "kdo": "pevec",
+     "text": "Napíšu o vás píseň. {nazev}! Za deset grošů v ní vyhrajete, za pět přežijete."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Deset. Ať vyhrajem.",
+     "grose": -10,
+     "povest": 3
+    },
+    {
+     "text": "Zpívej, jak to bylo.",
+     "povest": 1,
+     "ostatni": 2
+    },
+    {
+     "text": "O nás se nezpívá.",
+     "ostatni": 0
+    }
+   ]
+  }
+ },
+ "rozhovor": {
+  "volby": {
+   "chce": "Co doopravdy chceš?",
+   "umi": "Co umíš?",
+   "ven": "Pojď se mnou ven.",
+   "zpatky": "Dneska zůstaň doma.",
+   "pryc": "Už tě tu nepotřebuju.",
+   "nic": "Nic. Jen jdu kolem.",
+   "dam": "Tady to máš.",
+   "mas": "Mám dojem, že už to máš."
+  },
+  "zraneni": "Bolí to, jen když dejchám. Do dne {den} ležím.",
+  "nezaplaceno": "Nejdřív výplata. Pak se se mnou mluví líp.",
+  "verny": "Už jsem doma. Co víc bych tu hledal{a}?",
+  "kolik": "Zatím {kolik}.",
+  "zustan": "Jak chceš. Postavím se ke dveřím a budu koukat důležitě.",
+  "pryc": "Rozumím. Veslo nech viset, zvykl{a} jsem si na něj.",
+  "pryc_volby": [
+   "Promiň. Zůstaň.",
+   "Sbohem."
+  ],
+  "najmout": "Beru tě. {cena} hned, pak {mzda} denně.",
+  "plno": "Nemám kam tě dát.",
+  "nemam": "Teď na tebe nemám.",
+  "rozmyslim": "Rozmyslím si to.",
+  "prijat": "Tak jo. Kde mám veslo?"
+ },
+ "zpravy": {
+  "skvele": "{zakazka}: lepší, než si kdo přál. {grose}{korist}",
+  "dobre": "{zakazka}: hotovo. {grose}{korist}",
+  "zle": "{zakazka}: nevyšlo to. {grose}",
+  "krev": "{zakazka}: skončilo to krví.",
+  "zranen": "{kdo} je zraněn{a}.",
+  "padl": "{kdo} se nevrátil{a}.",
+  "odchod": "{kdo} odeš{la}. Hák na zdi je prázdný.",
+  "zmizelo": "Kus odměny se cestou ztratil.",
+  "pul": "Půlka šla na dluh."
+ },
+ "deska": {
+  "venku": "zpátky {cas}",
+  "rano": "zpátky ráno",
+  "nikdo": "Nemáš koho poslat. Lidi čekají venku na lavici.",
+  "prazdny": "Dnešní papíry jsou pryč. Zítra přijdou nové.",
+  "pamet_dobre": "Tohle už jednou vyšlo. Šli: {kdo}.",
+  "pamet_zle": "Tohle už jednou nevyšlo. Šli: {kdo}.",
+  "nebezpeci": [
+   "",
+   "klidné",
+   "nebezpečné",
+   "o život"
+  ],
+  "spina": "špinavé",
+  "razitko": "Poslat",
+  "vyber": "Koho pošleš?"
+ },
+ "volby_vydry": {
+  "cekat": "Počkám tu, než se vrátí."
+ },
+ "cedule_vyber": {
+  "text": "Dva papíry drží na jednom hřebíku. Který strhneš?",
+  "nic": "Nechám je viset."
+ }
+}

@@ -1056,18 +1056,18 @@
    "radky": [
     {
      "kdo": "mestan",
-     "text": "Ten dům je prázdnej od tý doby, co cech Klíčů… víš co.",
-     "s": 3.0
+     "text": "Dům převozníků hledá hlavu.",
+     "s": 2.1
     },
     {
      "kdo": "mestanka",
-     "text": "Nevím.",
-     "s": 1.4
+     "text": "A co ta poslední?",
+     "s": 1.6
     },
     {
      "kdo": "mestan",
-     "text": "No právě. Nikdo neví.",
-     "s": 1.9
+     "text": "Tu odnesla řeka.",
+     "s": 2
     }
    ],
    "kdyz": "!cech_ma"
@@ -1079,16 +1079,29 @@
    "radky": [
     {
      "kdo": "mestanka",
-     "text": "V tom domě se zas svítí.",
-     "s": 2.0
+     "text": "Převozníci zas svítí. Prý tam vaří.",
+     "s": 2.4
     },
     {
      "kdo": "mestan",
-     "text": "Tak zaplať daně, než si všimnou i oni.",
+     "text": "Tak ať zaplatí daně, než si všimnou i oni.",
      "s": 2.5
     }
    ],
-   "kdyz": "cech_ma"
+   "kdyz": "cech_ma&&cech_uroven<2"
+  },
+  {
+   "id": "t-cech3",
+   "misto": "trh",
+   "x": 1460,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "U převozníků už berou jen ty, co se vrací.",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cech_uroven==2"
   },
   {
    "id": "t-vuz",
