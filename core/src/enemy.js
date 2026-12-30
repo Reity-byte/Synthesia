@@ -2,6 +2,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { Actor, GRAVITY } from './actor.js';
 import { makeSigils } from './magic.js';
 import { approach, lerp } from './physics.js';
+import { allows, answer, trust, weightOf } from './study.js';
 
 /** Data-driven brawler: closes in, keeps its distance with footwork, telegraphs, strikes, backs off. */
 export class Enemy extends Actor {
@@ -18,12 +19,21 @@ export class Enemy extends Actor {
     this.awake = false; this.facing = -1;
     this.think = 0; this.pressure = 0; this.sinceHurt = 9; this.hopCd = 0; this.strafe = 0;
     this.cooldowns = new Map();
-    this.guard = def.shield?.max ?? 0; this.turnT = 0;
+    this.guard = def.shield?.max ?? def.cover?.max ?? 0; this.turnT = 0;
+    this.plate = this.plateMax = def.plate?.max ?? 0;          // armour left
+    this.coverT = 0; this.blocked = 0;         // guard raised on purpose, blows it has stopped
   }
 
   /** Behind the shield: between its own blows, until it throws the shield away. */
-  get shielded() { return Boolean(this.def.shield) && this.phase === 1 && this.state === 'free'; }
-  view(alpha) { return { ...super.view(alpha), form: this.phase, guarding: this.shielded }; }
+  get shielded() { return this.state === 'free' && (Boolean(this.def.shield) && this.phase === 1 || this.coverT > 0); }
+  /** What stops the blows now: the shield it carries, or the guard it has raised. */
+  get wall() { return this.def.shield && this.phase === 1 ? this.def.shield : this.def.cover; }
+  /** Pieces of armour still on, 3 to 0. */
+  get pieces() { return this.def.plate ? Math.ceil(this.plate / this.plateMax * 3) : 0; }
+  view(alpha) {
+    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded };
+    return this.def.plate ? { ...base, pieces: this.pieces, mirror: this.game.heroWeapon } : base;
+  }
 
   update(dt) {
     this.tickTimers(dt);
@@ -31,7 +41,8 @@ export class Enemy extends Actor {
     this.sinceHurt += dt;
     this.hopCd = Math.max(0, this.hopCd - dt);
     for (const [k, v] of this.cooldowns) this.cooldowns.set(k, v - dt);
-    if (this.shielded) this.guard = Math.min(this.def.shield.max, this.guard + this.def.shield.regen * dt);
+    this.coverT = this.state === 'free' ? Math.max(0, this.coverT - dt) : 0;
+    if (this.wall && (this.shielded || this.def.cover)) this.guard = Math.min(this.wall.max, this.guard + this.wall.regen * dt);
     if (this.sinceHurt > 1.4) { this.pressure = 0; this.poise = Math.min(this.maxPoise, this.poise + this.def.poiseRegen * dt); }
     const { enrage } = this.def;
     this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
@@ -72,6 +83,8 @@ export class Enemy extends Actor {
     this.turnT = dir === this.facing ? 0 : this.turnT + dt;
     if (this.turnT >= (this.def.turn ?? 0)) { this.facing = dir; this.turnT = 0; }
     this.think -= dt * this.rate;
+    if (this.coverT > 0) { this.go(dt, 0); return this.physics(dt); }
+    if (answer(this, gap, dt)) return this.physics(dt);
     if (this.facing !== dir && this.def.turn) { this.go(dt, 0); return this.physics(dt); }   // still turning round
 
     if (this.queued && this.onGround) { const name = this.queued; this.queued = null; this.strike(name); return this.physics(dt); }
@@ -94,7 +107,7 @@ export class Enemy extends Actor {
     let speed;
     if (!this.onGround) speed = this.vx / this.rate;
     else if (this.perched && this.def.hops) speed = 0;
-    else if (this.think <= 0 || gap > this.def.spacing + 45) speed = dir * this.def.run;
+    else if (this.think <= 0 || gap > this.def.spacing + 45) speed = dir * this.def.run * (1 + 0.3 * trust(this, 'odstup'));
     else if (gap < this.def.spacing - 14) speed = -dir * this.def.walk;
     else speed = dir * this.strafe * this.def.walk * 0.55;
     this.go(dt, speed * this.rate);
@@ -170,9 +183,9 @@ export class Enemy extends Actor {
   chooseAttack(gap, rise) {
     const options = this.def.attacks.filter(a =>
       (a.anyHeight || Math.abs(rise) <= 26) && !(this.hp > this.maxHp * (a.below ?? 1)) && !(a.phase > this.phase) && !(a.until < this.phase) &&
-      gap >= a.range[0] && gap <= a.range[1] && !(this.cooldowns.get(a.move) > 0));
-    let roll = this.game.random() * options.reduce((sum, a) => sum + a.weight, 0);
-    const pick = options.find(a => (roll -= a.weight) < 0);
+      gap >= a.range[0] && gap <= a.range[1] && !(this.cooldowns.get(a.move) > 0) && allows(this, a));
+    let roll = this.game.random() * options.reduce((sum, a) => sum + weightOf(this, a), 0);
+    const pick = options.find(a => (roll -= weightOf(this, a)) < 0);
     if (!pick) return false;
     this.cooldowns.set(pick.move, pick.cooldown);
     this.strike(pick.move);
@@ -183,8 +196,28 @@ export class Enemy extends Actor {
     this.startAttack(name);
     const a = this.attack;
     a.extra = this.game.heroMods.earlyTelegraph;
+    if (this.might) a.move = { ...a.move, damage: Math.round(a.move.damage * this.might) };
+    const { hold } = this.def.answers ?? {};     // whoever waits for the blow with a parry or a dodge has to wait longer
+    if (hold && this.game.random() < Math.max(trust(this, 'odraz'), trust(this, 'uskok') * 0.6)) { a.extra += hold * (0.6 + 0.4 * this.game.random()); a.held = true; }
     if (this.warning?.attacks > 0) { this.warning.attacks--; a.extra += this.warning.extra; }
     this.emit('telegraph', { move: name, kind: this.attack.move.telegraph ?? 'normal' });
+  }
+
+  /** How its own blow ended: 'hit', 'blocked', 'parried' or 'dodged'. */
+  onResult(result) { if (this.attack) this.attack.result = result; }
+  /** Its guard has stopped a blow. After two in a row it hits back. */
+  stopped() {
+    const riposte = this.def.cover?.riposte; if (!riposte || ++this.blocked < 2) return;
+    this.blocked = 0;
+    if (this.state === 'free' && this.game.random() < trust(this, 'mackani') && this.game.mayAttack(this)) { this.coverT = 0; this.strike(riposte); }
+  }
+  /** A blow lands on the armour. Returns the share of damage that gets through. */
+  wear(amount) {
+    if (!(this.plate > 0)) return 1;
+    const before = this.pieces, { cut } = this.def.plate;
+    this.plate = Math.max(0, this.plate - amount);
+    if (this.pieces < before) this.emit('plate.break', { left: this.pieces, kind: this.kind });
+    return 1 - cut;
   }
 
   /** Up onto the nearest post the dive can reach the hero from. Without one: straight up, hanging in the air until the dive. */
@@ -219,6 +252,7 @@ export class Enemy extends Actor {
 
     const wasRecovery = a.phase === 'recovery', wasStartup = a.phase === 'startup';
     if (!this.updateAttack(dt)) this.rest();
+    else if (!wasRecovery && a.phase === 'recovery' && a.result === 'dodged' && this.def.answers?.dodge && a.name !== this.def.answers.dodge && this.game.random() < trust(this, 'uskok')) this.strike(this.def.answers.dodge);
     else if (!wasRecovery && a.phase === 'recovery' && m.chain && p.hp > 0 && this.hp <= this.maxHp * (m.chainBelow ?? 1) && this.game.random() < m.chainChance) this.strike(m.chain);
     else if (wasStartup && a.phase === 'active') this.release(m, p);
     this.physics(dt, m.swoop && a.phase === 'active' ? 0 : undefined);
@@ -288,6 +322,7 @@ export class Enemy extends Actor {
     if (this.attack) return this.attack.hits > 1 ? this.attack.name + this.attack.hits : this.attack.name;
     if (this.state !== 'free') return this.state;
     if (!this.onGround) return this.vy < 0 ? 'jump' : 'fall';
+    if (this.coverT > 0) return 'kryt';
     if (Math.abs(this.vx) > 80) return 'run';
     return Math.abs(this.vx) > 8 ? 'walk' : 'idle';
   }

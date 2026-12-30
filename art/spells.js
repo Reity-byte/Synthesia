@@ -1,6 +1,7 @@
 // Kouzla a střely. Magie je v tomhle světě zvuk, který jde vidět: kruhy, uzly na niti a ozvěny. Barva X1, X2, nic jiného ji nemá.
 import { C } from './palette.js';
 import { POSES, blend } from './rig.js';
+import { ARENA_BODIES } from './arena.js';
 const { P1, P2, V4, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, X1, X2 } = C;
 const RAW = 3, TAU = Math.PI * 2, out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
 
@@ -42,6 +43,7 @@ function roots(easel, v, t) {
   for (const [o, s, l] of [[-9, .75, -4], [8, .85, 5], [0, 1, 2], [-4, .55, -7], [12, .5, 6]]) for (const pass of [2, 1]) for (let j = 0; j < h * s; j++) { const u = j / (v.h * s), r = (1 - u) * 3.4 + (pass > 1 ? 1 : 0), X = x + o + l * u * u * 1.6 + Math.sin(j * .3 + o) * 1.2; for (let i = -r; i <= r; i++) easel.put(X + i, y - j, pass > 1 ? P1 : i < 0 ? W2 : u > .85 ? B4 : j % 7 === 0 ? V4 : W3, 4); }
 }
 const DRAW = {
+  ...ARENA_BODIES,
   kruh: circle, koreny: roots,
   bludicka(easel, v, t) { const x = easel.wx(v.x), y = v.y - 5, f = v.state === 'spent' ? 0 : 1; for (let i = 1; i < 8 * f; i++) easel.disc(x - v.vx * i * .016, y - v.vy * i * .016 + Math.sin(t * 16 - i) * 2, Math.round(3 - i * .4), i < 3 ? X2 : X1, RAW); easel.disc(x, y, 4, X1, RAW); easel.disc(x, y, 3, X2, RAW); easel.box(x - 1, y - 1, 2, 2, B5, RAW); },
   jiskra(easel, v, t) { const x = easel.wx(v.x), y = v.y - v.h / 2, f = v.facing; for (let i = 0; i < 16; i++) easel.put(x - f * i, y + Math.sin(i * .9 - t * 50) * Math.min(3, i * .4), i < 6 ? X2 : X1, RAW); easel.disc(x, y, 3, X2, RAW); easel.seg(x - 1, y, x + f * 4, y, B5, RAW); },

@@ -1,3 +1,4 @@
+import { ARENA_MOVES } from './arena.js';
 import { WILD_MOVES } from './wild.js';
 import { WEAPON_MOVES } from './weapons.js';
 
@@ -110,4 +111,6 @@ export const MOVES = {
                damage: 17, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
   // --- Venek: goblini, bandité, bestie ---
   ...WILD_MOVES,
+  // --- Kolbiště ve velkém městě ---
+  ...ARENA_MOVES,
 };
