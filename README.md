@@ -28,6 +28,7 @@ npm test
 | promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
 | mapa, výběr cíle (papír dá Kubát u brány) | M |
 | batoh | B |
+| kniha vysvětlivek | H |
 | pauza: kdo jsem, batoh, co dál, ovládání | Esc |
 
 `Q` vymění zbraň, když nějaká je v batohu. Každá má jiný těžký útok.
@@ -35,6 +36,10 @@ npm test
 Funguje i gamepad.
 
 Co dělat dál, ukazuje v pauze červená nit s uzly. Řádky a jejich podmínky jsou v `design/co-dal.json`, vybírá je `game/aims.js`.
+
+Kniha vysvětlivek (`game/book.js`, kreslí ji `ui/src/book.js`) si suroviny, výrobu, soupeře, lov, místa a cech čte z jejich dat, takže nová věc se v ní objeví sama. Popisy navíc (kde soupeř žije, jak na něj, co je kde v místě) jsou v `design/kniha.json` podle id.
+
+Všechny zkušenosti násobí `xp.nasobek` v `design/prvni-cast.json`.
 
 ## Co kde je
 
