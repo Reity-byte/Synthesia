@@ -14,7 +14,7 @@ import { Place, TEXTS, purse } from './place.js';
 import { AT, G, STRIKE, TOP, TUB, buildAnvil, buildSmithy, drawHammer, glow, drawKovar, drawThing, ironFor } from './smithart.js';
 import { overdue } from './dice.js';
 import items from '../../design/predmety.json' with { type: 'json' };
-import { TYPES, addItem, equip, itemsOf } from '../items/bag.js';
+import { TYPES, addItem, equip, itemsOf, shapeKey } from '../items/bag.js';
 import { MASTERWORKS, finished, gather } from '../items/plan.js';
 import { Bench, Reveal } from '../items/bench.js';
 import { Assemble } from '../items/assemble.js';
@@ -82,7 +82,7 @@ export class Smithy extends Place {
   forgeOwn(plan) {
     const pure = gather(this.run, plan); if (pure === null) return; const type = TYPES[plan.typ];
     this.panel = null; this.echo = true; this.save();
-    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = plan.typ; this.own = { plan: { typ: plan.typ, dily: { ...plan.dily } }, pure }; this.piece = new Piece({ takt: type.takt, dily: type.kovani, cena: 0, xp: 40 }, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece, this.id); this.show = null; });
+    this.walk(AT.hero, () => { this.hero.facing = 1; this.id = shapeKey(plan); this.own = { plan: { typ: plan.typ, tvar: plan.tvar ?? null, dily: { ...plan.dily } }, pure }; this.piece = new Piece({ takt: type.takt, dily: type.kovani, cena: 0, xp: 40 }, { um: this.today.stats?.um ?? 1 }); this.iron = ironFor(this.piece, this.id); this.show = null; });
   }
   /** Žhavá čepel nad vodou stydne sama. Hrdina jen vystihne, kdy je třešňová. */
   dunk() {

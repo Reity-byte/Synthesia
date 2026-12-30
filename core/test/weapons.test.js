@@ -118,6 +118,20 @@ test('hammer: stones come out one after another in front', () => {
   assert.ok(w.saw('hit').length >= 1);
 });
 
+test('scythe: the heavy hooks everybody ahead, drags them in and cuts them all; a wounded foe hurts more', () => {
+  const w = world('kosa', [dummy(15, 'a'), dummy(17, 'b')]); w.sim(.2); const [a, b] = w.game.enemies, from = b.x; let near = b.x;
+  w.heavy(.8); w.sim(1.2, () => { near = Math.min(near, b.x); });
+  assert.equal(w.saw('reap').length, 1); assert.ok(near < from - 40, `${from} -> ${near}`); assert.ok(near > w.p.x);
+  assert.deepEqual(w.saw('hit').map(e => e.target).sort(), ['a', 'a', 'b', 'b']); assert.ok(a.x > w.p.x);
+  const hit = hp => { const v = world('kosa', [foe('brawler', 12)]); v.sim(.1); const e = v.game.enemies[0]; e.think = 9; e.x = v.p.x + 30; e.hp = e.maxHp * hp; v.tap('light'); v.sim(.35, () => { e.think = 9; }); return v.saw('hit').find(q => q.who === 'hero').damage; };
+  assert.ok(hit(.35) > hit(1) * 1.3);
+});
+
+test('scythe: a wall between them holds the dragged foe', () => {
+  const rows = [...Array(14).fill('.'.repeat(13) + '#' + '.'.repeat(46)), '#'.repeat(60)], w = world('kosa', [dummy(15)], { rows }); w.sim(.2); w.heavy(1); w.sim(1.2);
+  assert.ok(w.game.enemies[0].x > 14 * 16, `${w.game.enemies[0].x}`);
+});
+
 test('hammer breaks a shield with any heavy', () => {
   const w = world('kladivo', [foe('rytir', 13, { zone: 'z' })], { zones: [{ id: 'z', x: 0, y: 0, w: 60, h: 14 }] });
   w.sim(.1); const e = w.game.enemies[0]; e.think = 9; e.x = w.p.x + 30; e.facing = -1; w.p.startAttack('kladivoHeavy'); w.sim(.5, () => { e.think = 9; });

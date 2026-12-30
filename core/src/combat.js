@@ -113,6 +113,7 @@ function traitOf(game, attacker, enemy, a, dir) {
   if (!trait) return 1;
   if (trait.zezadu && enemy.facing === dir) return trait.zezadu;
   if (trait.spicka && attacker === game.player && Math.abs(enemy.x - attacker.x) - enemy.w / 2 >= trait.spicka.from - 8) return trait.spicka.by;
+  if (trait.sklizen && enemy.hp <= enemy.maxHp * trait.sklizen.under) return trait.sklizen.by;
   if (trait.rozjezd) return 1 + Math.min(trait.rozjezd.max, game.combo * trait.rozjezd.step);
   return 1;
 }

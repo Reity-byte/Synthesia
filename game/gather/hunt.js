@@ -111,7 +111,7 @@ export class Hunt {
   /** Pěstí nebo zbraní zblízka: platí, ale kůže tím utrpí. */
   #fists(p) {
     const { hitbox: box, attack } = p; if (!box) { this.struck = null; return; } if (this.struck?.attack !== attack) this.struck = { attack, hit: new Set() };
-    for (const b of this.beasts) if (b.alive && !b.boar && !this.struck.hit.has(b) && overlap(box, b.box)) { this.struck.hit.add(b); const blunt = !['mec', 'katana', 'obourucak', 'dyky', 'kopi', 'sekera'].includes(this.w.game.heroWeapon?.druh); this.strikeBeast(b, { where: .4, power: 1, from: p.x, blunt }); }
+    for (const b of this.beasts) if (b.alive && !b.boar && !this.struck.hit.has(b) && overlap(box, b.box)) { this.struck.hit.add(b); const blunt = !['mec', 'katana', 'obourucak', 'dyky', 'kopi', 'sekera', 'kosa'].includes(this.w.game.heroWeapon?.druh); this.strikeBeast(b, { where: .4, power: 1, from: p.x, blunt }); }
   }
   leave() { this.f.memo.sipy = (this.f.memo.sipy ?? 0) + this.arrows.filter(a => a.stuck && Math.abs(a.x - this.f.lastX) < 200).length; }
 
