@@ -973,7 +973,7 @@
  "hrob": "Jestli se to zvrtne, někoho pohřbíme.",
  "jmena": {
   "vydra": "Vydra",
-  "cedule": "Vývěska žoldnéřů",
+  "cedule": "Vývěska",
   "posel": "Posel",
   "zenska": "Žena ve dveřích",
   "kluk": "Mokrej kluk",
@@ -993,7 +993,8 @@
    "cest": "Na tohle nesáhnu.",
    "zraneni": "Ještě se to nezahojilo.",
    "nezaplaceno": "Nejdřív výplata. Pak práce.",
-   "venku": "Dnes jdu s tebou ven."
+   "venku": "Dnes jdu s tebou ven.",
+   "lov": "Jdu přece s tebou na lov."
   },
   "poslani": [
    "Jdem.",
@@ -1136,6 +1137,10 @@
     {
      "kdo": "vydra",
      "text": "Běž na lavici pro lidi. Každej něco umí a každej má něco, o čem ti neřekne."
+    },
+    {
+     "kdo": "vydra",
+     "text": "Tu kůži na zdi vidíš? To je lovecká mapa. Tam řekneš, kam mají jít a co mají přinést."
     }
    ],
    "do": "@cech_nic"
@@ -1212,10 +1217,19 @@
    "radky": [
     {
      "kdo": "cedule",
-     "text": "Zakázky jen pro cechy. Kdo nemá lidi, ať se dá najmout."
+     "text": "Lidi na lov smí posílat jen cech. Kdo žádný nemá, ať ho založí: Dům převozníků, Velký trh, hned vedle lavice."
     }
    ],
-   "do": "@cech_nic"
+   "volby": [
+    {
+     "text": "Zavést mě tam.",
+     "do": "@cech_cesta"
+    },
+    {
+     "text": "Jindy.",
+     "do": "@cech_nic"
+    }
+   ]
   },
   "cech.cedule.prazdna": {
    "radky": [
@@ -1234,6 +1248,39 @@
     }
    ],
    "do": "@cech_nic"
+  },
+  "cech.cedule.start": {
+   "radky": [
+    {
+     "kdo": "cedule",
+     "text": "Lovy, výpravy a prapory všech cechů ve městě. Papíry drží na hřebících, prapory na pýše."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Poslat lidi na lov nebo pro suroviny.",
+     "do": "@cech_mapa",
+     "kdyz": "cech_ma"
+    },
+    {
+     "text": "Chci posílat lidi na lov. Jak?",
+     "do": "cech.cedule.nic",
+     "kdyz": "!cech_ma"
+    },
+    {
+     "text": "Vzít papír pro žoldnéře.",
+     "do": "@cech_papiry",
+     "kdyz": "cech_papir"
+    },
+    {
+     "text": "Který cech je nejslavnější?",
+     "do": "@cech_zebricek"
+    },
+    {
+     "text": "Nic si nevzít.",
+     "do": "@cech_nic"
+    }
+   ]
   }
  },
  "udalosti": {
@@ -1472,8 +1519,38 @@
  "volby_vydry": {
   "cekat": "Počkám tu, než se vrátí."
  },
+ "mapa": {
+  "nazev": "Lovecká mapa",
+  "popis": "Poslat lidi pro suroviny nebo na nestvůry"
+ },
  "cedule_vyber": {
   "text": "Dva papíry drží na jednom hřebíku. Který strhneš?",
   "nic": "Nechám je viset."
+ },
+ "ukoly": {
+  "dvere": "Dům převozníků: založit cech",
+  "zaloz": [
+   "Založit vlastní cech",
+   "Dům převozníků na Velkém trhu. Pak můžu posílat lidi na lov."
+  ],
+  "lavice": [
+   "Najmout první lidi",
+   "Čekají na lavici vedle domu cechu."
+  ],
+  "mapa": [
+   "Poslat lidi na výpravu",
+   "Lovecká mapa v domě cechu: suroviny i nestvůry."
+  ],
+  "cedule": [
+   "Papír pro žoldnéře",
+   "Jeden denně z vývěsky na Hradbách."
+  ],
+  "vyprava": "Na cestě: {kdo}.",
+  "lov": "Čekají tam na mě: {kdo}.",
+  "kam": {
+   "boj": "skaly",
+   "stopa": "les",
+   "rec": "plane"
+  }
  }
 }

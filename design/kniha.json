@@ -174,7 +174,25 @@
    "text": [
     "Ve velkém městě na Velkém trhu je Dům převozníků. Tam u Vydry založíš cech.",
     "Lidé k najmutí sedí na lavici kousek vedle. Zakázky leží na stole v domě: vyber práci, vyber lidi, a jdou sami.",
-    "Další zakázku denně dá vývěska žoldnéřů na Hradbách."
+    "Na lovy a pro suroviny je lovecká mapa. Další papír denně dá vývěska na Hradbách."
+   ]
+  },
+  {
+   "id": "suroviny",
+   "nazev": "Jak poslat lidi pro suroviny",
+   "text": [
+    "Velký trh, Dům převozníků: na zdi visí lovecká mapa. Stejnou má vývěska na Hradbách.",
+    "Vyber místo, pak surovinu a k ní až tři lidi. Čím vyšší třída, tím lepší lidi to chce. Kořist je po návratu v batohu.",
+    "Doly mají patra. Pod páté patro lidé jdou, až když porazíš strážce."
+   ]
+  },
+  {
+   "id": "lovy",
+   "nazev": "Jak poslat cech na nestvůry",
+   "text": [
+    "Stejná lovecká mapa. Tři drápance označují místa, kde je dnes vypsaný lov. Každý den jsou jiné.",
+    "Pošli až pět lidí, nebo postav na mapu i sebe. Pak se sejdete na místě a bojujete spolu, odměna je vyšší.",
+    "Papír se špendlíkem v barvách cizího cechu chce i někdo jiný. Kdo vyhraje, tomu stoupne jméno."
    ]
   },
   {
@@ -405,19 +423,71 @@
    "Zbude po slizu.",
    "Jedna rána stačí."
   ],
-    "netopyr": ["Netopýr", "Stará štola a doly.", "Je slepý, zato skvěle slyší. Než se vrhne dolů, složí uši. Křik jde odrazit."],
-    "mimik": ["Truhlík", "Štola a doly, vypadá jako truhla.", "Truhla, která stojí mimo cestu a nemá zámek vepředu. Jazyk má dlouhý, zblízka jen klape víkem."],
-    "havir": ["Zasypaný havíř", "Štola a doly.", "Krumpáč nad hlavou znamená ránu shora, u země podseknutí. Kahan, který hodí, jde odrazit zpátky."],
-    "pavouk": ["Drúzový pavouk", "Kořeny, ledová sluj, občas les.", "Když přikrčí nohy, skočí. Před pavučinou uhni, jinak chvíli stojíš."],
-    "golem": ["Důlní golem", "Hlubší patra dolů.", "Pomalý. Zvednutou nohu přeskoč, kryt proti ní nepomůže. Po ráně pěstí máš vteřinu."],
-    "ork": ["Ork s rozcestníkem", "Pláně, skály a kořeny.", "Když skloní hlavu, rozběhne se. Nech ho narazit do zdi. Bere groše, ne život."],
-    "bedlak": ["Bedlák", "Les a důl pod kořeny.", "Přikrčí se a vyfoukne výtrusy. Letí pomalu a jdou podběhnout i odrazit."],
-    "krtek": ["Krtčí král", "Hlubina, páté patro. Strážce.", "Zahrabe se a vyleze pod tebou. Když se pod nohama zvedne hlína, uskoč."],
-    "san": ["Slojová saň", "Hlubina, desáté patro. Strážce.", "Než vydechne, rozzáří se jí krk. Buď uteč dál, než oheň dosáhne, nebo proběhni za ni."],
-    "baba": ["Bedlí bába", "Kořeny, páté patro. Strážce.", "Zvedne ruce a ze země vyrostou houby. Stůj mezi značkami."],
-    "kralovna": ["Jantarová královna", "Kořeny, desáté patro. Strážce.", "Když se rozplácne, vyskočí. Po smrti se rozpadne na slizky."],
-    "obr": ["Rampouchový obr", "Ledová sluj, páté patro. Strážce.", "Rampouchy padají tam, kde se na zemi plní čára. Po dupnutí skoč."],
-    "zvonik": ["Hlubinný zvoník", "Ledová sluj, desáté patro. Strážce.", "Zvoní na vlastní hlavu. Kruhy jdou za tebou jeden po druhém, tak se nezastavuj."],
+  "netopyr": [
+   "Netopýr",
+   "Stará štola a doly.",
+   "Je slepý, zato skvěle slyší. Než se vrhne dolů, složí uši. Křik jde odrazit."
+  ],
+  "mimik": [
+   "Truhlík",
+   "Štola a doly, vypadá jako truhla.",
+   "Truhla, která stojí mimo cestu a nemá zámek vepředu. Jazyk má dlouhý, zblízka jen klape víkem."
+  ],
+  "havir": [
+   "Zasypaný havíř",
+   "Štola a doly.",
+   "Krumpáč nad hlavou znamená ránu shora, u země podseknutí. Kahan, který hodí, jde odrazit zpátky."
+  ],
+  "pavouk": [
+   "Drúzový pavouk",
+   "Kořeny, ledová sluj, občas les.",
+   "Když přikrčí nohy, skočí. Před pavučinou uhni, jinak chvíli stojíš."
+  ],
+  "golem": [
+   "Důlní golem",
+   "Hlubší patra dolů.",
+   "Pomalý. Zvednutou nohu přeskoč, kryt proti ní nepomůže. Po ráně pěstí máš vteřinu."
+  ],
+  "ork": [
+   "Ork s rozcestníkem",
+   "Pláně, skály a kořeny.",
+   "Když skloní hlavu, rozběhne se. Nech ho narazit do zdi. Bere groše, ne život."
+  ],
+  "bedlak": [
+   "Bedlák",
+   "Les a důl pod kořeny.",
+   "Přikrčí se a vyfoukne výtrusy. Letí pomalu a jdou podběhnout i odrazit."
+  ],
+  "krtek": [
+   "Krtčí král",
+   "Hlubina, páté patro. Strážce.",
+   "Zahrabe se a vyleze pod tebou. Když se pod nohama zvedne hlína, uskoč."
+  ],
+  "san": [
+   "Slojová saň",
+   "Hlubina, desáté patro. Strážce.",
+   "Než vydechne, rozzáří se jí krk. Buď uteč dál, než oheň dosáhne, nebo proběhni za ni."
+  ],
+  "baba": [
+   "Bedlí bába",
+   "Kořeny, páté patro. Strážce.",
+   "Zvedne ruce a ze země vyrostou houby. Stůj mezi značkami."
+  ],
+  "kralovna": [
+   "Jantarová královna",
+   "Kořeny, desáté patro. Strážce.",
+   "Když se rozplácne, vyskočí. Po smrti se rozpadne na slizky."
+  ],
+  "obr": [
+   "Rampouchový obr",
+   "Ledová sluj, páté patro. Strážce.",
+   "Rampouchy padají tam, kde se na zemi plní čára. Po dupnutí skoč."
+  ],
+  "zvonik": [
+   "Hlubinný zvoník",
+   "Ledová sluj, desáté patro. Strážce.",
+   "Zvoní na vlastní hlavu. Kruhy jdou za tebou jeden po druhém, tak se nezastavuj."
+  ],
   "sliz_jantar": [
    "Jantarový sliz",
    "Les, skály a hlouběji ve štole.",
@@ -497,6 +567,31 @@
    "Ozvěna",
    "Kolbiště na Hradbách, poslední.",
    "Nosí stejnou zbraň jako ty a čte tě nejrychleji ze všech. Měň, co děláš."
+  ],
+  "cechy_rafa": [
+   "Rafa",
+   "Podbrodí, souboj na výzvu.",
+   "Toulaví psi. Berou každého, koho jinde nechtěli."
+  ],
+  "cechy_vesna": [
+   "Vesna Peřová",
+   "Hradby, kousek od vývěsky, souboj na výzvu.",
+   "Šedá sova. Stopaři. Mluví potichu a všechno vidí."
+  ],
+  "cechy_kalina": [
+   "Kalina Brková",
+   "Zvonice, souboj na výzvu.",
+   "Tichý inkoust. Cech, který bojuje slovem a perem."
+  ],
+  "cechy_radim": [
+   "Radim Ocelák",
+   "Kovárny, souboj na výzvu.",
+   "Kovaná růže. Kováři, kteří si své zbraně zkoušejí sami."
+  ],
+  "cechy_livie": [
+   "Lívie Běloručka",
+   "Váhy, souboj na výzvu.",
+   "Bílá rukavice. První v žebříčku a ví o tom."
   ]
  },
  "kouzla": {
@@ -673,6 +768,41 @@
    "text": [
     "Velký trh. Chytání kapsářů dalekohledem. Poctivé a přes den."
    ]
+  },
+  {
+   "id": "cechy_rafa",
+   "nazev": "Rafa",
+   "text": [
+    "Podbrodí. Toulaví psi. Berou každého, koho jinde nechtěli."
+   ]
+  },
+  {
+   "id": "cechy_vesna",
+   "nazev": "Vesna Peřová",
+   "text": [
+    "Hradby, kousek od vývěsky. Šedá sova. Stopaři. Mluví potichu a všechno vidí."
+   ]
+  },
+  {
+   "id": "cechy_kalina",
+   "nazev": "Kalina Brková",
+   "text": [
+    "Zvonice. Tichý inkoust. Cech, který bojuje slovem a perem."
+   ]
+  },
+  {
+   "id": "cechy_radim",
+   "nazev": "Radim Ocelák",
+   "text": [
+    "Kovárny. Kovaná růže. Kováři, kteří si své zbraně zkoušejí sami."
+   ]
+  },
+  {
+   "id": "cechy_livie",
+   "nazev": "Lívie Běloručka",
+   "text": [
+    "Váhy. Bílá rukavice. První v žebříčku a ví o tom."
+   ]
   }
  ],
  "cech": [
@@ -697,6 +827,15 @@
    "text": [
     "U stolu v domě vyber papír a k němu až tři lidi. Odhad ti řekne, jak to vypadá. Vrátí se za pár hodin.",
     "Nebezpečná práce může někoho zabít natrvalo."
+   ]
+  },
+  {
+   "id": "cizi",
+   "nazev": "Cizí cechy",
+   "text": [
+    "Ve městě je pět dalších cechů. Každý má prapor, zástupce a lidi na ulici.",
+    "Zástupce jde vyzvat na souboj jednou denně. Kdo si tě váží, ten ti za peníze půjčí ruce na lov.",
+    "Pořadí ukazují prapory na vývěsce na Hradbách."
    ]
   },
   {
