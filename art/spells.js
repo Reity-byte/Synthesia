@@ -79,7 +79,7 @@ const DRAW = {
     if (v.state === 'warn') {
       const w = 13 + k * 9 + Math.sin(t * (14 + k * 40)) * 1.3, h = 7 + k * 15; for (let j = 0; j < h; j++) { const half = w * Math.sqrt(1 - (j / h) ** 2); for (let i = -half; i <= half; i++) { const e = i / half; easel.put(x + i, y - j - 1, Math.abs(e) > .9 || j < 1 || j > h - 2 ? P1 : k > .75 && Math.sin(t * 45) > 0 ? F4 : e > .25 && j > h * .5 ? F3 : e < -.5 ? F1 : F2, 4); } }
       for (let i = 0; i < 7; i++) { const u = (t * 1.6 + i / 7) % 1; easel.put(x - w * .6 + i * w * .2, y - h * u, F4, 4); }
-      for (let a = 0; a <= Math.PI; a += .06) if (Math.floor(a * 16 + t * 6) % 3) easel.put(x + Math.cos(a) * R, y - Math.sin(a) * v.h, k > .6 ? F2 : F1, RAW); return;
+      for (let a = 0; a <= Math.PI; a += .06) if (Math.floor(a * 16 + t * 6) % 3) easel.put(x + Math.cos(a) * R, y - Math.sin(a) * v.h, k > .6 ? F4 : F3, RAW); return;
     }
     const r = out(k * 1.6); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI, q = r * (.55 + (i * 7 % 10) / 18), X = x + Math.cos(a) * R * q, Y = y - Math.sin(a) * v.h * q + k * k * 14, s = Math.max(1, Math.round(4 * (1 - k))); easel.box(X, Y, s, s, i % 4 === 0 ? F4 : i & 1 ? F3 : F2, RAW); }
     if (k < .3) easel.disc(x, y - 10, 16 * (1 - k * 2.5), F4, RAW);

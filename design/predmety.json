@@ -1704,6 +1704,27 @@
    "slza_pece",
    "mince_mrtveho",
    "pecet"
-  ]
+  ],
+  "rec": {
+   "poprve": "Zavři, táhne na pec. Suroviny máš? Tak ukaž, co umíš s měchem.",
+   "zpatky": [
+    "Zase ty. Pec si tě pamatuje.",
+    "Dneska hoří dobře. Pojď blíž, ale ne moc.",
+    "Karavana přijela v noci. Koukni na polici."
+   ],
+   "chybi": "Z ničeho neteče nic. Dones, co chybí.",
+   "zar": "Drž plamen u křídy. Ani nad, ani pod.",
+   "dobry_zar": "Teče jako med. Teď klidnou ruku.",
+   "spatny_zar": "Oheň ti lítal. Lij aspoň rovně.",
+   "lit": "Lij po čáru. Co přeteče, je moje.",
+   "hotovo": [
+    "Drží to pohromadě. To je tak všechno.",
+    "Poctivej prut. S tím se dá žít.",
+    "Čistej jak zvon. Hromek by ti záviděl."
+   ],
+   "koupil": "Dobrá volba. Mně to tu jen překáželo.",
+   "prodano": "To už je pryč. Zítra jede další vůz.",
+   "nema": "Chybí ti {c}. Na dluh taví jen čert."
+  }
  }
 }

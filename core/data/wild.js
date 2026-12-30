@@ -41,7 +41,7 @@ export const WILD_ENEMIES = {
     ],
   },
   saman: {
-    name: 'Skřetí šaman', nestvura: true, w: 15, h: 27, hp: 190, poise: 85, poiseRegen: 9, stagger: 1.3, defeat: 'knockout', sight: 320,
+    name: 'Skřetí šaman', nestvura: true, w: 15, h: 27, hp: 240, poise: 105, poiseRegen: 9, stagger: 1.3, defeat: 'knockout', sight: 320,
     walk: 60, run: 104, spacing: 126, think: [0.45, 0.9], patience: 4, counter: 'escape', steadfast: true, coins: 10, jump: null,
     phases: [{ below: 0.5, pause: 0.8, opener: 'zablesk' }],
     attacks: [
@@ -99,7 +99,7 @@ export const WILD_ENEMIES = {
     ],
   },
   kostlivec: {
-    name: 'Kostlivec', nestvura: true, w: 15, h: 32, hp: 120, poise: 80, poiseRegen: 8, stagger: 1.1, defeat: 'death', rises: { after: 2.6, hp: 0.5 },
+    name: 'Kostlivec', nestvura: true, w: 15, h: 32, hp: 150, poise: 125, poiseRegen: 12, stagger: 1.1, defeat: 'death', steadfast: true, rises: { after: 2.6, hp: 0.5 },
     walk: 54, run: 92, spacing: 48, think: [0.4, 0.8], patience: null, coins: 0, jump: null,
     attacks: [
       { move: 'rez', range: [0, 35], weight: 5, cooldown: 0.5 },

@@ -275,11 +275,13 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - Tělesa navíc v `game.bodies`: `srp` (letící řez) a `kamen` (kameny ze země).
 - Události: `flash { from, to, move, back }` při zmizení; `hit` nese celé `weapon` a `special` (zásah, při kterém zabrala vlastnost).
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
-- `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo má `steadfast`, toho nestáhne.
+- `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
 - `heroMods.against?.(enemy)` je násobek poškození podle cíle (například proti nestvůrám).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
 
 ## 9. Venek a magie
 - `data/wild.js` přidává nepřátele a útoky, `enemies.js` a `moves.js` je jen rozbalí. Nové klíče (`sight`, `splits`, `sigil`, `throw.y`, `throw.gravity`) popisuje hlavička souboru.
-- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
+- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, known, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
 - Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.
+- Kouzlo vybírá pohyb: C jiskra, S + C kořání, C v krytu ticho, C při úskoku ozvěna. Neznámé kouzlo se přeskočí. Další události: `ward.break`, `spell.eat`, `echo.burst`, `blink { from, to }`, `enemy.pile`, `enemy.rise`, `burst.warn`, `burst`.
+- Nové klíče nepřítele: `fly` (výška letu), `rises` (jednou vstane), `bursts` (po smrti bouchne); útoku `blink` (zmizí a objeví se za hrdinou).

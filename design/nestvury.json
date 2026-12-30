@@ -448,6 +448,13 @@
    "do": "@nestvury_gros"
   }
  },
+ "divocina": {
+  "zivot": 0.55,
+  "rana": 0.5,
+  "strop": 1.8,
+  "utok": 1.14,
+  "telo": 130
+ },
  "vudce": {
   "sance": 0.28,
   "zivot": 1.7,

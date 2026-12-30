@@ -20,8 +20,8 @@ export const fateOf = (run, id) => state(run).hotovo.find(h => h.id === id)?.jak
 export function finish(run, how) {
   const s = state(run), id = s.bezi; if (!id) return null; const t = RULES.cile[id], { day } = run.today; let coins = 0;
   s.bezi = null; s.volno = day + RULES.pauza; s.hotovo.push({ id, jak: how, den: day });
-  if (how === 'splnit') { coins = t.cena; setWanted(run, wanted(run) + 2); if (t.firma) new Exchange(run).shock(t.firma, -.28); }
-  if (how === 'varovat') { coins = t.dik; if (t.firma) new Exchange(run).shock(t.firma, .14); }
+  if (how === 'splnit') { coins = t.cena; setWanted(run, wanted(run) + 2); if (t.firma) new Exchange(run).shock(t.firma, -.28 * (t.smer ?? 1)); }
+  if (how === 'varovat') { coins = t.dik; if (t.firma) new Exchange(run).shock(t.firma, .14 * (t.smer ?? 1)); }
   if (how === 'nahrat') { coins = t.cena + t.dik; const risk = Math.max(.1, RULES.nahrat - (stat(run, 'jazyk') - 1) * .04); if (noise(seedOf(run), day, 700) < risk) s.nahrana = { den: day + RULES.vratit_za, cena: t.cena }; }
   if (how === 'udat') { coins = t.strazi; s.volno = day + RULES.zakaz; run.today.flags.dum_nepritel = true; setWanted(run, wanted(run) - 1); }
   run.today.flags.reci_mesto = { id: `prace_${id}_${how}`, den: day };

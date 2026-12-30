@@ -127,6 +127,13 @@ test('scythe: the heavy hooks everybody ahead, drags them in and cuts them all; 
   assert.ok(hit(.35) > hit(1) * 1.3);
 });
 
+test('scythe: real opponents get dragged too, unless they are in the middle of an attack', () => {
+  for (const kind of ['jira', 'vrana', 'rytir']) {
+    const w = world('kosa', [foe(kind, 15)]); w.sim(.2); const e = w.game.enemies[0], from = e.x = w.p.x + 85; let near = from; w.heavy(.8, () => { e.think = 9; });
+    w.sim(1, () => { e.think = 9; near = Math.min(near, e.x); }); assert.ok(near < from - 25, `${kind}: ${from} -> ${near}`); assert.ok(near > w.p.x, kind);
+  }
+});
+
 test('scythe: a wall between them holds the dragged foe', () => {
   const rows = [...Array(14).fill('.'.repeat(13) + '#' + '.'.repeat(46)), '#'.repeat(60)], w = world('kosa', [dummy(15)], { rows }); w.sim(.2); w.heavy(1); w.sim(1.2);
   assert.ok(w.game.enemies[0].x > 14 * 16, `${w.game.enemies[0].x}`);

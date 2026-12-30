@@ -24,7 +24,9 @@
     { "id": "katana_poutnik", "den": 4, "kvalita": 0.92, "typ": "katana", "dily": { "cepel": "ruda_stribro", "rukojet": "drevo_jasan", "omotka": "latka_modra" }, "pribeh": "Poutník z východu. Řekl, že se vrátí za sedm dní. Dneska je osmej." },
     { "id": "kladivo_zvonar", "den": 5, "kvalita": 0.92, "typ": "kladivo", "dily": { "cepel": "ruda_zelezo", "rukojet": "drevo_dub", "omotka": "kuze_kanec", "ozdoba": "jantar" }, "pribeh": "Tímhle se kdysi zvonilo. Zvon to nepřežil." },
     { "id": "mec_nevesta", "den": 7, "kvalita": 0.94, "typ": "mec", "dily": { "cepel": "ruda_stribro", "rukojet": "paroh", "omotka": "latka_hedvabi", "ozdoba": "jantar" }, "pribeh": "Svatební dar. Svatba nebyla, meč zůstal." },
-    { "id": "katana_strep", "den": 9, "kvalita": 0.9, "typ": "katana", "dily": { "cepel": "ruda_zelezo", "rukojet": "drevo_dub", "omotka": "kuze_kanec", "ozdoba": "strep_proklety" }, "pribeh": "Tři majitelé za měsíc. Vracet mi ji nechoď." }
+    { "id": "katana_strep", "den": 9, "kvalita": 0.9, "typ": "katana", "dily": { "cepel": "ruda_zelezo", "rukojet": "drevo_dub", "omotka": "kuze_kanec", "ozdoba": "strep_proklety" }, "pribeh": "Tři majitelé za měsíc. Vracet mi ji nechoď." },
+    {"id": "kosa_hrobnik", "den": 6, "kvalita": 0.92, "typ": "kosa", "dily": {"cepel": "ruda_zelezo", "rukojet": "drevo_dub", "omotka": "kuze_kanec"}, "pribeh": "Od hrobníka. Říkal, že na trávu. Tráva tam nerostla."},
+    {"id": "mec_zvonice", "den": 8, "kvalita": 0.92, "typ": "mec", "dily": {"cepel": "slit_zvon", "rukojet": "drevo_ohorele", "omotka": "latka_smutek"}, "pribeh": "Ulitej ze zvonu. Když s ním praštíš, je poledne."}
   ],
   "zbroje": [
     { "id": "helma_hrnec", "den": 1, "kvalita": 0.7, "typ": "helma", "dily": { "plat": "ruda_zelezo", "podsivka": "kuze_zajic" }, "pribeh": "Jeho žena v tom vařila. Kaše je už venku." },
@@ -38,7 +40,10 @@
     { "id": "zub_goblini", "den": 1, "pribeh": "Skřet ho zastavil sám. Já se s nikým nehádám." },
     { "id": "krystal_many", "den": 3, "pribeh": "V noci bzučí. Dej ho z mý police pryč." },
     { "id": "strep_proklety", "den": 6, "pribeh": "Ten nekupuj. Ne, vážně. Tak ho kup." },
-    { "id": "zvonek_svaty", "den": 6, "pribeh": "Jedinej zvonek, co mi nikdy nezazvonil." }
+    { "id": "zvonek_svaty", "den": 6, "pribeh": "Jedinej zvonek, co mi nikdy nezazvonil." },
+    {"id": "kolecko", "den": 2, "pribeh": "Z hodin, co šly pozadu. Majitel taky."},
+    {"id": "perla", "den": 5, "pribeh": "Vypadla z ústřice. Nebo z náhrdelníku. Kdo to pozná."},
+    {"id": "mince_mrtveho", "den": 8, "pribeh": "Měl ji pod jazykem. Převozník se zlobil."}
   ],
   "suroviny": [
     { "id": "ruda_stribro", "n": 2, "den": 1, "pribeh": "Bývaly to lžičky. Tak se neptej." },
@@ -48,7 +53,9 @@
     { "id": "drevo_tis", "n": 1, "den": 2, "pribeh": "Z luku, kterej minul jen jednou." },
     { "id": "latka_hedvabi", "n": 1, "den": 2, "pribeh": "Šátek. Voní, tak ho nemáchej." },
     { "id": "ruda_modra", "n": 2, "den": 5, "pribeh": "Horník. Přišel bez lampy a bez parťáka." },
-    { "id": "kozesina_vlci", "n": 1, "den": 5, "pribeh": "Límec po babičce. Nebo babička po vlkovi." }
+    { "id": "kozesina_vlci", "n": 1, "den": 5, "pribeh": "Límec po babičce. Nebo babička po vlkovi." },
+    {"id": "latka_samet", "n": 1, "den": 4, "pribeh": "Opona. Představení už skončilo."},
+    {"id": "drevo_ohorele", "n": 2, "den": 3, "pribeh": "Z hospody, co byla na rohu. Už tam není ani ten roh."}
   ],
   "rec": {
     "poprve": "Tak. Tohle si lidi nevyzvedli. Teď je to na prodej.",

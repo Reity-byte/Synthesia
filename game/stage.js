@@ -21,7 +21,7 @@ import { CITY } from './city/places.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
-const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, klin: 46, sojka: 40, zvon: 60, cvrcek: 32, dummy: 48, vorar: 44, jiskra: 40, rytir: 50 };
+const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, klin: 46, sojka: 40, soudek: 44, mnisek: 46, udice: 38, lasicka: 40, zvon: 60, cvrcek: 32, dummy: 48, vorar: 44, jiskra: 40, rytir: 50 };
 const KVICALA = [130, 185];                              // hlava ve výklenku, souřadnice kresby
 const ELSEWHERE = { cvrcek: [YARD.cvrcek.x, 192] };      // kdo mluví, i když ve scéně zrovna nestojí
 const TALKING = { dura: 'point', cvrcek: 'whisper' };

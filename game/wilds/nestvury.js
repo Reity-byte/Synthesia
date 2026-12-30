@@ -25,8 +25,14 @@ const PLAN = {
   doupe: [() => 'goblin', () => 'prakac', ANY('goblin', 'mura', null), () => 'goblin', w => !w.run.keep.magie ? 'prakac' : !knowsSpell(w.run, 'krok') ? 'saman' : ANY('saman', 'svetlonos')(w)],   // šaman tam čeká, dokud z něj hrdina krok neodkouká
 };
 const LONERS = new Set(['svetlonos', 'saman', 'hejkal', 'slizek']);
+/** O kolik je divočina tužší k tomu, kdo přijde vyzbrojený. Jen zčásti: lepší zbraň pořád znamená kratší boj. */
+export function toughness({ heroMods: m = {}, heroWeapon: z }) {
+  const d = data.divocina, up = (ratio, share) => Math.min(d.strop, 1 + Math.max(0, ratio - 1) * share);
+  return { hp: up((m.damage ?? 1) * (z?.poskozeni ?? 1) * (z?.rychlost ?? 1) / d.utok, d.zivot), might: up((m.maxHp ?? 100) / d.telo / (m.guardCut ?? 1), d.rana) };
+}
+function harden(e, { hp, might }) { e.hp = e.maxHp = Math.round(e.maxHp * hp); e.might = (e.might ?? 1) * might; }
 /** Kus, který dnes smečce velí: vlaječka, víc života, větší rány, jistá kořist. */
-function crown(w, e) { const v = data.vudce; e.leader = true; e.hp = e.maxHp = Math.round(e.maxHp * v.zivot); e.might = v.rana; }
+function crown(e) { e.leader = true; harden(e, { hp: data.vudce.zivot, might: data.vudce.rana }); }
 const LESSONS = { hejkal: 'koreny', saman: 'krok' };
 /** Kouzlo odkoukané od poraženého nebo od kamenů. Bez jiskry nic. */
 function pickUp(w, id) {
@@ -41,7 +47,7 @@ function lantern(w) { const [spot] = w.spots('magie'); w.add({ id: 'lucerna', ki
 function lampMan(w, stunned) {
   const [spot] = w.spots('magie'), from = w.prop('svetlonos'); w.remove('svetlonos');
   const e = w.enemy({ id: 'svetlonos.prvni', kind: 'svetlonos', x: from?.px ?? spot.x, range: [spot.x - 330, spot.x + 330] }); if (!e) return;
-  e.facing = Math.sign(w.game.player.x - e.x) || -1; e.warning = { extra: .2, attacks: 3 }; if (stunned) e.staggerNow('sand', 2);
+  harden(e, toughness(w.game)); e.facing = Math.sign(w.game.player.x - e.x) || -1; e.warning = { extra: .2, attacks: 3 }; if (stunned) e.staggerNow('sand', 2);
 }
 function learnIt(w, fate) {
   const fresh = learnSpell(w.run); w.memo.osud = fate; w.remove('lucerna'); addMaterial(w.run, fate === 'pustil' ? 'zvonek_svaty' : 'strep_proklety', 1);
@@ -58,8 +64,8 @@ export const monsters = {
 
   enter(w) {
     S.hot = false; S.calm = 0; S.seen.clear(); S.gifts = []; S.flown = undefined; const plan = PLAN[w.id] ?? [];
-    const pack = []; w.spots('nepratele').forEach((spot, i) => { const kind = plan[i]?.(w), e = kind && w.enemy({ id: `${kind}.${w.id}-${i}`, kind, x: spot.x, y: spot.y, range: spot.range }); if (e && !LONERS.has(kind)) pack.push(e); });
-    if (w.random() < data.vudce.sance && pack.length) crown(w, pack[Math.floor(w.random() * pack.length)]);
+    const pack = [], tough = toughness(w.game); w.spots('nepratele').forEach((spot, i) => { const kind = plan[i]?.(w), e = kind && w.enemy({ id: `${kind}.${w.id}-${i}`, kind, x: spot.x, y: spot.y, range: spot.range }); if (e) harden(e, tough); if (e && !LONERS.has(kind)) pack.push(e); });
+    if (w.random() < data.vudce.sance && pack.length) crown(pack[Math.floor(w.random() * pack.length)]);
     S.song = null;
     if (w.id !== 'kruh') return;
     const [spot] = w.spots('magie'); w.mark({ id: 'kruh', x: spot.x, label: w.memo.osud ? 'Kamenný kruh' : 'Světlo, které nehřeje', icon: w.memo.osud ? 'hvezda' : 'otaznik', known: false });
@@ -70,6 +76,7 @@ export const monsters = {
   leave(w) { if (S.hot) { S.hot = false; w.story.calm(); } },
 
   update(w, dt) {
+    sing(w, dt);
     const { game } = w, p = game.player, man = w.prop('svetlonos');
     if (man) { man.facing = Math.sign(p.x - man.px) || man.facing; if (!w.today.mluvil && Math.abs(p.x - man.px) < data.dosah * .6 && p.onGround) this.meet(w); }
     for (const e of game.enemies) {                                     // okřikne hrdinu, když si ho všimne
@@ -79,7 +86,7 @@ export const monsters = {
     const fight = game.enemies.some(e => e.awake && !e.dead);           // hudba boje dozní až chvíli po něm
     if (fight) { S.hot = true; S.calm = 0; } else if (S.hot && (S.calm += dt) > 3) { S.hot = false; w.story.calm(); }
   },
-  tick(w) { S.t += 1 / 60; sing(w); if (S.flown !== undefined && (S.flown += 1 / 60) > 5) S.flown = undefined; for (const g of S.gifts) g.t += 1 / 60; S.gifts = S.gifts.filter(g => g.t < 1.1); },
+  tick() { S.t += 1 / 60; if (S.flown !== undefined && (S.flown += 1 / 60) > 5) S.flown = undefined; for (const g of S.gifts) g.t += 1 / 60; S.gifts = S.gifts.filter(g => g.t < 1.1); },
 
   meet(w) { w.today.mluvil = true; w.game.player.facing = Math.sign((w.prop('svetlonos')?.px ?? 0) - w.game.player.x) || 1; w.talk('nestvury.kruh'); },
   use(w, prop) { if (prop.id === 'svetlonos') this.meet(w); if (prop.id === 'lucerna') w.talk('nestvury.lucerna'); if (prop.kind === 'zpivajici') touch(w, prop.n); },
@@ -126,7 +133,7 @@ export const monsters = {
   },
 };
 // ---- zpívající kameny: zahrají čtyři tóny, hrdina je zopakuje ----
-const STONES = [546, 619, 981, 1055], BEAT = .62;
+const STONES = [546, 648, 952, 1055], BEAT = .62;
 function tone(w, n) { S.song.lit = n; S.song.glow = 1; w.game.bus.emit('kamen.ton', { n, x: STONES[n], y: w.ground(STONES[n]) }); w.story.sound('world.chime', { x: STONES[n], pitch: [.75, 1, 1.25, 1.5][n] }); }   // až bude kamen.ton hrát audio/, tenhle zvuk pryč
 function touch(w, n) {
   const s = S.song; if (s?.playing !== undefined) return;
@@ -136,17 +143,17 @@ function touch(w, n) {
   if (++s.done < 4) return;
   S.song = null; for (let i = 0; i < 4; i++) w.remove(`kamen-${i}`); w.story.later(.7, () => pickUp(w, 'ticho'));
 }
-function sing(w) {
-  const s = S.song; if (!s) return; s.glow = Math.max(0, s.glow - 1 / 60 / .55); if (s.playing === undefined) return;
-  const before = Math.floor(s.playing / BEAT); s.playing += 1 / 60; const now = Math.floor(s.playing / BEAT);
+function sing(w, dt) {
+  const s = S.song; if (!s) return; s.glow = Math.max(0, s.glow - dt / .55); if (s.playing === undefined) return;
+  const before = Math.floor(s.playing / BEAT); s.playing += dt; const now = Math.floor(s.playing / BEAT);
   if (now !== before && now >= 0 && now < 4) tone(w, s.tune[now]); if (now >= 4) s.playing = undefined;
 }
 /** Znak na kameni. Každý jiný, aby šla melodie i přečíst: počet kruhů je výška tónu. */
 function stone(easel, v) {
-  const s = S.song, on = s?.lit === v.n ? s.glow : 0, x = easel.wx(v.x), y = v.y - 25, c = on > .15 ? C.X2 : C.X1;
-  for (let r = 0; r <= v.n; r++) for (let a = 0; a < Math.PI * 2; a += .9 / (r * 3 + 3)) if (on > .15 || Math.sin(a * 5 + S.t + r) > -.2) easel.put(x + Math.cos(a) * (2 + r * 3), y + Math.sin(a) * (2 + r * 3), c, RAW);
+  const s = S.song, { n } = v.prop, on = s && s.lit === n ? s.glow : 0, x = easel.wx(v.x), y = v.y - 25, c = on > .15 ? C.X2 : C.X1;
+  for (let r = 0; r <= n; r++) for (let a = 0; a < Math.PI * 2; a += .9 / (r * 3 + 3)) if (on > .15 || Math.sin(a * 5 + S.t + r) > -.2) easel.put(x + Math.cos(a) * (2 + r * 3), y + Math.sin(a) * (2 + r * 3), c, RAW);
   if (on) { const R = 14 + (1 - on) * 26; for (let a = 0; a < Math.PI * 2; a += .05) if (Math.sin(a * 8) > .8 - on * 1.8) easel.put(x + Math.cos(a) * R, y + Math.sin(a) * R * .8, on > .5 ? C.B5 : C.X2, RAW); }
-  if (s && s.playing === undefined && s.tune.indexOf(v.n) < s.done) easel.disc(x, y, 2, C.X2, RAW);
+  if (s && s.playing === undefined && s.tune.indexOf(n) < s.done) easel.disc(x, y, 2, C.X2, RAW);
   return true;
 }
 /** Nakreslený kruh, který ještě schne: znaky v trávě pomalu blednou a zase se rozsvěcují. */
