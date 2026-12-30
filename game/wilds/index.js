@@ -82,7 +82,7 @@ export class Wilds {
   resumeLevel() { const at = this.flags.venek; return at && at.place in PLACES ? wildLevel(at.place, at) : null; }
   #door(id) {
     if (!this.story.playing) return;
-    if (id === 'branka') return this.hasPaper ? this.go('plane') : this.story.talk('mesto.kubat');
+    if (id === 'branka') return this.hasPaper ? this.go('plane') : this.story.talk('mesto.kubat.ven');
     const e = this.place?.exits.find(q => `cesta-${q.id}` === id); if (!e) return;
     if (e.id === 'dira' && this.place.id === 'doupe') this.flags.dira = true;
     if (!this.open(e)) return this.story.bark('hrdina', texts.hlasky.dira, 2.6);
@@ -115,7 +115,8 @@ export class Wilds {
   #tick(dt) { for (const s of this.systems) s.update?.(this.worlds.get(s), dt); }
   /** Cíl splněný: nit uváže uzel a pustí. */
   #follow(p) {
-    const goal = this.lead(); if (!goal?.here || Math.abs(goal.x - p.x) > 16 || goal.y !== undefined && Math.abs(goal.y - p.y) > 60) return;
+    const goal = this.lead(), whole = this.map.goal && this.map.goal.x === null; if (whole && goal?.here && (!this.place || this.arrived > 1.6) && !this.game.nearestFoe()) { this.story.hooks.knot?.(p.x, p.y); this.story.sound('fate.choose'); return this.setGoal(null); }   // cílem je celé místo: stačí dojít
+    if (whole || !goal?.here || Math.abs(goal.x - p.x) > 16 || goal.y !== undefined && Math.abs(goal.y - p.y) > 60) return;
     this.story.hooks.knot?.(goal.x, p.y); this.story.sound('fate.choose'); this.setGoal(null);
   }
   /** Cíl se plní i ve městě a v Ohradě. */

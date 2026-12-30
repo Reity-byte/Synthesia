@@ -137,3 +137,11 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Aura jen od epic: osm ramp v `AURA`, sílu dává `TIER` (epic záblesk při úderu, výš větší a trvalejší záře). Barví zbraň, stopu, letící řez, kameny i zásah. Bez aury je stopa ocelová.
 - Rumělka patří hrdinovi, proto ji má jen aura `kleta`. Cizí zelená (X1, X2) zůstává magii, `jed` má obyčejnou zelenou.
 - `drawWeaponIcon(druh, vzhled, aura, t, rarita)` vrací `Pix` 64 × 64 pro menu a batoh.
+
+## Krajina za městem (`scenes/nature.js`, `plains.js`, `forest.js`, `rocks.js`)
+- `nature.js` je stavebnice: koruny z chomáčů, kmeny, smrky, balvany, kopce v dálce, půda podle křivky země a tráva, kterou ohýbá vítr i hrdina. Nové místo se skládá z ní.
+- Každé místo má jinou zem a jednu siluetu, podle které se pozná na dálku: mlýn, obří stromy, kamenný kruh, zubaté hřebeny, ústí štoly, trůn z krámů.
+- Skála jsou nepravidelné střepy (`facet`), světlo chytá jen některé hrany. Pravidelné vrstvy vypadají jako látka.
+- Podzemí má tři stupně světla: žlutý kruh, šero kolem, tma s obrysy. Lampy a ohně určují cestu, hrdina má vlastní malý kruh.
+- Na každém místě něco reaguje: ptáci, netopýři, oči v dutinách, pyl v kruhu, křídla mlýna. Pohyb je v `game/scenes/biomes.js`.
+- Cestu k cíli ukazuje hrdinova červená nit (`game/wilds/thread.js`), na mapě je to steh. Jiná šipka ani značka na obrazovce být nemá.

@@ -9,7 +9,7 @@ import { memoryStorage } from '../core/src/save.js';
 import { parseLevel } from '../core/src/level.js';
 import { alley } from '../game/levels.js';
 import { Story } from '../game/story.js';
-import { NODES, PLACES, WICKET, arrival, exitX, wayTo } from '../game/wilds/places.js';
+import { NODES, PLACES, SHAFTS, WICKET, arrival, exitX, wayTo } from '../game/wilds/places.js';
 import { wildLevel } from '../game/wilds/levels.js';
 import { textPixels } from '../ui/src/font.js';
 
@@ -29,7 +29,7 @@ const leave = v => { v.story.go('@venek_papir'); v.game.bus.emit('stezka', { pro
 
 test('bez papíru branka mluví, s papírem pustí ven a zpátky', () => {
   const v = outside();
-  v.game.bus.emit('stezka', { prop: 'branka' }); assert.equal(v.ui.talk.start, 'mesto.kubat'); v.story.go('@konec');
+  v.game.bus.emit('stezka', { prop: 'branka' }); assert.equal(v.ui.talk.start, 'mesto.kubat.ven'); v.story.go('@konec');
   leave(v); assert.equal(v.game.level.id, 'plane'); assert.ok(!v.game.locked);
   assert.deepEqual(v.story.wilds.map.seen, ['plane']);
   v.game.bus.emit('stezka', { prop: 'cesta-brana' }); v.run(.5);
@@ -135,4 +135,24 @@ test('systém dostane, co mu smlouva slibuje', async () => {
 test('texty venku umí písmo', () => {
   const all = [...Object.values(venek.hlasky), ...Object.values(venek.mapa), ...Object.values(venek.popisky), ...Object.values(PLACES).map(p => p.name), ...['ven', 'vim', 'mapa'].flatMap(k => mesto.dialogy[`mesto.kubat.${k}`].radky.map(r => r.text))];
   for (const text of all) for (const ch of text.replace(/[{}|]/g, '')) if (ch.trim() && ch !== '?' && ch !== '_') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${text}: ${ch}`);
+});
+
+test('mapa ukáže jen to, co hrdina zná nebo na co mu někdo ukázal, a zapíše cíl', async () => {
+  const { MapSheet } = await import('../ui/src/map.js'); const v = outside(); leave(v); const { wilds } = v.story, sheet = wilds.sheet();
+  assert.deepEqual(sheet.places.filter(p => p.seen).map(p => p.id).sort(), ['mestecko', 'ohrada', 'plane']);
+  assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['les', 'skaly']);
+  assert.deepEqual(sheet.route.les, ['plane', 'les']); assert.ok(sheet.paths.length >= 4);
+  assert.deepEqual(wilds.sheet().known.sort(), ['mestecko', 'ohrada', 'plane'], 'podruhé už se pláně nekreslí znovu');
+  const sent = [], map = new MapSheet((e, d) => sent.push([e, d]), { calm: true }); map.enter(sheet); map.update(.5);
+  map.pick(map.items.findIndex(q => q.p.id === 'les' && q.type === 'place')); map.action('confirm');
+  const goal = sent.find(([e]) => e === 'ui:goal')[1].goal; wilds.setGoal(goal); assert.equal(wilds.map.goal.place, 'les'); assert.equal(wilds.lead().x, PLACES.plane.width);
+  map.action('confirm'); assert.equal(sent.filter(([e]) => e === 'ui:goal').at(-1)[1].goal, null, 'druhé potvrzení cíl zruší');
+  map.action('back'); for (let i = 0; i < 30; i++) map.update(.02); assert.ok(sent.some(([e]) => e === 'ui:mapClose'));
+  for (const from of map.items.keys()) { const seen = new Set([from]), todo = [from]; while (todo.length) { const at = todo.pop(); for (const a of ['left', 'right', 'up', 'down']) { map.shut = 0; map.sel = at; map.action(a); if (!seen.has(map.sel)) { seen.add(map.sel); todo.push(map.sel); } } } assert.equal(seen.size, map.items.length, 'šipkami se dá dojít všude'); }
+});
+
+test('nit ve štole vede do druhého patra přes komín', () => {
+  const v = outside(); leave(v); const { wilds } = v.story; wilds.go('stola'); v.run(.5); wilds.setGoal({ place: 'doupe' });
+  const { x, here } = wilds.lead(); assert.ok(!here); assert.ok(SHAFTS.some(([a, b]) => x > a && x < b));
+  v.game.player.y = 496; assert.equal(wilds.lead().x, PLACES.stola.width);
 });

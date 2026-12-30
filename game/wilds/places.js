@@ -71,7 +71,7 @@ export const WICKET = 2376;
 /** Město a Ohrada z pohledu mapy: jen cesty a kde leží na papíru. */
 export const HOMELAND = {
   mestecko: { id: 'mestecko', name: 'Dolní Brod', width: TOWN.w, map: [72, 142], exits: [{ id: 'branka', to: 'plane', x: WICKET }, { id: 'ohrada', to: 'ohrada', x: TOWN.gate }] },
-  ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [34, 190], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
+  ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [41, 190], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
 };
 export const NODES = { ...HOMELAND, ...PLACES };
 

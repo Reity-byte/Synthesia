@@ -116,7 +116,7 @@ export const PLACES = {
     scatter: [['amb.crow', 7, 20, () => 1], ['amb.ember', 1, 4, () => 1, 1250], ['amb.laugh', 9, 26, () => 0.6, 1180], ['amb.timber', 9, 24, () => 0.7, 1330], ['amb.anvil', 26, 60, () => 0.5, 2010], ['amb.owl', 20, 50, (s) => (s.time > NIGHT ? 1 : 0)]],
   },
   stola: {
-    room: 'stone', beds: { hush: () => 1.6, stream: () => 0.3 },
+    room: 'stone', beds: { hush: () => 1.5, stream: () => 0.3 },
     scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.timber', 5, 15, () => 0.9], ['amb.ember', 4, 12, () => 0.4], ['amb.anvil', 34, 80, () => 0.4]],
   },
   doupe: {
