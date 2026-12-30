@@ -61,7 +61,7 @@ const BUILD = {
     const alloys = Object.fromEntries((predmety.hut?.slitiny ?? []).map(a => [a.id, a]));
     return Object.keys(predmety.druhy).flatMap(druh => Object.entries(MATERIALS).filter(([, m]) => m.druh === druh).sort(([, a], [, b]) => a.stupen - b.stupen).map(([id, m]) => {
       const uses = join(Object.values(TYPES).flatMap(t => Object.values(t.dily)).filter(d => d.druh.includes(m.druh)).map(d => d.nazev.toLowerCase())), from = alloys[id], have = run ? countOf(run, id) : 0;
-      return entry(id, m.nazev, [m.popis, row(S.kde, m.kde && up(m.kde)), from && row(S.slitina, Object.entries(from.z).map(([k, n]) => `${n}x ${low(MATERIALS[k].nazev)}`).join(', ')), row(S.da, stats(m.staty)), row(S.aura, m.aura && AURA[m.aura]),
+      return entry(id, m.nazev, [m.popis, row(S.kde, m.kde && up(m.kde)), from && row(S.slitina, Object.entries(from.z).map(([k, n]) => `${n}x ${low(MATERIALS[k].nazev)}`).join(', ')), row(S.da, stats(m.staty)), row(S.aura, m.aura && AURA[m.aura]), ...(m.efekt ? [row(`${m.efekt.nazev}, zbraň`, m.efekt.zbran), row(`${m.efekt.nazev}, zbroj`, m.efekt.zbroj)] : []),
         m.znak && row(m.znak === 'cursed' ? 'Prokleje' : 'Posvětí', join(traitsFrom(id).map(t => t.nazev.toLowerCase())) || 'náhodně'), uses ? row(S.kovani, uses) : S.jenprodej, row(S.cena, inflect(priceOf(id))), row(S.neseno, have && `${have} ks`)], { group: predmety.druhy[druh], pic: pixel(materialPix(id), 2) }); }));
   },
   nepratele() {

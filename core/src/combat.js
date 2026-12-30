@@ -68,7 +68,7 @@ function guard(game, attacker, player, m, dir, at) {
     attacker.onResult?.('parried');
     return;
   }
-  player.guard -= (m.guardDamage ?? 20) * (attacker.def?.learns ? 1 + 0.8 * familiar(attacker, 'kryt') : 1);
+  player.guard -= (m.guardDamage ?? 20) * (game.heroMods.guardWear ?? 1) * (attacker.def?.learns ? 1 + 0.8 * familiar(attacker, 'kryt') : 1);
   player.hp = Math.max(1, player.hp - m.damage * (1 - game.heroMods.guardCut));
   attacker.onResult?.('blocked');
   player.vx = dir * 120;
@@ -85,6 +85,9 @@ function guard(game, attacker, player, m, dir, at) {
 const steady = p => { const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
 
 function hurtPlayer(game, attacker, player, m, dir, at) {
+  const { taken, planted } = game.heroMods, less = taken?.(attacker, m) ?? 1;       // what the armour is made of
+  if (less !== 1) m = { ...m, damage: Math.max(1, Math.round(m.damage * less)) };
+  if (planted && m.knock) m = { ...m, knock: [m.knock[0] * planted, m.knock[1] * planted] };
   const through = Math.round(m.damage * (player.arms.trait.tvrdy ?? 1));
   if (steady(player) && player.hp > through) {
     player.hp -= through; player.flash = 1; player.invulnT = 0.45;
@@ -121,7 +124,7 @@ function traitOf(game, attacker, enemy, a, dir) {
 /** The shield takes the blow. It wears down, and a charged heavy breaks through at once. */
 function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
   const crush = traitWith(game, a.weapon)?.drtic ?? 0;
-  enemy.guard -= m.poise * scale * (crush || 1);
+  enemy.guard -= m.poise * scale * (crush || 1) * (game.heroMods.breaks ?? 1);
   enemy.sinceHurt = 0;
   if (enemy.guard <= 0 || a.power >= 0.4 || crush && m.heavy) {
     enemy.guard = enemy.wall.max;
@@ -146,20 +149,20 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const critical = enemy.state === 'stagger';
   const crush = traitWith(game, weapon)?.drtic ? 1.4 : 1;
   const read = critical || !enemy.def.learns ? 0 : familiar(enemy, game.study?.kindOf(a.name) ?? 'kouzla');      // a blow they know slides off
-  const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy) ?? 1);
+  const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy, m, a) ?? 1);
   const e = enemy.attack;
   // armor: true = the whole blow, a number = from that share of the wind-up on.
   const armored = Boolean(e?.move.armor) && e.phase !== 'recovery'
     && (e.move.armor === true || e.phase === 'active' || enemy.windup >= e.move.armor);
   if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale * (weapon?.vydrz ?? 1), dir, at);
-  const plated = enemy.plate > 0, damage = Math.round(raw * enemy.wear(m.poise * scale * (weapon?.vydrz ?? 1) * crush)), bared = plated && !enemy.plate;
+  const plated = enemy.plate > 0, damage = Math.round(raw * enemy.wear(m.poise * scale * (weapon?.vydrz ?? 1) * crush * (mods.breaks ?? 1))), bared = plated && !enemy.plate;
   const strength = clamp(damage / 28, 0.15, 1);
 
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);
   enemy.pressure++;
   if (attacker === game.player) attacker.gainMana(a.name === 'heavy' || a.name === 'slam' ? MANA.heavy : MANA.light);
-  if (!critical) enemy.poise -= m.poise * scale * (weapon?.vydrz ?? 1);
+  if (!critical) enemy.poise -= m.poise * scale * (weapon?.vydrz ?? 1) * (m.heavy ? mods.stagger ?? 1 : 1);
   if (m.hover && !attacker.onGround) attacker.vy = m.hover;
   game.addCombo();
   game.freeze(m.hitstop * lerp(1, 1.5, a.power)); game.camera.shake(strength * 0.55, dir);

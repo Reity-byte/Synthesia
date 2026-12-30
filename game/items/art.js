@@ -7,6 +7,9 @@ const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S1, S2, 
 /** Čtyři tóny suroviny: tma, stín, plocha, světlo. */
 export const TONE = {
   ruda_med: [S1, S2, W4, S4], ruda_zelezo: [P2, B1, B2, B3], ruda_stribro: [B1, B2, B4, B5], ruda_modra: [P3, A1, A2, A4], ruda_nocni: [P1, P2, P3, P5], ruda_hvezdna: [W3, W4, F4, B5], kost_zeber: [B1, B3, B4, D2],
+  ruda_cin: [P3, B2, B3, B4], ruda_sirna: [W3, W5, F4, B5], ruda_ledova: [A2, A3, A4, B5], ruda_solna: [B2, D2, B4, B5], ruda_magnet: [P1, P3, B1, B3], ruda_rtutova: [P4, B2, B4, B5], ruda_blesk: [P3, A1, A3, F4], ruda_krevel: [P2, F1, S2, S3], ruda_manova: [A1, V4, A3, A4], ruda_opal: [P5, D2, A4, B5], ruda_sopecna: [P1, W1, F2, F4], ruda_mesicni: [P2, P4, A3, B5], ruda_draci: [W1, F1, F3, F4], ruda_srdce: [S1, D1, S4, B5], ruda_olovo: [P2, P4, B2, B3], ruda_mechova: [V1, V2, V4, V5], ruda_slunecni: [W4, F3, F4, B5],
+  rubin: [S1, F1, F2, S3], safir: [P3, A1, A2, A4], smaragd: [V1, V2, V4, V6], topaz: [W3, W5, F4, B5], ametyst: [P3, P5, D1, D2],
+  drevo_borovice: [W3, W5, S4, D2], drevo_javor: [S1, S2, S3, S4], drevo_zeleznik: [P1, P3, B1, B3],
   drevo_briza: [B1, B3, B4, B5], drevo_jasan: [W2, W3, W4, W5], drevo_dub: [W1, W2, W3, W4], drevo_tis: [P2, S1, S2, W4], paroh: [W3, B2, B3, B4], paroh_bily: [B2, B4, B5, A4],
   kuze_zajic: [B1, B2, B3, B4], kuze_srnec: [W2, W3, W4, W5], kuze_kanec: [P2, W1, W2, W3], kozesina_vlci: [P2, B1, B2, B3], latka_platno: [B2, B3, B4, B5], latka_goblini: [V1, V2, V3, V5], latka_modra: [P2, A1, A2, A3], latka_hedvabi: [W4, W5, F4, B5],
   peri: [B1, B3, B4, B5], kel: [W4, B3, B4, B5], zub_goblini: [V3, W5, B4, B5], jantar: [W3, W4, F3, F4], krystal_many: [V3, X1, X2, B5], strep_proklety: [P1, P3, P4, D1], zvonek_svaty: [W4, F3, F4, B5], oko_draci: [F1, F2, F3, B5],
@@ -128,16 +131,42 @@ function plume(p, [d, s, m, l], t, full) { for (let i = 0; i < 46; i++) { const 
 function cape(p, [d, s, m, l], t) { for (let y = 16; y < 114; y++) { const u = (y - 16) / 98, w = 30 + u * 26, o = Math.sin(y * .06 - t * 1.6) * u * 4; for (const side of [-1, 1]) for (let i = 0; i < w * .5; i++) { const x = 180 + side * (46 + i) + o; p.px(x, y + (y > 108 ? i % 3 : 0), i % 8 < 1 ? d : i % 8 < 3 ? s : i % 8 > 6 ? l : m); } } }
 
 // ---- ikony surovin 16 x 16
+const GEM = { rubin: [[5, 4], [12, 4], [15, 9], [12, 14], [5, 14], [2, 9]], safir: [[9, 2], [14, 6], [14, 12], [9, 16], [4, 12], [4, 6]], smaragd: [[5, 3], [13, 3], [14, 9], [13, 15], [5, 15], [4, 9]], topaz: [[3, 5], [15, 5], [12, 10], [9, 16], [6, 10]], ametyst: [[8, 1], [12, 5], [13, 15], [6, 16], [4, 8]] };
+/** Kámen, ze kterého ruda kouká: tři různé obrysy, ať nejsou všechny stejné. */
+const rock = (p, k, a = B1, b = B2) => { const f = [[[3, 14], [2, 9], [6, 4], [11, 3], [15, 8], [15, 13], [11, 16]], [[2, 13], [4, 6], [9, 3], [14, 6], [16, 12], [12, 15], [5, 16]], [[3, 15], [3, 7], [7, 3], [13, 4], [15, 10], [13, 15]]][k]; p.poly(f, a); p.poly([f[0], f[1], f[2], [8, 9]], b); };
+const lumps = (p, [, s, m, l], list) => { for (const [x, y, q] of list) { p.disc(x, y, q, s); p.disc(x - .4, y - .4, q - .7, m); p.px(x - 1, y - 1, l); } };
+/** Každá nová ruda má vlastní tvar žíly, aby šla poznat i bez barvy. */
+const ORE = {
+  ruda_cin: (p, c) => { rock(p, 1); for (const [x, y] of [[5, 8], [9, 6], [12, 10], [7, 12]]) { p.rect(x, y, 3, 3, c[2]); p.rect(x, y, 3, 1, c[3]); p.px(x + 2, y + 2, c[1]); } },
+  ruda_olovo: (p, c) => { p.poly([[2, 14], [3, 8], [8, 5], [14, 7], [16, 14], [9, 16]], c[1]); p.poly([[3, 8], [8, 5], [14, 7], [8, 10]], c[2]); p.line(4, 8, 8, 6, c[3]); p.line(8, 10, 9, 15, c[0]); },
+  ruda_sirna: (p, c) => { rock(p, 2, W2, W3); lumps(p, c, [[6, 7, 2.6], [11, 6, 2], [10, 11, 3], [5, 12, 1.6]]); },
+  ruda_ledova: (p, c) => { rock(p, 0, P3, P4); for (const [x, h] of [[5, 7], [9, 11], [13, 6]]) { p.poly([[x - 2, 14], [x, 14 - h], [x + 2, 14]], c[2]); p.line(x - 1, 13, x, 15 - h, c[3]); p.line(x + 1, 13, x, 16 - h, c[1]); } },
+  ruda_solna: (p, c) => { for (const [x, y, q] of [[3, 9, 6], [9, 5, 6], [8, 11, 5]]) { p.rect(x, y, q, q, c[2]); p.rect(x, y, q, 2, c[3]); p.rect(x + q - 1, y + 1, 1, q - 1, c[1]); p.rect(x, y + q - 1, q, 1, c[0]); } },
+  ruda_magnet: (p, c) => { rock(p, 1, c[1], c[2]); for (const [a, b, x, y] of [[4, 8, 1, 5], [9, 3, 9, 0], [14, 6, 17, 4], [12, 15, 14, 17]]) p.line(a, b, x, y, c[3]); p.line(5, 13, 12, 8, c[0]); p.px(8, 7, c[3]); },
+  ruda_rtutova: (p, c) => { rock(p, 0, P3, P4); lumps(p, c, [[6, 7, 2.4], [11, 9, 3], [6, 13, 1.8]]); p.line(7, 8, 10, 9, c[2]); p.disc(12, 15, 1.6, c[3]); },
+  ruda_blesk: (p, c) => { rock(p, 2, c[0], P4); for (const [a, b] of [[c[1], 1], [c[3], 0]]) { p.line(12 + b, 3, 7 + b, 8, a); p.line(7 + b, 8, 11 + b, 9, a); p.line(11 + b, 9, 5 + b, 15, a); } p.px(13, 12, c[2]); p.px(4, 7, c[2]); },
+  ruda_krevel: (p, c) => { lumps(p, c, [[6, 7, 3.6], [11, 7, 3.4], [8, 12, 3.8], [13, 12, 2.6]]); },
+  ruda_mechova: (p, c, r) => { rock(p, 1); for (let i = 0; i < 26; i++) { const x = 4 + r() * 10, y = 4 + r() * 6; p.px(x, y, c[1 + (i % 3)]); p.px(x, y + 1, c[1]); } p.line(6, 10, 6, 14, c[2]); p.line(11, 9, 11, 12, c[1]); },
+  ruda_manova: (p, c) => { rock(p, 0, P3, P4); for (let i = 0; i < 26; i++) { const a = i * .42, q = i * .22; p.px(9 + Math.cos(a) * q, 9.5 + Math.sin(a) * q, c[i % 3 ? 2 : 3]); } p.disc(9, 9.5, 1.3, c[3]); },
+  ruda_opal: (p, c) => { rock(p, 2, B2, B3); p.disc(9, 9, 4.6, c[0]); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 18) p.px(9 + i, 9 + j, [D1, c[1], F4, c[2], c[3]][((i + j * 2 + 20) / 2 | 0) % 5]); },
+  ruda_sopecna: (p, c) => { rock(p, 1, c[0], P3); p.line(4, 12, 8, 8, c[2]); p.line(8, 8, 12, 11, c[2]); p.line(8, 8, 9, 4, c[2]); p.line(12, 11, 14, 9, c[3]); p.disc(8, 8, 1.4, c[3]); p.line(8, 9, 7, 14, c[2]); },
+  ruda_mesicni: (p, c) => { rock(p, 0, c[0], P3); p.disc(9, 9, 4.8, c[2]); p.disc(11, 8, 4, c[0]); p.px(5, 9, c[3]); p.px(6, 6, c[3]); p.px(6, 12, c[3]); p.px(12, 7, c[3]); },
+  ruda_slunecni: (p, c) => { rock(p, 2, W2, W3); p.disc(9, 9, 3, c[2]); p.disc(8.5, 8.5, 1.6, c[3]); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; p.line(9 + Math.cos(a) * 4.5, 9 + Math.sin(a) * 4.5, 9 + Math.cos(a) * 6, 9 + Math.sin(a) * 6, c[1]); } },
+  ruda_draci: (p, c) => { p.poly([[9, 1], [15, 7], [13, 14], [9, 17], [5, 14], [3, 7]], c[1]); for (const [x, y] of [[9, 5], [6, 9], [12, 9], [9, 13]]) { p.poly([[x - 3, y - 2], [x + 3, y - 2], [x, y + 3]], c[2]); p.line(x - 2, y - 2, x + 2, y - 2, c[3]); } },
+  ruda_srdce: (p, c) => { p.disc(6, 7, 3.8, c[1]); p.disc(12, 7, 3.8, c[1]); p.poly([[2, 8], [16, 8], [9, 16]], c[1]); p.disc(6, 6.5, 2.2, c[2]); p.line(9, 8, 9, 14, c[0]); p.line(9, 10, 6, 12, c[0]); p.line(9, 9, 12, 11, c[0]); p.px(5, 5, c[3]); p.px(6, 5, c[3]); },
+};
 const icons = new Map();
 /** Pix 16x16 suroviny. Nepřepisujte ho, je společný. */
 export function materialPix(id) {
   let p = icons.get(id); if (p) return p; p = new Pix(18, 18); const c = TONE[id], [d, s, m, l] = c, { druh } = MATERIALS[id], r = rng(id.length * 977 + id.charCodeAt(6) * 31);
   if (id.startsWith('slit_')) { p.poly([[2, 12], [5, 7], [16, 7], [14, 12]], l); p.poly([[2, 12], [14, 12], [13, 16], [3, 16]], m); p.poly([[14, 12], [16, 7], [16, 11], [13, 16]], s); p.line(6, 9, 13, 9, m); if (id === 'slit_damasek') for (let i = 3; i < 13; i++) p.px(i, 14 + Math.round(Math.sin(i * 1.3)), d); if (id === 'slit_zvon') { p.disc(9, 9, 1.6, s); } if (id === 'slit_krvava') { p.line(5, 13, 8, 16, d); p.line(9, 12, 11, 15, d); } if (id === 'slit_svecene') p.rect(8, 13, 2, 2, F4); if (id === 'slit_ruzove') p.px(5, 5, l); }
+  else if (ORE[id]) ORE[id](p, c, r);
   else if (druh === 'kov') { p.poly([[3, 14], [2, 9], [6, 4], [11, 3], [15, 8], [15, 13], [11, 16]], id === 'kost_zeber' ? m : B1); p.poly([[3, 14], [2, 9], [6, 4], [8, 9], [6, 15]], id === 'kost_zeber' ? l : B2); for (const [x, y, w] of [[7, 5, 4], [4, 9, 3], [10, 9, 4], [6, 12, 4], [12, 6, 2]]) { p.rect(x, y, w, 2, m); p.px(x, y, l); p.px(x + w - 1, y + 1, s); } p.px(9 + r() * 4, 7, l); }
   else if (druh === 'drevo') { p.limb(4, 13, 13, 6, 3, 3, s); p.line(4, 11, 12, 4, l); p.line(5, 13, 13, 7, m, 2); p.line(6, 15, 14, 9, d); p.disc(4, 13, 2.6, l); p.disc(4, 13, 1.3, m); if (id === 'drevo_briza') for (const [x, y] of [[7, 9], [10, 7], [9, 11], [12, 8]]) p.rect(x, y, 2, 1, P2); p.px(11, 3, m); if (id === 'drevo_ohorele') { p.disc(13, 6, 2.6, P1); p.px(12, 6, F2); p.px(14, 7, F1); } }
   else if (druh === 'kost') { p.line(5, 15, 8, 9, m, 2); p.line(8, 9, 7, 2, m, 2); p.line(8, 9, 13, 4, m, 2); p.line(7, 6, 3, 4, s); p.line(11, 6, 14, 8, s); p.line(5, 14, 7, 9, l); p.px(7, 2, l); p.px(13, 3, l); if (id === 'paroh_bily') { p.px(3, 2, l); p.px(15, 5, l); } }
   else if (druh === 'kuze') { p.poly([[3, 3], [7, 5], [11, 5], [15, 3], [14, 8], [16, 14], [11, 13], [9, 16], [7, 13], [2, 14], [4, 8]], m); p.poly([[3, 3], [7, 5], [6, 13], [2, 14], [4, 8]], s); p.line(9, 6, 9, 14, d); p.line(11, 6, 14, 4, l); if (id === 'kozesina_vlci') for (let i = 0; i < 9; i++) p.px(4 + i * 1.2, 7 + (i * 5) % 7, i % 2 ? l : d); if (id === 'kuze_jester') for (let i = 0; i < 14; i++) p.px(5 + (i * 3) % 9, 6 + (i * 5) % 8, i % 3 ? d : l); if (id === 'kuze_rejnok') for (let i = 0; i < 12; i++) p.px(5 + (i * 4) % 9, 6 + (i * 3) % 8, l); }
   else if (druh === 'latka') { p.rect(3, 5, 11, 9, m); p.rect(3, 5, 11, 2, l); p.rect(3, 9, 11, 1, s); p.rect(3, 12, 11, 2, s); p.disc(13, 9, 3.4, s); p.disc(13, 9, 1.6, d); p.rect(2, 13, 4, 2, d); if (id === 'latka_goblini') { p.px(5, 14, 0); p.px(8, 13, 0); p.rect(6, 8, 2, 2, W2); } }
+  else if (GEM[id]) { const g = GEM[id]; p.poly(g, m); p.poly([g[0], g[1], [9, 9]], l); p.poly([g[1], g[2], [9, 9]], m); p.poly([g[3], g[4], [9, 9]], s); p.poly([g[4], g[5] ?? g[0], [9, 9]], d); for (const q of g) p.line(9, 9, ...q, s); p.px(g[0][0] + 2, g[0][1] + 2, B5); }
   else if (id === 'peri') { p.line(4, 15, 13, 3, l); for (let i = 0; i < 9; i++) { p.line(5 + i * .9, 13 - i * 1.1, 9 + i * .7, 13 - i * 1.1, i % 3 ? m : W3); p.px(4 + i * .8, 11 - i, s); } }
   else if (id === 'kel') { p.limb(5, 14, 10, 11, 2.6, 2, m); p.limb(10, 11, 13, 3, 2, .6, m); p.line(5, 13, 10, 9, l); p.line(6, 16, 12, 11, d); }
   else if (id === 'zub_goblini') { p.poly([[5, 4], [12, 4], [11, 9], [8, 15], [6, 9]], m); p.line(6, 5, 8, 13, l); p.rect(5, 3, 7, 2, d); }
