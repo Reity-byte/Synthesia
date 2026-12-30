@@ -68,7 +68,7 @@ export class Player extends Actor {
     const a = this.attack;
     return { ...super.view(alpha), weapon: this.arms === FISTS ? null : this.game.heroWeapon, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
       blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
-      mana: this.magic ? this.mana : 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
+      mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
   }
 
   update(dt, input) {

@@ -31,7 +31,7 @@ export class Enemy extends Actor {
   /** Pieces of armour still on, 3 to 0. */
   get pieces() { return this.def.plate ? Math.ceil(this.plate / this.plateMax * 3) : 0; }
   view(alpha) {
-    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded };
+    const base = { ...super.view(alpha), form: this.phase, guarding: this.shielded, leader: this.leader ?? false };
     return this.def.plate ? { ...base, pieces: this.pieces, mirror: this.game.heroWeapon } : base;
   }
 
