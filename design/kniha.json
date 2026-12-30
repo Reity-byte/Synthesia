@@ -144,6 +144,23 @@
    ]
   },
   {
+   "id": "doly",
+   "nazev": "Doly s patry",
+   "text": [
+    "Dolů se leze dírou, nahoru po žebříku. Čím níž, tím tvrdší nestvůry a vzácnější ruda.",
+    "V 5. a 10. patře sedí strážce. Za ním leží nejlepší žíly a cesta dál se otevře, až padne.",
+    "Koš stojí v 1., 3., 6., 8. a 10. patře. Sveze tě do každé zastávky, kde už jsi jednou {byl|byla}."
+   ]
+  },
+  {
+   "id": "zily",
+   "nazev": "Jak kopat žíly",
+   "text": [
+    "Bij tam, kde se zablesklo. Horká ruda pálí, když mineš, bouřková kopne a magnetovec ti krumpáč přitáhne jinam.",
+    "Křehké krystaly rozdrtí silná rána. Žíla se obnoví za 2 dny, strom za 3."
+   ]
+  },
+  {
    "id": "mesto",
    "nazev": "Jak do velkého města",
    "text": [
@@ -511,7 +528,11 @@
   "vahy": "Burza, banka a Kolík, který prodává podniky.",
   "zvonice": "Opisovna, věž s výhledem na celé město, Ladička, která učí kouzla, a Siena, která kreslí magické mapy.",
   "podbrodi": "Pod mosty: karty v Domě Sedmi, Nitka se zakázkami, Jáma, Palcovy skořápky, Šídlo a převoz domů.",
-  "kolbiste": "Soupeři se učí, co děláš. Znaky na tabuli ukazují, co už znají. Měň styl a zase to zapomenou."
+  "kolbiste": "Soupeři se učí, co děláš. Znaky na tabuli ukazují, co už znají. Měň styl a zase to zapomenou.",
+  "hvozd": "Nejhustší les: borovice, javory, tisy, stromy po blesku a železníky. Vede sem pěšina se šipkou na konci Šeptavého lesa.",
+  "hlubina-1": "Hlubina, deset pater pod štolou. Nahoře cín a olovo, níž síra, magnetovec a krevel, od 6. patra žár, sopečná a dračí ruda.",
+  "koreni-1": "Kořeny, deset pater pod vyvráceným obrem ve hvozdu. Mechová, rtuťová, manová, opálová a úplně dole sluneční ruda.",
+  "sluj-1": "Mrazivá sluj, deset pater, vchod je trhlina nahoře ve skalách. Sůl, led, bouřková, měsíční a hvězdná ruda. Nejtěžší důl."
  },
  "lide": [
   {
