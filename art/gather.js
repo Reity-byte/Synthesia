@@ -1,0 +1,126 @@
+// Kresba ke kácení, těžbě a lovu: stromy na pokácení, žíly, nářadí, luk, šípy a věci, které se sbírají ze země.
+// Obrys P1 má kmen, žíla a věci k sebrání, protože se s nimi dá něco dělat. Koruna obrys nemá, jinak by křičela.
+import { C } from './palette.js';
+import { Pix, rng } from './pix.js';
+const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, A1, A2, A3, A4, F2, F3, F4, D1, X1, X2 } = C;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
+
+// ---- stromy ----
+export const CUT = 15;                                     // výška záseku nad zemí
+const TREES = {
+  briza: { w: 4, bark: [B2, B4, B5], leaf: [V3, V4, V5, V6], h: 118, crown: [[0, 92, 21], [-13, 78, 15], [13, 80, 16], [-6, 106, 14], [8, 104, 13], [-18, 62, 10], [17, 64, 11]], hang: 9 },
+  jasan: { w: 5, bark: [V2, B1, B2], leaf: [V2, V3, V4, V5], h: 132, crown: [[0, 108, 23], [-17, 92, 17], [18, 94, 18], [-8, 122, 15], [11, 120, 14], [-23, 76, 11], [24, 78, 12]], hang: 3 },
+  dub: { w: 8, bark: [W1, W2, W3], leaf: [V1, V2, V3, V4], h: 126, crown: [[0, 98, 26], [-25, 86, 20], [25, 87, 21], [-13, 112, 18], [14, 113, 17], [-35, 74, 12], [36, 76, 13], [4, 80, 18]], hang: 2, twist: 1 },
+  tis: { w: 6, bark: [P2, S1, S2], leaf: [P2, V1, V2, V3], h: 96, crown: [[0, 40, 18], [-15, 44, 14], [15, 42, 15], [-9, 62, 15], [9, 60, 15], [0, 78, 13], [1, 90, 7], [-20, 34, 9], [21, 32, 10]], hang: 5, needles: 1 },
+};
+const TW = 128, TH = 156, TX = 64, TY = 150, cache = new Map();
+/** Strom stojí zvlášť jako kmen a koruna, aby se kmen dal nakousnout. */
+function grow(kind, seed) {
+  const key = `${kind}${seed % 4}`; if (cache.has(key)) return cache.get(key);
+  const o = TREES[kind], r = rng(seed % 4 * 97 + 13), trunk = new Pix(TW, TH), crown = new Pix(TW, TH), top = o.crown.reduce((n, c) => Math.max(n, c[1] - 4), 0), [dark, mid, hi] = o.bark, bend = (r() - .5) * 7;
+  const at = y => TX + Math.sin(y / o.h * 2.4) * bend + (o.twist ? Math.sin(y * .09 + seed) * 1.6 : 0), wide = y => mix(o.w, o.w * .34, clamp((y - 10) / top)) + (y < 10 ? (10 - y) ** 2 * .055 : 0);
+  for (let y = 0; y < top; y++) { const x = at(y), w = wide(y); for (let i = Math.ceil(-w); i <= w; i++) trunk.px(x + i, TY - y, i < -w * .35 ? hi : i > w * .4 ? dark : mid); }
+  // větve do koruny
+  for (const [cx, cy, cr] of o.crown.slice(1)) { const y0 = Math.max(26, cy - 26); trunk.limb(at(y0), TY - y0, TX + cx * .8, TY - cy + cr * .3, Math.max(1.4, o.w * .36), .8, dark); }
+  // kůra
+  if (kind === 'briza') for (let i = 0; i < 15; i++) { const y = 6 + r() * top, x = at(y) - 3 + r() * 5; trunk.over(x, TY - y, P2); trunk.over(x + 1, TY - y, P2); if (r() > .5) trunk.over(x + 2, TY - y, P2); trunk.over(x + 1, TY - y - 1, B2); }
+  else for (let i = 0; i < 46; i++) { const y = 3 + r() * top * .8, x = at(y) + (r() - .5) * wide(y) * 1.7, n = 2 + r() * 5; for (let j = 0; j < n; j++) trunk.over(x + (j > 2 ? .6 : 0), TY - y - j, i % 4 ? dark : hi); }
+  if (kind === 'dub') { const y = 40; trunk.disc(at(y), TY - y, 3, dark); trunk.disc(at(y), TY - y, 1.6, P1); }
+  for (let i = -9; i < 9; i++) if (r() > .45) trunk.over(at(4) + i, TY - 1 - r() * 4, V3);
+  trunk.outline(P1);
+  // koruna: shluky listů, světlo zleva shora, každý shluk má vlastní stín pod sebou
+  const [d, m, l, h] = o.leaf, blobs = [...o.crown].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  for (const [cx, cy, cr] of blobs) for (let pass = 0; pass < 2; pass++) for (let j = -cr - 3; j <= cr + 3; j++) for (let i = -cr - 3; i <= cr + 3; i++) {
+    const a = Math.atan2(j, i), rough = Math.sin(a * 7 + cx) * 1.6 + Math.sin(a * 13 + cy) * 1.1 + (o.needles ? Math.sin(i * 1.9) * 1.8 : 0), q = Math.hypot(i, j * (o.needles ? 1.25 : 1.1)) - rough;
+    if (!pass) { if (q < cr + 1.5 && j > -cr * .2) crown.px(TX + cx + i, TY - cy + j + 2, d); continue; } if (q > cr) continue;
+    const tuft = Math.sin((i + cx) * .9 + Math.sin(j * .7) * 1.4) + Math.sin((j + cy) * 1.1 + i * .3), lit = (-i * .55 - j) / cr + tuft * .2; crown.px(TX + cx + i, TY - cy + j, lit > .92 ? h : lit > .32 ? l : lit > -.42 ? m : d);
+  }
+  if (o.hang) for (let i = 0; i < 60; i++) { const x = r() * TW, y = r() * TH | 0; if (crown.get(x | 0, y) && !crown.get(x | 0, y + 2)) for (let j = 0; j < 2 + r() * o.hang; j++) crown.px(x, y + j, j % 2 ? m : d); }
+  for (let i = 0; i < 26; i++) { const x = TX + (r() - .5) * 60, y = TY - 40 - r() * 75; if (crown.get(x | 0, y | 0) === d && crown.get(x | 0, (y | 0) - 1)) crown.px(x, y, 0); }        // průhledy na oblohu
+  const out = { trunk, crown, w: o.w, wood: { briza: [W5, S4], jasan: [W4, W5], dub: [W3, W4], tis: [S2, S3] }[kind], at, wide }; cache.set(key, out); return out;
+}
+/**
+ * put(x, y, barva, vrstva) v souřadnicích světa. o: { sway -1..1 (jak se kloní), cuts [vlevo 0..1, vpravo 0..1], fall 0..1, dir, stump, shake, leaf }
+ */
+export function drawTree(put, kind, seed, x, y, { sway = 0, cuts = [0, 0], fall = 0, dir = 1, stump = false, shake = 0 } = {}) {
+  const T = grow(kind, seed), { trunk, crown, wood } = T, cutY = TY - CUT, cx = T.at(CUT), half = T.wide(CUT) + 1;
+  // zásek: klín z boku, uvnitř světlé dřevo
+  const bitten = (i, j) => { for (const s of [0, 1]) { const deep = cuts[s] * half * 2.1; if (deep < .4) continue; const from = s ? cx + half - i : i - (cx - half), open = 5.5 * Math.min(1, .45 + cuts[s]), dy = Math.abs(j - cutY); if (from <= deep && dy <= open * (1 - from / (deep + 1.2)) + .4) return dy > open * (1 - from / (deep + 1.2)) - .9 || from > deep - 1 ? 2 : 1; } return 0; };
+  for (let j = stump ? cutY : 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+    const c = trunk.d[j * TW + i]; if (!c || fall && j < cutY) continue; const k = stump || fall ? 0 : bitten(i, j); if (k === 1) continue;
+    const lean = j < cutY ? sway * ((cutY - j) / 100) ** 1.7 * 3.4 : 0; put(x + i - TX + lean + (shake && j < cutY ? shake : 0), y + j - TY, k === 2 ? wood[(i + j) & 1] : c, 1);
+  }
+  if (stump || fall) { for (let i = Math.ceil(cx - half) + 1; i < cx + half - 1; i++) { put(x + i - TX, y - CUT, wood[1], 1); put(x + i - TX, y - CUT + 1, (i & 3) === 1 ? wood[0] : wood[1], 1); put(x + i - TX, y - CUT - ((i * 7) % 5 < 2 ? 1 : 0), wood[1], 1); } if (stump && !fall) return; }
+  if (!fall) { for (let j = 0; j < TH; j++) { const a = sway * (Math.max(0, cutY - j) / 100) ** 1.7 * 3.4 + shake * 1.4; for (let i = 0; i < TW; i++) { const c = crown.d[j * TW + i]; if (c) put(x + i - TX + a + Math.sin(j * .3 + i * .1 + sway * 2) * .5, y + j - TY, c, 1); } } return; }
+  // pád: celý vršek se otočí kolem pařezu, bez rozmazání
+  const a = fall * Math.PI / 2 * dir, s = Math.sin(a), c0 = Math.cos(a), R = 150, py = y - CUT;
+  for (let j = -R; j < 24; j++) for (let i = dir > 0 ? -44 : -R; i <= (dir > 0 ? R : 44); i++) {
+    const u = Math.round(i * c0 + j * s + cx), v = Math.round(-i * s + j * c0 + cutY); if (u < 0 || v < 0 || u >= TW || v >= cutY + 1) continue; const c = crown.d[v * TW + u] || trunk.d[v * TW + u]; if (c && py + j < y + 5) put(x + cx - TX + i, py + j, c, 1);
+  }
+}
+export const leafOf = kind => TREES[kind].leaf;
+
+// ---- žíly ----
+export const ORES = { med: [S2, S3, W5], zelezo: [S1, B2, B3], stribro: [B2, B4, B5], modra: [A1, A2, A3], nocni: [P1, P3, A2], hvezdna: [W4, F3, F4] };
+export const LEVELS = [13, 27, 41];                        // výšky, kam se kope: dole, uprostřed, nahoře
+const veins = new Map();
+function rock(kind, seed) {
+  const key = `${kind}${seed % 3}`; if (veins.has(key)) return veins.get(key);
+  const p = new Pix(76, 72), r = rng(seed % 3 * 53 + 7), X = 38, Y = 68, [d, m, h] = ORES[kind];
+  const edge = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10); edge.push([X + Math.cos(a) * (29 + r() * 5), Y - Math.sin(a) ** .7 * (50 + r() * 10)]); } p.poly([...edge, [X + 32, Y], [X - 32, Y]], V2);
+  // plochy skály: lomené, světlo zleva shora
+  for (let n = 0; n < 9; n++) { const x = X - 24 + r() * 46, y = Y - 8 - r() * 44, a = 7 + r() * 9; const pts = [[x - a, y + 2], [x - a * .3, y - a * .8], [x + a * .8, y - a * .5], [x + a, y + a * .5], [x - a * .1, y + a]]; const f = new Pix(76, 72); f.poly(pts, n % 3 ? V3 : B1); for (let i = 0; i < f.d.length; i++) if (f.d[i] && p.d[i]) p.d[i] = f.d[i]; for (const [q, w, c] of [[0, 1, V4], [1, 2, V4], [2, 3, V1], [3, 4, V1]]) { const [x0, y0] = pts[q], [x1, y1] = pts[w]; for (let i = 0; i <= 14; i++) p.over(mix(x0, x1, i / 14) | 0, mix(y0, y1, i / 14) | 0, c); } }
+  // pruhy rudy, v každé výšce jeden hustší shluk
+  LEVELS.forEach((l, n) => { let x = X - 15 + n * 5, y = Y - l + 3; for (let i = 0; i < 24; i++) { const w = 1.4 + Math.sin(i / 24 * Math.PI) * 2.6; for (let j = -w; j <= w; j++) p.over(x | 0, (y + j) | 0, j < -w * .3 ? h : j < w * .4 ? m : d); x += 1.15; y += Math.sin(i * .8 + n * 2) * .8 - .12; } });
+  for (let i = 0; i < 12; i++) { const x = X - 26 + r() * 52, y = Y - 5 - r() * 48; p.over(x | 0, y | 0, h); p.over((x | 0) + 1, y | 0, m); p.over(x | 0, (y | 0) + 1, d); }
+  p.outline(P1); veins.set(key, p); return p;
+}
+/** o: { spot 0..2 kde se leskne, glow 0..1, aim 0..2 nebo null, cracks [n, n, n], empty, shake, t } */
+export function drawVein(put, kind, seed, x, y, { spot = null, glow = 0, cracks = [0, 0, 0], empty = false, shake = 0, t = 0 } = {}) {
+  const p = rock(kind, seed), X = x - 38 + shake, Y = y - 68, ore = new Set(ORES[kind]);
+  if (empty) { for (let j = 46; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i], cut = 50 + Math.sin(i * .5) * 3 + Math.sin(i * .17) * 4; if (c && j > cut) put(X + i, Y + j, c === P1 && j < 68 ? P1 : ore.has(c) ? V1 : j < cut + 1.5 ? P1 : c, 1); } return; }
+  for (let j = 0; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i]; if (c) put(X + i, Y + j, c, 1); }
+  cracks.forEach((n, l) => { for (let k = 0; k < Math.min(3, n); k++) { let a = X + 38 - 6 + k * 7, b = y - LEVELS[l]; for (let i = 0; i < 9 + n * 2; i++) { put(a, b, P1, 1); a += k % 2 ? 1 : -1; b += Math.round(Math.sin(i * 1.7 + k * 2)); } } });
+  if (spot === null || glow <= 0) { const k = Math.floor(t * .7 + seed) % 5; if (k < 3 && (t * .7 + seed) % 1 < .22) star(put, X + 30 + k * 6, y - LEVELS[k], 2, ORES[kind][2]); return; }
+  const cy = y - LEVELS[spot], cx = X + 38 + Math.round(mix(-9, 9, 1 - glow)), size = glow > .45 ? 5 : glow > .15 ? 3 : 1;        // lesk žílou běží a slábne
+  for (let i = -13; i <= 13; i++) if ((i * 3 + (t * 20 | 0)) % 4 < 2 + glow * 2) put(X + 38 + i, cy + Math.round(Math.sin(i * .5) * 1.4), i * 1.4 < cx - X - 38 ? ORES[kind][2] : F4, 3);
+  star(put, cx, cy, size, B5);
+}
+export function star(put, x, y, n, c) { put(x, y, B5, 3); for (let i = 1; i <= n; i++) for (const [a, b] of [[i, 0], [-i, 0], [0, i], [0, -i]]) put(x + a, y + b, i > n * .6 ? c : B5, 3); if (n > 3) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put(x + a, y + b, c, 3); }
+
+// ---- křoví a vysoká tráva: v přikrčení v nich hrdinu nikdo nevidí ----
+export function drawBush(put, seed, x, y, w, t, wind, parted = null) {
+  const r = rng(seed * 31 + 5);
+  for (let i = -w / 2; i < w / 2; i += 1.6) {
+    const edge = Math.sin((i / w + .5) * Math.PI), h = (13 + r() * 15) * (.45 + edge * .55), push = parted === null ? 0 : Math.max(0, 1 - Math.abs(x + i - parted) / 13) * Math.sign(x + i - parted || 1) * 6, lean = (r() - .5) * 5 + wind * 6 + Math.sin(t * 3 + i * .3) * wind * 2.5 + push, c = r();
+    for (let j = 0; j < h; j++) { const k = j / h; put(x + i + lean * k * k, y + 2 - j, k > .8 ? c > .55 ? W5 : V5 : k > .4 ? c > .4 ? V4 : V3 : c > .5 ? V3 : V2, 1); }
+    if (c > .82) for (let j = 0; j < 4; j++) put(x + i + lean, y + 2 - h - j, j & 1 ? W5 : W4, 1);
+  }
+}
+
+// ---- nářadí v ruce: (x, y) zápěstí, úhel v radiánech od svislice dopředu ----
+function stick(e, x, y, a, dir, len, back = 5) { const dx = Math.sin(a) * dir, dy = -Math.cos(a), X = e.wx(x), x0 = X - dx * back, y0 = y - dy * back, x1 = X + dx * len, y1 = y + dy * len; for (const [o, p] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) e.seg(x0 + o, y0 + p, x1 + o, y1 + p, P1, 4); e.seg(x0, y0, x1, y1, W4, 4); e.seg(x0, y0 + .5, x + 0 === x ? X : X, y, W3, 4); return { x: x1, y: y1, dx, dy, nx: Math.cos(a) * dir, ny: Math.sin(a) }; }
+function head(e, h, pts, colors) { const p = new Pix(28, 28), at = ([u, v]) => [14 + h.nx * u + h.dx * v, 14 + h.ny * u + h.dy * v]; for (const [list, c] of pts) p.poly(list.map(at), c); p.outline(P1); for (const [u, v, c] of colors) { const [a, b] = at([u, v]); p.px(a, b, c); } p.blit(e.fb, Math.round(h.x) - 14, Math.round(h.y) - 14, false, 4, e.depth); }
+export function drawAxe(e, x, y, a, dir) { head(e, stick(e, x, y, a, dir, 15), [[[[-2.5, -2.5], [2, -2.5], [7.5, -5], [8.5, 0], [7.5, 5], [2, 2.5], [-2.5, 2.5]], B1], [[[5.6, -4.6], [7.8, -5], [8.8, 0], [7.8, 5], [5.6, 4.6]], B4]], [[-1, -1, B3], [1, -1, B3]]); }
+export function drawPick(e, x, y, a, dir) { head(e, stick(e, x, y, a, dir, 15), [[[[-10, -4], [-4, .5], [0, 2.4], [5, .6], [11, -4], [5, -2.2], [0, -1.6], [-4, -2.4]], B1]], [[10, -3.4, B5], [8, -2.4, B4], [6, -1.4, B3], [3, -.4, B3], [-9, -3.4, B3]]); }
+/** Luk: natažení 0..1, úhel míření (záporný = nahoru). (x, y) = ruka, která luk drží. */
+export function drawBow(e, x, y, angle, dir, power, arrow = true) {
+  const X = e.wx(x), c = Math.cos(angle), s = Math.sin(angle), at = (u, v) => [X + (c * u - s * v) * dir, y + s * u + c * v], bend = 3 + power * 4, n = 14, pts = [];
+  for (let i = -n; i <= n; i++) { const k = i / n; pts.push(at(2 - k * k * bend, k * (15 - power * 1.6))); }
+  for (const [a, b] of pts) for (const [o, p] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) e.put(a + o, b + p, P1, 4); pts.forEach(([a, b], i) => e.put(a, b, i > 10 && i < 18 ? W2 : i < 3 || i > 25 ? B4 : W4, 4));
+  const pull = at(-bend - power * 9, 0), a0 = pts[0], a1 = pts.at(-1); e.seg(...a0, ...pull, B4, 4); e.seg(...pull, ...a1, B4, 4);
+  if (arrow) { const tip = at(9 - power * 4, 0); e.seg(...pull, ...tip, W5, 4); e.put(...tip, B5, 4); const f = at(-bend - power * 9 + 2, -1); e.put(...f, B5, 4); }
+  return { hand: [pull[0], pull[1]] };
+}
+export function drawArrow(put, x, y, angle, wobble = 0) {
+  const c = Math.cos(angle + wobble), s = Math.sin(angle + wobble); for (let i = 0; i < 13; i++) put(x - c * i, y - s * i, i === 0 ? B5 : i > 9 ? B4 : W5, 1); for (const k of [9, 11]) { put(x - c * k + s * 1.4, y - s * k - c * 1.4, B5, 1); put(x - c * k - s * 1.4, y - s * k + c * 1.4, B3, 1); }
+}
+/** Poleno, kus rudy nebo balík z kořisti ležící na zemi. */
+const LOG = { drevo_briza: [B4, B2, W5], drevo_jasan: [B2, B1, W5], drevo_dub: [W3, W2, W4], drevo_tis: [S2, S1, S3] };
+export function dropPix(id, seed = 0) {
+  const p = new Pix(22, 18), X = 11, Y = 14;
+  if (LOG[id]) { const [a, b, c] = LOG[id]; for (let i = -7; i <= 6; i++) for (let j = -3; j <= 3; j++) p.px(X + i, Y - 3 + j, j < -1 ? a : j > 1 ? b : (i * 3 + j) % 7 ? a : b); p.disc(X + 6, Y - 2.5, 3.4, c); p.disc(X + 6, Y - 2.5, 1.6, b); p.px(X + 6, Y - 3, c); }
+  else if (id.startsWith('ruda_')) { const [d, m, h] = ORES[id.slice(5)]; p.poly([[X - 6, Y], [X - 7, Y - 4], [X - 3, Y - 8], [X + 3, Y - 7], [X + 6, Y - 3], [X + 5, Y]], V2); p.poly([[X - 5, Y - 4], [X - 2, Y - 7], [X + 2, Y - 6], [X, Y - 3]], m); p.line(X - 5, Y - 4, X - 2, Y - 7, h); p.px(X + 3, Y - 3, m); p.px(X + 2, Y - 2, h); p.line(X - 4, Y - 1, X + 4, Y - 1, V1); p.px(X - 3, Y - 2, d); }
+  else { p.poly([[X - 7, Y], [X - 7, Y - 4], [X - 3, Y - 8], [X + 3, Y - 8], [X + 7, Y - 4], [X + 6, Y]], W3); p.line(X - 6, Y - 4, X - 2, Y - 8, W5); p.line(X - 6, Y - 1, X + 5, Y - 1, W2); p.line(X, Y - 8, X, Y, B4); p.line(X - 6, Y - 4, X + 6, Y - 4, B3); p.rect(X - 1, Y - 10, 3, 2, B4); }
+  p.outline(P1); return p;
+}

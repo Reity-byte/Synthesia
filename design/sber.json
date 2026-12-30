@@ -1,0 +1,26 @@
+{
+ "zver": {
+  "zajic": { "nazev": "Zajíc", "w": 13, "h": 11, "zivot": 1, "zrak": 150, "sluch": 1, "cich": 0.6, "krok": 26, "beh": 232, "xp": 10, "hodiny": [300, 1200], "korist": [["maso", 1], ["kuze_zajic", 1]] },
+  "bazant": { "nazev": "Bažant", "w": 14, "h": 13, "zivot": 1, "zrak": 120, "sluch": 0.8, "cich": 0.2, "krok": 22, "beh": 120, "xp": 14, "hodiny": [330, 1140], "korist": [["maso", 1], ["peri", 3]] },
+  "srnec": { "nazev": "Srnec", "w": 26, "h": 30, "zivot": 2, "zrak": 190, "sluch": 1.25, "cich": 1, "krok": 24, "beh": 250, "xp": 26, "hodiny": [0, 1440], "korist": [["maso", 3], ["kuze_srnec", 2], ["paroh", 1]] },
+  "kanec": { "nazev": "Kanec", "w": 30, "h": 24, "zivot": 3, "zrak": 95, "sluch": 0.9, "cich": 1.2, "krok": 20, "beh": 190, "xp": 45, "hodiny": [0, 1440], "korist": [["maso", 4], ["kuze_kanec", 2], ["kel", 2]] },
+  "bilyjelen": { "nazev": "Bílý jelen", "w": 34, "h": 40, "zivot": 3, "zrak": 230, "sluch": 1.5, "cich": 1.2, "krok": 26, "beh": 270, "xp": 140, "hodiny": [300, 480], "korist": [["maso", 4], ["kuze_srnec", 3], ["paroh_bily", 1]] }
+ },
+ "luk": { "sipu": 6, "natah": 0.7, "vydrzi": 1.6, "rychlost": [190, 470], "tiha": 330, "poskozeni": 22, "do_nevedomeho": 2.2 },
+ "stromy": {
+  "briza": { "nazev": "Bříza", "drevo": "drevo_briza", "tvrdost": 4, "kusu": 3, "vyska": 118, "xp": 12, "minut": 25 },
+  "jasan": { "nazev": "Jasan", "drevo": "drevo_jasan", "tvrdost": 5, "kusu": 3, "vyska": 132, "xp": 16, "minut": 30 },
+  "dub": { "nazev": "Dub", "drevo": "drevo_dub", "tvrdost": 7, "kusu": 4, "vyska": 126, "xp": 26, "minut": 40 },
+  "tis": { "nazev": "Tis", "drevo": "drevo_tis", "tvrdost": 8, "kusu": 2, "vyska": 96, "xp": 44, "minut": 45 }
+ },
+ "doroste": 4,
+ "zily": {
+  "med": { "nazev": "Měděná žíla", "ruda": "ruda_med", "tvrdost": 3, "kousku": 4, "strop": 9, "beh": 0.95, "xp": 6, "rank": 1 },
+  "zelezo": { "nazev": "Železná žíla", "ruda": "ruda_zelezo", "tvrdost": 3, "kousku": 4, "strop": 8, "beh": 0.85, "xp": 7, "rank": 1 },
+  "stribro": { "nazev": "Stříbrná žíla", "ruda": "ruda_stribro", "tvrdost": 4, "kousku": 3, "strop": 7, "beh": 0.72, "xp": 12, "rank": 2 },
+  "modra": { "nazev": "Modrá žíla", "ruda": "ruda_modra", "tvrdost": 4, "kousku": 3, "strop": 6, "beh": 0.62, "xp": 20, "rank": 3 },
+  "nocni": { "nazev": "Noční žíla", "ruda": "ruda_nocni", "tvrdost": 5, "kousku": 2, "strop": 5, "beh": 0.55, "xp": 34, "rank": 3 },
+  "hvezdna": { "nazev": "Hvězdná žíla", "ruda": "ruda_hvezdna", "tvrdost": 6, "kousku": 1, "strop": 5, "beh": 0.48, "xp": 80, "rank": 3 }
+ },
+ "obnovi": 3
+}
