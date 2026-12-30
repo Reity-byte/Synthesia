@@ -10,7 +10,7 @@
   "bohous": "Bohouš",
   "trasak": "Třasák",
   "kamila": "Bába Kamila",
-  "ticho": "Pan Ticho",
+  "mlcoch": "Pan Mlčoch",
   "vozka": "Oldřich Vozka",
   "smir": "Šimon Šmír",
   "berta": "Berta Pečetní",
@@ -443,7 +443,7 @@
     "stredni": "pohled",
     "slaba": "ucho"
    },
-   "ticho": {
+   "mlcoch": {
     "nervy": 5,
     "blaf": 0.45,
     "silna": "pohled",
@@ -506,7 +506,7 @@
      "Dneska ne, broučku."
     ]
    },
-   "ticho": {
+   "mlcoch": {
     "prisel": "…",
     "sazi": [
      "Šest."

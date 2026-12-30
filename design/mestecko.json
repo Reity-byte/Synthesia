@@ -155,7 +155,22 @@
      "text": "Slyšels ho dneska? Zazvonil dvakrát. Důra tvrdí, že jednou."
     }
    ],
-   "do": "@konec"
+   "volby": [
+    {
+     "text": "Podepíšeš se mi na papír?",
+     "do": "mesto.zvon.papir",
+     "kdyz": "papir&&!propustka"
+    },
+    {
+     "text": "Jak se dostanu do města?",
+     "do": "mesto.zvon.mesto",
+     "kdyz": "!papir&&!propustka"
+    },
+    {
+     "text": "Zatím.",
+     "do": "@konec"
+    }
+   ]
   },
   "mesto.matlova": {
    "radky": [
@@ -335,7 +350,22 @@
      "text": "Mistr Hromek má dneska zavřeno. Já ne, já nemám kdy."
     }
    ],
-   "do": "@konec"
+   "volby": [
+    {
+     "text": "Podepsal by mi mistr papír?",
+     "do": "mesto.mechova.papir",
+     "kdyz": "papir&&!propustka&&kusu<3"
+    },
+    {
+     "text": "Mám u vás tři dobrý kusy. Ten podpis…",
+     "do": "mesto.mechova.podpis",
+     "kdyz": "papir&&!propustka&&kusu>=3"
+    },
+    {
+     "text": "Nezdržuju.",
+     "do": "@konec"
+    }
+   ]
   },
   "mesto.sudy": {
    "radky": [
@@ -483,6 +513,11 @@
      "do": "@klika"
     },
     {
+     "text": "Umíš psát jako pán?",
+     "do": "mesto.klika.papir",
+     "kdyz": "papir&&!propustka"
+    },
+    {
      "text": "Čí jsou ty zvonky?",
      "do": "mesto.klika.zvonky"
     },
@@ -535,22 +570,28 @@
    "radky": [
     {
      "kdo": "kubat",
-     "text": "Brána je zavřená. Dál jen s papírem."
+     "text": "Brána je zavřená. Dál jen s papírem.",
+     "kdyz": "!propustka"
     },
     {
      "kdo": "kubat",
      "text": "A ty jsi {ten, co složil|ta, co složila} Zvona. Papír nemáš, ale ruku ti podám.",
-     "kdyz": "osud==spojenec"
+     "kdyz": "osud==spojenec&&!propustka"
     },
     {
      "kdo": "kubat",
      "text": "{Pán|Paní} Ohrady, jo? Páni maj papíry. Ty máš díru v rukávu.",
-     "kdyz": "osud==vyhnan"
+     "kdyz": "osud==vyhnan&&!propustka"
     },
     {
      "kdo": "kubat",
      "text": "Zvonovi se v noci ztratilo šedesát grošů. Ty o tom nic nevíš, viď.",
-     "kdyz": "osud==okraden"
+     "kdyz": "osud==okraden&&!propustka"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Zase ty. Brána je támhle, nohy máš svoje.",
+     "kdyz": "propustka"
     }
    ],
    "volby": [
@@ -571,7 +612,23 @@
     },
     {
      "text": "Kde vezmu papír?",
-     "do": "mesto.kubat.papir"
+     "do": "mesto.kubat.papir",
+     "kdyz": "!papir&&!propustka"
+    },
+    {
+     "text": "Kdo mi ten papír podepíše?",
+     "do": "mesto.kubat.podepsat",
+     "kdyz": "papir&&!propustka"
+    },
+    {
+     "text": "Mám nakreslenej celej svět.",
+     "do": "mesto.kubat.razitko",
+     "kdyz": "papir&&mapa_cela&&mapa_novych==0&&!propustka"
+    },
+    {
+     "text": "Mám podpis. Pusť mě.",
+     "do": "mesto.kubat.podpis",
+     "kdyz": "propustka"
     },
     {
      "text": "Co je za bránou?",
@@ -590,6 +647,10 @@
   },
   "mesto.kubat.papir": {
    "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Papír ti dám, prázdnej. Jenže ten za tebe neručí. Ručí ten, kdo ho podepíše."
+    },
     {
      "kdo": "kubat",
      "text": "Od cechu, od pána, nebo od někoho, kdo umí psát jako pán."
@@ -786,6 +847,189 @@
     }
    ],
    "do": "@venek_ukaz"
+  },
+  "mesto.kubat.podepsat": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Někdo, koho za bránou znaj. Zvon tam zápasil, toho si pamatujou dveře.",
+     "kdyz": "osud==spojenec"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Zvon by moh. Ale s tím sis to, jestli dobře počítám, rozházel{|a}.",
+     "kdyz": "osud!=spojenec"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Mistr Hromek je v cechu. Podepíše každýmu, kdo mu udělá tři dobrý kusy."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Nebo dokresli tu mapu celou. Za tu bych ti dal razítko i já."
+    },
+    {
+     "kdo": "kubat",
+     "text": "A Klika má krásnej rukopis. Několik krásnejch rukopisů. To jsem neřek."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kubat.razitko": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Šest míst. Šest! A ty ses vrátil{|a} s oběma rukama."
+    },
+    {
+     "kdo": "kubat",
+     "text": "Mám tu razítko pro kartografy. Devět let suchý. Počkej, plivnu."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na papíře je kruh, půlka lva a trochu Kubáta."
+    }
+   ],
+   "do": "@mesto_podpis_razitko"
+  },
+  "mesto.kubat.podpis": {
+   "radky": [
+    {
+     "kdo": "kubat",
+     "text": "Ukaž. …„Pustit. Zvon.“ A důlek od pěsti. To je pravý.",
+     "kdyz": "propustka==zvon"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Hromek. Podepisuje se kladivem, papír to nemá rád. Platí.",
+     "kdyz": "propustka==hromek"
+    },
+    {
+     "kdo": "kubat",
+     "text": "To razítko znám. To je moje. Vypadá to líp, než jsem čekal.",
+     "kdyz": "propustka==razitko"
+    },
+    {
+     "kdo": "kubat",
+     "text": "„Hrabě z Hrabětic.“ Hm. A že má hrabě stejný háčky jako Klika.",
+     "kdyz": "propustka==padelek"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Já umím číst jen do poledne. Ale Brůna uvnitř čte pořád.",
+     "kdyz": "propustka==padelek"
+    },
+    {
+     "kdo": "kubat",
+     "text": "Zvedám. Devět let jsem ji nezvedal pro nikoho pěšky."
+    }
+   ],
+   "do": "@mesto_brana"
+  },
+  "mesto.zvon.mesto": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Potřebuješ papír. Papír má Kubát u brány. Podpis na něj mám já."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.zvon.papir": {
+   "radky": [
+    {
+     "kdo": "zvon",
+     "text": "Podpis. Naposled jsem podepisoval dlužní úpis. To pero nepřežilo."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Ručím za tebe. Kdyby se ptali, složil{|a} jsi mě jednou. Férově."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Napsal čtyři písmena. Dvě prošla na druhou stranu."
+    },
+    {
+     "kdo": "zvon",
+     "text": "Na Kolbišti pozdravuj písek. Mě už tam nepustěj, vešel bych se jen ven."
+    }
+   ],
+   "do": "@mesto_podpis_zvon"
+  },
+  "mesto.mechova.papir": {
+   "radky": [
+    {
+     "kdo": "mechova",
+     "text": "Hromek podepisuje jen lidi, co poznaj kladivo od lžíce."
+    },
+    {
+     "kdo": "mechova",
+     "text": "Udělej u nás tři dobrý kusy. Pak mu ten papír vrazím pod nos sama."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.mechova.podpis": {
+   "radky": [
+    {
+     "kdo": "mechova",
+     "text": "Tři. Počítala jsem čtyři, ale to jedno byl hřebík."
+    },
+    {
+     "kdo": "mechova",
+     "text": "Dej to sem. HROMKU! …Tady máš. Podepsal to kladivem, jinak neumí."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Uprostřed papíru je otisk H. Je teplej."
+    }
+   ],
+   "do": "@mesto_podpis_hromek"
+  },
+  "mesto.klika.papir": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Já? Já umím psát jako tři pánové, dvě hraběnky a jeden biskup."
+    },
+    {
+     "kdo": "klika",
+     "text": "Za čtyřicet máš hraběte. Za třicet jen barona a toho nikdo nebere."
+    },
+    {
+     "kdo": "klika",
+     "text": "Brůna za bránou má dobrej zrak. Na to ti záruku nedám."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru hraběte. (40 grošů)",
+     "do": "mesto.klika.padelek",
+     "kdyz": "grose>=40"
+    },
+    {
+     "text": "Čtyřicet nemám.",
+     "do": "@konec",
+     "kdyz": "grose<40"
+    },
+    {
+     "text": "Radši poctivě.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.klika.padelek": {
+   "radky": [
+    {
+     "kdo": "klika",
+     "text": "Hrabě z Hrabětic. Neexistuje, takže si nikdy nepřijde stěžovat."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Háčky mají ocásky. Vypadá to draze."
+    }
+   ],
+   "do": "@mesto_podpis_padelek"
   }
  },
  "slyset": [

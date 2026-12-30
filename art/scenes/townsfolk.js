@@ -10,7 +10,7 @@ const X = 36, Y = 66, FACE = SKIN[1];
 const buf = new Pix(72, 76);
 
 /** Nohy a trup. Vrací body, na které se věší hlava a ruce: { x, hip, sh (ramena), walk }. */
-function frame(p, v, { leg = 13, torso = 13, w = 6, coat, legs = [P2, P3], boots = [W2, W1], skirt = 0, lean = 0, gait = 5 }) {
+export function frame(p, v, { leg = 13, torso = 13, w = 6, coat, legs = [P2, P3], boots = [W2, W1], skirt = 0, lean = 0, gait = 5 }) {
   const walk = v.anim === 'walk', ph = v.stride / (gait * 3.6), sit = v.anim === 'sit';
   const bob = walk ? Math.abs(Math.cos(ph * Math.PI * 2)) * 1.3 : Math.sin(v.t * 2 + (v.seed ?? 0)) > .4 ? .6 : 0;
   const hip = Y - leg - (walk ? bob - .6 : 0) + (sit ? leg - 4 : 0), sh = hip - torso + (walk ? 0 : bob), x = X, top = x + lean + (walk ? 1 : 0);
@@ -27,7 +27,7 @@ function frame(p, v, { leg = 13, torso = 13, w = 6, coat, legs = [P2, P3], boots
   for (let y = Math.round(sh) + 1; y < hip + 3; y++) { const k = (y - sh) / (hip - sh), m = top + (x - top) * k; p.over(m + w - 1, y, coat[0]); p.over(m + w - 2, y, coat[0]); if (y < sh + 9) p.over(m - w + 1, y, coat[2]); }
   return { x: top, hip, sh, walk, ph, swing: walk ? Math.sin(ph * Math.PI * 2) * 5 : 0 };
 }
-const face = (v, more) => ({ blink: (v.t + (v.seed ?? 0) * 1.3) % 3.4 < .14, mouth: v.talking && Math.floor(v.t * 9) % 2 ? 'open' : '', ...more });
+export const face = (v, more) => ({ blink: (v.t + (v.seed ?? 0) * 1.3) % 3.4 < .14, mouth: v.talking && Math.floor(v.t * 9) % 2 ? 'open' : '', ...more });
 
 const NAMED = {
   // Kovářka: široká ramena, holé ruce, kožená zástěra, ohořelý cop. Kladivo nikdy neodkládá.
@@ -130,6 +130,8 @@ const NAMED = {
 };
 /** Postavy s obrysem, které kreslí paintFolk místo paintFoe. */
 export const FOLK_KINDS = new Set(Object.keys(NAMED));
+/** Přidá pojmenované postavy odjinud: { druh(p, v) }. */
+export function addFolk(map) { Object.assign(NAMED, map); for (const k of Object.keys(map)) FOLK_KINDS.add(k); }
 export function drawFolk(kind, v) { buf.clear(); NAMED[kind](buf, { ...v, t: Math.floor(v.t * 12) / 12 }); buf.outline(P1); return { buf, ox: X, oy: Y }; }
 /** view jako u paintFoe, navíc hero = x hrdiny (dívají se po něm) a talking. */
 export function paintFolk(easel, v) {
@@ -147,6 +149,8 @@ const WALKER = {
   ucen(p, v, k) { const { x, sh, hip, swing } = frame(p, v, { leg: 13, torso: 12, w: 5.5, coat: k.coat, legs: [W2, W3] }); p.line(x - 14, sh - 1, x + 14, sh - 4, W4, 2); p.line(x - 14, sh - 2, x + 14, sh - 5, W5); for (const [i, o] of [[-14, 0], [12, -3]]) { p.line(x + i, sh + o, x + i - swing * .2, sh + o + 11, B1); p.poly([[x + i - 4, sh + o + 11], [x + i + 5, sh + o + 11], [x + i + 4, sh + o + 18], [x + i - 3, sh + o + 18]], W3); p.rect(x + i - 3, sh + o + 11, 7, 1, A3); } head(p, x + 1, sh - 7, 4.3, k.skin, 1, face(v)); p.poly([[x - 5, sh - 8], [x - 3, sh - 13], [x + 4, sh - 13], [x + 6, sh - 9]], k.hair); arm(p, x + 4, sh + 4, x + 6, sh - 1, k.coat, k.skin, 3); },
 };
 export const WALKERS = Object.keys(WALKER);
+/** Přidá kolemjdoucí odjinud: { druh(p, v, { coat, hair, skin }) }. */
+export function addWalkers(map) { Object.assign(WALKER, map); WALKERS.push(...Object.keys(map)); }
 /** Kolemjdoucí. v = { kind, seed, anim, stride, t, air, lantern } */
 export function drawWalker(v) {
   buf.clear(); const n = v.seed, k = { coat: COATS[n % COATS.length], hair: HAIRS[n * 5 % HAIRS.length], skin: SKIN[n % 5 === 3 ? 0 : 1] };

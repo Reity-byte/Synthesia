@@ -35,26 +35,26 @@ function open(w, Kind) {
 
 export const prace = {
   id: 'prace', mesto: true, dialogy: structuredClone(DATA.dialogy), jmena: { ...DATA.jmena, hlas: 'Hlas za dveřmi' },
-  hlasy: { vazka: ['vrana', 1.15], truhlova: ['licha', 1.1], kolik: ['pytlik', .9], kanka: ['kvicala', .75], nitka: ['licha', .85], marka: ['cvrcek', 1.1], vit: ['jira', 1.1], bohous: ['jira', .85], trasak: ['cvrcek', .85], kamila: ['kvicala', 1.05], ticho: ['zvon', 1.2], vozka: ['jira', .95], smir: ['vrana', .75], berta: ['dura', 1.15], prichozi: ['dav', 1], neznamy: ['dav', .8], hlas: ['dav', .8] },
+  hlasy: { vazka: ['vrana', 1.15], truhlova: ['licha', 1.1], kolik: ['pytlik', .9], kanka: ['kvicala', .75], nitka: ['licha', .85], marka: ['cvrcek', 1.1], vit: ['jira', 1.1], bohous: ['jira', .85], trasak: ['cvrcek', .85], kamila: ['kvicala', 1.05], mlcoch: ['zvon', 1.2], vozka: ['jira', .95], smir: ['vrana', .75], berta: ['dura', 1.15], prichozi: ['dav', 1], neznamy: ['dav', .8], hlas: ['dav', .8] },
   vyska: { truhlova: 40, kolik: 40, nitka: 40, marka: 40, vit: 42, bohous: 42 },
 
   enter(w) {
     const s = { t: 0, sites: [] }; scenes.set(w, s); if (!w.at) return;
     for (const [id, [label]] of Object.entries(DOORS)) { const d = w.at(id); if (d) { w.add({ id, kind: 'dvere', type: 'spot', x: d.x, text: label }); w.mark({ id, x: d.x, label, icon: 'dum', known: false }); } }
-    for (const [id, [who, label]] of Object.entries(STAFF)) { const d = w.at(id); if (d) { w.add({ id: who, kind: who, x: d.x + (id === 'kout' ? 0 : BESIDE), text: 'Promluvit', facing: -1 }); w.mark({ id, x: d.x, label, icon: id === 'kout' ? 'otaznik' : 'dum', known: false }); } }
+    for (const [id, [who, label]] of Object.entries(STAFF)) { const d = w.at(id); if (d) { w.add({ id: who, kind: who, x: d.x + (id === 'kout' ? 0 : BESIDE), text: 'Promluvit', facing: -1 }); w.add({ id, kind: 'dvere', type: 'spot', x: d.x, text: label }); w.mark({ id, x: d.x, label, icon: id === 'kout' ? 'otaznik' : 'dum', known: false }); } }
     for (const id of Object.keys(SITES)) { const d = w.at(id); if (!d) continue; s.sites.push({ id, x: d.x, y: w.ground(d.x) }); w.mark({ id, x: d.x, label: SITES[id].nazev, icon: 'obchod', known: false }); }
     prace.staff(w);
   },
-  /** Kdo vlastní podnik, toho u dveří čeká jeho člověk; jinak jsou tam jen dveře na prodej. */
+  /** Dveře jsou obsazené vždycky, jinak by je město zavřelo. Kdo podnik vlastní, na toho u nich čeká jeho člověk. */
   staff(w) {
-    for (const { id, x } of at(w).sites) { const who = SITES[id].lidi, mine = owned(w.run)[id]; w.remove(mine ? id : who); if (mine) w.add({ id: who, kind: who, x: x + BESIDE, text: 'Promluvit', facing: -1, site: id }); else w.add({ id, kind: 'dvere', type: 'spot', x, text: 'Na prodej' }); }
+    for (const { id, x } of at(w).sites) { const who = SITES[id].lidi, mine = owned(w.run)[id]; w.remove(id); w.remove(who); w.add({ id, kind: 'dvere', type: 'spot', x, text: mine ? cap(SITES[id].nazev) : 'Na prodej' }); if (mine) w.add({ id: who, kind: who, x: x + BESIDE, text: 'Promluvit', facing: -1, site: id }); }
   },
   leave(w) { scenes.delete(w); },
   update(w, dt) { const s = at(w); if (s?.paid && (s.paid.t += dt) > 2.2) s.paid = null; },
   tick(w) { const s = at(w); if (s) s.t += 1 / 60; },
   use(w, prop) {
     if (prop.id in DOORS) return openDoor(w, prop.id); const s = at(w); s.site = prop.site ?? (prop.id in SITES ? prop.id : null);
-    if (prop.id in SITES) return talk(w, 'prace.podnik.volny'); return talk(w, prace.talkOf(w, prop.kind));
+    if (prop.id in SITES && !owned(w.run)[prop.id]) return talk(w, 'prace.podnik.volny'); return talk(w, prace.talkOf(w, STAFF[prop.id]?.[0] ?? SITES[prop.id]?.lidi ?? prop.kind));
   },
   talkOf(w, id) {
     const s = at(w), { run } = w; if (!s) return;
@@ -78,8 +78,8 @@ export const prace = {
       case 'vyber': withdraw(run, arg === 'vse' ? Infinity : 50); return done('prace.truhlova.hotovo');
       case 'pujcit': borrow(run); return done('prace.truhlova.hotovo');
       case 'splatit': repay(run); return done('prace.truhlova.hotovo');
-      case 'koupit': if (!buySite(run, arg)) return done(); w.sound('world.door'); return done('prace.kolik.koupeno');
-      case 'prodat': sellSite(run, arg); return done('prace.kolik.prodano');
+      case 'koupit': if (!buySite(run, arg)) return done(); prace.staff(w); w.sound('world.door'); return done('prace.kolik.koupeno');
+      case 'prodat': sellSite(run, arg); prace.staff(w); return done('prace.kolik.prodano');
       case 'druh': openWith(run, s.site, Object.keys(SITES[s.site].druhy)[+arg]); return done();
       case 'zmenit': { const own = owned(run)[s.site]; collect(run, s.site); openWith(run, s.site, Object.keys(SITES[s.site].druhy).find(q => q !== own.druh)); return done(); }
       case 'vybrat': collect(run, s.site); return done('prace.podnik');

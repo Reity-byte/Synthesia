@@ -10,7 +10,7 @@ export const bustOf = seed => { const r = rng(seed * 977 + 5); for (let i = 0; i
 export const PLAYER_LOOKS = {
   trasak: { coat: 6, hair: 2, tone: 0, cut: 3, hat: 9, beard: 9, wide: -4, long: 5, nose: 2, old: false },
   kamila: { coat: 1, hair: 4, tone: 1, cut: 1, hat: 1, beard: 9, wide: 5, long: -2, nose: 0, old: true },
-  ticho: { coat: 4, hair: 0, tone: 0, cut: 0, hat: 4, beard: 2, wide: 1, long: 2, nose: 1, old: false },
+  mlcoch: { coat: 4, hair: 0, tone: 0, cut: 0, hat: 4, beard: 2, wide: 1, long: 2, nose: 1, old: false },
 };
 
 const buf = new Pix(190, 170), X = 95, Y = 166;
@@ -18,12 +18,13 @@ const buf = new Pix(190, 170), X = 95, Y = 166;
 export function drawBust(look, v) {
   const p = buf, t = v.t ?? 0, breath = Math.sin(t * 1.5) > .2 ? 1 : 0, [c0, c1, c2] = COAT[look.coat], [h0, h1, h2] = HAIR[look.hair], [s0, s1, s2] = TONE[look.tone]; p.clear();
   const sy = 92 + breath, w = 34 + look.wide * 2, stare = v.gesto === 'pohled', hx = X + (stare ? 0 : Math.round((v.gaze ?? 0) * 3)), hy = 57 + breath + (stare ? 4 : 0) - look.long, hw = 15 + look.wide * .6, hh = 19 + look.long;
+  // dlouhé vlasy visí za krkem
+  if (look.cut === 1) p.poly([[hx - hw - 5, hy - 8], [hx + hw + 5, hy - 8], [hx + hw + 7, hy + hh + 12], [hx - hw - 7, hy + hh + 12]], h0);
   // ramena a kabát
   p.poly([[X - w - 5, Y], [X - w, sy + 14], [X - 18, sy - 2], [X + 18, sy - 2], [X + w, sy + 14], [X + w + 5, Y]], c1); p.poly([[X + 10, sy], [X + 18, sy - 2], [X + w, sy + 14], [X + w + 5, Y], [X + w - 10, Y], [X + w - 14, sy + 22]], c0); p.line(X - 18, sy - 1, X - w + 1, sy + 13, c2, 2);
   p.poly([[X - 10, sy - 5], [X + 10, sy - 5], [X, sy + 34]], look.coat % 2 ? B3 : W4); p.line(X - 11, sy - 5, X, sy + 34, c2, 2); p.line(X + 11, sy - 5, X, sy + 34, c0, 2); for (let y = sy + 42; y < Y; y += 13) { p.disc(X, y, 2, c0); p.px(X - 1, y - 1, c2); }
   p.limb(X, sy - 4, hx, hy + hh, 8, 7, s0);
-  // vlasy vzadu, hlava, uši
-  if (look.cut === 1) p.poly([[hx - hw - 5, hy - 8], [hx + hw + 5, hy - 8], [hx + hw + 7, hy + hh + 12], [hx - hw - 7, hy + hh + 12]], h0);
+  // hlava, uši
   for (const s of [-1, 1]) { p.disc(hx + s * (hw + 1), hy + 3, 4, s < 0 ? s2 : s0); p.disc(hx + s * (hw + 1), hy + 3, 1.8, s0); }
   const skull = [[hx - hw, hy - 9], [hx - hw + 5, hy - 19], [hx + hw - 5, hy - 19], [hx + hw, hy - 9], [hx + hw - 1, hy + 7], [hx + hw * .5, hy + hh], [hx - hw * .5, hy + hh], [hx - hw + 1, hy + 7]]; p.poly(skull, s1);
   p.poly([[hx + hw - 5, hy - 12], [hx + hw, hy - 9], [hx + hw - 1, hy + 7], [hx + hw * .5, hy + hh], [hx + 1, hy + hh], [hx + hw - 7, hy + 7]], s0); p.line(hx - hw + 2, hy - 7, hx - hw + 3, hy + 5, s2, 2); p.line(hx - 6, hy - 14, hx + 2, hy - 14, s2);

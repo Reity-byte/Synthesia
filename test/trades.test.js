@@ -78,7 +78,7 @@ test('karty: bez dívání se prodělá, čtení tváře vydělá a nic nestojí
   const night = how => { let sum = 0; for (let s = 1; s <= 300; s++) { const r = run(1000, 1 + s % 3, s * 31337), t = new Table(r); t.sit(); for (let i = 0; i < 13 && !t.closed; i++) { const h = t.deal(); t.play(how(h, data.karty.hraci[t.who])); } sum += r.today.coins - 1000; } return sum / 300; };
   const read = (h, p) => Object.keys(data.karty.ruce).find(k => p[k] === h.gesto);
   assert.ok(night(() => 'dorovnat') < -5); assert.ok(night(() => 'prihodit') < -5); const good = night((h, p) => ({ slaba: h.mine >= 3 ? 'prihodit' : 'dorovnat', silna: h.mine >= 8 || !h.sazi ? 'dorovnat' : 'slozit', stredni: h.mine >= 6 ? 'prihodit' : 'dorovnat' })[read(h, p)]); assert.ok(good > 3 && good < 25, `${good}`);
-  for (let i = 0; i < 200; i++) for (const co of ['slozit', 'dorovnat', 'prihodit']) assert.ok(resolve(deal(3, 1, i, 'ticho'), co).zisk >= -14);
+  for (let i = 0; i < 200; i++) for (const co of ['slozit', 'dorovnat', 'prihodit']) assert.ok(resolve(deal(3, 1, i, 'mlcoch'), co).zisk >= -14);
 });
 test('karty: gesto si hrdina spojí, až ho uvidí dvakrát, a po smrti zná karty z minula', () => {
   const r = run(500, 2); r.dayStart = structuredClone(r.today); const t = new Table(r), first = t.deal().his; t.play('dorovnat'); for (let i = 0; i < 12 && !t.closed; i++) { t.deal(); t.play('dorovnat'); } assert.ok(Object.keys(t.read).length > 0);
@@ -136,8 +136,8 @@ test('rozhovory vedou někam, písmo je umí a vejdou se', () => {
 });
 test('systém: dveře, lidé a podnik ve čtvrti', () => {
   const props = new Map(), r = run(900), talks = [], story = { ui: { screen: 'hud' }, hooks: {}, free() {} }, w = { run: r, story, game: { run: r, save() {}, player: { x: 0 } }, at: id => ({ burza: { x: 100 }, stanek: { x: 300 }, kout: { x: 500 }, banka: { x: 700 }, pozemky: { x: 900 } })[id] ?? null, ground: () => 224, add: p => props.set(p.id, p), remove: id => props.delete(id), mark() {}, talk: id => talks.push(id), say(...a) { talks.push(a); }, sound() {}, visible: () => true };
-  prace.enter(w); assert.deepEqual([...props.keys()].sort(), ['burza', 'kolik', 'nitka', 'stanek', 'truhlova']); r.today.minutes = 1300; prace.use(w, props.get('burza')); assert.equal(talks.at(-1)[0], 'vazka');
-  prace.use(w, props.get('stanek')); assert.equal(talks.at(-1), 'prace.podnik.volny'); assert.ok(prace.go(w, '@prace_koupit_stanek')); assert.equal(r.today.coins, 720); prace.staff(w); assert.ok(props.has('marka') && !props.has('stanek'));
+  prace.enter(w); assert.deepEqual([...props.keys()].sort(), ['banka', 'burza', 'kolik', 'kout', 'nitka', 'pozemky', 'stanek', 'truhlova']); r.today.minutes = 1300; prace.use(w, props.get('burza')); assert.equal(talks.at(-1)[0], 'vazka');
+  prace.use(w, props.get('stanek')); assert.equal(talks.at(-1), 'prace.podnik.volny'); assert.ok(prace.go(w, '@prace_koupit_stanek')); assert.equal(r.today.coins, 720); assert.ok(props.has('marka') && props.get('stanek').text !== 'Na prodej');
   prace.use(w, props.get('marka')); assert.equal(talks.at(-1), 'prace.podnik.zacatek'); prace.go(w, '@prace_druh_1'); startNextDay(r); startNextDay(r); prace.use(w, props.get('marka')); assert.equal(talks.at(-1), 'prace.podnik'); assert.ok(prace.vars(w).kasa > 0 && prace.vars(w).udalost); prace.go(w, '@prace_vybrat'); assert.equal(prace.vars(w).kasa, 0);
   prace.go(w, '@prace_udalost'); assert.equal(talks.at(-1), 'prace.udalost'); assert.ok(!JSON.stringify(prace.dialogy['prace.udalost']).includes('undefined')); prace.go(w, '@prace_ud_0'); assert.equal(talks.at(-1), 'prace.odpoved'); assert.ok(!prace.go(w, '@sber_x')); prace.leave(w); assert.ok(prace.go(w, '@prace_vybrat'));
 });
