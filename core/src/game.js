@@ -135,7 +135,7 @@ export class Game {
     this.player.setState('dead');
     this.setMode('knockedOut');
     this.freeze(0.16); this.slow(0.3, 0.6);
-    this.bus.emit('player.knockedOut', { by: by.id, x: this.player.x, y: this.player.y });
+    this.bus.emit('player.knockedOut', { by: by.owner?.id ?? by.id, x: this.player.x, y: this.player.y });
   }
 
   playerDied() {

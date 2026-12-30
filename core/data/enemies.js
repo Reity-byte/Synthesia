@@ -11,7 +11,10 @@
  *   counter   a move, or 'escape' = leaps away
  *   burst     chance of a second attack straight after the first
  *   phases    [{ below, pause, opener }]: share of health, multiplier of pauses, first move of the phase
- *   attacks[].below / phase / anyHeight   only under this health / from this phase / also from a post
+ *   attacks[].below / phase / until / anyHeight   only under this health / from / up to this phase / also from a post
+ *   shield    { max, regen, stun }: in phase 1, between its own blows, it stops everything from the front; blows wear it
+ *             down by their poise, a charged heavy breaks it at once and the owner staggers for `stun` s
+ *   turn      s it takes to turn round (a dodge through it opens its back); without it, it turns at once
  */
 export const ENEMIES = {
   brawler: {
@@ -54,6 +57,37 @@ export const ENEMIES = {
       { move: 'kopanec', range: [0, 22], weight: 4, cooldown: 0.8 },
       { move: 'uder_na_zvon', range: [40, 480], weight: 4, cooldown: 5, phase: 2, anyHeight: true },
       { move: 'retez', range: [20, 100], weight: 4, cooldown: 4, phase: 2 },
+    ],
+  },
+  // --- Vyzyvatelé: přicházejí do Ohrady jeden po druhém, až je Zvon poražený (game/challenge.js) ---
+  vorar: {
+    name: 'Matouš Bidlo', w: 16, h: 34, hp: 250, poise: 125, poiseRegen: 9, stagger: 1.2, defeat: 'knockout',
+    walk: 68, run: 118, spacing: 66, think: [0.35, 0.7], patience: null, steadfast: true, perch: 'podmet', coins: 15, jump: null, burst: 0.3,
+    attacks: [
+      { move: 'bodnuti', range: [22, 64], weight: 5, cooldown: 0 },
+      { move: 'podmet', range: [0, 54], weight: 4, cooldown: 1 },
+      { move: 'preskok', range: [4, 230], weight: 4, cooldown: 3.5 },
+    ],
+  },
+  jiskra: {
+    name: 'Rozárka Jiskra', w: 14, h: 30, hp: 310, poise: 140, poiseRegen: 10, stagger: 1.1, defeat: 'knockout',
+    walk: 85, run: 150, spacing: 104, think: [0.3, 0.6], patience: 6, counter: 'escape', steadfast: true, perch: 'ohen', coins: 25, jump: null, burst: 0.35,
+    attacks: [
+      { move: 'kuzelky', range: [64, 340], weight: 5, cooldown: 2.4, anyHeight: true },
+      { move: 'ohen', range: [0, 48], weight: 5, cooldown: 1.6 },
+      { move: 'hvezda', range: [16, 170], weight: 4, cooldown: 2.4 },
+    ],
+  },
+  rytir: {
+    name: 'Bořek z Prázdné Lhoty', w: 20, h: 38, hp: 430, poise: 165, poiseRegen: 9, stagger: 1.3, defeat: 'knockout',
+    walk: 50, run: 92, spacing: 44, think: [0.4, 0.8], patience: null, steadfast: true, perch: 'sek', coins: 40, jump: null, burst: 0.3,
+    turn: 0.38, shield: { max: 100, regen: 12, stun: 1.4 },
+    phases: [{ below: 0.45, pause: 0.75, opener: 'vir' }],
+    attacks: [
+      { move: 'sek', range: [0, 42], weight: 5, cooldown: 0.4 },
+      { move: 'stit', range: [0, 22], weight: 4, cooldown: 1.6, until: 1 },
+      { move: 'klani', range: [34, 440], weight: 5, cooldown: 4.5 },
+      { move: 'vir', range: [0, 62], weight: 5, cooldown: 2.6, phase: 2 },
     ],
   },
   dummy: { name: 'Slaměný panák', w: 14, h: 28, hp: 9999, poise: 60, poiseRegen: 40, stagger: 0.9, passive: true, attacks: [] },

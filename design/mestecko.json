@@ -103,7 +103,13 @@
     },
     {
      "kdo": "dura",
-     "text": "Dneska se nezápasí. Lidi potřebujou den, aby si to stihli převyprávět."
+     "text": "Dneska se nezápasí. Lidi potřebujou den, aby si to stihli převyprávět.",
+     "kdyz": "!vyzva_ceka"
+    },
+    {
+     "kdo": "dura",
+     "text": "A v kruhu někdo čeká. Na tebe, ne na mě, naštěstí.",
+     "kdyz": "vyzva_ceka"
     }
    ],
    "do": "@konec"
@@ -688,6 +694,60 @@
   }
  },
  "slyset": [
+  {
+   "id": "vyzva-3",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Porazil{|a} rytíře! No dobře, dědu v přilbě.",
+     "s": 2.8
+    }
+   ],
+   "kdyz": "vyzva_n==3",
+   "kde": {
+    "zena": [
+     1020,
+     186
+    ]
+   }
+  },
+  {
+   "id": "vyzva-2",
+   "x": 1450,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Kejklíři o tobě maj hru. Umřeš v ní dvakrát.",
+     "s": 2.8
+    }
+   ],
+   "kdyz": "vyzva_n==2",
+   "kde": {
+    "zena": [
+     1470,
+     186
+    ]
+   }
+  },
+  {
+   "id": "vyzva-1",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "zena",
+     "text": "Ten vorař prej brečel. A nebo byl jen mokrej.",
+     "s": 2.8
+    }
+   ],
+   "kdyz": "vyzva_n==1",
+   "kde": {
+    "zena": [
+     1020,
+     186
+    ]
+   }
+  },
   {
    "id": "runda-den",
    "x": 1450,

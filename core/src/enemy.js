@@ -17,13 +17,19 @@ export class Enemy extends Actor {
     this.awake = false; this.facing = -1;
     this.think = 0; this.pressure = 0; this.sinceHurt = 9; this.hopCd = 0; this.strafe = 0;
     this.cooldowns = new Map();
+    this.guard = def.shield?.max ?? 0; this.turnT = 0;
   }
+
+  /** Behind the shield: between its own blows, until it throws the shield away. */
+  get shielded() { return Boolean(this.def.shield) && this.phase === 1 && this.state === 'free'; }
+  view(alpha) { return { ...super.view(alpha), form: this.phase, guarding: this.shielded }; }
 
   update(dt) {
     this.tickTimers(dt);
     this.sinceHurt += dt;
     this.hopCd = Math.max(0, this.hopCd - dt);
     for (const [k, v] of this.cooldowns) this.cooldowns.set(k, v - dt);
+    if (this.shielded) this.guard = Math.min(this.def.shield.max, this.guard + this.def.shield.regen * dt);
     if (this.sinceHurt > 1.4) { this.pressure = 0; this.poise = Math.min(this.maxPoise, this.poise + this.def.poiseRegen * dt); }
     const { enrage } = this.def;
     this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
@@ -61,8 +67,10 @@ export class Enemy extends Actor {
     }
     const dx = p.x - this.x, dir = Math.sign(dx) || this.facing;
     const gap = Math.abs(dx) - (this.w + p.w) / 2, rise = this.y - p.y;
-    this.facing = dir;
+    this.turnT = dir === this.facing ? 0 : this.turnT + dt;
+    if (this.turnT >= (this.def.turn ?? 0)) { this.facing = dir; this.turnT = 0; }
     this.think -= dt * this.rate;
+    if (this.facing !== dir && this.def.turn) { this.go(dt, 0); return this.physics(dt); }   // still turning round
 
     if (this.queued && this.onGround) { const name = this.queued; this.queued = null; this.strike(name); return this.physics(dt); }
     const { patience, counter } = this.def;      // one that never flinches gets out of a beating between its own blows
@@ -159,7 +167,7 @@ export class Enemy extends Actor {
 
   chooseAttack(gap, rise) {
     const options = this.def.attacks.filter(a =>
-      (a.anyHeight || Math.abs(rise) <= 26) && !(this.hp > this.maxHp * (a.below ?? 1)) && !(a.phase > this.phase) &&
+      (a.anyHeight || Math.abs(rise) <= 26) && !(this.hp > this.maxHp * (a.below ?? 1)) && !(a.phase > this.phase) && !(a.until < this.phase) &&
       gap >= a.range[0] && gap <= a.range[1] && !(this.cooldowns.get(a.move) > 0));
     let roll = this.game.random() * options.reduce((sum, a) => sum + a.weight, 0);
     const pick = options.find(a => (roll -= a.weight) < 0);
@@ -180,7 +188,7 @@ export class Enemy extends Actor {
   /** Up onto the nearest post the dive can reach the hero from. Without one: straight up, hanging in the air until the dive. */
   leapToPost(time, untilDive) {
     if (this.perched) return;
-    const near = this.posts().filter(l => Math.abs(l.x - this.x) < 150 && Math.abs(l.x - this.game.player.x) < 200)
+    const near = !this.attack.move.vault && this.posts().filter(l => Math.abs(l.x - this.x) < 150 && Math.abs(l.x - this.game.player.x) < 200)
       .sort((l, m) => Math.abs(l.x - this.x) - Math.abs(m.x - this.x))[0];
     if (near) return this.leap(near.x, near.y, time);
     this.leap(this.x, this.y - 40, time);
@@ -223,6 +231,7 @@ export class Enemy extends Actor {
       this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(30, dy / time);   // comes down where the hero stands, also from far away
       this.dropT = 0.2; this.onGround = false;
     }
+    if (m.throw) this.game.throwAt({ x: this.x + this.facing * 10, y: this.y - 30, speed: m.throw.speed, kind: m.throw.kind, owner: this, move: m });
     if (m.wave) this.game.makeWaves(this);
     if (m.ringsBell) for (const b of this.game.bodies) if (b.kind === 'bell') b.drop(this);
     const perched = p.onGround && p.onOneway && this.y - p.y > 26 && Math.abs(p.x - this.x) < 44;

@@ -5,6 +5,7 @@ import { moodAt, skyAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { Effects } from '../art/effects.js';
+import { drawClub } from '../art/challengers.js';
 import { createAlley } from './scenes/alley.js';
 import { rainAt } from './town-life.js';
 import { createTown } from './scenes/town.js';
@@ -12,7 +13,7 @@ import { gymMarks } from './work/training.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
-const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, klin: 46, sojka: 40, zvon: 60, cvrcek: 32, dummy: 48 };
+const HEIGHT = { hrdina: 36, dura: 36, jira: 44, vrana: 38, klin: 46, sojka: 40, zvon: 60, cvrcek: 32, dummy: 48, vorar: 44, jiskra: 40, rytir: 50 };
 const KVICALA = [130, 185];                              // hlava ve výklenku, souřadnice kresby
 const ELSEWHERE = { cvrcek: [YARD.cvrcek.x, 192] };      // kdo mluví, i když ve scéně zrovna nestojí
 const TALKING = { dura: 'point', cvrcek: 'whisper' };
@@ -77,7 +78,7 @@ export class Stage {
     if (this.speaker === p.kind && anim !== 'sit' && anim !== 'walk') anim = TALKING[p.kind] ?? anim;
     if (p.kind === 'dura' && this.throwing > 0) { anim = 'throw'; progress = 1 - this.throwing / .4; }
     return { kind: p.kind, x: p.px, y: p.py - this.easel.drop, facing: p.facing || 1, anim, progress, phase: null, t: this.t, stride: p.stride ?? 0,
-      vx: 0, vy: 0, onGround: true, flash: 0, squash: 1, charge: 0, telegraph: null };
+      vx: 0, vy: 0, onGround: true, form: p.form, flash: 0, squash: 1, charge: 0, telegraph: null };
   }
 
   /** Běží i při zpomalení a zásahové pauze, aby déšť a prádlo nezamrzaly. */
@@ -99,10 +100,17 @@ export class Stage {
       const bell = game.bodies.find(b => b.kind === 'bell');
       if (bell) scene.hang(bell.state === 'hanging' ? null : bell.y - YARD.bell.y - YARD.bell.h);
       const zvon = this.#dragging(); if (zvon) scene.drag(zvon.x - zvon.facing * 40);
+      scene.S.glow = this.#glow();
       scene.step({ x: v.x });
     }
     if (game.hitstop <= 0) this.hero.tick(v, { wind: this.inAlley ? .012 : .02 });
     this.effects.tick();
+  }
+  /** Pochodeň kejklířky a oheň z jejích úst svítí na okolí. */
+  #glow() {
+    const { game } = this, e = game.enemies.find(q => q.kind === 'jiskra' && !q.dead), p = e ?? game.props.find(q => q.kind === 'jiskra');
+    if (!p) return null;
+    return e?.attack?.name === 'ohen' && e.attack.phase === 'active' ? { x: e.x + e.facing * 36, y: YARD.ground - 22, r: 74 } : { x: (e ? e.x : p.px) - (p.facing || 1) * 10, y: (e ? e.y : p.py) - 34, r: 30 };
   }
   /** Zvon právě jde a vleče srdce. */
   #dragging() {
@@ -135,7 +143,7 @@ export class Stage {
     this.hero.paint(easel, hero);
     for (const b of game.bodies) {
       const v = b.view(alpha);
-      if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'vlna') drawWave(easel, v, v.t);
+      if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'kuzelka') drawClub((x, y, c) => easel.put(x, y, c, 3), easel.wx(v.x), v.y - easel.drop - 5, v.t * 13 * v.facing); else if (v.kind === 'vlna') drawWave(easel, v, v.t);
     }
     effects.paint(easel);
   }

@@ -20,6 +20,7 @@ import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
+import vyzvy from '../design/vyzvy.json' with { type: 'json' };
 
 const MAX_FRAME = .05, SETTINGS_KEY = 'isekai.settings', LOOK_KEY = 'isekai.look';
 const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
@@ -28,8 +29,8 @@ const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jum
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null] };
 /** Čím mluví lidé z města: [zvuk, výška]. */
-const VOICES = { klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
-Object.assign(T.names, mesto.jmena);
+const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
+Object.assign(T.names, mesto.jmena, vyzvy.jmena);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
 export function start(canvas) {
@@ -184,8 +185,10 @@ export function start(canvas) {
   });
   game.bus.on('bell.fall', () => sound('bell.fall'));
   game.bus.on('swing', e => { if (e.move === 'uder_na_zvon') sound('zvon.wave', { x: e.x, delay: .1 }); });
-  game.bus.on('throw', e => { if (e.kind === 'repa') sound('world.beet.throw', { x: e.x }); });
-  game.bus.on('throw.land', e => { sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
+  game.bus.on('throw', e => sound('world.beet.throw', { x: e.x, pitch: e.kind === 'repa' ? 1 : 1.3 }));
+  game.bus.on('throw.land', e => {
+    if (e.kind === 'kuzelka') { sound('dice.knock', { x: e.x }); return stage.effects.spray(e.x, e.y - stage.easel.drop, 6, C.W5, 1.5); }
+    sound('world.beet.splat', { x: e.x }); stage.effects.spray(e.x, e.y - stage.easel.drop, 9, C.P4, 1.8); });
 
   let last = performance.now(), pending = 0;
   /** Chyba v simulaci by se opakovala každý krok a svět by stál. Místo toho se pokračuje od posledního uložení. */

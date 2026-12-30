@@ -2,15 +2,16 @@
 // Nothing here touches the game state; it only listens.
 import { SFX } from './sfx.js';
 
-const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1], klin: ['most', 2], sojka: ['most', 3] };
-const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35 };
+const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1], klin: ['most', 2], sojka: ['most', 3], vorar: ['ohrada', 2], jiskra: ['ohrada', 3], rytir: ['ohrada', 3] };
+const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8 };
 const PLACE_OF = { 'yard-day': ['ohrada', 0], ulicka: ['ulicka', 1], alley: ['ulicka', 1], mestecko: ['mestecko', 0] };
 // Attacks with a sound of their own: [wind-up, strike]. Others use the general pair.
 const MOVE_SOUND = {
   srdce: ['zvon.lift', 'zvon.slam'], rozmach: ['zvon.lift', 'zvon.sweep'], retez: ['zvon.lift', 'zvon.chain'], uder_na_zvon: ['zvon.lift', 'bell.cracked'],
+  ohen: ['work.bellows', 'work.burn'], vir: ['zvon.lift', 'zvon.sweep'], klani: ['enemy.attack', 'combat.swing.heavy'], preskok: ['combat.windup', 'vrana.flap'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
-const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach']);
+const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit']);
 
 export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   const off = [];
