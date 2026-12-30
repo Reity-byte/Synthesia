@@ -21,6 +21,7 @@ const PACK = (...fs) => w => fs.map(f => f(w)).filter(Boolean);
 const PLAN = {
   plane: [NIGHT(PACK(ANY('mura', 'sliz'), ANY('mura', null)), PACK(ANY('sliz', 'goblin'), ANY('sliz', null))), PACK(ANY('goblin', 'sliz', 'ork'), ANY('goblin', 'prakac'))],
   les: [NIGHT(PACK(ANY('mura', 'prakac'), ANY('pavouk', 'mura')), PACK(ANY('goblin', 'prakac'), ANY('bedlak', 'goblin'))), PACK(ANY('goblin', 'bedlak', 'sliz_jantar'), ANY('sliz', 'bedlak', null)), w => dark(w) ? 'hejkal' : PACK(ANY('ork', 'pavouk'), ANY('prakac', null))(w)],
+  hvozd: [NIGHT(PACK(ANY('pavouk'), ANY('mura')), PACK(ANY('bedlak'), ANY('bedlak', 'goblin'))), PACK(ANY('goblin', 'pavouk'), ANY('prakac')), PACK(ANY('pavouk', 'sliz_jantar'), ANY('bedlak', null)), NIGHT(PACK(ANY('ork'), ANY('mura', null)), PACK(ANY('ork'), ANY('goblin', 'prakac', null)))],
   kruh: [w => w.memo.osud ? NIGHT(PACK(ANY('kostlivec'), ANY('kostlivec', null)), PACK(ANY('goblin'), ANY('prakac')))(w) : null, w => w.memo.osud ? NIGHT(ANY('kostlivec', 'mura'), ANY('prakac', 'sliz'))(w) : null],     // dokud tam je Světlonoš, nikdo jiný si netroufne
   skaly: [() => 'cepnik', PACK(() => 'kusnik', ANY('ork', null)), ANY('cepnik', 'sliz_jantar', 'cepnik')],
   stola: [PACK(ANY('sliz', 'goblin'), ANY('netopyr')), ANY('sliz', 'netopyr', 'mimik'), PACK(ANY('goblin', 'havir'), ANY('mura', 'netopyr')), PACK(ANY('kostlivec', 'havir'), ANY('sliz_jantar', null)), () => 'rudozrout', PACK(ANY('rudozrout', 'kostlivec'), ANY('mimik', null))],
