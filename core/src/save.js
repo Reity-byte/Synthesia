@@ -34,7 +34,7 @@ export function die(run) {
 export function startNextDay(run, changes = {}) {
   const day = run.today.day + 1;
   const birthday = (day - 1) % RULES.daysPerYear === 0;
-  Object.assign(run.today, { day, age: run.today.age + (birthday ? 1 : 0), minutes: 7 * 60, hp: null, defeated: [] }, clone(changes));
+  Object.assign(run.today, { day, age: run.today.age + (birthday ? 1 : 0), minutes: 7 * 60, hp: null, mana: undefined, defeated: [] }, clone(changes));
   run.dayStart = clone(run.today);
 }
 

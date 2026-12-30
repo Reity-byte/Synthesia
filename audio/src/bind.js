@@ -2,13 +2,16 @@
 // Nothing here touches the game state; it only listens.
 import { SFX } from './sfx.js';
 
-const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1], klin: ['most', 2], sojka: ['most', 3], vorar: ['ohrada', 2], jiskra: ['ohrada', 3], rytir: ['ohrada', 3] };
-const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8 };
+const FIGHT = { jira: ['ohrada', 2], brawler: ['ohrada', 2], vrana: ['ohrada', 3], zvon: ['zvon', 1], klin: ['most', 2], sojka: ['most', 3], vorar: ['ohrada', 2], jiskra: ['ohrada', 3], rytir: ['ohrada', 3],
+  goblin: ['most', 2], prakac: ['most', 2], svetlonos: ['most', 3], cepnik: ['most', 2], kusnik: ['most', 2], sliz: ['most', 1], rudozrout: ['most', 3], hejkal: ['zvon', 1] };
+const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8, goblin: 1.7, prakac: 1.85, svetlonos: 1.4, cepnik: 0.82, kusnik: 1.05, sliz: 0.6, slizek: 1.3, rudozrout: 0.5, hejkal: 0.45 };
 const PLACE_OF = { 'yard-day': ['ohrada', 0], ulicka: ['ulicka', 1], alley: ['ulicka', 1], mestecko: ['mestecko', 0] };
 // Attacks with a sound of their own: [wind-up, strike]. Others use the general pair.
 const MOVE_SOUND = {
   srdce: ['zvon.lift', 'zvon.slam'], rozmach: ['zvon.lift', 'zvon.sweep'], retez: ['zvon.lift', 'zvon.chain'], uder_na_zvon: ['zvon.lift', 'bell.cracked'],
   ohen: ['work.bellows', 'work.burn'], vir: ['zvon.lift', 'zvon.sweep'], klani: ['enemy.attack', 'combat.swing.heavy'], preskok: ['combat.windup', 'vrana.flap'],
+  kotoul: ['work.tap', 'work.hammer.dull'], cep: ['combat.windup', 'combat.slam'], sipka: ['work.tap', 'vrana.flap'], placnuti: ['world.trough', 'world.beet.splat'], chapadlo: ['world.trough', 'world.beet.splat'],
+  valeni: ['enemy.attack', 'combat.fence'], krystaly: ['enemy.attack', 'zvon.wave'], hejkani: ['boss.roar', 'boss.roar'], koreny: ['enemy.attack', 'combat.slam'], kruh: ['world.chime', 'zvon.wave'], bludicky: ['world.chime', 'world.item.float'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
 const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit']);
@@ -68,6 +71,13 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('perfectDodge', () => audio.duck(0.7, 0.3));
   on('stagger', (e) => { if (e.cause === 'wall') audio.play('combat.fence', { x: e.x }); else if (e.cause === 'sand') audio.play('world.sand', { x: e.x }); });
   on('slam', (e) => audio.play('combat.slam', { x: e.x, strength: e.strength, gain: 0.8 }));
+  // Magic is sound made visible: every spell is some kind of bell.
+  on('cast.start', (e) => audio.play('world.chime', { x: e.x, gain: 0.5, pitch: 1.5 }));
+  on('cast.full', (e) => audio.play('hero.hint', { x: e.x }));
+  on('cast', (e) => { audio.play('world.chime', { x: e.x, pitch: e.form === 'full' ? 0.6 : 1.2 }); if (e.form === 'full') audio.play('zvon.wave', { x: e.x }); });
+  on('magic.empty', (e) => audio.play('ui.deny', { x: e.x }));
+  on('mana', (e) => audio.play('fate.hover', { x: e.x, gain: 0.7 }));
+  on('sigil.burst', (e) => audio.play(e.kind === 'kruh' ? 'zvon.wave' : 'combat.slam', { x: e.x }));
   on('coins', (e) => audio.play('world.coin.gain', { x: e.x, delay: 0.5 }));
   on('enemy.alert', (e) => {
     const [track, level] = FIGHT[e.kind] ?? [];

@@ -3,7 +3,7 @@
 import { C } from './palette.js';
 import { Pix } from './pix.js';
 import { ik, foot, blend, mix, TAU } from './rig.js';
-import { track, trail, glint, flinch } from './foes.js';
+import { track, trail, glint, flinch } from './motion.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S3, B1, B2, B3, B4, B5, A1, A2, A3, A4, F2, F3, F4, D1, X1, X2 } = C;
 const wave = (t, f) => Math.sin(t * f), pained = v => v.anim === 'hurt' || v.flinch > .3, R = Math.round;
 /** Končetina s kloubem. */

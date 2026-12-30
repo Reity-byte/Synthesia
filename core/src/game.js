@@ -63,6 +63,7 @@ export class Game {
   save() {
     if (!this.run || !['play', 'paused'].includes(this.mode)) return;
     this.run.today.hp = Math.ceil(this.player.hp);
+    if (this.player.magic) this.run.today.mana = this.player.mana;
     this.store.save(this.run);
   }
 
@@ -201,7 +202,7 @@ export class Game {
         this.bus.emit('return.begin', this.returnInfo());
       }
     } else if (this.mode === 'knockedOut' && this.modeT >= KNOCKED_OUT) {
-      this.run.today.hp = null;
+      this.run.today.hp = null; this.run.today.mana = undefined;
       this.loadWorld({ wake: true });
       this.setMode('play');
       this.save();

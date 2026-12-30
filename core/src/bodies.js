@@ -90,12 +90,13 @@ export class Wave extends Body {
     this.vx = dir * move.wave;
     this.state = 'running';
     this.arm(owner.team, owner.attack.name, { ...move, armor: undefined }, owner.def);
-    this.owner = owner.id;
+    this.owner = owner.id; this.name = owner.attack.name;
     this.zone = owner.zone;
   }
   update(dt) {
     this.t += dt;
     this.x += this.vx * dt;
+    if (this.game.level.ground) { const y = this.game.level.ground(this.x); if (Math.abs(y - this.y) < 6) this.y = y; }
     const edge = this.x + this.facing * 7;
     const outside = this.zone && (edge < this.zone.left || edge > this.zone.right);
     if (outside || this.t > 4 || this.game.level.solidAt(edge, this.y - 8) || !this.game.level.solidAt(this.x, this.y + 4)) this.gone = true;

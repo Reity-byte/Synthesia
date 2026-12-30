@@ -4,6 +4,7 @@ import { bodyOf, current } from '../art/look.js';
 import { moodAt, skyAt } from '../art/scenes/sky.js';
 import { HeroArt, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
+import { crystalWave, paintSpell } from '../art/spells.js';
 import { Effects } from '../art/effects.js';
 import { drawClub } from '../art/challengers.js';
 import { createAlley } from './scenes/alley.js';
@@ -164,7 +165,7 @@ export class Stage {
     this.#each((s, w) => { s.held?.(easel, hero, w, this.hero); });
     for (const b of game.bodies) {
       const v = b.view(alpha);
-      if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'kuzelka') drawClub((x, y, c) => easel.put(x, y, c, 3), easel.wx(v.x), v.y - easel.drop - 5, v.t * 13 * v.facing); else if (v.kind === 'vlna') drawWave(easel, v, v.t);
+      if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'kuzelka') drawClub((x, y, c) => easel.put(x, y, c, 3), easel.wx(v.x), v.y - easel.drop - 5, v.t * 13 * v.facing); else if (v.kind === 'vlna') b.name === 'krystaly' ? crystalWave(easel, v, v.t) : drawWave(easel, v, v.t); else paintSpell(easel, v, this.t);
     }
     effects.paint(easel);
   }

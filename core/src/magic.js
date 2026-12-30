@@ -39,6 +39,7 @@ export function makeSigils(game, owner, move) {
   }
 }
 function groundAt(level, x, y) {
+  if (level.heights) return level.ground(x);
   for (let g = Math.floor((y - 2) / 16) * 16; g < level.height; g += 16) if (level.solidAt(x, g + 1)) return g;
   return y;
 }

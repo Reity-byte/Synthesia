@@ -86,7 +86,7 @@ export class Enemy extends Actor {
       this.strike(this.def.perch);             // knocks a hero sitting on a post back down
       return this.physics(dt);
     }
-    if (this.def.jump && this.onGround && this.hopCd <= 0 && p.onGround && Math.abs(rise) > 24 && Math.abs(dx) < 70) this.hop(rise, dx);
+    if ((this.def.jump || rise < 0 && this.onOneway) && this.onGround && this.hopCd <= 0 && p.onGround && Math.abs(rise) > 24 && Math.abs(dx) < 70) this.hop(rise, dx);
     else if (this.think <= 0 && this.onGround && this.game.mayAttack(this) && this.chooseAttack(gap, rise)) {
       return this.physics(dt);
     }

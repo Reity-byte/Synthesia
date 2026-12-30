@@ -364,6 +364,7 @@ export class Story {
     Object.assign(this.game.heroMods, heroMods(this.run));
     const p = this.game.player; p.maxHp = this.game.heroMods.maxHp;
     if (this.run.today.hp === null) p.hp = p.maxHp;
+    if (p.magic && !p.manaKnown) { p.manaKnown = true; p.mana = Math.min(p.magic.max, this.run.today.mana ?? p.magic.max); }   // cestou se uzly nerozvážou
   }
   #finish() {
     const f = this.flags;
