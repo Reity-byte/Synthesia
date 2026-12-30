@@ -1,5 +1,5 @@
 // Lapkové na mostě. Po setmění čekají na toho, kdo nese moc peněz nebo si zadělal u Domu Sedmi.
-// Bijí se jako lidé z Ohrady (stejné údery i čísla). Prohra bere peníze, ne život.
+// Bijí se údery lidí z Ohrady, ale vydrží víc a tlačí víc: hrdina je tou dobou silnější. Prohra bere peníze, ne život.
 import data from '../../design/vydelky.json' with { type: 'json' };
 import { ENEMIES } from '../../core/data/enemies.js';
 import { Enemy } from '../../core/src/enemy.js';
@@ -10,8 +10,8 @@ import { inflect } from './place.js';
 const R = data.lapkove, MID = (TOWN.bridge[0] + TOWN.bridge[1]) / 2, G = TOWN.ground, OUT = 330;
 /** Kde se perou: most a kousek břehu. Dál za hrdinou nejdou, proto se dá utéct. */
 const PLACE = { id: 'most', left: TOWN.bridge[0] - R.breh, right: TOWN.bridge[1] + R.breh, top: 0, bottom: 999, closed: false, lockCamera: false };
-ENEMIES.klin ??= { ...ENEMIES.jira, name: 'Klín', coins: R.kapsa.klin };
-ENEMIES.sojka ??= { ...ENEMIES.vrana, name: 'Sojka', coins: R.kapsa.sojka };
+ENEMIES.klin ??= { ...ENEMIES.jira, name: 'Klín', coins: R.kapsa.klin, hp: 190, poise: 140, think: [.25, .55], burst: .3 };
+ENEMIES.sojka ??= { ...ENEMIES.vrana, name: 'Sojka', coins: R.kapsa.sojka, hp: 210, poise: 160, think: [.2, .45], burst: .35 };
 
 /** Proč na hrdinu čekají: 'dum' | 'dluh' | 'penize' | null */
 export function motive(today) {

@@ -65,6 +65,12 @@ export class Enemy extends Actor {
     this.think -= dt * this.rate;
 
     if (this.queued && this.onGround) { const name = this.queued; this.queued = null; this.strike(name); return this.physics(dt); }
+    const { patience, counter } = this.def;      // one that never flinches gets out of a beating between its own blows
+    if (this.def.steadfast && patience && this.pressure >= patience && this.onGround && this.game.mayAttack(this)) {
+      this.pressure = 0;
+      if (counter === 'escape') this.escape(); else this.strike(counter);
+      return this.physics(dt);
+    }
     if (this.def.hops) this.hopAround(p);
     if (this.def.perch && this.think <= 0 && this.onGround && p.onGround && rise > 26 && Math.abs(dx) < 34) {
       this.strike(this.def.perch);             // knocks a hero sitting on a post back down
