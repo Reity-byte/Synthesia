@@ -1,1 +1,925 @@
-{"zebricek":["verej","cvik","kotva","ozvena"]}
+{
+ "verze": 1,
+ "poznamka": "Kolbiště ve městě. Písař Kaňka zapisuje, co hrdina dělá, a soupeři to čtou. {a|b} = on|ona.",
+ "zebricek": [
+  "verej",
+  "cvik",
+  "kotva",
+  "ozvena"
+ ],
+ "vyher_denne": 2,
+ "zapas_minut": 40,
+ "do": 1380,
+ "zapominani": 0.75,
+ "kanka": 30,
+ "xp": {
+  "verej": 260,
+  "cvik": 340,
+  "kotva": 430,
+  "ozvena": 600
+ },
+ "jmena": {
+  "kanka": "Písař Kaňka",
+  "verej": "Dora Veřej",
+  "cvik": "Oldřich Cvik",
+  "kotva": "Ctibor Kotva",
+  "ozvena": "Ozvěna"
+ },
+ "zapsal": {
+  "mackani": [
+   "Pořád stejná rána. Píšu.",
+   "Ty rychlé rány už umí zpaměti!"
+  ],
+  "tezke": [
+   "Velký nápřah, zapsáno.",
+   "Na nápřah už čekají!"
+  ],
+  "vzduch": [
+   "Skáče a bije shora. Mám.",
+   "Ve vzduchu tě čekají!"
+  ],
+  "kouzla": [
+   "To zelené si píšu zvlášť.",
+   "Kouzla už čtou z ruky!"
+  ],
+  "kryt": [
+   "Schovává se za kryt. Hm.",
+   "Tvůj kryt už umí obejít!"
+  ],
+  "odraz": [
+   "Odráží. Hezky, zapsáno.",
+   "Teď si s nápřahem počkají!"
+  ],
+  "uskok": [
+   "Uskakuje skrz. Mám to.",
+   "Vědí, kam uskočíš!"
+  ],
+  "odstup": [
+   "Drží se zdálky. Píšu.",
+   "Daleko ti už nepomůže!"
+  ]
+ },
+ "skrtl": [
+  "To škrtám.",
+  "Tak nic, začínám znovu.",
+  "Tolik inkoustu…"
+ ],
+ "zbroj": {
+  "verej": "Ještě drží!",
+  "cvik": "To se nespraví.",
+  "kotva": "Teče mi do toho!",
+  "ozvena": "Drží!"
+ },
+ "slyset": [
+  "Kolbiště má prý nového mistra. Ozvěna od té doby mlčí úplně.",
+  "V kolbišti došel písaři inkoust. Prý kvůli komusi zpod zdi."
+ ],
+ "dialogy": {
+  "arena.vrata": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Kolbiště. Uvnitř se platí krví nebo penězi, vstup je zadarmo."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Zapisuju každý tvůj pohyb. Kdo tě vyzve, ten si to přečte."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vejít.",
+     "do": "@arena_vstup"
+    },
+    {
+     "text": "Teď ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.poprve": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Kaňka, písař. Ne, to není přezdívka. Ano, je to smutné."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Tady se nebojuje jako u vás pod zdí. Tady se bojovníci připravují."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Já píšu, co děláš. Oni to čtou. A na příště to na tebe mají."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Takže když budu dělat pořád to samé…"
+    },
+    {
+     "kdo": "kanka",
+     "text": "…naučí se to. Na tabuli uvidíš, co už znají. Znak v kroužku umí zpaměti."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co když to budu střídat?",
+     "do": "arena.kanka.stridat"
+    },
+    {
+     "text": "Kdo je na řadě?",
+     "do": "@arena_kdo"
+    },
+    {
+     "text": "Rozhlédnu se.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.stridat": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Pak škrtám a začínám znovu. Nesnáším to. Inkoust je drahý."
+    },
+    {
+     "kdo": "kanka",
+     "text": "A ještě něco: nosí zbroj. Než jim ji srazíš, rány po ní sklouznou."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Těžká rána ji láme nejrychleji. Drží na třech místech a uvidíš, co zbývá."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kdo je na řadě?",
+     "do": "@arena_kdo"
+    },
+    {
+     "text": "Dobře.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Pero mám namočené. Co potřebuješ?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co o mně víš?",
+     "do": "@arena_kniha"
+    },
+    {
+     "text": "Kolik stojí kaňka v zápiskách?",
+     "do": "arena.kanka.uplatek",
+     "kdyz": "arena_vi>0"
+    },
+    {
+     "text": "Kdo je na řadě?",
+     "do": "@arena_kdo"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.vzpominka": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Kaňka. Píšeš, co dělám, a oni to čtou."
+    },
+    {
+     "kdo": "kanka",
+     "text": "…To jsem ti ještě neřekl. Tohle si zapíšu."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co o mně víš?",
+     "do": "@arena_kniha"
+    },
+    {
+     "text": "Kolik stojí kaňka v zápiskách?",
+     "do": "arena.kanka.uplatek",
+     "kdyz": "arena_vi>0"
+    },
+    {
+     "text": "Kdo je na řadě?",
+     "do": "@arena_kdo"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.dost": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Pro dnešek dost. Písek je mokrý a já píšu levou."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Přijď ráno. Přes noc něco z toho zapomenou, jsou to taky jen lidi."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co o mně víš?",
+     "do": "@arena_kniha"
+    },
+    {
+     "text": "Kolik stojí kaňka v zápiskách?",
+     "do": "arena.kanka.uplatek",
+     "kdyz": "arena_vi>0"
+    },
+    {
+     "text": "Tak ráno.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.uplatek": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Jmenuju se Kaňka, takže by se nikdo nedivil."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Třicet grošů a jeden znak z tabule zmizí. Ten, co znají nejlíp."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zaplatit.",
+     "do": "@arena_kanka",
+     "kdyz": "arena_ma"
+    },
+    {
+     "text": "Tolik nemám.",
+     "do": "@konec",
+     "kdyz": "!arena_ma"
+    },
+    {
+     "text": "Ať to tam zůstane.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kanka.rozlito": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Jé. To jsem ale nešika."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.kniha.prazdna": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Nic. Buď jsi tu {nový|nová}, nebo to pokaždé děláš jinak."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Obojí je pro ně nepříjemné."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.zvyk.mackani": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Pořád stejné rychlé rány za sebou. To pozná i dav."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Zvednou kryt, dvě rány pochytají a třetí je jejich."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Dej jednu, dvě, a pak těžkou. Nebo počkej, až kryt spustí."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.tezke": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Rád{|a} se napřahuješ. Velký nápřah, velká rána."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Jakmile začneš nabíjet, vrazí do tebe něčím rychlým."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Nabíjej, až když leží nebo minou. Nebo nápřah jen naznač."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.vzduch": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Skáčeš a biješ shora."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Každý z nich má úder přímo vzhůru. Schválně se na něj podívej."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Zůstaň chvíli na zemi. Nebo vyskoč a dopadni jinam, než čekají."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.kouzla": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "To zelené. Píšu to jiným inkoustem."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Malé kouzlo chytí do krytu. Ozvěna ti ho pošle zpátky."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Celé slovo krytem projde. Nebo kouzli, když zrovna bijí."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.kryt": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Schováváš se za kryt a čekáš."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Vytáhnou rány, které krýt nejdou. Poznáš je podle oranžového záblesku."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Oranžové uhni nebo přeskoč. Bílé krej dál."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.odraz": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Odrážíš v poslední chvíli. Hezké, dav to má rád."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Nápřah o kousek podrží. Kdo odráží po paměti, odrazí vzduch."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Dívej se na zbraň, ne na rytmus. Záblesk nelže."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.uskok": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Uskakuješ skrz ně a jsi jim v zádech."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Mají ránu, která jde na obě strany, a dají ji hned po té první."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Po úskoku nečekej u nich. Couvni, nebo tu druhou odraz."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.zvyk.odstup": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Držíš se daleko a čekáš, až přijdou."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Rozběhnou se rychleji a vytáhnou všechno, co daleko dosáhne."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Choď k nim {sám|sama}, aspoň občas. Zblízka jsou ta kopí nešikovná."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co dál?",
+     "do": "@arena_dalsi",
+     "kdyz": "arena_dalsi"
+    },
+    {
+     "text": "To stačí.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kdo.verej": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Dora Veřej. Hlídala jižní bránu, než ji zazdili."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Jedno křídlo si nechala. Zepředu ho neprobiješ, leda těžkou ranou."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Když ho vezme naležato a rozběhne se, nekryj to. Ať vrazí do zdi."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.kdo.cvik": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Oldřich Cvik, hodinář. Ta jeho zbraň je ručička z radnice."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Bije přesně a na dálku. Když ji zvedne naležato nad hlavu, bude půlnoc."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Půlnoc se krýt nedá. Odejdi od něj, nebo ji přeskoč."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.kdo.kotva": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Ctibor Kotva. Dvacet let chodil po dně, teď nechce zpátky."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Stát daleko nepomůže. Kotvu hodí a přitáhne si tě."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Krunýř má nejsilnější z nich. Bez pořádné rány se k němu nedostaneš."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.kdo.ozvena": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Ozvěna. Mistryně. Jméno nemá, odpovídá jen tím, co slyší."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Bere si do ruky to, co máš ty, a bojuje s tím líp."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Učí se rychleji než všichni ostatní. Jestli máš nějaký zvyk, nech ho doma."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.verej.pred": {
+   "radky": [
+    {
+     "kdo": "verej",
+     "text": "Dál nesmíš. Promiň, zvyk."
+    },
+    {
+     "kdo": "verej",
+     "text": "Dvacet let jsem tuhle bránu zavírala. Teď ji nosím."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A co je za ní?"
+    },
+    {
+     "kdo": "verej",
+     "text": "Já. Tak klepej."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.verej.znovu": {
+   "radky": [
+    {
+     "kdo": "verej",
+     "text": "Zase ty. Četla jsem o tobě."
+    },
+    {
+     "kdo": "verej",
+     "text": "Vím, z které strany klepeš."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.verej.vyhra": {
+   "radky": [
+    {
+     "kdo": "verej",
+     "text": "Panty povolily. To se stává."
+    },
+    {
+     "kdo": "verej",
+     "text": "Tak projdi. Jsi první, koho pouštím ráda."
+    }
+   ],
+   "do": "@arena_vyhra"
+  },
+  "arena.verej.ko": {
+   "radky": [
+    {
+     "kdo": "verej",
+     "text": "Zavřeno."
+    },
+    {
+     "kdo": "verej",
+     "text": "Zkus to jinak. Kaňka píše i to, co ti nejde."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.cvik.pred": {
+   "radky": [
+    {
+     "kdo": "cvik",
+     "text": "Jdeš o čtyři minuty pozdě."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Na nic jsme se nedomluvili."
+    },
+    {
+     "kdo": "cvik",
+     "text": "Právě. Kdo se nedomluví, chodí vždycky pozdě."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.cvik.znovu": {
+   "radky": [
+    {
+     "kdo": "cvik",
+     "text": "Přečetl jsem si tvůj rozvrh. Máš v něm díry."
+    },
+    {
+     "kdo": "cvik",
+     "text": "Tentokrát začneme přesně."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.cvik.vyhra": {
+   "radky": [
+    {
+     "kdo": "cvik",
+     "text": "Zastavil{|a} jsi mi stroj. V kolik?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Nevím."
+    },
+    {
+     "kdo": "cvik",
+     "text": "To je to nejhorší, co jsi mi {mohl|mohla} říct."
+    }
+   ],
+   "do": "@arena_vyhra"
+  },
+  "arena.cvik.ko": {
+   "radky": [
+    {
+     "kdo": "cvik",
+     "text": "Přesně, jak jsem počítal."
+    },
+    {
+     "kdo": "cvik",
+     "text": "Příště udělej něco, co v zápiscích nemám."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.kotva.pred": {
+   "radky": [
+    {
+     "kdo": "kotva",
+     "text": "Mluv nahlas. Mám v tom hrnci ozvěnu."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Řekl{|a} jsem, že jdu bojovat!"
+    },
+    {
+     "kdo": "kotva",
+     "text": "Jo. To na dně říkali taky."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kotva.znovu": {
+   "radky": [
+    {
+     "kdo": "kotva",
+     "text": "Kaňka mi o tobě četl. Dvakrát, napoprvé jsem neslyšel."
+    },
+    {
+     "kdo": "kotva",
+     "text": "Tentokrát tě nepustím z řetězu."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Pojďme na to.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.kotva.vyhra": {
+   "radky": [
+    {
+     "kdo": "kotva",
+     "text": "Tak. Jsem na suchu."
+    },
+    {
+     "kdo": "kotva",
+     "text": "Dole by ses {utopil|utopila}. Ale tady nahoře jsi {dobrý|dobrá}."
+    }
+   ],
+   "do": "@arena_vyhra"
+  },
+  "arena.kotva.ko": {
+   "radky": [
+    {
+     "kdo": "kotva",
+     "text": "Neboj. Vzduchu je tu dost."
+    },
+    {
+     "kdo": "kotva",
+     "text": "Lež, dokud se ti netočí hlava. Já čekat umím."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.ozvena.pred": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Ty jsi Ozvěna?"
+    },
+    {
+     "kdo": "ozvena",
+     "text": "Ty jsi Ozvěna."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Ne, já jsem se ptal{|a}."
+    },
+    {
+     "kdo": "ozvena",
+     "text": "Já jsem se ptal{|a}."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Začneme.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.ozvena.znovu": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Zase budeš opakovat, co řeknu?"
+    },
+    {
+     "kdo": "ozvena",
+     "text": "Co řeknu."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A co udělám?"
+    },
+    {
+     "kdo": "ozvena",
+     "text": "Udělám."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Začneme.",
+     "do": "@arena_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "arena.ozvena.vyhra": {
+   "radky": [
+    {
+     "kdo": "ozvena",
+     "text": "…"
+    },
+    {
+     "kdo": "ozvena",
+     "text": "Tohle po tobě zopakovat neumím."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "To je tvoje první věta?"
+    },
+    {
+     "kdo": "ozvena",
+     "text": "První věta."
+    }
+   ],
+   "do": "@arena_vyhra"
+  },
+  "arena.ozvena.ko": {
+   "radky": [
+    {
+     "kdo": "ozvena",
+     "text": "To je tvoje první věta."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Nic jsi neřekl{|a}. Ona myslí to, jak ležíš."
+    }
+   ],
+   "do": "@konec"
+  },
+  "arena.mistr": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Čtyři zápasy, čtyři výhry. Došla mi kniha."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Kolbiště má nového mistra. Městu to řeknou dřív, než dojdeš k bráně."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Vezmi si tohle, odpadlo to z ní. A zítra začínáme od začátku. Budou připravenější."
+    }
+   ],
+   "do": "@konec"
+  }
+ }
+}
