@@ -5,6 +5,7 @@ import { Lettering } from './lettering.js';
 import { drawText, textPixels, measure } from './font.js';
 import { Pix, VISIONS } from './visions.js';
 import { T } from './strings.cs.js';
+import { inForm } from '../../art/look.js';
 const CX = 240, CY = 122, HOLD = .9;
 export class Wish {
   constructor(emit, opts) {
@@ -17,7 +18,7 @@ export class Wish {
       for (const [x, y] of textPixels(w.name, 3)) { p.set(x0 + x + 1, 166 + y + 1, 1); } for (const [x, y] of textPixels(w.name, 3)) p.set(x0 + x, 166 + y, 7); return p.d; });
     this.enter();
   }
-  enter() { this.t = 0; this.sel = 0; this.prev = -1; this.r = 0; this.dir = 1; this.slide = 0; this.hold = 0; this.done = 0; this.acc = 0; this.a.fill(0); this.b.fill(0); this.ask = Lettering.text(T.wish.ask, CX, 14, 2, 'center'); this.drop(CX, 112, 3); }
+  enter() { this.t = 0; this.sel = 0; this.prev = -1; this.r = 0; this.dir = 1; this.slide = 0; this.hold = 0; this.done = 0; this.acc = 0; this.a.fill(0); this.b.fill(0); this.ask = Lettering.text(inForm(T.wish.ask), CX, 14, 2, 'center'); this.drop(CX, 112, 3); }
   drop(x, y, f, rad = 3) { for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) { const k = (y + j | 0) * W + (x + i | 0); if (this.mask[k] > 0) this.a[k] -= f * Math.max(0, 1 - Math.hypot(i, j) / (rad + .5)); } }
   off() { return 330 * (1 - ease(this.slide)); }
   hover(x, y) { x |= 0; y |= 0; if (x < 2 || y < 2 || x > W - 3 || y > H - 3) return false; const inside = this.mask[y * W + x] > 0; if (inside && !this.opts.calm && Math.random() < .3) this.drop(x, y, .5, 2); return inside || (y > 90 && y < 150); }
@@ -57,7 +58,7 @@ export class Wish {
     this.ask.draw(ctx, { write: (this.t - .3) / .9, fresh: 1, wash });
     if (!wash && this.t > .9) {
       const w = list[this.sel], a = clamp(this.r / 90 - 1);
-      drawText(ctx, w.line, CX, 224, PAL.text[3], { align: 'center', alpha: a });
+      drawText(ctx, inForm(w.line), CX, 224, PAL.text[3], { align: 'center', alpha: a });
       drawText(ctx, '← ' + list[(this.sel + n - 1) % n].name, 14, 119, PAL.text[2], { alpha: 1 - lift }); drawText(ctx, list[(this.sel + 1) % n].name + ' →', W - 14, 119, PAL.text[2], { align: 'right', alpha: 1 - lift });
       drawText(ctx, T.hint.wish, CX, 250, PAL.text[1], { align: 'center' });
       if (lift > 0) for (let i = 0; i < 260 * lift; i++) { const q = -Math.PI / 2 + i / 260 * 6.283; let r = .7; while (r < 1.5) { const k = (CY + Math.sin(q) * 86 * r | 0) * W + (CX + Math.cos(q) * 150 * r | 0); if (this.mask[k] <= 0) break; r += .012; } // obkreslí skutečný okraj kaluže

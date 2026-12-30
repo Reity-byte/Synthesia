@@ -1,4 +1,5 @@
 // Úrovně bez stropu a skryté vlohy. Čísla jsou z design/prvni-cast.json.
+import { inForm } from '../art/look.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
 export const GIFTS = data.vlohy_v_casti;
@@ -39,10 +40,10 @@ export function whoState(run) {
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */
 export function nickname(run) {
-  const f = run.today.flags;
-  if (f.dohoda_splnena) return 'Ležák';
-  if (f.zvon_osud === 'vyhnan') return 'Pan Louže';
-  if (f.zvonem) return 'Zvoník';
-  if (f.zvon_porazen && !f.zvon_trefil) return 'Suchej';
-  return 'Mokrej';
+  const f = run.today.flags, by = text => inForm(text, run.keep.look?.form);
+  if (f.dohoda_splnena) return by('{Ležák|Ležačka}');
+  if (f.zvon_osud === 'vyhnan') return by('{Pan|Paní} Louže');
+  if (f.zvonem) return by('{Zvoník|Zvonařka}');
+  if (f.zvon_porazen && !f.zvon_trefil) return by('{Suchej|Suchá}');
+  return by('{Mokrej|Mokrá}');
 }

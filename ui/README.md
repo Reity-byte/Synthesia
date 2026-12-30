@@ -17,6 +17,7 @@ Ukázka: `prototyp.html` (jeden soubor, jde otevřít dvojklikem). Testy: `node 
 | návraty po smrti | tři tmavé kroužky | jeden zeleně praskne |
 | řeč | tah štětcem u mluvčího | mizí s replikou; myšlenky jsou bez podkladu |
 | odpovědi | tahy štětcem u hrdiny | vybraná zčervená, `[Vzpomínka]` je zelená s kroužkem |
+| vzhled hrdiny | odraz v kaluži, volby jsou uzly na šňůrkách | voda se rozčeří, vybraný uzel povisne níž |
 | pauza | hrdina přivře oči | štěrbinou je vidět zastavený svět |
 | nastavení | uzel na provázku | posouvá se |
 | úroveň, vlastnosti | červená nit a uzly na šňůrkách | nit se dopřádá, uzly přibývají |
@@ -27,7 +28,7 @@ Ukázka: `prototyp.html` (jeden soubor, jde otevřít dvojklikem). Testy: `node 
 ```js
 import { createUI } from '../ui/src/index.js';
 const ui = createUI({ calm: false, emit: (event, data) => {} });
-ui.show('menu');                      // 'menu' | 'wish' | 'talk' | 'hud' | 'pause' | 'returning'
+ui.show('menu');                      // 'menu' | 'look' | 'wish' | 'talk' | 'hud' | 'pause' | 'returning'
 ui.action('confirm', state);          // up down left right confirm back
 ui.update(dt, state, { confirm });    // confirm = drží se právě teď (kvůli podržení)
 ui.draw(ctx, state);                  // 480×270
@@ -50,7 +51,9 @@ Hra posílá do `gifts` jméno a účinek, až když je hrdina zná (`stage` 0 n
 
 | Událost | Co má hra udělat |
 |---|---|
-| `ui:newGame {difficulty}` | `game.newRun(difficulty)`, pak `ui.show('wish')` |
+| `ui:newGame {difficulty}` | `ui.show('look', { difficulty, look })`, `look` = naposledy zvolená podoba nebo nic |
+| `ui:look {difficulty, look}` | nová hra s touto podobou (`run.keep.look`) |
+| `ui:lookBack` | zpět do menu, nic se neuložilo |
 | `ui:continue` | `game.continueRun()`, pak `ui.show('hud')` |
 | `ui:wish {id}` | uložit přání (`jilec klic hrebik gros kostka strep`), pak hra |
 | `ui:returned`, `ui:gameOver` | zpět do hry, nebo do menu |
@@ -63,6 +66,10 @@ Hra posílá do `gifts` jméno a účinek, až když je hrdina zná (`stage` 0 n
 | `ui:spend {stat}` | přidat bod vlastnosti |
 | `ui:say {who}` | `audio.play('talk.' + who)` |
 | `ui:move ui:confirm ui:back ui:drop` | jen zvuky |
+
+## Oslovení hrdiny
+Hráč volí v editoru „on“, nebo „ona“ (`look.form`). Kde se text liší, piš `{mužský|ženský}`: `Umřel{|a} jsem.`, `{Mokrej|Mokrá}`.
+Rozhovory, `state.bark`, `wrap` a prkno výcviku to vyřeší samy. Text kreslený přímo přes `drawText` proveď `inForm(text)` z `../art/look.js`.
 
 ## Soubory
 `src/palette.js` role barev nad `../art/palette.js` | `src/strings.cs.js` všechny texty | `src/font.js` vlastní písmo s češtinou, velké nápisy plochým perem |

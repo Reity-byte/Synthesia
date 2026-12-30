@@ -8,14 +8,25 @@ export const T = {
     normal: ['Třikrát', 'Normální', 'Smrt tě vrátí na ráno', 'téhož dne. Potom už ne.'],
     easy: ['Pokaždé', 'Lehká', 'Do třiceti let se vrátíš', 'vždycky. Pak už jen třikrát.'],
   },
-  wish: { ask: 'Co bys chtěl, kdybys moh chtít cokoli?', list: [
+  look: { ask: 'Kdo se to na mě dívá?', done: 'To jsem já', random: 'Rozčeřit vodu', reset: 'Původní podoba',
+    rows: { form: 'Oslovení', height: 'Výška', build: 'Postava', hair: 'Účes', hairColor: 'Vlasy', skin: 'Pleť', eyes: 'Oči', face: 'Tvář', cloth: 'Hadr' },
+    values: {
+      form: { on: 'on', ona: 'ona' },
+      height: { '-1': 'malá', 0: 'střední', 1: 'vysoká' }, build: { '-1': 'drobná', 0: 'běžná', 1: 'ramenatá' },
+      hair: { rozcuch: 'rozcuch', kratke: 'nakrátko', podholene: 'podholené', jezek: 'ježek', cop: 'cop', dlouhe: 'rozpuštěné', drdol: 'drdol', hole: 'dohola' },
+      hairColor: { svestka: 'švestkové', uhel: 'uhlové', kastan: 'kaštanové', rez: 'rezavé', slama: 'slámové', popel: 'popelavé', snih: 'bílé', modra: 'modré' },
+      skin: { svetla: 'světlá', osmahla: 'osmahlá', olivova: 'olivová', medena: 'měděná', tmava: 'tmavá' },
+      eyes: { tmave: 'tmavé', modre: 'modré', zelene: 'zelené', jantar: 'jantarové', sede: 'šedé' },
+      face: { cista: 'čistá', rasy: 'dlouhé řasy', pihy: 'pihy', jizva: 'jizva', strniste: 'strniště', vousy: 'vousy', paska: 'páska přes oko' },
+      cloth: { pytlovina: 'pytlovina', bridlice: 'břidlicový', mech: 'mechový', modrina: 'modrý', hlina: 'hliněný', svestka: 'švestkový' } } },
+  wish: { ask: 'Co bys chtěl{|a}, kdybys {moh|mohla} chtít cokoli?', list: [
     { id: 'jilec', name: 'Sláva', line: 'Chci, aby si mě pamatovali.' },
     { id: 'klic', name: 'Panství', line: 'Chci místo, které je moje.' },
     { id: 'hrebik', name: 'Dílo', line: 'Chci po sobě něco nechat.' },
     { id: 'gros', name: 'Bohatství', line: 'Už nikdy nechci prosit.' },
     { id: 'kostka', name: 'Podsvětí', line: 'Chci vyhrávat, i když se nehraje fér.' },
-    { id: 'strep', name: 'Pravda', line: 'Chci vědět, kdo jsem byl.' } ] },
-  death: { first: ['Umřel jsem.', '…Umřel jsem?'], again: ['Znova.', ''], over: ['Zvon nezvoní.', ''],
+    { id: 'strep', name: 'Pravda', line: 'Chci vědět, kdo jsem byl{|a}.' } ] },
+  death: { first: ['Umřel{|a} jsem.', '…Umřel{|a} jsem?'], again: ['Znova.', ''], over: ['Zvon nezvoní.', ''],
     left: n => n === 0 ? 'Tohle byl poslední návrat.' : n === 1 ? 'Zbývá jediný návrat.' : `Zbývají ${n} návraty.` },
   names: { kvicala: 'Kvíčala', hrdina: '', mysl: '', dura: 'Důra', jira: 'Jíra', vrana: 'Vrána', cvrcek: 'Cvrček', zvon: 'Zvon', dav: '' },
   keys: { left: 'A', right: 'D', jump: 'mezerník', down: 'S', light: 'J', heavy: 'R', guard: 'F', dodge: 'Shift', interact: 'E' }, // E v souboji bude jednou léčit; léčení zatím není, tak ho neukazovat
@@ -27,5 +38,5 @@ export const T = {
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}  (↑ přidat)`,
     stats: { sila: ['Síla', 'Jak tvrdě biješ a co uneseš.'], telo: ['Tělo', 'Kolik toho vydržíš, než padneš.'], hbitost: ['Hbitost', 'Uhnout, skočit, zmizet.'], um: ['Um', 'Řemeslo a čísla.'], jazyk: ['Jazyk', 'Obchod, lež a velení.'] },
     unknown: 'Něco v sobě máš. Zatím nevíš co.', sense: 'Něco se ukazuje', gift: 'Vloha: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
-  hint: { pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
+  hint: { look: '↑ ↓ co změnit   ← → jak   Enter hotovo   Esc zpět', pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
 };
