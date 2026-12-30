@@ -8,7 +8,7 @@ import { armContact, armPose, armTrail, heldBehind, unarmed } from './arms.js';
 import { auraOf, drawAura, drawWeapon } from './weapons.js';
 import { SKIN, current } from './look.js';
 
-const { R3, B2, B5, A2, P4 } = C;
+const { R3, B2, B3, B4, B5, A2, P4 } = C;
 const step = (v, n = 12) => Math.floor(v * n) / n, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SNAPPY = new Set(['run', 'dodge', 'airDodge', 'hurt', 'parry', 'sit']);
 const LINGER = 7;                                        // kolik kroků po úderu ještě visí stopa

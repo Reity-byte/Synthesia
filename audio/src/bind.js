@@ -64,8 +64,8 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
       return;
     }
     const kind = kindOf(e.target);
-    if (kind === 'dummy') { audio.play('combat.dummy', e); return; }
     const steel = e.weapon && STEEL[e.weapon.druh];
+    if (kind === 'dummy') { audio.play('combat.dummy', e); if (steel) audio.play(steel[1], { ...e, pitch: steel[2] }); return; }
     if (steel) audio.play(e.strength > 0.55 && steel[1] === 'blade.hit' ? 'blade.hit.big' : steel[1], { ...e, pitch: steel[2] });
     if (!steel || e.critical) audio.play(e.critical ? 'combat.hit.crit' : e.strength > 0.45 ? 'combat.hit.heavy' : 'combat.hit.light', e);
     if (e.armored) audio.play('combat.block', { x: e.x, gain: 0.5 });
