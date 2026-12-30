@@ -1,0 +1,1338 @@
+{
+ "jmena": {
+  "vazka": "Vážka",
+  "truhlova": "Truhlová",
+  "kolik": "Kolík",
+  "kanka": "Bratr Kaňka",
+  "nitka": "Nitka",
+  "marka": "Mařka",
+  "vit": "Vít",
+  "bohous": "Bohouš",
+  "trasak": "Třasák",
+  "kamila": "Bába Kamila",
+  "mlcoch": "Pan Mlčoch",
+  "vozka": "Oldřich Vozka",
+  "smir": "Šimon Šmír",
+  "berta": "Berta Pečetní",
+  "prichozi": "",
+  "neznamy": "???"
+ },
+ "burza": {
+  "otevreno": [
+   420,
+   1140
+  ],
+  "nejvic": 10,
+  "poplatek": 0.02,
+  "pravda": 0.7,
+  "overeni": 6,
+  "pomluva": 12,
+  "pomluva_sila": 0.13,
+  "odhaleni": 0.4,
+  "pokuta": 25,
+  "zakaz": 4,
+  "podily": {
+   "nit": {
+    "nazev": "Dlouhá nit",
+    "co": "karavana s hedvábím",
+    "cena": 34
+   },
+   "vozka": {
+    "nazev": "Vozkova karavana",
+    "co": "sůl a železo",
+    "cena": 22
+   },
+   "dul": {
+    "nazev": "Důl Zubatá",
+    "co": "ruda ze skal",
+    "cena": 40
+   },
+   "hut": {
+    "nazev": "Rudý komín",
+    "co": "huť v Kovárnách",
+    "cena": 28
+   },
+   "lod": {
+    "nazev": "Loděnice Mhla",
+    "co": "čluny a prámy",
+    "cena": 18
+   },
+   "rakev": {
+    "nazev": "Tichý krok",
+    "co": "pohřební bratrstvo",
+    "cena": 14
+   }
+  },
+  "zpravy": [
+   {
+    "firma": "nit",
+    "smer": 1,
+    "text": "Dlouhá nit prý veze plášť pro samotnou Radu."
+   },
+   {
+    "firma": "nit",
+    "smer": -1,
+    "text": "Do hedvábí Dlouhé niti prý zatekla řeka."
+   },
+   {
+    "firma": "vozka",
+    "smer": 1,
+    "text": "Vozka prý našel kratší cestu přes brod."
+   },
+   {
+    "firma": "vozka",
+    "smer": -1,
+    "text": "Vozkovi prý chcípli dva voli."
+   },
+   {
+    "firma": "dul",
+    "smer": 1,
+    "text": "V Zubaté prý narazili na modrou žílu."
+   },
+   {
+    "firma": "dul",
+    "smer": -1,
+    "text": "V Zubaté prý spadl strop."
+   },
+   {
+    "firma": "hut",
+    "smer": 1,
+    "text": "Hradby prý objednaly tři sta hrotů z Rudého komína."
+   },
+   {
+    "firma": "hut",
+    "smer": -1,
+    "text": "V Rudém komíně prý praskla pec."
+   },
+   {
+    "firma": "lod",
+    "smer": 1,
+    "text": "Mhla prý staví loď pro krále odněkud."
+   },
+   {
+    "firma": "lod",
+    "smer": -1,
+    "text": "Nový prám z Mhly prý plave. Dnem nahoru."
+   },
+   {
+    "firma": "rakev",
+    "smer": 1,
+    "text": "V Podbrodí prý kašle půlka ulice."
+   },
+   {
+    "firma": "rakev",
+    "smer": -1,
+    "text": "Letos prý nikdo neumírá. Ostuda."
+   }
+  ],
+  "slova": {
+   "vitej": [
+    "Závaží nahoru, peníze nahoru. Dolů taky, jen opačně.",
+    "Koukej na lana, ne na lidi.",
+    "Dneska visí všechno na vlásku."
+   ],
+   "koupil": [
+    "Visí.",
+    "Přivázáno.",
+    "Tvoje."
+   ],
+   "prodal": [
+    "Odvázáno.",
+    "Pryč s tím.",
+    "Peníze na dlani."
+   ],
+   "pokles": [
+    "Takže věříš, že spadne.",
+    "Sázka na pád. To se tu nosí."
+   ],
+   "nema": "Na to nemáš.",
+   "plno": "Víc než deset na jedno lano nevážu.",
+   "vypadl": "Sázka na pád spadla sama. Záloha je pryč.",
+   "hledany": "Tebe hledá stráž. Tady se váží jen to, co unese světlo.",
+   "zavreno": "Závaží spí. Otevíráme ráno.",
+   "zakaz": "Pro toho, kdo roznáší pomluvy, je dneska zavřeno."
+  }
+ },
+ "banka": {
+  "pujcka": 100,
+  "pujcka_na_dum": 220,
+  "urok": 0.2,
+  "splatnost": 6,
+  "penale": 6,
+  "zabavit": 4
+ },
+ "podniky": {
+  "prodej": 0.6,
+  "kasa_dni": 5,
+  "spravce_dni": 12,
+  "povest": 0.1,
+  "stupen": [
+   1,
+   1.5,
+   2
+  ],
+  "rozsireni": 0.6,
+  "mista": {
+   "stanek": {
+    "nazev": "Stánek na trhu",
+    "cena": 180,
+    "lidi": "marka",
+    "druhy": {
+     "polevka": {
+      "nazev": "Polévka",
+      "den": 13,
+      "kolisa": 0.15
+     },
+     "ryby": {
+      "nazev": "Ryby",
+      "den": 17,
+      "kolisa": 0.95
+     }
+    }
+   },
+   "dilna": {
+    "nazev": "Dílna v Kovárnách",
+    "cena": 320,
+    "lidi": "vit",
+    "druhy": {
+     "hrnce": {
+      "nazev": "Hrnce",
+      "den": 23,
+      "kolisa": 0.15
+     },
+     "hracky": {
+      "nazev": "Hračky",
+      "den": 30,
+      "kolisa": 0.95
+     }
+    }
+   },
+   "sklad": {
+    "nazev": "Sklad karavan",
+    "cena": 480,
+    "lidi": "bohous",
+    "druhy": {
+     "obili": {
+      "nazev": "Obilí",
+      "den": 34,
+      "kolisa": 0.15
+     },
+     "vino": {
+      "nazev": "Víno",
+      "den": 44,
+      "kolisa": 0.95
+     }
+    }
+   }
+  },
+  "udalosti": [
+   {
+    "text": "Přišel kluk, co nemá na jídlo. Kouká na nás od rána.",
+    "volby": [
+     {
+      "text": "Dej mu, co potřebuje.",
+      "grose": -4,
+      "povest": 1,
+      "odpoved": "Řekl to celý ulici. Dneska je fronta."
+     },
+     {
+      "text": "Tady se platí.",
+      "povest": -1,
+      "odpoved": "Odešel. Pár lidí s ním."
+     }
+    ]
+   },
+   {
+    "text": "Výběrčí chce poplatek za stín, co házíme na dlažbu.",
+    "volby": [
+     {
+      "text": "Zaplať mu.",
+      "grose": -9,
+      "odpoved": "Prej se staví zas. Stín máme pořád."
+     },
+     {
+      "text": "Ať si ten stín odnese.",
+      "povest": 1,
+      "grose": -3,
+      "odpoved": "Smál se celej trh. On ne. Ulomil nám kliku."
+     }
+    ]
+   },
+   {
+    "text": "Můžu to ředit. Nikdo to nepozná. Skoro nikdo.",
+    "volby": [
+     {
+      "text": "Řeď.",
+      "grose": 14,
+      "povest": -1,
+      "odpoved": "Poznali to. Ale až když zaplatili."
+     },
+     {
+      "text": "Nic se ředit nebude.",
+      "povest": 1,
+      "odpoved": "Dobře. Já jen, že ostatní ředěj."
+     }
+    ]
+   },
+   {
+    "text": "Vedle nás otevřeli to samý. A levnějc.",
+    "volby": [
+     {
+      "text": "Půjdeme s cenou dolů.",
+      "grose": -7,
+      "povest": 1,
+      "odpoved": "Vydrželi čtyři hodiny."
+     },
+     {
+      "text": "My jsme lepší. Ať to lidi vidí.",
+      "povest": 0,
+      "odpoved": "Vidí to. Pomalu, ale vidí."
+     },
+     {
+      "text": "Pusť jim tam krysu.",
+      "grose": 10,
+      "povest": -1,
+      "odpoved": "Křiku bylo až na Zvonici. Krysa se vrátila domů."
+     }
+    ]
+   },
+   {
+    "text": "Potřebuju dneska domů dřív. Dítě má horečku.",
+    "volby": [
+     {
+      "text": "Běž domů. Dneska to vydrží.",
+      "grose": -6,
+      "povest": 1,
+      "odpoved": "Tohle ti nezapomenu."
+     },
+     {
+      "text": "Kdo zavře dřív, má míň.",
+      "grose": 5,
+      "povest": -1,
+      "odpoved": "Jasně. Rozumím."
+     }
+    ]
+   },
+   {
+    "text": "Někdo tu nechal bednu. Bez jména. Voní po hřebíčku.",
+    "volby": [
+     {
+      "text": "Prodej ji.",
+      "grose": 16,
+      "povest": -1,
+      "odpoved": "Prodáno. Majitel přišel za hodinu. Nic jsme neviděli."
+     },
+     {
+      "text": "Počkáme, kdo přijde.",
+      "grose": 5,
+      "povest": 1,
+      "odpoved": "Přišla kupcová. Nechala nálezné a pusu na čelo."
+     }
+    ]
+   }
+  ]
+ },
+ "opisovna": {
+  "otevreno": [
+   420,
+   1020
+  ],
+  "lidi": 8,
+  "minut": 170,
+  "cas": 15,
+  "nejmin": 9,
+  "plat": 4,
+  "srazka": 3,
+  "chyb": 3,
+  "spatnych": 0.5,
+  "uplatek": 0.45,
+  "uplatky": [
+   9,
+   16
+  ],
+  "kontrola": 0.28,
+  "pokuta": 25,
+  "zakaz": "Tvoje jméno je teď v té druhé knize. Počkej, až oschne.",
+  "xp": 45,
+  "naklady": {
+   "ryby": "Ryby",
+   "platno": "Plátno",
+   "sudy": "Pivo",
+   "drevo": "Dřevo",
+   "slepice": "Slepice",
+   "nic": "Nic neveze"
+  },
+  "jmena": [
+   "Matouš Hrách",
+   "Bětka Řezbová",
+   "Havel Kopřiva",
+   "Anežka Mlynářová",
+   "Vavřinec Dub",
+   "Dorota Husí",
+   "Kryštof Lupen",
+   "Ludmila Slaná",
+   "Prokop Žába",
+   "Johana Tichá",
+   "Řehoř Pařez",
+   "Žofie Medová"
+  ],
+  "hlasky": [
+   "Dobrý den. Tady to je.",
+   "Spěchám, mně to kyne.",
+   "Ten papír je v pořádku. Na to vem jed.",
+   "Jen to razítko. Pěkně prosím.",
+   "Už tu stojím od rána.",
+   "Je to pravý. Tak pravý, jak to šlo."
+  ],
+  "vzal": [
+   "Nic jsme si neřekli.",
+   "S tebou je řeč.",
+   "Na zdraví písařů."
+  ],
+  "pustil": [
+   "Díky.",
+   "No konečně.",
+   "Pánbůh zaplať."
+  ],
+  "odmitl": [
+   "To si vypiju s tvým mistrem!",
+   "Zkusím to zítra. S lepším papírem.",
+   "A kam mám teď jít?"
+  ],
+  "chybne": {
+   "pustil": "Pustil{|a} jsi podvodníka.",
+   "odmitl": "Ten papír byl v pořádku.",
+   "pozde": "Fronta nečeká na myslitele."
+  },
+  "pravidla": [
+   "Pečeť má zvon se srdcem. A náklad musí sedět s papírem.",
+   "Od dneška hlídej i den. Prošlý papír je jen papír.",
+   "A ptej se na jméno. Kdo řekne jiné, než má na papíře, nepatří dovnitř."
+  ],
+  "konec": {
+   "dobre": "Čistá směna. Inkoust ti sluší.",
+   "ujde": "Kaňky tam jsou. Ale čitelné.",
+   "vyhozen": "Tři chyby. Pro dnešek pero odlož."
+  },
+  "kontrola_rec": "Přišla kontrola. Papíry, které pustila tvoje ruka, nesedí. {c} zaplatíš a tři dny sem nechoď.",
+  "zavreno": "Pečetíme jen za světla.",
+  "hotovo": "Dnes už máš odepsáno. Přijď zítra.",
+  "hledany": "Stráž se tu na tebe ptala. Propustky ti do ruky nedám.",
+  "zakaz_dni": 3
+ },
+ "karty": {
+  "otevreno": 1020,
+  "vklad": 2,
+  "sazka": 6,
+  "banka": 90,
+  "spolehlivost": 0.9,
+  "minut": 6,
+  "zidle": 3,
+  "hraci": {
+   "trasak": {
+    "nervy": 6,
+    "blaf": 0.3,
+    "silna": "ucho",
+    "stredni": "prsty",
+    "slaba": "pohled"
+   },
+   "kamila": {
+    "nervy": 4,
+    "blaf": 0.15,
+    "silna": "prsty",
+    "stredni": "pohled",
+    "slaba": "ucho"
+   },
+   "mlcoch": {
+    "nervy": 5,
+    "blaf": 0.45,
+    "silna": "pohled",
+    "stredni": "ucho",
+    "slaba": "prsty"
+   }
+  },
+  "gesta": {
+   "ucho": "sahá na ucho",
+   "pohled": "dívá se ti do očí",
+   "prsty": "bubnuje prsty"
+  },
+  "ruce": {
+   "silna": "má vysokou",
+   "stredni": "neví, co s ní",
+   "slaba": "nemá nic"
+  },
+  "slova": {
+   "trasak": {
+    "prisel": "S-sedni si. Já dneska vyhraju.",
+    "sazi": [
+     "Tak já teda dám víc.",
+     "Šest. Ne, jo, šest."
+    ],
+    "ceka": [
+     "Nic. Jen koukám.",
+     "Já čekám."
+    ],
+    "vyhra": [
+     "Já to věděl!",
+     "Vidíš? Vidíš?"
+    ],
+    "prohra": [
+     "To není fér.",
+     "Zase."
+    ],
+    "slozil": [
+     "Radši ne."
+    ]
+   },
+   "kamila": {
+    "prisel": "Pojď, zlatíčko. Babička ti rozdá.",
+    "sazi": [
+     "Přihodím ti na boty.",
+     "Šest, broučku."
+    ],
+    "ceka": [
+     "Já nikam nespěchám.",
+     "Ukaž, zlatíčko."
+    ],
+    "vyhra": [
+     "Babička děkuje.",
+     "Příště, broučku."
+    ],
+    "prohra": [
+     "Ty jeden uličníku.",
+     "No vida, učíš se."
+    ],
+    "slozil": [
+     "Dneska ne, broučku."
+    ]
+   },
+   "mlcoch": {
+    "prisel": "…",
+    "sazi": [
+     "Šest."
+    ],
+    "ceka": [
+     "…"
+    ],
+    "vyhra": [
+     "Hm."
+    ],
+    "prohra": [
+     "Dobře."
+    ],
+    "slozil": [
+     "Ne."
+    ]
+   }
+  },
+  "zavreno": "Přes den tu spí i kostky. Přijď po páté.",
+  "vybrano": "Dost. Prázdná kapsa nehraje.",
+  "chudy": "Na židli to nestačí. Tři groše, vklad dva.",
+  "dohrano": "U stolu už dnes nikdo nesedí."
+ },
+ "zakazky": {
+  "od": 1020,
+  "pauza": 3,
+  "zapomenout": 25,
+  "hledany_dni": 2,
+  "nahrat": 0.45,
+  "vratit_za": 2,
+  "zakaz": 8,
+  "cile": {
+   "vozka": {
+    "kdo": "vozka",
+    "kresba": [
+     "nosic",
+     4
+    ],
+    "cena": 120,
+    "dik": 45,
+    "strazi": 50,
+    "firma": "vozka",
+    "duvod": "Vozí sůl a okrádá na ní sirotky.",
+    "stopy": [
+     "„Pro sirotčinec. Ne, nic nechci.“",
+     "„Dlouhá nit mi nabízí odkup. Pošli je k čertu.“",
+     "„Prý na mě někdo dal cenu. Kvůli kšeftu.“"
+    ],
+    "pravda": "Sirotky neokrádá, živí je. Zaplatila to konkurence."
+   },
+   "smir": {
+    "kdo": "smir",
+    "kresba": [
+     "kapuce",
+     1
+    ],
+    "cena": 140,
+    "dik": 70,
+    "strazi": 65,
+    "firma": null,
+    "duvod": "Půjčuje deset a bere domy.",
+    "stopy": [
+     "„Střechu si vezmu zítra. Děti ať jdou k tetě.“",
+     "„Podpis pravej není. A komu to řekneš?“",
+     "„Ta vdova? Skočila sama. Skoro.“"
+    ],
+    "pravda": "Všechno je pravda. A ještě něco navíc."
+   },
+   "berta": {
+    "kdo": "berta",
+    "kresba": [
+     "kosik",
+     2
+    ],
+    "cena": 160,
+    "dik": 60,
+    "strazi": 70,
+    "firma": "dul",
+    "duvod": "Falšuje listiny. Lidi kvůli ní přišli o pole.",
+    "stopy": [
+     "„Ty listiny nejsou moje. Někdo mi ukradl pečetidlo.“",
+     "„V Zubaté umřelo jedenáct lidí. Mám to písemně.“",
+     "„Jestli se mi něco stane, dej to Radě.“"
+    ],
+    "pravda": "Ví, co se stalo v dole. Proto má zmizet."
+   }
+  }
+ },
+ "dialogy": {
+  "prace.vazka": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "{vazka_rec}"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co se povídá?",
+     "do": "@prace_zpravy"
+    },
+    {
+     "text": "Chci pustit pomluvu. (12 grošů)",
+     "do": "@prace_pomluva",
+     "kdyz": "!pomluvil&&grose>=12"
+    },
+    {
+     "text": "Jak to tu chodí?",
+     "do": "prace.vazka.jak"
+    },
+    {
+     "text": "Zpátky k závažím.",
+     "do": "@prace_zpet"
+    }
+   ]
+  },
+  "prace.vazka.jak": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "Každý podnik je závaží na laně. Visí výš, když je dražší."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Přivážeš si kousek a čekáš, že poleze nahoru. Nebo vsadíš, že spadne. Obojí jde."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Co se dnes povídá, tím se zítra hýbe. Když to není lež."
+    }
+   ],
+   "do": "@prace_zpet"
+  },
+  "prace.zpravy": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "{zprava_1}"
+    },
+    {
+     "kdo": "vazka",
+     "text": "{zprava_2}"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Je pravda to první? (6 grošů)",
+     "do": "@prace_overit_0",
+     "kdyz": "!over_0&&grose>=6"
+    },
+    {
+     "text": "Je pravda to druhé? (6 grošů)",
+     "do": "@prace_overit_1",
+     "kdyz": "!over_1&&grose>=6"
+    },
+    {
+     "text": "Díky.",
+     "do": "@prace_zpet"
+    }
+   ]
+  },
+  "prace.overeno": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "{overeno}"
+    }
+   ],
+   "do": "@prace_zpravy"
+  },
+  "prace.pomluva": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "Na koho to bude? Stojíš u lana, kde visí {firma}."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Že se jim daří.",
+     "do": "@prace_pomluva_1"
+    },
+    {
+     "text": "Že jdou ke dnu.",
+     "do": "@prace_pomluva_0"
+    },
+    {
+     "text": "Nech to být.",
+     "do": "@prace_zpet"
+    }
+   ]
+  },
+  "prace.pomluva.sla": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "Zítra to bude vědět i kašna. Pokud to někdo neověří."
+    }
+   ],
+   "do": "@prace_zpet"
+  },
+  "prace.pomluva.odhaleno": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "Tu včerejší řeč si někdo ověřil. A pak si ověřil i tebe."
+    },
+    {
+     "kdo": "vazka",
+     "text": "{pokuta}. A pár dní tě tu nechci vidět."
+    }
+   ],
+   "do": "@prace_odejit"
+  },
+  "prace.truhlova": {
+   "radky": [
+    {
+     "kdo": "truhlova",
+     "text": "Truhlová, od Vah. Co je u mě, to nikdo neukradne. Ani já."
+    },
+    {
+     "kdo": "truhlova",
+     "text": "Máš tu uloženo {ulozeno}.",
+     "kdyz": "ulozeno>0"
+    },
+    {
+     "kdo": "truhlova",
+     "text": "A dlužíš {bdluh}. Den splatnosti je {splatno}.",
+     "kdyz": "bdluh>0"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Uložit padesát.",
+     "do": "@prace_uloz_50",
+     "kdyz": "grose>=50"
+    },
+    {
+     "text": "Uložit všechno.",
+     "do": "@prace_uloz_vse",
+     "kdyz": "grose>0"
+    },
+    {
+     "text": "Vybrat padesát.",
+     "do": "@prace_vyber_50",
+     "kdyz": "ulozeno>=50"
+    },
+    {
+     "text": "Vybrat všechno.",
+     "do": "@prace_vyber_vse",
+     "kdyz": "ulozeno>0"
+    },
+    {
+     "text": "Půjč mi.",
+     "do": "prace.pujcka",
+     "kdyz": "!bdluh"
+    },
+    {
+     "text": "Splatit celý dluh.",
+     "do": "@prace_splatit",
+     "kdyz": "bdluh>0&&ma_na_bdluh"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.pujcka": {
+   "radky": [
+    {
+     "kdo": "truhlova",
+     "text": "Půjčím {pujcka}. Za šest dní chci {vratit}."
+    },
+    {
+     "kdo": "truhlova",
+     "text": "Kdo nezaplatí, tomu vezmu podnik. Kdo podnik nemá, tomu beru spaní."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru.",
+     "do": "@prace_pujcit"
+    },
+    {
+     "text": "Raději ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.truhlova.hotovo": {
+   "radky": [
+    {
+     "kdo": "truhlova",
+     "text": "Zapsáno. Dvakrát."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.truhlova.zabaveno": {
+   "radky": [
+    {
+     "kdo": "truhlova",
+     "text": "Čekala jsem. Pak jsem čekat přestala."
+    },
+    {
+     "kdo": "truhlova",
+     "text": "{zabaveno} teď patří bance. Tím jsme si kvit."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.kolik": {
+   "radky": [
+    {
+     "kdo": "kolik",
+     "text": "Kolík, pozemky a zdi. Co nemá pána, to má u mě cenu."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Stánek na trhu za 180.",
+     "do": "@prace_koupit_stanek",
+     "kdyz": "!ma_stanek&&grose>=180"
+    },
+    {
+     "text": "Dílna v Kovárnách za 320.",
+     "do": "@prace_koupit_dilna",
+     "kdyz": "!ma_dilna&&grose>=320"
+    },
+    {
+     "text": "Sklad karavan za 480.",
+     "do": "@prace_koupit_sklad",
+     "kdyz": "!ma_sklad&&grose>=480"
+    },
+    {
+     "text": "Co je na prodej?",
+     "do": "prace.kolik.nabidka"
+    },
+    {
+     "text": "Chci něco prodat zpátky.",
+     "do": "prace.kolik.prodej",
+     "kdyz": "neco_ma"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.kolik.nabidka": {
+   "radky": [
+    {
+     "kdo": "kolik",
+     "text": "Stánek na trhu, sto osmdesát. Pro toho, kdo začíná.",
+     "kdyz": "!ma_stanek"
+    },
+    {
+     "kdo": "kolik",
+     "text": "Dílna v Kovárnách, tři sta dvacet. Teplo máš zadarmo.",
+     "kdyz": "!ma_dilna"
+    },
+    {
+     "kdo": "kolik",
+     "text": "Sklad karavan, čtyři sta osmdesát. Tam se dělají jména.",
+     "kdyz": "!ma_sklad"
+    },
+    {
+     "kdo": "kolik",
+     "text": "Nic. Všechno už je tvoje. Tak mi aspoň nech židli.",
+     "kdyz": "ma_stanek&&ma_dilna&&ma_sklad"
+    },
+    {
+     "kdo": "kolik",
+     "text": "Co v tom povedeš, je tvoje věc. Tržbu si vybírej, plná kasa láká."
+    }
+   ],
+   "do": "prace.kolik"
+  },
+  "prace.kolik.prodej": {
+   "radky": [
+    {
+     "kdo": "kolik",
+     "text": "Dám šest grošů z deseti. Zdi nestárnou, ale kupci jo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Stánek.",
+     "do": "@prace_prodat_stanek",
+     "kdyz": "ma_stanek"
+    },
+    {
+     "text": "Dílnu.",
+     "do": "@prace_prodat_dilna",
+     "kdyz": "ma_dilna"
+    },
+    {
+     "text": "Sklad.",
+     "do": "@prace_prodat_sklad",
+     "kdyz": "ma_sklad"
+    },
+    {
+     "text": "Rozmyslel{|a} jsem si to.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.kolik.koupeno": {
+   "radky": [
+    {
+     "kdo": "kolik",
+     "text": "Klíč. Listina. A ruka na to."
+    },
+    {
+     "kdo": "kolik",
+     "text": "Zajdi tam a řekni jim, co budou prodávat."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Poprvé něco patří mně.",
+     "kdyz": "prvni_podnik"
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.kolik.prodano": {
+   "radky": [
+    {
+     "kdo": "kolik",
+     "text": "Škoda. Už jsem si zvykl na tvůj podpis."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.podnik.volny": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "{misto}. Zamčeno. Klíče má Kolík u Vah."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.podnik.zacatek": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "Tak tobě teď patříme."
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Já tu patřím k inventáři. Co budeme prodávat?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "{druh_a}. Jistá věc.",
+     "do": "@prace_druh_0"
+    },
+    {
+     "text": "{druh_b}. Někdy nic, někdy majlant.",
+     "do": "@prace_druh_1"
+    }
+   ]
+  },
+  "prace.podnik": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "V kase je {kasa}.",
+     "kdyz": "kasa>0"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Kasa je prázdná, ještě jsme neotevřeli.",
+     "kdyz": "kasa==0"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Lidi o nás mluví hezky.",
+     "kdyz": "ppovest>=2"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Lidi si před námi odplivujou.",
+     "kdyz": "ppovest<0"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dej mi tržbu.",
+     "do": "@prace_vybrat",
+     "kdyz": "kasa>0"
+    },
+    {
+     "text": "Rozšířit. ({rozsirit})",
+     "do": "@prace_rozsirit",
+     "kdyz": "jde_rozsirit"
+    },
+    {
+     "text": "Jak to jde?",
+     "do": "@prace_udalost",
+     "kdyz": "udalost"
+    },
+    {
+     "text": "Budeme prodávat {druh_jiny}.",
+     "do": "@prace_zmenit"
+    },
+    {
+     "text": "Nic, jen koukám.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.udalost": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "{ud_text}"
+    }
+   ],
+   "volby": [
+    {
+     "text": "{ud_0}",
+     "do": "@prace_ud_0"
+    },
+    {
+     "text": "{ud_1}",
+     "do": "@prace_ud_1"
+    },
+    {
+     "text": "{ud_2}",
+     "do": "@prace_ud_2",
+     "kdyz": "ud_tri"
+    }
+   ]
+  },
+  "prace.odpoved": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "{ud_odpoved}"
+    }
+   ],
+   "do": "prace.podnik"
+  },
+  "prace.podnik.vetsi": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "Víc místa, víc práce. Víc tržby, doufám."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.kanka.vitej": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "Šeptej. Inkoust se leká."
+    },
+    {
+     "kdo": "kanka",
+     "text": "Kdo chce do města, potřebuje propustku. A my říkáme, která je pravá."
+    },
+    {
+     "kdo": "kanka",
+     "text": "{pravidlo}"
+    }
+   ],
+   "do": "@prace_smena"
+  },
+  "prace.kanka.pravidlo": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "{pravidlo}"
+    }
+   ],
+   "do": "@prace_smena"
+  },
+  "prace.kanka.ne": {
+   "radky": [
+    {
+     "kdo": "kanka",
+     "text": "{kanka_ne}"
+    }
+   ],
+   "do": "@prace_odejit"
+  },
+  "prace.nitka": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Spravuju lemy. A co se do nich dá zašít.",
+     "kdyz": "!zak"
+    },
+    {
+     "kdo": "nitka",
+     "text": "Zakázku máš pořád v lemu.",
+     "kdyz": "zak"
+    },
+    {
+     "kdo": "nitka",
+     "text": "Stráž má tvůj popis. Nos je trefili.",
+     "kdyz": "hledany>0"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nemáš něco na práci?",
+     "do": "@prace_nabidka",
+     "kdyz": "!zak&&zak_volno"
+    },
+    {
+     "text": "Nemáš něco na práci?",
+     "do": "prace.nitka.nic",
+     "kdyz": "!zak&&!zak_volno"
+    },
+    {
+     "text": "Jdu na to.",
+     "do": "@prace_sledovat",
+     "kdyz": "zak&&vecer"
+    },
+    {
+     "text": "Kdy ho najdu?",
+     "do": "prace.nitka.vecer",
+     "kdyz": "zak&&!vecer"
+    },
+    {
+     "text": "Tu zakázku nechci.",
+     "do": "@prace_vratit",
+     "kdyz": "zak"
+    },
+    {
+     "text": "Ať na mě stráž zapomene. ({zapomenout})",
+     "do": "@prace_zapomenout",
+     "kdyz": "hledany>0&&ma_na_zapomenuti"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.nitka.nic": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Teď ne. Nit musí odpočívat."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.nitka.vecer": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Po páté, až se setmí. Lidi pak chodí pomalu a mluví nahlas."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.nabidka": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "{cil}. {cil_cena}."
+    },
+    {
+     "kdo": "nitka",
+     "text": "{cil_duvod}"
+    },
+    {
+     "kdo": "nitka",
+     "text": "Důvod je zašitý k ceně. Jestli drží, to už nešiju já."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vezmu to.",
+     "do": "@prace_prijmout"
+    },
+    {
+     "text": "Ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.prijato": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Nejdřív se dívej. Kam chodí, s kým mluví. Pak teprve dělej, co musíš."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.volba": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "{cil_pravda}"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je tu tma. Jsme tu jen dva."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Splnit, co je v lemu. ({cil_cena})",
+     "do": "@prace_splnit"
+    },
+    {
+     "text": "Varovat a nechat jít.",
+     "do": "@prace_varovat"
+    },
+    {
+     "text": "Domluvit se, že jako umře.",
+     "do": "@prace_nahrat"
+    },
+    {
+     "text": "Dojít pro stráž.",
+     "do": "@prace_udat"
+    }
+   ]
+  },
+  "prace.splneno": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Trvalo to krátce. To je na tom to nejhorší."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Za rohem někdo zavřel okenici. Viděli mě."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.varovan": {
+   "radky": [
+    {
+     "kdo": "{cil_kdo}",
+     "text": "Tak oni na mě dali cenu. Kolik? Ne, neříkej."
+    },
+    {
+     "kdo": "{cil_kdo}",
+     "text": "Vezmi si tohle. A zítra se dívej na lana u Vah.",
+     "kdyz": "cil_firma"
+    },
+    {
+     "kdo": "{cil_kdo}",
+     "text": "Vezmi si tohle. Mizím z města.",
+     "kdyz": "!cil_firma"
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.nahrano": {
+   "radky": [
+    {
+     "kdo": "{cil_kdo}",
+     "text": "Takže umřu. A co mám dělat pak?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Zaplatili oba. Teď hlavně, aby se to neprovalilo."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.udano": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Stráž přišla ve třech. Zapsali si jméno, místo a mě."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Nitka se to dozví. Nitka se dozví všechno."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.utekl": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Pryč. Teď se bude den nebo dva otáčet za každým stínem."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.provaleno": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Můj mrtvý si včera kupoval rohlíky."
+    },
+    {
+     "kdo": "nitka",
+     "text": "Vracíš {vratit_nitce}. A chvíli ti nic nezašiju."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.vracen": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Nestojí to za řeč. Jen příště neotvírej lem, když nechceš vidět dovnitř."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.zapomenuto": {
+   "radky": [
+    {
+     "kdo": "nitka",
+     "text": "Popis se ztratil. Takový průvan mají na strážnici."
+    }
+   ],
+   "do": "@konec"
+  }
+ }
+}

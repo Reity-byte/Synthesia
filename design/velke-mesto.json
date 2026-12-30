@@ -1,0 +1,1438 @@
+{
+ "verze": 1,
+ "poznamka": "Velké město za bránou: lidé čtvrtí, zavřené dveře a řeči na ulici. slyset: misto = čtvrť, x = kde to zazní, jednou za den.",
+ "mapa": {
+  "rub": "Velké město",
+  "lic": "Krajina",
+  "otoc": "← → ↑ ↓ prohlížet   Enter: otočit papír   Esc složit"
+ },
+ "brod": [
+  48,
+  186
+ ],
+ "ceny": {
+  "nocleh": 8,
+  "padelek": 40,
+  "prevoz": 3,
+  "uplatek": 20,
+  "dopis": 14
+ },
+ "popisky": {
+  "hradby": "Zeď, prapory a posádka, co se nudí.",
+  "trh": "Kašna o sedmi pramenech. Teče jich šest.",
+  "kovarny": "Komíny nespí. Nikdo tu nespí.",
+  "vahy": "Sloupy, zlato a lidi, co šeptaj čísla.",
+  "zvonice": "Věž, zahrada a ticho s pravidly.",
+  "podbrodi": "Pod mosty. Slunce sem nemá papír.",
+  "kolbiste": "Kruh, písek a lidi, co se dívaj."
+ },
+ "jmena": {
+  "bruna": "Setník Brůna",
+  "havlova": "Havlová",
+  "struska": "Struska",
+  "pavouk": "Pavouk",
+  "ticho": "Sestra Ticho",
+  "kapr": "Kapr",
+  "mestan": "Měšťan",
+  "mestanka": "Měšťanka",
+  "straz": "Hlídka",
+  "zebrak": "Hlas ze tmy"
+ },
+ "znacky": {
+  "hostinec": [
+   "trh",
+   "Hostinec U Sedmi",
+   "dum"
+  ],
+  "straznice": [
+   "hradby",
+   "Setník Brůna",
+   "dum"
+  ],
+  "vez": [
+   "zvonice",
+   "Zvonice",
+   "hvezda"
+  ],
+  "prevoz": [
+   "podbrodi",
+   "Kapr, převoz",
+   "dum"
+  ]
+ },
+ "dvere": {
+  "straznice": [
+   "Zaklepat",
+   "Zevnitř: „Reklamace až zítra!“"
+  ],
+  "cedule": [
+   "Číst",
+   "Hledá se žoldnéř. Vlastní hlava podmínkou."
+  ],
+  "arena": [
+   "Vejít",
+   "Zamčeno. Za vraty někdo hrabe písek."
+  ],
+  "cech": [
+   "Zaklepat",
+   "Prázdnej dům. Na štítu je místo pro znak."
+  ],
+  "lavice": [
+   "Podívat se",
+   "Lavice. Prosezená od lidí, co čekaj na práci."
+  ],
+  "sklad": [
+   "Zaklepat",
+   "Sklad karavan. Klíč má ten, kdo vozí."
+  ],
+  "stanek": [
+   "Prohlédnout",
+   "Prázdnej stánek. Někdo by tu moh prodávat."
+  ],
+  "dilna": [
+   "Nahlédnout",
+   "Dílna k pronájmu. Kovadlina je ještě teplá."
+  ],
+  "hut": [
+   "Vejít",
+   "Žár mě zastavil dřív než cedule."
+  ],
+  "burza": [
+   "Vejít",
+   "Uvnitř křičej čísla. Já žádný nemám."
+  ],
+  "banka": [
+   "Vejít",
+   "Dveře jsou těžší než já. Schválně."
+  ],
+  "pozemky": [
+   "Vejít",
+   "Pozemkovej úřad. Úřaduje se, když se úřaduje."
+  ],
+  "opisovna": [
+   "Vejít",
+   "Slyším brka. Nikdo nezvedl hlavu."
+  ],
+  "dum_sedmi": [
+   "Zaklepat",
+   "Sedm světel. Klepat se má prej osmkrát."
+  ],
+  "kout": [
+   "Podívat se",
+   "Tma. A v ní někdo, kdo tam není."
+  ]
+ },
+ "hlasky": {
+  "poprve": "Tak tohle je celý město.",
+  "z_veze": "Odsud je vidět všechno. I odkud jsem {přišel|přišla}.",
+  "vez_noc": "V noci je město obráceně. Hvězdy jsou dole.",
+  "dopis": "Dopis pro Sestru Ticho. Na Zvonici.",
+  "vyveden": "Ven. Hlavou napřed. Aspoň mi nechali papír.",
+  "houkla": "Ty tam! Papír!"
+ },
+ "dialogy": {
+  "mesto.bruna": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Papír. …Dobrý. Zvon. Ten mě kdysi učil padat.",
+     "kdyz": "propustka==zvon&&!bruna_zna"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Papír. …Hromek. Tak ty jsi od železa.",
+     "kdyz": "propustka==hromek&&!bruna_zna"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Papír. …Kartograf? My máme kartografa? Od kdy?",
+     "kdyz": "propustka==razitko&&!bruna_zna"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Hrabě z Hrabětic nazdar. Papír nech v kapse, prosím tě.",
+     "kdyz": "propustka==padelek&&!dluzis"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dlužíš mi cestu. Nezapomněla jsem, já si to píšu.",
+     "kdyz": "dluzis"
+    },
+    {
+     "kdo": "bruna",
+     "text": "{prezdivka}. Dneska jsi zatím nic {neprovedl|neprovedla}. Je brzo.",
+     "kdyz": "bruna_zna&&propustka!=padelek"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Potřebujete něco?",
+     "do": "mesto.bruna.dopis",
+     "kdyz": "dopis==0"
+    },
+    {
+     "text": "Ten dopis je doručenej.",
+     "do": "mesto.bruna.hotovo",
+     "kdyz": "dopis==2"
+    },
+    {
+     "text": "Co je ve městě k vidění?",
+     "do": "mesto.bruna.mesto"
+    },
+    {
+     "text": "Kdo mlátí za těmi vraty?",
+     "do": "mesto.bruna.arena"
+    },
+    {
+     "text": "Jdu dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.bruna.mesto": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Trh je rovně, tam se utrácí. Za ním Váhy, tam se počítá."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Kovárny poznáš po čuchu, Zvonici po tichu."
+    },
+    {
+     "kdo": "bruna",
+     "text": "A do Podbrodí nechoď. Říkám to každýmu. Pak je tam potkávám."
+    }
+   ],
+   "do": "mesto.bruna"
+  },
+  "mesto.bruna.arena": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Kolbiště. V Ohradě se perou pěstí. Tady maj plechy, štíty a čas přemýšlet."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dívaj se, co děláš. A podruhé už na to čekaj."
+    }
+   ],
+   "do": "mesto.bruna"
+  },
+  "mesto.bruna.dopis": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Potřebuju nohy. Tenhle dopis má bejt na Zvonici u Sestry Ticho."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Celý město skrz. Dám čtrnáct grošů a nebudu se ptát, proč ses loudal{|a}.",
+     "kdyz": "!dluzis"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Zadarmo. Za ten tvůj papír. Pak jsme si kvit.",
+     "kdyz": "dluzis"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dej to sem.",
+     "do": "@mesto_dopis"
+    },
+    {
+     "text": "Teď ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.bruna.hotovo": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Odepsala? Ukaž. …„Ne.“ To je na ni dlouhý."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Tady máš čtrnáct. Doufala jsem v „možná“.",
+     "kdyz": "!dluzis"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Kvit. Hrabě z Hrabětic je od teďka můj starej známej.",
+     "kdyz": "dluzis"
+    }
+   ],
+   "do": "@mesto_dopis_hotovo"
+  },
+  "mesto.bruna.padelek": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Stát. Papír."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Hrabě z Hrabětic. Krásný. Ten sem chodí. Už potřetí tenhle měsíc."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Pokaždý má jinej obličej. Tak co mi k tomu řekneš?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Je falešnej. Zaplatil{|a} jsem čtyřicet.",
+     "do": "mesto.bruna.pravda"
+    },
+    {
+     "text": "Hrabě mi osobně podal ruku.",
+     "do": "mesto.bruna.lez"
+    },
+    {
+     "text": "Vypadl vám groš. Dvacet grošů.",
+     "do": "mesto.bruna.uplatek",
+     "kdyz": "grose>=20"
+    },
+    {
+     "text": "[Vzpomínka] Jen řekni pravdu.",
+     "do": "mesto.bruna.pravda",
+     "kdyz": "navraty>0"
+    }
+   ]
+  },
+  "mesto.bruna.pravda": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "…Tohle mi ještě nikdo neřek. Čtyřicet? On ti dal hraběcí cenu."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Dobře. Zůstaneš. Ale dlužíš mi jednu cestu."
+    }
+   ],
+   "do": "@mesto_bruna_dluh"
+  },
+  "mesto.bruna.lez": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Osobně. Chlap, kterýho si Klika vymyslel u večeře."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Papír ti nechám, ať máš památku. Ven."
+    }
+   ],
+   "do": "@mesto_bruna_ven"
+  },
+  "mesto.bruna.uplatek": {
+   "radky": [
+    {
+     "kdo": "bruna",
+     "text": "Hm. To není můj groš. To je dvacet mejch grošů."
+    },
+    {
+     "kdo": "bruna",
+     "text": "Vítejte, pane hrabě.",
+     "kdyz": "!zena"
+    },
+    {
+     "kdo": "bruna",
+     "text": "Vítejte, paní hraběnko.",
+     "kdyz": "zena"
+    }
+   ],
+   "do": "@mesto_bruna_uplatek"
+  },
+  "mesto.havlova": {
+   "radky": [
+    {
+     "kdo": "havlova",
+     "text": "U Sedmi. Pokojů je šest, sedmej se neplatí a nespí se v něm.",
+     "kdyz": "!hostinec_znam"
+    },
+    {
+     "kdo": "havlova",
+     "text": "{prezdivka}! Postel tě čeká, je trpělivější než já.",
+     "kdyz": "hostinec_znam"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Přespím tady. (8 grošů)",
+     "do": "mesto.havlova.spat",
+     "kdyz": "grose>=8"
+    },
+    {
+     "text": "Kolik je za noc?",
+     "do": "mesto.havlova.cena",
+     "kdyz": "grose<8"
+    },
+    {
+     "text": "Co je v sedmým pokoji?",
+     "do": "mesto.havlova.sedm"
+    },
+    {
+     "text": "Co se povídá?",
+     "do": "mesto.havlova.drby"
+    },
+    {
+     "text": "Jen jdu kolem.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.havlova.spat": {
+   "radky": [
+    {
+     "kdo": "havlova",
+     "text": "Druhý patro. Když uslyšíš zvon, není ráno. Když ho neuslyšíš, vstávej."
+    }
+   ],
+   "do": "@mesto_spat"
+  },
+  "mesto.havlova.cena": {
+   "radky": [
+    {
+     "kdo": "havlova",
+     "text": "Osm. V Brodě spíš za tři, ale tam ti prší do snu."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.havlova.sedm": {
+   "radky": [
+    {
+     "kdo": "havlova",
+     "text": "Postel, stůl a okno, co vede na jinej dvorek než ostatní okna."
+    },
+    {
+     "kdo": "havlova",
+     "text": "Chodím tam jen utírat prach. Vždycky je tam po někom čerstvej."
+    }
+   ],
+   "do": "mesto.havlova"
+  },
+  "mesto.havlova.drby": {
+   "radky": [
+    {
+     "kdo": "havlova",
+     "text": "Že sedmej pramen v kašně vyschnul tu noc, co ses {objevil|objevila}.",
+     "kdyz": "den<6"
+    },
+    {
+     "kdo": "havlova",
+     "text": "Že v tom prázdným domě naproti bude nová parta. Prej s tebou v čele.",
+     "kdyz": "den>=6&&!cech_ma"
+    },
+    {
+     "kdo": "havlova",
+     "text": "Že máš vlastní cech. Mně tu spí tvoji lidi a chrápou organizovaně.",
+     "kdyz": "cech_ma"
+    },
+    {
+     "kdo": "havlova",
+     "text": "A že na burze zas někdo prodal vítr. S dodáním."
+    }
+   ],
+   "do": "mesto.havlova"
+  },
+  "mesto.struska": {
+   "radky": [
+    {
+     "kdo": "struska",
+     "text": "Dál ne. Dál už je jen to, co teče."
+    },
+    {
+     "kdo": "struska",
+     "text": "Mechovou znáš? Učila jsem ji. Pořád mi dluží kladivo.",
+     "kdyz": "kusu>=1"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co se tu taví?",
+     "do": "mesto.struska.co"
+    },
+    {
+     "text": "Proč nespíte?",
+     "do": "mesto.struska.spanek"
+    },
+    {
+     "text": "Je mi vedro.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.struska.co": {
+   "radky": [
+    {
+     "kdo": "struska",
+     "text": "Zvony. Všechny zvony Sedmibrodu jsou odsud. I ten, co nosíš na jméně."
+    },
+    {
+     "kdo": "struska",
+     "text": "Jeden jsme přetavit nemohli. Pec zhasla třikrát. Tak ho pověsili zpátky."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.struska.spanek": {
+   "radky": [
+    {
+     "kdo": "struska",
+     "text": "Pec stydne tejden a rozpaluje se měsíc. Tak radši nespíme my."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.pavouk": {
+   "radky": [
+    {
+     "kdo": "pavouk",
+     "text": "Jméno, účel, tři kopie. Jméno {prezdivka} se nevejde do kolonky."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kde co najdu?",
+     "do": "mesto.pavouk.kde"
+    },
+    {
+     "text": "Co vážej ty velký Váhy?",
+     "do": "mesto.pavouk.vahy"
+    },
+    {
+     "text": "Jen koukám.",
+     "do": "mesto.pavouk.kouka"
+    }
+   ]
+  },
+  "mesto.pavouk.kde": {
+   "radky": [
+    {
+     "kdo": "pavouk",
+     "text": "Vlevo banka, tam peníze spí. Tady burza, tam jančí."
+    },
+    {
+     "kdo": "pavouk",
+     "text": "Vpravo úřad, tam peníze zestárnou a stanou se zdí."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.pavouk.vahy": {
+   "radky": [
+    {
+     "kdo": "pavouk",
+     "text": "Všechno. Na levou misku se dá, co město má. Na pravou, co dluží."
+    },
+    {
+     "kdo": "pavouk",
+     "text": "Nikdy se nepohnuly. Oficiálně je to dobrá zpráva."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.pavouk.kouka": {
+   "radky": [
+    {
+     "kdo": "pavouk",
+     "text": "Koukání je zdarma do setmění. Po setmění je to loitrování."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.ticho": {
+   "radky": [
+    {
+     "kdo": "ticho",
+     "text": "(píše) Tady se nemluví."
+    },
+    {
+     "kdo": "ticho",
+     "text": "(píše) Ty můžeš šeptat. Vypadáš, že jinak pukneš.",
+     "kdyz": "!ticho_zna"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nesu dopis od Brůny.",
+     "do": "mesto.ticho.dopis",
+     "kdyz": "dopis==1"
+    },
+    {
+     "text": "Můžu na věž?",
+     "do": "mesto.ticho.vez"
+    },
+    {
+     "text": "Proč mlčíte?",
+     "do": "mesto.ticho.proc"
+    },
+    {
+     "text": "(kývnout a jít)",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.ticho.dopis": {
+   "radky": [
+    {
+     "kdo": "ticho",
+     "text": "(čte) (čte znovu) (píše) Vyřiď: Ne."
+    },
+    {
+     "kdo": "ticho",
+     "text": "(škrtá) (píše) Vyřiď: Ne. S vykřičníkem ne. Obyčejně."
+    }
+   ],
+   "do": "@mesto_dopis_predan"
+  },
+  "mesto.ticho.vez": {
+   "radky": [
+    {
+     "kdo": "ticho",
+     "text": "(píše) 214 schodů. Zvonu se nedotýkej. On se dotkne tebe."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.ticho.proc": {
+   "radky": [
+    {
+     "kdo": "ticho",
+     "text": "(píše) Kdo slyšel ten zvon zblízka, slyší ho pořád. Mluvit přes to nejde."
+    },
+    {
+     "kdo": "ticho",
+     "text": "(píše) Ty ho slyšíš taky. Koukáš tak.",
+     "kdyz": "navraty>0"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kapr": {
+   "radky": [
+    {
+     "kdo": "kapr",
+     "text": "Loď je suchá, voda taky ujde. Kam to bude?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Do Dolního Brodu. (3 groše)",
+     "do": "mesto.kapr.jede",
+     "kdyz": "grose>=3"
+    },
+    {
+     "text": "Kolik za cestu?",
+     "do": "mesto.kapr.cena",
+     "kdyz": "grose<3"
+    },
+    {
+     "text": "Co je tu dole?",
+     "do": "mesto.kapr.dole"
+    },
+    {
+     "text": "Nikam.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "mesto.kapr.jede": {
+   "radky": [
+    {
+     "kdo": "kapr",
+     "text": "Sedni si doprostřed a na nic nesahej. Hlavně ne na vodu."
+    }
+   ],
+   "do": "@mesto_prevoz"
+  },
+  "mesto.kapr.cena": {
+   "radky": [
+    {
+     "kdo": "kapr",
+     "text": "Tři. Pěšky je to zadarmo a dvakrát tak suchý."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.kapr.dole": {
+   "radky": [
+    {
+     "kdo": "kapr",
+     "text": "Město, co se nevešlo nahoru. Nahoře ho neviděj, dole si nestěžuje."
+    },
+    {
+     "kdo": "kapr",
+     "text": "Dům se sedmi světly si drž po pravý ruce. Nebo po levý. Hlavně drž."
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.vez": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Dvě stě čtrnáct schodů. Na stém jsem {začal|začala} počítat znovu."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Dole Váhy, trh, Kovárny. Za zdí Brod, tráva, les. Všechno drží v jednom oku."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Žebra kolem města nejsou kopce. Odsud je to jasný. Něco tu leželo dřív."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Zvon visí nad hlavou. Dneska už zvonil. Myslím, že kvůli mně.",
+     "kdyz": "navraty>0"
+    }
+   ],
+   "do": "@mesto_vez"
+  }
+ },
+ "slyset": [
+  {
+   "id": "k-mistr",
+   "misto": "hradby",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Kolbiště má prý nového mistra.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A Ozvěna?",
+     "s": 1.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Mlčí. Od té doby úplně.",
+     "s": 2
+    }
+   ],
+   "kdyz": "rec==kolbiste"
+  },
+  {
+   "id": "p-vozka-splnit",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Vozka je pod drnem. Kdo teď nakrmí sirotky?",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_splnit"
+  },
+  {
+   "id": "p-vozka-varovat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Oldřich Vozka spí s nožem. Někdo ho varoval.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_varovat"
+  },
+  {
+   "id": "p-vozka-nahrat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Vozka prej umřel. Tělo nikdo neviděl.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_nahrat"
+  },
+  {
+   "id": "p-vozka-udat",
+   "misto": "trh",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Stráž brala lidi pod mosty. Kvůli Vozkovi.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_vozka_udat"
+  },
+  {
+   "id": "p-smir-splnit",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Šmír je mrtvej. Nikdo nepláče.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_splnit"
+  },
+  {
+   "id": "p-smir-varovat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Šmír si najal dva hromotluky. Něco ví.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_varovat"
+  },
+  {
+   "id": "p-smir-nahrat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Šmír zmizel. Dluhy prej taky.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_nahrat"
+  },
+  {
+   "id": "p-smir-udat",
+   "misto": "hradby",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Šmíra hlídá stráž. Jeho, ne nás.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_smir_udat"
+  },
+  {
+   "id": "p-berta-splnit",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Pečetní našli v řece. Důl mlčí.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_splnit"
+  },
+  {
+   "id": "p-berta-varovat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Berta Pečetní nosí papíry Radě. Pod kabátem.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_varovat"
+  },
+  {
+   "id": "p-berta-nahrat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Berta umřela. A včera mi zamávala.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_nahrat"
+  },
+  {
+   "id": "p-berta-udat",
+   "misto": "vahy",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Stráž stojí Pečetní u dveří. Konečně.",
+     "s": 2.7
+    }
+   ],
+   "kdyz": "rec==prace_berta_udat"
+  },
+  {
+   "id": "h-zvon",
+   "misto": "hradby",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "To {je ten|je ta}, za {koho|koho} ručí Zvon.",
+     "s": 2.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Zvon žije? Tak to se musím oblíct líp.",
+     "s": 2.5
+    }
+   ],
+   "kdyz": "propustka==zvon"
+  },
+  {
+   "id": "h-hromek",
+   "misto": "hradby",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Hromkova značka. Ten nepodepsal ani vlastní svatbu.",
+     "s": 2.9
+    }
+   ],
+   "kdyz": "propustka==hromek"
+  },
+  {
+   "id": "h-razitko",
+   "misto": "hradby",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Prej {obešel|obešla} celej svět. Šest míst!",
+     "s": 2.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "To je všech šest?",
+     "s": 1.8
+    }
+   ],
+   "kdyz": "propustka==razitko"
+  },
+  {
+   "id": "h-padelek",
+   "misto": "hradby",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Pan hrabě chodí nějak pěšky.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Šetří. Proto je hrabě.",
+     "s": 1.9
+    }
+   ],
+   "kdyz": "propustka==padelek"
+  },
+  {
+   "id": "h-prapor",
+   "misto": "hradby",
+   "x": 760,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Kolik je do střídání?",
+     "s": 1.9
+    },
+    {
+     "kdo": "straz",
+     "text": "Jako včera.",
+     "s": 1.6
+    },
+    {
+     "kdo": "straz",
+     "text": "To jsem si nezapamatoval.",
+     "s": 2.0
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "h-vrata",
+   "misto": "hradby",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Včera vyhrál ten, co prohrával.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "To dělá schválně. Učí se je.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "h-noc",
+   "misto": "hradby",
+   "x": 1300,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Kdo tam? …Aha. Nikdo.",
+     "s": 1.9
+    }
+   ],
+   "kdyz": "cas==noc"
+  },
+  {
+   "id": "h-pisar",
+   "misto": "hradby",
+   "x": 860,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "V kolbišti došel písaři inkoust.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "Prý kvůli komusi zpod zdi.",
+     "s": 2.1
+    }
+   ]
+  },
+  {
+   "id": "h-kun",
+   "misto": "hradby",
+   "x": 1600,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ten kůň umí počítat do čtyř.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "To umí každej kůň. Podívej se dolů.",
+     "s": 2.4
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "t-prezdivka",
+   "misto": "trh",
+   "x": 480,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Hele, {prezdivka}. Z Brodu.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestan",
+     "text": "Čekal jsem větší. A sušší.",
+     "s": 2.1
+    }
+   ]
+  },
+  {
+   "id": "t-kasna",
+   "misto": "trh",
+   "x": 830,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Šest pramenů teče, sedmej ne.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Sedmej teče. Jen ne sem.",
+     "s": 2.0
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "t-ryby",
+   "misto": "trh",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Čerstvý ryby! Ještě mluví!",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestan",
+     "text": "Co říkaj?",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Že jsou předražený.",
+     "s": 1.8
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "t-cech",
+   "misto": "trh",
+   "x": 1460,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Dům převozníků hledá hlavu.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A co ta poslední?",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tu odnesla řeka.",
+     "s": 2
+    }
+   ],
+   "kdyz": "!cech_ma"
+  },
+  {
+   "id": "t-cech2",
+   "misto": "trh",
+   "x": 1460,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Převozníci zas svítí. Prý tam vaří.",
+     "s": 2.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tak ať zaplatí daně, než si všimnou i oni.",
+     "s": 2.5
+    }
+   ],
+   "kdyz": "cech_ma&&cech_uroven<2"
+  },
+  {
+   "id": "t-cech3",
+   "misto": "trh",
+   "x": 1460,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "U převozníků už berou jen ty, co se vrací.",
+     "s": 2.6
+    }
+   ],
+   "kdyz": "cech_uroven==2"
+  },
+  {
+   "id": "t-vuz",
+   "misto": "trh",
+   "x": 2120,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Vezu sůl.",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A pod solí?",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "Taky sůl. Já nejsem ten chytrej.",
+     "s": 2.3
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "t-vecer",
+   "misto": "trh",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Všechno za půl! Zejtra to smrdí!",
+     "s": 2.3
+    }
+   ],
+   "kdyz": "cas==vecer"
+  },
+  {
+   "id": "k-dym",
+   "misto": "kovarny",
+   "x": 440,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Dneska je krásně, vidím na druhou stranu ulice.",
+     "s": 2.8
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "k-hrebik",
+   "misto": "kovarny",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Kolik stojí meč?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Rukojeť, nebo celej?",
+     "s": 1.9
+    }
+   ]
+  },
+  {
+   "id": "k-noc",
+   "misto": "kovarny",
+   "x": 1300,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ticho! …Ne, dobrý, už zas buší.",
+     "s": 2.3
+    }
+   ],
+   "kdyz": "cas==noc"
+  },
+  {
+   "id": "v-boty",
+   "misto": "vahy",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Má na botách bláto. Skutečný.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "Nekoukej. Nebo ti ho prodá.",
+     "s": 2.1
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "v-burza",
+   "misto": "vahy",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Koupil jsem včera za deset.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A dneska?",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestan",
+     "text": "Dneska jsem ho koupil zas.",
+     "s": 2.4
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "v-vahy",
+   "misto": "vahy",
+   "x": 690,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Hnula se! Miska!",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "To byl holub.",
+     "s": 1.6
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "v-dluh",
+   "misto": "vahy",
+   "x": 1500,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Koupil jsem pozemek. Dvacet na čtyřicet.",
+     "s": 2.6
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Sáhů?",
+     "s": 1.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Prstů.",
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "id": "v-noc",
+   "misto": "vahy",
+   "x": 1100,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Loitrujete?",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "Ne, bydlím.",
+     "s": 1.6
+    },
+    {
+     "kdo": "straz",
+     "text": "To říkaj všichni.",
+     "s": 1.8
+    }
+   ],
+   "kdyz": "cas==noc"
+  },
+  {
+   "id": "z-psst",
+   "misto": "zvonice",
+   "x": 420,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Pšššt.",
+     "s": 1.4
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "z-kniha",
+   "misto": "zvonice",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Opsal jsem celou knihu. Pak mi řekli, že to byla ta špatná.",
+     "s": 3.2
+    }
+   ],
+   "kdyz": "cas==den"
+  },
+  {
+   "id": "z-zvon",
+   "misto": "zvonice",
+   "x": 1200,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Dneska zvonil dvakrát.",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestan",
+     "text": "Já slyšel jednou.",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Tak to ses jen jednou díval.",
+     "s": 2.2
+    }
+   ],
+   "kdyz": "navraty>0"
+  },
+  {
+   "id": "p-tma",
+   "misto": "podbrodi",
+   "x": 320,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Nahoře svítí? Nechte si to.",
+     "s": 2.1
+    }
+   ]
+  },
+  {
+   "id": "p-sedm",
+   "misto": "podbrodi",
+   "x": 960,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Sedm světel, šest pánů.",
+     "s": 2.0
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Nepočítej to nahlas.",
+     "s": 1.9
+    }
+   ]
+  },
+  {
+   "id": "p-voda",
+   "misto": "podbrodi",
+   "x": 760,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Něco mě chytlo za nohu!",
+     "s": 2.0
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Promiň.",
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "id": "p-padelek",
+   "misto": "podbrodi",
+   "x": 1240,
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Ten hrabě… to je Klikova práce. Hezky táhne ocásky.",
+     "s": 2.9
+    }
+   ],
+   "kdyz": "propustka==padelek"
+  }
+ ]
+}

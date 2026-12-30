@@ -1,5 +1,7 @@
+import { MOVES } from '../data/moves.js';
 import { WEAPONS } from '../data/weapons.js';
 import { FEEL } from './player.js';
+import { familiar } from './study.js';
 import { MANA } from './magic.js';
 import { clamp, lerp, overlap } from './physics.js';
 
@@ -50,11 +52,12 @@ function guard(game, attacker, player, m, dir, at) {
     game.bus.emit('parry', at);
     game.freeze(0.11); game.slow(0.35, 0.3); game.camera.shake(0.35, dir);
     attacker.takePush(player.facing, [110, 0]);
-    attacker.staggerNow('parry');
+    const used = attacker.def?.learns ? familiar(attacker, 'odraz') : 0;       // who knows the parry is back on their feet sooner
+    attacker.staggerNow('parry', used ? attacker.def.stagger * (1 - 0.6 * used) : undefined);
     attacker.onResult?.('parried');
     return;
   }
-  player.guard -= m.guardDamage ?? 20;
+  player.guard -= (m.guardDamage ?? 20) * (attacker.def?.learns ? 1 + 0.8 * familiar(attacker, 'kryt') : 1);
   player.hp = Math.max(1, player.hp - m.damage * (1 - game.heroMods.guardCut));
   attacker.onResult?.('blocked');
   player.vx = dir * 120;
@@ -105,15 +108,19 @@ function intoShield(game, attacker, enemy, m, a, scale, dir, at) {
   enemy.guard -= m.poise * scale * (crush || 1);
   enemy.sinceHurt = 0;
   if (enemy.guard <= 0 || a.power >= 0.4 || crush && m.heavy) {
-    enemy.guard = enemy.def.shield.max;
+    enemy.guard = enemy.wall.max;
     game.freeze(0.12); game.camera.shake(0.5, dir);
     game.bus.emit('guardBreak', at);
     enemy.takePush(dir, [120, 0]);
-    return enemy.staggerNow('shield', enemy.def.shield.stun);
+    return enemy.staggerNow('shield', enemy.wall.stun);
   }
   game.freeze(m.hitstop * 0.7); game.camera.shake(0.12, dir);
   if (attacker === game.player && attacker.onGround) attacker.vx = -dir * 70;
   game.bus.emit('block', at);
+  if (enemy.def.cover?.mirror && !a.power && attacker.kind === 'jiskra') {      // a polished breastplate sends a small spell back
+    const move = MOVES.odlesk; game.throwAt({ x: enemy.x - dir * 14, y: attacker.y, speed: move.throw.speed, kind: move.throw.kind, owner: enemy, move });
+  }
+  enemy.stopped();
 }
 
 function hurtEnemy(game, attacker, enemy, a, dir, at) {
@@ -121,13 +128,16 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const weapon = a.weapon, trait = traitOf(game, attacker, enemy, a, dir);
   const scale = lerp(1, m.chargeScale ?? 1, a.power);
   const critical = enemy.state === 'stagger';
-  const damage = Math.round(m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy) ?? 1));
+  const crush = WEAPONS[weapon?.druh]?.trait.drtic ? 1.4 : 1;
+  const read = critical || !enemy.def.learns ? 0 : familiar(enemy, game.study?.kindOf(a.name) ?? 'kouzla');      // a blow they know slides off
+  const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy) ?? 1);
   const e = enemy.attack;
   // armor: true = the whole blow, a number = from that share of the wind-up on.
   const armored = Boolean(e?.move.armor) && e.phase !== 'recovery'
     && (e.move.armor === true || e.phase === 'active' || enemy.windup >= e.move.armor);
-  const strength = clamp(damage / 28, 0.15, 1);
   if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale * (weapon?.vydrz ?? 1), dir, at);
+  const plated = enemy.plate > 0, damage = Math.round(raw * enemy.wear(m.poise * scale * (weapon?.vydrz ?? 1) * crush)), bared = plated && !enemy.plate;
+  const strength = clamp(damage / 28, 0.15, 1);
 
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);
@@ -137,7 +147,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   if (m.hover && !attacker.onGround) attacker.vy = m.hover;
   game.addCombo();
   game.freeze(m.hitstop * lerp(1, 1.5, a.power)); game.camera.shake(strength * 0.55, dir);
-  game.bus.emit('hit', { ...at, damage, strength, critical, armored, weapon: weapon ?? null, special: trait > 1.2 });
+  game.bus.emit('hit', { ...at, damage, strength, critical, armored: armored || plated && !critical, read, weapon: weapon ?? null, special: trait > 1.2 });
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
@@ -147,7 +157,8 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   else if (enemy.poise <= 0) {
     enemy.takePush(dir, push, enemy.def.passive ? 0.15 : 0.8);
     enemy.staggerNow('poise');
-  } else if (!armored && !enemy.def.steadfast) {
+  } else if (bared) enemy.staggerNow('plate', enemy.def.stagger);     // the last piece is gone
+  else if (!armored && !enemy.def.steadfast) {
     enemy.facing = -dir;
     enemy.takePush(dir, push, enemy.def.passive ? 0.1 : scale);
     enemy.setState('hurt', m.stun);

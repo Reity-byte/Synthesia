@@ -141,6 +141,74 @@ export const TRACKS = {
   // Dolní Brod, a limping waltz on the hurdy-gurdy. 0 the street by day, 1 evening, 2 night after nine.
   // The tune is the one Slepý Ondřej plays: its last bar is missing, so it always starts over one step too soon.
   // Every place in the town below has its own way with the same tune.
+  // The walls: a watch that has marched the same stretch for nine years. Four steps, turn, four steps.
+  hradby: {
+    bpm: 88, beats: 4, humanize: 0.008, room: 'stone',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.085, send: 0.3, text: 'D2+A2 - - - | - - - - | F2+C3 - - - | E2+B2 - - - | D2+A2 - - - | - - - - | C2+G2 - - - | D2+A2 - - -' },
+      { inst: 'frame', on: [0], gain: 0.3, send: 0.35, text: 'X...o...x...o.o. | X...o...x..oo...' },
+      { inst: 'cimbalMuted', on: [0], gain: 0.25, send: 0.25, pan: -0.25, text: riff("D3 A3' . A3' F3 A3' . A3'", 'D2 D2 F2 E2 D2 D2 C2 D2') },
+      { inst: 'fujara', on: [0], every: [2, 1], gain: 0.13, send: 0.8, pan: 0.25, text: 'D4 - A4 - | - - G#4 A4 | C5 - A4 - | B4 - - . | D4 - A4 - | - - F4 E4 | G4 - E4 - | D4 - - .' },
+    ],
+  },
+  // The great market: the town's three-four, but somebody hired more musicians.
+  trh: {
+    bpm: 108, beats: 3, humanize: 0.014, room: 'yard',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.085, send: 0.25, text: 'D2+A2 - - | - - - | F2+C3 - - | C2+G2 - - | D2+A2 - - | - - - | A1+E2 - - | D2+A2 - -' },
+      { inst: 'frame', on: [0], gain: 0.27, send: 0.2, text: 'X..o.o | x..ox. | X..o.o | x.ox.o' },
+      { inst: 'shaker', on: [0], every: [2, 1], gain: 0.15, send: 0.15, pan: 0.4, text: 'o.xo.x' },
+      { inst: 'cimbalMuted', on: [0], gain: 0.25, send: 0.2, pan: -0.3, text: "D3 A3' A3' | F3 A3' A3' | F3 C4' C4' | C3 G3' G3' | D3 A3' A3' | F3 A3' A3' | A2 E3' E3' | D3 A3' A3'" },
+      { inst: 'cimbalSoft', on: [0], gain: 0.32, send: 0.35, pan: 0.15, text: 'D4 F4 A4 G#4 A4 . | D5 - A4 . F4 . | C5 A4 F4 A4 C5 . | B4 - G4 . E4 . | F4 A4 D5 C5 A4 . | G#4 A4 F4 . D4 . | E4 F4 G#4 . B4 . | A4 - D4 - . .' },
+    ],
+  },
+  // The foundries: hammers keep the bar, the tune only fits between the blows.
+  kovarny: {
+    bpm: 96, beats: 4, humanize: 0.006, room: 'stone',
+    lanes: [
+      { inst: 'chug', on: [0], gain: 0.13, send: 0.25, text: riff('D2 . . D2 . . D2 .', 'D2 D2 F2 E2') },
+      { inst: 'stick', on: [0], gain: 0.27, send: 0.45, pan: 0.35, text: 'X.....x...x..... | X.....x.....x.x.' },
+      { inst: 'frame', on: [0], gain: 0.32, send: 0.25, text: 'X...o...X..o.... | X...o...X.....o.' },
+      { inst: 'gurdy', on: [0], every: [2, 1], gain: 0.09, send: 0.4, text: 'D2+A2 - - - | - - - - | F2+C3 - - - | E2+B2 - - -' },
+      { inst: 'cimbal', on: [0], every: [2, 1], gain: 0.24, send: 0.4, pan: -0.15, text: 'D4! - . A3 | F4 - . . | A4! - G#4 F4 | E4 - - .' },
+    ],
+  },
+  // The Scales: polite, plucked, and it counts every note twice.
+  vahy: {
+    bpm: 80, beats: 4, humanize: 0.01, room: 'stone',
+    lanes: [
+      { inst: 'strings', on: [0], gain: 0.075, send: 0.6, text: 'D3+A3 - - - | F3+C4 - - - | C3+G3 - - - | E3+B3 - - - | D3+A3 - - - | A2+E3 - - - | F3+A3 - - - | D3+A3 - - -' },
+      { inst: 'cimbalSoft', on: [0], gain: 0.29, send: 0.5, pan: 0.15, text: "D4 A3' F4 A3' A4 - . . | C5 A4' F4 - . . A4 . | G4 E4' C4 . E4 - . . | B4 G#4' E4 - . . . . | D4 A3' F4 A3' A4 . D5 . | C5 - A4 . E4 - . . | F4 A4 C5 . B4 A4 G#4 . | A4 - - . D4 - . ." },
+      { inst: 'cimbalMuted', on: [0], every: [2, 1], gain: 0.2, send: 0.3, pan: -0.3, text: riff("D3 . A3' . D3 . A3' .", 'D2 F2 C2 E2 D2 A1 F2 D2') },
+    ],
+  },
+  // The Belfry: mostly rests. The bell itself would be the first beat, but nobody is allowed to write it down.
+  zvonice: {
+    bpm: 54, beats: 4, humanize: 0.02, room: 'stone',
+    lanes: [
+      { inst: 'strings', on: [0], gain: 0.085, send: 0.8, text: 'D3+A3 - - - | - - - - | E3+B3 - - - | - - - - | F3+C4 - - - | - - - - | D3+A3 - - - | - - - -' },
+      { inst: 'fujara', on: [0], gain: 0.1, send: 1, pan: 0.2, text: '. . . . | A4 - - G#4 | . . . . | B4 - - A4 | . . . . | C5 - B4 A4 | . . . . | D4 - - -' },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.22, send: 0.9, pan: -0.2, text: 'D4 - - . | . . . . | E4 - G#4 - | . . . . | F4 - A4 - | . . . . | D4 - - - | . . . .' },
+    ],
+  },
+  // Under the bridges: the market's tune, slowed down until it stops being friendly.
+  podbrodi: {
+    bpm: 66, beats: 3, humanize: 0.025, room: 'stone',
+    lanes: [
+      { inst: 'gurdy', on: [0], gain: 0.09, send: 0.5, text: 'D2+G#2 - - | - - - | D2+A2 - - | - - - | C2+G2 - - | - - - | D2+G#2 - - | - - -' },
+      { inst: 'cimbalMuted', on: [0], gain: 0.25, send: 0.5, pan: -0.25, text: "D3 . A3' . . . | F3 . . . A3' . | D3 . G#3' . . . | . . . . . . | C3 . G3' . . . | E3 . . . G3' . | D3 . G#3' . . . | . . . . . ." },
+      { inst: 'cimbalSoft', on: [0], every: [2, 1], gain: 0.25, send: 0.7, pan: 0.2, text: 'D4 F4 A4 G#4 - . | . . . . . . | F4 - E4 . D4 . | . . . . . . | C4 E4 G4 - . . | . . . . . . | G#4 - F4 . D4 . | . . . . . .' },
+      { inst: 'shaker', on: [0], gain: 0.1, send: 0.5, pan: 0.4, text: '....o. | ...... | ..o... | ......' },
+    ],
+  },
+  // Kolbiště while nobody fights: one drum far under the sand.
+  kolbiste: {
+    bpm: 60, beats: 4, humanize: 0.01, room: 'hall',
+    lanes: [
+      { inst: 'frame', on: [0], gain: 0.34, send: 0.6, text: 'X............... | X.....o.........' },
+      { inst: 'gurdy', on: [0], gain: 0.09, send: 0.5, text: 'D2+A2 - - - | - - - - | D2+G#2 - - - | - - - -' },
+    ],
+  },
   mestecko: {
     bpm: 92, beats: 3, humanize: 0.012, room: 'yard',
     lanes: [

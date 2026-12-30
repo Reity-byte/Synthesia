@@ -3,11 +3,12 @@
 // Efekty si zároveň pamatují, koho rána zasáhla: touch(view) mu přidá bliknutí, třes, trhnutí a vlání.
 import { C } from './palette.js';
 import { auraOf } from './weapons.js';
+import { PLATES } from './arena.js';
 const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = { goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, slizek: 16, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
-const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna']);
-const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
+const HEAD = { verej: 48, cvik: 52, kotva: 54, ozvena: 44, goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, slizek: 16, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna', 'klepadlo', 'prirazit', 'pruvan', 'pul', 'pulnoc', 'zakotvit', 'kyl', 'virnik', 'ozBlesk', 'ozSkok', 'ozLom']);
+const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani', 'pruvan', 'petlice', 'pulnoc', 'kyvadlo', 'virnik', 'vlec', 'ozKolo', 'ozBlesk']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
 
 export class Effects {
   constructor(bus, easel) {
@@ -27,6 +28,12 @@ export class Effects {
     bus.on('step', e => { if (e.surface !== 'stone') dust(e, 1, .4); else if (this.wet) this.add(e.x, e.y - easel.drop, rnd(-.6, .6), -rnd(.6, 1.2), A3, 12, .1); });
     bus.on('dodge', e => { if (!e.air) dust(e, 6, 1.3); });
     bus.on('slam', e => { const [x0, y] = at(e), big = /^(obourucak|kladivo)Heavy/.test(e.move), x = x0 + (this.seen.get(e.who)?.facing ?? 1) * (big ? 34 : 0); this.ridge(x, y, big ? 15 : 9, big ? 4 : 3); this.mark('crack', x, y, 0, big ? 30 : 13, B5, B4, big ? 11 : 7); if (big) for (let i = 0; i < 16; i++) this.add(x, y - 2, rnd(-2.4, 2.4), -rnd(1.4, 4.6), i % 3 ? W3 : W5, rnd(26, 50), .17, i % 3 ? 1 : 2); });
+    bus.on('plate.break', e => {                    // kus zbroje odletí a zazvoní o zem
+      const [x, y] = at(e), c = PLATES[e.kind] ?? [B1, B2, B4, B5], Y = y - (HEAD[e.kind] ?? 44) * (e.left === 1 ? .85 : .6);
+      this.mark('plate', x, Y, 1, 22, c[3], c[1], 9); this.mark('plate', x, Y, -1, 22, c[3], c[1], 9);
+      for (let i = 0; i < 9; i++) this.add(x + rnd(-6, 6), Y + rnd(-5, 5), rnd(-2.6, 2.6), -rnd(1.6, 4.4), c[i % 4], rnd(50, 90), .17, i < 4 ? 4 : 2);
+      for (let i = 0; i < 6; i++) this.spark(x, Y, rnd(-3, 3), -rnd(.6, 3), i & 1 ? B5 : F4, rnd(10, 18), .12);
+    });
     bus.on('hit', e => {
       const [x, y] = at(e), dir = way(e), s = e.strength, onHero = e.target === 'hero' || this.seen.get(e.target)?.team === 'hero', heavy = HEAVY.has(e.move) || s > .75;
       touching(e);
@@ -94,6 +101,10 @@ export class Effects {
     if (e.move === 'cep' || e.move === 'mlaceni') { const X = x + f * 46; if (e.move === 'cep') this.later.push({ t: 5, do: () => { this.ridge(X, y, 7, 2.6); this.mark('crack', X, y, 0, 15, B5, W5, 8); } }); else for (let i = 0; i < 5; i++) this.puff(X - f * rnd(0, 26), y, f * rnd(.4, 1.6), -rnd(.1, .6), rnd(1.2, 2.4)); }
     if (e.move === 'hejkani') for (let i = 0; i < 26; i++) this.add(x + f * rnd(14, 90), y - rnd(2, 56), f * rnd(2, 5), rnd(-.9, .5), i % 3 ? W4 : B4, rnd(16, 34), .03, i % 4 ? 1 : 2);
     if (e.move === 'krystaly' || e.move === 'koreny') this.ridge(x + f * 16, y, 8, 3);
+    if (e.move === 'klepadlo' || e.move === 'pul' || e.move === 'ozSkok') this.later.push({ t: 5, do: () => { const X = x + f * (e.move === 'pul' ? 56 : 40); this.mark('crack', X, y, 0, 14, B5, W5, 8); for (let i = 0; i < 8; i++) this.add(X, y - 2, rnd(-1.8, 1.8), -rnd(1, 3.2), i % 3 ? W4 : W5, rnd(20, 36), .17); } });
+    if (e.move === 'zakotvit') this.later.push({ t: 4, do: () => { const X = x + f * 34; this.ridge(X, y, 14, 4); this.mark('crack', X, y, 0, 28, B5, B4, 11); for (let i = 0; i < 16; i++) this.add(X, y - 2, rnd(-2.6, 2.6), -rnd(1.4, 4.8), i % 3 ? B1 : W5, rnd(28, 50), .17, i % 3 ? 2 : 1); } });
+    if (e.move === 'kyvadlo' || e.move === 'petlice' || e.move === 'virnik') for (let i = 0; i < 12; i++) this.puff(x + rnd(-50, 50), y, rnd(-1.6, 1.6), -rnd(.1, .7), rnd(1.4, 3));
+    if (['prirazit', 'kyl', 'ctvrt', 'ozLom', 'ozBlesk'].includes(e.move)) for (let i = 0; i < 6; i++) this.puff(x - f * rnd(6, 14), y, -f * rnd(.4, 1.8), -rnd(0, .4), rnd(1.4, 2.6));
     if (e.move === 'kopanec') for (let i = 0; i < 4; i++) this.puff(x - f * 6, y, -f * rnd(.3, 1.2), 0, 2);
   }
 
@@ -147,7 +158,7 @@ export class Effects {
       if (this.clock - s.stamp > 60) { this.seen.delete(id); continue; }
       if (s.hit && ++s.hit.t > 20) s.hit = null; if (s.perfect > 0) s.perfect--; if (s.landed > 0) s.landed--;
       s.swing += (clamp(s.vx * s.facing / -24, -8, 8) - s.sway) * .16; s.swing *= .78; s.sway += s.swing;   // látka dobíhá za tělem
-      if (['beran', 'klani', 'kotoul', 'valeni'].includes(s.anim) && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
+      if (['beran', 'klani', 'kotoul', 'valeni', 'pruvan'].includes(s.anim) && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
       if (s.anim === 'charge' && s.team === 'hero' && this.clock % 4 === 0) { const a = rnd(0, 6.28); this.add(s.x - s.facing * 9 + Math.cos(a) * 17, s.y - 19 + Math.sin(a) * 17, -Math.cos(a) * 1.9, -Math.sin(a) * 1.9, this.clock % 8 ? B4 : R3, 8, 0, 1, 'spark'); }
     }
   }
