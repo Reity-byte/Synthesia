@@ -8,9 +8,10 @@ addFolk({ kanka(p, v) {
   p.poly([[x - 6, sh + 1], [x + 1, sh - 2], [x + 7, sh + 2], [x + 2, sh + 5]], B4); p.line(x - 6, sh + 1, x + 1, sh - 2, B5); for (const [i, j] of [[-3, 9], [1, 13], [-1, 17], [3, 6]]) { p.disc(x + i, sh + j, 1.3, P1); }   // kaňky
   arm(p, x - 5, sh + 4, x + 4, sh + 12, [P2, A1], FACE, -2);
   p.poly([[x + 1, sh + 9], [x + 13, sh + 6], [x + 14, sh + 9], [x + 2, sh + 12]], W2); p.poly([[x + 1, sh + 8], [x + 7, sh + 5], [x + 13, sh + 5], [x + 7, sh + 9]], B5); p.line(x + 3, sh + 8, x + 9, sh + 6, B2); p.line(x + 5, sh + 9, x + 11, sh + 6, B2);
-  p.rect(x - 1, sh - 4, 3, 4, S2); head(p, x + 1.5, sh - 8, 4.8, FACE, 1, face(v)); p.poly([[x - 5, sh - 7], [x - 5, sh - 12], [x - 1, sh - 14], [x + 2, sh - 13], [x - 2, sh - 10], [x - 3, sh - 5]], B2); p.line(x - 4, sh - 12, x - 1, sh - 13, B4);
-  p.disc(x + 3, sh - 8, 1.7, B5); p.px(x + 3, sh - 8, P1); p.disc(x + 6.6, sh - 8, 1.4, B5); p.px(x + 7, sh - 8, P1); p.line(x - 2, sh - 9, x + 1, sh - 8, W5);
-  if (!busy) { for (let i = 0; i < 13; i++) { const r = i < 4 ? 0 : Math.sin((i - 3) / 10 * 3.1) * 2; p.line(x - 3 - i * .9, sh - 9 - i * .9 - r * .5, x - 3 - i * .9 + r * .4, sh - 9 - i * .9 + r, i % 3 ? B5 : B3); } arm(p, x + 5, sh + 4, x + 10, sh + 8 + q, [A1, A2], FACE, 2); }
+  const hx0 = x + 3, hy0 = sh - 5; p.rect(x, sh - 2, 3, 3, S2); head(p, hx0, hy0, 4.8, FACE, 1, face(v));                    // shrbený: hlava předsunutá nad límec
+  p.poly([[hx0 - 6, hy0 + 3], [hx0 - 7, hy0 - 1], [hx0 - 5, hy0 - 5], [hx0 - 2, hy0 - 4], [hx0 - 2, hy0 + 1], [hx0 - 4, hy0 + 4]], B3); p.line(hx0 - 6, hy0 - 2, hx0 - 4, hy0 - 5, B5); p.px(hx0 - 8, hy0 + 1, B3); p.px(hx0 - 7, hy0 - 4, B3); p.line(hx0 - 1, hy0 - 6, hx0 + 1, hy0 - 6, B4);   // vlasy jen kolem uší
+  for (const gx of [hx0 + 1, hx0 + 5]) { for (const [i, j] of [[0, -2], [1, -2], [-1, -1], [2, -1], [-1, 0], [2, 0], [0, 1], [1, 1]]) p.px(gx + i, hy0 + j, W5); p.px(gx + 1, hy0 - 1, P1); p.px(gx, hy0 - 1, B5); p.px(gx, hy0, B5); p.px(gx + 1, hy0, B5); } p.line(hx0 - 3, hy0 - 1, hx0, hy0 - 1, W4);
+  if (!busy) { for (let i = 0; i < 9; i++) { const r = i < 2 ? 0 : Math.sin((i - 1) / 8 * 3.1) * 1.6; p.line(x - 1 - i * .9, sh - 7 - i * .7 - r * .5, x - 1 - i * .9 + r * .4, sh - 7 - i * .7 + r, i % 3 ? B5 : B3); } arm(p, x + 5, sh + 4, x + 10, sh + 8 + q, [A1, A2], FACE, 2); }
   else { const hx = x + 9 + q * .6, hy = sh + 4 - Math.abs(q) * .5; arm(p, x + 5, sh + 4, hx, hy, [A1, A2], FACE, 3); for (let i = 0; i < 12; i++) { const r = i < 3 ? 0 : Math.sin((i - 2) / 10 * 3.1) * 2; p.line(hx + i * .7, hy - i - r * .3, hx + i * .7 + r, hy - i, i % 3 ? B5 : B3); } }
   p.px(x + 9, sh + 8, P1); p.px(x + 10, sh + 7, P1);
 } });

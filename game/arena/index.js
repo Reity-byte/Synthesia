@@ -39,7 +39,7 @@ function begin(w) {
   const { story, game } = w, { kind, kolo } = turnOf(wins(w)), from = w.prop(kind)?.px ?? KOLBISTE.foe;
   story.free(); w.remove(kind); w.remove('kanka'); w.add({ id: 'kanka', kind: 'kanka', x: pulpit.x, y: pulpit.y, facing: -1, anim: 'pise' });
   const e = w.enemy({ id: `${kind}.kolbiste-${wins(w)}`, kind, x: from }); if (!e) return stand(w);
-  e.zone = { id: 'ring', left: ring[0], right: ring[1], top: 0, bottom: 9999, closed: true, lockCamera: true }; e.home = from; e.facing = Math.sign(game.player.x - from) || -1;
+  e.zone = { id: 'ring', left: ring[0], right: ring[1], top: 0, bottom: 9999, closed: true, lockCamera: true }; e.home = from; e.think = 1; e.facing = Math.sign(game.player.x - from) || -1;
   dress(e, { mods: game.heroMods, weapon: game.heroWeapon }, kolo);
   stopStudy(w); game.study = new Study(game, bookOf(w), ENEMIES[kind].learns); S.fight = true; S.calm = 0;
   mood(w, 'napeti'); w.sound('world.gate.shut'); game.save();
