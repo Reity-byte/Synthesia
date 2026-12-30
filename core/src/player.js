@@ -94,6 +94,7 @@ export class Player extends Actor {
     if (this.guardIdle > FEEL.guardRegenDelay) this.guard = Math.min(this.maxGuard, this.guard + FEEL.guardRegen * dt);
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) { this.comboNext = null; if (this.state !== 'attack') this.chain = 0; }
     this.gainMana(MANA.perSecond * dt);
+    this.game.heroMods.tick?.(dt);
     if (this.onGround) { this.airDodge = true; this.airHits = 0; }
     this[`_${this.state}`](dt, input);
     this.setAnim(this.pickAnim(input), dt);
