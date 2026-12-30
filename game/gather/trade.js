@@ -1,9 +1,9 @@
 // Výkup venku: co hrdina nese, to vyloží na stůl. Výkupčí ke každé hromádce řekne cenu. Žádná obrazovka, jen stůl a dva lidi.
 import { C } from '../../art/palette.js';
-import { dropPix } from '../../art/gather.js';
 import { inForm } from '../../art/look.js';
-import { countOf, materials, priceOf, takeMaterial } from '../items/bag.js';
+import { MATERIALS, countOf, materials, priceOf, takeMaterial } from '../items/bag.js';
 import { inflect } from '../work/place.js';
+import { stamp } from './field.js';
 import data from '../../design/sber.json' with { type: 'json' };
 
 const BUYS = { rohlena: ['zver', 'kuze', 'kost', 'ozdoba', 'kov'], parez: ['drevo'] }, GAP = 21, MAX = 7;
@@ -11,9 +11,9 @@ export const wanted = day => (day * 3 + 1) % data.poptavka.co.length;
 export const ORDERS = ['briza', 'jasan', 'dub'];
 export const orderOf = day => ORDERS[(day * 2 + 1) % 3];
 /** Kolik dá za kus; co se dnes shání, je dražší. */
-export const offer = (id, jakost, day) => Math.max(1, Math.round(priceOf(id, jakost) * (id === data.poptavka.co[wanted(day)] ? data.poptavka.nasobek : 1)));
+export const offer = (id, jakost, day) => Math.max(1, Math.round(priceOf(id, jakost) * (id === data.poptavka.co[wanted(day)] ? data.poptavka.nasobek : MATERIALS[id].druh === 'kov' ? data.poptavka.ruda : 1)));       // rudu jen přeprodává kováři
 /** Hromádky na stole: každá jakost leží zvlášť. */
-export const piles = (run, who) => materials(run, BUYS[who]).flatMap(m => [3, 2, 1].filter(j => m.stack[j - 1]).map(j => ({ id: m.id, jakost: j, n: m.stack[j - 1], nazev: m.nazev })));
+export const piles = (run, who) => BUYS[who].flatMap(druh => materials(run, [druh])).flatMap(m => [3, 2, 1].filter(j => m.stack[j - 1]).map(j => ({ id: m.id, jakost: j, n: m.stack[j - 1], nazev: m.nazev })));
 
 export class Trade {
   constructor(field) { this.f = field; this.fly = []; }
@@ -35,23 +35,24 @@ export class Trade {
   }
   #sell(n) {
     const { job, w, f } = this, pile = this.list[job.pick]; n = Math.min(n, pile.n); if (!takeMaterial(w.run, pile.id, n, { jakost: pile.jakost })) return;
-    w.run.today.coins += offer(pile.id, pile.jakost, w.day) * n; f.sound('world.coin.gain'); this.fly.push({ pix: dropPix(pile.id), x: this.table(job.who) + 10 + Math.min(job.pick, MAX - 1) * GAP, who: job.who, t: 0 }); f.dirty = .4;
+    w.run.today.coins += offer(pile.id, pile.jakost, w.day) * n; this.paid = { amount: offer(pile.id, pile.jakost, w.day) * n + (this.paid?.t < .5 ? this.paid.amount : 0), t: 0 }; f.sound('world.coin.gain'); this.fly.push({ id: pile.id, x: this.table(job.who) + 10 + Math.min(job.pick, MAX - 1) * GAP, who: job.who, t: 0 }); f.dirty = .4;
     const { list } = this; if (!list.length) return this.close(this.one(this.words.prodal)); if (job.pick >= list.length || list[job.pick].id !== pile.id || list[job.pick].jakost !== pile.jakost) { job.pick = Math.min(job.pick, list.length - 1); this.#price(); } else if (n === 1 && Math.random() < .3) this.say(this.one(this.words.prodal));
   }
   update(dt) {
-    for (const q of this.fly) q.t += dt * 2.6; this.fly = this.fly.filter(q => q.t < 1); const { job, f } = this; if (!job) return; job.t += dt; const p = f.hero, x = this.w.prop(job.who).px - 20, d = x - p.x; p.x += Math.sign(d) * Math.min(Math.abs(d), 90 * dt); p.vx = 0; p.facing = 1; if (p.state !== 'free' || f.game.nearestFoe()) f.job = null;
+    if (this.paid && (this.paid.t += dt) > 2.2) this.paid = null;
+    for (const q of this.fly) q.t += dt * 2.6; this.fly = this.fly.filter(q => q.t < 1); const { job, f } = this; if (!job) return; job.t += dt; const p = f.hero, x = this.w.prop(job.who).px - 28, d = x - p.x; p.x += Math.sign(d) * Math.min(Math.abs(d), 90 * dt); p.vx = 0; p.facing = 1; if (p.state !== 'free' || f.game.nearestFoe()) f.job = null;
   }
   paint(put) {
-    const { job, f } = this, stamp = (pix, x, y) => pix.d.forEach((c, i) => { if (c) put(x - 11 + i % 22, y - 14 + (i / 22 | 0), c, 1); });
-    if (job) { const x0 = this.table(job.who) + 10, y = this.w.prop(job.who).py - 18, from = Math.max(0, job.pick - MAX + 1); this.list.slice(from, from + MAX).forEach((p, i) => { const on = i + from === job.pick, x = x0 + i * GAP, up = on ? 3 + Math.round(Math.abs(Math.sin(f.t * 4)) * 2) : 0, pix = dropPix(p.id); for (let k = Math.min(3, p.n) - 1; k >= 0; k--) stamp(pix, x + k * 2, y - k * 4 - (k === Math.min(3, p.n) - 1 ? up : 0)); if (on) for (let k = 0; k < p.jakost; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(x - p.jakost * 2 + k * 4 + a, y + 3 + b, [C.B2, C.W5, C.F4][p.jakost - 1], 3); }); }
-    for (const q of this.fly) { const { px, py } = this.w.prop(q.who) ?? {}; if (px) stamp(q.pix, q.x + (px - q.x) * q.t, py - 20 - Math.sin(q.t * Math.PI) * 22); }
+    const { job, f } = this;
+    if (job) { const x0 = this.table(job.who) + 10, y = this.w.prop(job.who).py - 18, from = Math.max(0, job.pick - MAX + 1); this.list.slice(from, from + MAX).forEach((p, i) => { const on = i + from === job.pick, x = x0 + i * GAP, up = on ? 3 + Math.round(Math.abs(Math.sin(f.t * 4)) * 2) : 0; for (let k = Math.min(3, p.n) - 1; k >= 0; k--) stamp(put, p.id, x + k * 2, y - k * 4 - (k === Math.min(3, p.n) - 1 ? up : 0)); if (on) for (let k = 0; k < p.jakost; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(x - p.jakost * 2 + k * 4 + a, y + 3 + b, [C.B2, C.W5, C.F4][p.jakost - 1], 3); }); }
+    for (const q of this.fly) { const { px, py } = this.w.prop(q.who) ?? {}; if (px) stamp(put, q.id, q.x + (px - q.x) * q.t, py - 20 - Math.sin(q.t * Math.PI) * 22); }
   }
-  get hints() { const { job } = this; if (!job) return null; const p = this.list[job.pick]; return p ? [['A D', 'vybrat'], ['Levé', 'prodat kus'], ['Kolečko, R', `všechno, ${p.n}×`], ['E', 'sbalit']] : null; }
+  get hints() { const { job } = this; if (!job) return null; const p = this.list[job.pick]; return p ? [['A D', 'vybrat'], ['Levé', 'prodat kus'], ['Kolečko, R', `všechno (${p.n})`], ['E', 'sbalit']] : null; }
 
   // --- zakázka u Pařeza ---
   get order() { const { w } = this, kind = orderOf(w.day), id = data.stromy[kind].drevo; return { kind, id, done: w.today.zakazka === true, have: countOf(w.run, id) }; }
   deliver() {
     const { w, f, order } = this; if (order.done || !takeMaterial(w.run, order.id, data.zakazka.kusu)) return null; let sum = data.zakazka.odmena[order.kind]; sum += priceOf(order.id) * data.zakazka.kusu;
-    w.run.today.coins += sum; w.today.zakazka = true; f.memo.zakazek = (f.memo.zakazek ?? 0) + 1; f.sound('world.coin.gain'); w.story.reward(data.zakazka.xp); const better = f.memo.zakazek === data.zakazka.sekera_po; if (better) f.memo.sekera = 2; w.game.save(); return better ? 'sber.parez.sekera' : 'sber.parez.hotovo';
+    w.run.today.coins += sum; this.paid = { amount: sum, t: 0 }; w.today.zakazka = true; f.memo.zakazek = (f.memo.zakazek ?? 0) + 1; f.sound('world.coin.gain'); w.story.reward(data.zakazka.xp); const better = f.memo.zakazek === data.zakazka.sekera_po; if (better) f.memo.sekera = 2; w.game.save(); return better ? 'sber.parez.sekera' : 'sber.parez.hotovo';
   }
 }

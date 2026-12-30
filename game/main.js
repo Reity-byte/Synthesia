@@ -18,7 +18,6 @@ import { Overlay } from './overlay.js';
 import { armorOf } from './items/index.js';
 import { rainAt } from './town-life.js';
 import { SYSTEMS } from './wilds/systems.js';
-import { hints } from './work/place.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
@@ -235,7 +234,7 @@ export function start(canvas) {
     if (!covered) stage.draw(pending / STEP, overlay.veil);
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
-      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy) prompt(ctx, state.prompt); if (ui.screen === 'hud' && story.wilds.place && !overlay.busy) { const rows = story.wilds.each((q, w) => q.hints?.(w)); if (rows) hints(ctx, rows); } }
+      else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy && !story.wilds.each((q, w) => q.busy?.(w))) prompt(ctx, state.prompt); if (ui.screen === 'hud' && !overlay.busy) story.wilds.each((q, w) => { q.overlay?.(w, ctx); }); }
       overlay.draw(ctx);
     });
   }

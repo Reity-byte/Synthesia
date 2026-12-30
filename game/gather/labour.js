@@ -55,7 +55,7 @@ export class Labour {
   }
   #strike(heavy) {
     const { job, f } = this, { thing } = job, tree = job.kind === 'strom', how = tree ? heavy ? 'zdola' : 'shora' : thing.dig.aim, result = tree ? thing.fell.strike(how) : thing.dig.strike(heavy);
-    if (!result) return; this.swing = { how, t: 0, result, tool: tree ? 'sekera' : 'krumpac', done: false, heavy }; f.loud = .8;
+    if (!result) return; this.swing = { how, t: 0, result, tool: tree ? 'sekera' : 'krumpac', done: false, heavy }; f.loud = .8; if (result.warn) this.roof = { x: f.hero.x, y: this.#ceiling(f.hero.x, f.hero.y) };
   }
 
   // --- krok ---
@@ -87,7 +87,7 @@ export class Labour {
     const x = thing.x + job.side * 14, y = thing.y - LEVELS[s.how], spec = data.zily[thing.kind], clean = r.result === 'cisty';
     f.sound(clean ? 'sber.krumpac' : 'sber.krumpac.tupy', x); thing.shake = clean ? 1.2 : .6; f.burst(x, y, clean ? 11 : 4, clean ? [ORES[thing.kind][2], ORES[thing.kind][1], C.F4] : [C.B1, C.V3], clean ? 120 : 60, job.side); if (clean) { f.game.freeze(.04); f.game.camera.shake(s.heavy ? .3 : .14, -job.side); }
     if (r.piece) { f.sound('sber.kousek', x); f.drop(spec.ruda, r.piece.jakost, x, y, job.side * f.rnd(20, 60), -140); f.w.story.reward(spec.xp); }
-    if (r.warn) { this.roof = { x: f.hero.x, y: this.#ceiling(f.hero.x, f.hero.y) }; f.sound('sber.sypani', x); f.w.say('hrdina', WORDS.strop, 1.1); this.stop(); }
+    if (r.warn) { f.sound('sber.sypani', x); f.w.say('hrdina', WORDS.strop, 1.1); this.stop(); }
     if (thing.dig.done) this.#empty(thing);
   }
   #withdraw(thing) { this.w.remove(`sber-${thing.id}`); }

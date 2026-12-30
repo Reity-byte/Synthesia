@@ -1,13 +1,17 @@
 // Společné pro lov, kácení a těžbu na jednom místě: třísky, spadlé kusy, padající kamení, rány od světa a co hrdina právě sebral.
 import { C } from '../../art/palette.js';
-import { dropPix } from '../../art/gather.js';
+import { materialPix } from '../items/art.js';
 import { addMaterial } from '../items/bag.js';
+import { missing } from '../items/plan.js';
 import data from '../../design/sber.json' with { type: 'json' };
 
 export const WORDS = data.hlasky;
 /** Stálé číslo místa: tentýž strom je každý den tentýž strom. */
 export const stable = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h ^ h >>> 15) >>> 0; };
 const G = 620, REACH = 15, PULL = 44, PIPS = [C.B2, C.W5, C.F4];
+
+/** Surovina stojí spodkem na (x, y). */
+export const stamp = (put, id, x, y, d = 1) => { const { d: px, w, h } = materialPix(id); for (let i = 0; i < px.length; i++) if (px[i]) put(x - (w >> 1) + i % w, y - h + 1 + (i / w | 0), px[i], d); };
 
 export class Field {
   constructor(w) { Object.assign(this, { w, t: 0, parts: [], drops: [], rocks: [], got: [], job: null, loud: 0, timers: [], mine: `${w.run.deaths}`, lastX: 0 }); }
@@ -24,10 +28,11 @@ export class Field {
   burst(x, y, n, colors, pow = 90, dir = 0, g = 340) { for (let i = 0; i < n; i++) this.bit(x + this.rnd(-2, 2), y + this.rnd(-2, 2), dir * this.rnd(.2, 1) * pow + this.rnd(-.4, .4) * pow, -this.rnd(.1, 1) * pow, colors[i % colors.length], this.rnd(.35, .9), g); }
 
   // --- kusy na zemi ---
-  drop(id, jakost, x, y, vx = this.rnd(-40, 40), vy = -this.rnd(90, 160)) { this.drops.push({ id, jakost, x, y, vx, vy, t: 0, rest: false, pix: dropPix(id), seed: this.drops.length }); }
+  drop(id, jakost, x, y, vx = this.rnd(-40, 40), vy = -this.rnd(90, 160)) { this.drops.push({ id, jakost, x, y, vx, vy, t: 0, rest: false }); }
   take(d) {
-    addMaterial(this.w.run, d.id, 1, d.jakost); this.got.push({ pix: d.pix, jakost: d.jakost, t: -this.got.filter(g => g.t < .3).length * .16 });
-    this.sound('world.pickup'); this.dirty = .5;
+    addMaterial(this.w.run, d.id, 1, d.jakost); this.got.push({ id: d.id, jakost: d.jakost, t: -this.got.filter(g => g.t < .3).length * .16 });
+    this.sound('world.pickup'); this.dirty = .5; const plan = this.w.run.keep.navrh, need = plan && missing(this.w.run)?.find(m => m.id === d.id);
+    if (plan) { const was = this.need?.[d.id]; (this.need ??= {})[d.id] = need?.treba ?? 0; if (need) this.w.say('hrdina', WORDS.navrh.replace('{n}', need.treba - need.mam), 2); else if (was) this.w.say('hrdina', WORDS.navrh_dost, 2); }
   }
   /** Na odchodu se nic neztratí: co hrdina vydobyl a leží u něj, to si vzal. */
   gather() { for (const d of this.drops) addMaterial(this.w.run, d.id, 1, d.jakost); this.drops = []; }
@@ -66,13 +71,13 @@ export class Field {
     this.parts = this.parts.filter(q => q.life > 0);
   }
   paint(put) {
-    for (const d of this.drops) { d.pix.d.forEach((c, i) => { if (c) put(d.x - 11 + i % 22, d.y - 14 + (i / 22 | 0), c, 1); }); }
+    for (const d of this.drops) stamp(put, d.id, d.x, d.y + 1);
   }
   /** Před postavami: třísky, kamení a co letí do batohu. */
   paintFront(put) {
     for (const q of this.parts) put(q.x, q.y, q.c, 1);
     for (const r of this.rocks) if (r.wait <= 0) for (let j = -r.r - 1; j <= r.r + 1; j++) for (let i = -r.r - 1; i <= r.r + 1; i++) { const d = Math.hypot(i, j) + Math.sin(Math.atan2(j, i) * 3 + r.spin) * .8; if (d < r.r + 1) put(r.x + i, r.y + j, d > r.r ? C.P1 : i + j < -1 ? C.B3 : C.B1, 1); }
     const { hero: p } = this;
-    for (const g of this.got) { if (g.t < 0) continue; const up = 50 + (1 - (1 - Math.min(1, g.t * 3)) ** 2) * 14, x = Math.round(p.x) - 11, y = Math.round(p.y - up); if (g.t > .9 && (g.t * 30 | 0) % 2) continue; g.pix.d.forEach((c, i) => { if (c) put(x + i % 22, y - 14 + (i / 22 | 0), c, 3); }); for (let k = 0; k < g.jakost; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(p.x - g.jakost * 2 + k * 4 + a, y + 3 + b, PIPS[g.jakost - 1], 3); }
+    for (const g of this.got) { if (g.t < 0) continue; const up = 50 + (1 - (1 - Math.min(1, g.t * 3)) ** 2) * 14, y = Math.round(p.y - up); if (g.t > .9 && (g.t * 30 | 0) % 2) continue; stamp(put, g.id, Math.round(p.x), y, 3); for (let k = 0; k < g.jakost; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(p.x - g.jakost * 2 + k * 4 + a, y + 3 + b, PIPS[g.jakost - 1], 3); }
   }
 }

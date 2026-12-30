@@ -62,15 +62,15 @@ export function drawTree(put, kind, seed, x, y, { sway = 0, cuts = [0, 0], fall 
 export const leafOf = kind => TREES[kind].leaf;
 
 // ---- žíly ----
-export const ORES = { med: [S2, S3, W5], zelezo: [S1, B2, B3], stribro: [B2, B4, B5], modra: [A1, A2, A3], nocni: [P1, P3, A2], hvezdna: [W4, F3, F4] };
+export const ORES = { med: [S2, S3, W5], zelezo: [S1, B2, B3], stribro: [B2, B4, B5], modra: [A1, A2, A3], nocni: [P1, P2, A2], hvezdna: [W4, F3, F4] };
 export const LEVELS = [13, 27, 41];                        // výšky, kam se kope: dole, uprostřed, nahoře
 const veins = new Map();
 function rock(kind, seed) {
   const key = `${kind}${seed % 3}`; if (veins.has(key)) return veins.get(key);
   const p = new Pix(76, 72), r = rng(seed % 3 * 53 + 7), X = 38, Y = 68, [d, m, h] = ORES[kind];
-  const edge = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10); edge.push([X + Math.cos(a) * (29 + r() * 5), Y - Math.sin(a) ** .7 * (50 + r() * 10)]); } p.poly([...edge, [X + 32, Y], [X - 32, Y]], V2);
+  const edge = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10); edge.push([X + Math.cos(a) * (29 + r() * 5), Y - Math.sin(a) ** .7 * (50 + r() * 10)]); } p.poly([...edge, [X + 32, Y], [X - 32, Y]], P3);
   // plochy skály: lomené, světlo zleva shora
-  for (let n = 0; n < 9; n++) { const x = X - 24 + r() * 46, y = Y - 8 - r() * 44, a = 7 + r() * 9; const pts = [[x - a, y + 2], [x - a * .3, y - a * .8], [x + a * .8, y - a * .5], [x + a, y + a * .5], [x - a * .1, y + a]]; const f = new Pix(76, 72); f.poly(pts, n % 3 ? V3 : B1); for (let i = 0; i < f.d.length; i++) if (f.d[i] && p.d[i]) p.d[i] = f.d[i]; for (const [q, w, c] of [[0, 1, V4], [1, 2, V4], [2, 3, V1], [3, 4, V1]]) { const [x0, y0] = pts[q], [x1, y1] = pts[w]; for (let i = 0; i <= 14; i++) p.over(mix(x0, x1, i / 14) | 0, mix(y0, y1, i / 14) | 0, c); } }
+  for (let n = 0; n < 9; n++) { const x = X - 24 + r() * 46, y = Y - 8 - r() * 44, a = 7 + r() * 9; const pts = [[x - a, y + 2], [x - a * .3, y - a * .8], [x + a * .8, y - a * .5], [x + a, y + a * .5], [x - a * .1, y + a]]; const f = new Pix(76, 72); f.poly(pts, n % 3 ? P4 : B1); for (let i = 0; i < f.d.length; i++) if (f.d[i] && p.d[i]) p.d[i] = f.d[i]; for (const [q, w, c] of [[0, 1, B2], [1, 2, B2], [2, 3, P2], [3, 4, P2]]) { const [x0, y0] = pts[q], [x1, y1] = pts[w]; for (let i = 0; i <= 14; i++) p.over(mix(x0, x1, i / 14) | 0, mix(y0, y1, i / 14) | 0, c); } }
   // pruhy rudy, v každé výšce jeden hustší shluk
   LEVELS.forEach((l, n) => { let x = X - 15 + n * 5, y = Y - l + 3; for (let i = 0; i < 24; i++) { const w = 1.4 + Math.sin(i / 24 * Math.PI) * 2.6; for (let j = -w; j <= w; j++) p.over(x | 0, (y + j) | 0, j < -w * .3 ? h : j < w * .4 ? m : d); x += 1.15; y += Math.sin(i * .8 + n * 2) * .8 - .12; } });
   for (let i = 0; i < 12; i++) { const x = X - 26 + r() * 52, y = Y - 5 - r() * 48; p.over(x | 0, y | 0, h); p.over((x | 0) + 1, y | 0, m); p.over(x | 0, (y | 0) + 1, d); }
@@ -79,7 +79,7 @@ function rock(kind, seed) {
 /** o: { spot 0..2 kde se leskne, glow 0..1, aim 0..2 nebo null, cracks [n, n, n], empty, shake, t } */
 export function drawVein(put, kind, seed, x, y, { spot = null, glow = 0, cracks = [0, 0, 0], empty = false, shake = 0, t = 0 } = {}) {
   const p = rock(kind, seed), X = x - 38 + shake, Y = y - 68, ore = new Set(ORES[kind]);
-  if (empty) { for (let j = 46; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i], cut = 50 + Math.sin(i * .5) * 3 + Math.sin(i * .17) * 4; if (c && j > cut) put(X + i, Y + j, c === P1 && j < 68 ? P1 : ore.has(c) ? V1 : j < cut + 1.5 ? P1 : c, 1); } return; }
+  if (empty) { for (let j = 46; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i], cut = 50 + Math.sin(i * .5) * 3 + Math.sin(i * .17) * 4; if (c && j > cut) put(X + i, Y + j, c === P1 && j < 68 ? P1 : ore.has(c) ? P2 : j < cut + 1.5 ? P1 : c, 1); } return; }
   for (let j = 0; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i]; if (c) put(X + i, Y + j, c, 1); }
   cracks.forEach((n, l) => { for (let k = 0; k < Math.min(3, n); k++) { let a = X + 38 - 6 + k * 7, b = y - LEVELS[l]; for (let i = 0; i < 9 + n * 2; i++) { put(a, b, P1, 1); a += k % 2 ? 1 : -1; b += Math.round(Math.sin(i * 1.7 + k * 2)); } } });
   if (spot === null || glow <= 0) { const k = Math.floor(t * .7 + seed) % 5; if (k < 3 && (t * .7 + seed) % 1 < .22) star(put, X + 30 + k * 6, y - LEVELS[k], 2, ORES[kind][2]); return; }
@@ -116,16 +116,6 @@ export function drawBow(e, x, y, angle, dir, power, arrow = true) {
 export function drawArrow(put, x, y, angle, wobble = 0) {
   const c = Math.cos(angle + wobble), s = Math.sin(angle + wobble); for (let i = 0; i < 13; i++) put(x - c * i, y - s * i, i === 0 ? B5 : i > 9 ? B4 : W5, 1); for (const k of [9, 11]) { put(x - c * k + s * 1.4, y - s * k - c * 1.4, B5, 1); put(x - c * k - s * 1.4, y - s * k + c * 1.4, B3, 1); }
 }
-/** Poleno, kus rudy nebo balík z kořisti ležící na zemi. */
-const LOG = { drevo_briza: [B4, B2, W5], drevo_jasan: [B2, B1, W5], drevo_dub: [W3, W2, W4], drevo_tis: [S2, S1, S3] };
-export function dropPix(id, seed = 0) {
-  const p = new Pix(22, 18), X = 11, Y = 14;
-  if (LOG[id]) { const [a, b, c] = LOG[id]; for (let i = -7; i <= 6; i++) for (let j = -3; j <= 3; j++) p.px(X + i, Y - 3 + j, j < -1 ? a : j > 1 ? b : (i * 3 + j) % 7 ? a : b); p.disc(X + 6, Y - 2.5, 3.4, c); p.disc(X + 6, Y - 2.5, 1.6, b); p.px(X + 6, Y - 3, c); }
-  else if (id.startsWith('ruda_')) { const [d, m, h] = ORES[id.slice(5)]; p.poly([[X - 6, Y], [X - 7, Y - 4], [X - 3, Y - 8], [X + 3, Y - 7], [X + 6, Y - 3], [X + 5, Y]], V2); p.poly([[X - 5, Y - 4], [X - 2, Y - 7], [X + 2, Y - 6], [X, Y - 3]], m); p.line(X - 5, Y - 4, X - 2, Y - 7, h); p.px(X + 3, Y - 3, m); p.px(X + 2, Y - 2, h); p.line(X - 4, Y - 1, X + 4, Y - 1, V1); p.px(X - 3, Y - 2, d); }
-  else { p.poly([[X - 7, Y], [X - 7, Y - 4], [X - 3, Y - 8], [X + 3, Y - 8], [X + 7, Y - 4], [X + 6, Y]], W3); p.line(X - 6, Y - 4, X - 2, Y - 8, W5); p.line(X - 6, Y - 1, X + 5, Y - 1, W2); p.line(X, Y - 8, X, Y, B4); p.line(X - 6, Y - 4, X + 6, Y - 4, B3); p.rect(X - 1, Y - 10, 3, 2, B4); }
-  p.outline(P1); return p;
-}
-
 // ---- pózy hrdiny při práci: tvar jako POSES v rig.js ----
 const from = o => ({ ...POSES.idle(0), hem: 0, out: 1, ...o });
 const lerpPose = (a, b, k) => { const r = {}; for (const i in a) r[i] = Array.isArray(a[i]) ? a[i].map((v, j) => mix(v, b[i][j], k)) : mix(a[i], b[i], k); return r; };
@@ -150,7 +140,7 @@ export function toolPose(tool, how, t, breath = 0) {
 export const tugPose = (dir, t) => from({ hy: -7, lean: -4 + dir * 3 + Math.sin(t * 30) * .4, hx: dir * 2, f: [9, 0], b: [-7, 0], hf: [11, 5], hb: [9, 7], hd: [0, 2] });
 export const kneelPose = t => from({ hy: -5, lean: 7, f: [7, 0], b: [-6, 0], hf: [10 + Math.sin(t * 9) * 1.5, 9], hb: [8 - Math.sin(t * 9) * 1.5, 10], hd: [3, 4] });
 
-// ---- tábor dřevorubců a lovkynin stůl ----
+// ---- výkup ----
 /** Rám s nataženou kůží, stůl z prken, houpající se bažanti. x = levý okraj stolu. */
 export function drawHuntCamp(put, x, y, t, wind) {
   const line = (x0, y0, x1, y1, c, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) for (let k = 0; k < w; k++) put(x0 + (x1 - x0) * i / n + k, y0 + (y1 - y0) * i / n, c, 1); };
@@ -162,14 +152,6 @@ export function drawHuntCamp(put, x, y, t, wind) {
 export function drawTable(put, x, y, w = 84) {
   for (const px of [6, w - 10]) for (let j = 0; j < 14; j++) for (let i = -1; i < 5; i++) put(x + px + i, y - 13 + j, i < 0 || i > 3 ? P1 : i < 2 ? W4 : W3, 1);
   for (let i = 0; i < w; i++) { for (let j = 0; j < 6; j++) put(x + i, y - 18 + j, j === 0 || j === 5 || i === 0 || i === w - 1 ? P1 : j === 1 ? W5 : (i % 29 === 0) ? W2 : (i * 3 + j * 7) % 17 < 2 ? W3 : W4, 1); }
-}
-/** Špalek, hranice polen, pilový kozlík a oheň. */
-export function drawWoodCamp(put, x, y, t) {
-  const log = (cx, cy, r, c, e) => { for (let j = -r - 1; j <= r + 1; j++) for (let i = -r - 1; i <= r + 1; i++) { const d = Math.hypot(i, j); if (d < r + 1) put(cx + i, cy + j, d > r ? P1 : d > r - 1.2 ? c : Math.abs(d - r * .45) < .5 ? c : e, 1); } };
-  for (const [i, j, c, e] of [[0, 0, W2, W4], [11, 0, B2, W5], [22, 0, W3, W5], [33, 0, W2, W4], [5, 1, B2, W5], [16, 1, W2, W4], [27, 1, W3, W5], [11, 2, W2, W5], [22, 2, B2, W4]]) log(x + i, y - 5 - j * 9, 5, c, e);
-  for (let j = 0; j < 12; j++) for (let i = -8; i <= 8; i++) put(x - 34 + i, y - 11 + j, Math.abs(i) === 8 || j === 0 ? P1 : j < 3 ? ((i + 20) % 5 ? W5 : W4) : i < -3 ? W4 : i > 4 ? W2 : W3, 1);
-  for (let k = -9; k <= 9; k++) { put(x + 74 + k, y - 1 - Math.abs(k) * .15, k & 1 ? P2 : V2, 1); if (Math.abs(k) < 7) put(x + 74 + k, y - 3, k % 3 ? W2 : W1, 1); }
-  for (let i = -5; i <= 5; i++) { const h = (1 - Math.abs(i) / 6) * (11 + Math.sin(t * 9 + i * 1.7) * 3); for (let j = 0; j < h; j++) put(x + 74 + i + Math.sin(t * 7 + j * .5) * j * .12, y - 4 - j, j < h * .35 ? F4 : j < h * .7 ? F3 : F2, 3); }
 }
 /** Ulomený stonek na stopě zraněné zvěře. */
 export function drawTrail(put, x, y, n) { put(x, y - 1, P2, 1); put(x + 1, y - 2, V5, 1); put(x + 2, y - 2, V5, 1); put(x + 3, y - 1, W5, 1); if (n % 2) { put(x - 3, y - 1, W5, 1); put(x - 4, y - 2, V5, 1); } }

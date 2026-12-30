@@ -118,7 +118,7 @@ export class Wilds {
   tick() { if (this.place) for (const s of this.systems) s.tick?.(this.worlds.get(s)); }
 
   // --- rozhovory a souboje --------------------------------------------------
-  each(fn) { for (const s of this.systems) { const r = fn(s, this.worlds.get(s)); if (r) return r; } return null; }
+  each(fn) { if (!this.run) return null; for (const s of this.systems) { const r = fn(s, this.worlds.get(s)); if (r) return r; } return null; }
   vars() {
     const f = this.flags, { seen } = this.map, all = Object.keys(PLACES).length, shown = f.mapa_ukazano ?? 0;
     return Object.assign({ papir: Boolean(f.papir), mapa_n: seen.length, mapa_novych: Math.max(0, seen.length - shown), mapa_cela: seen.length >= all, razitko: Boolean(f.razitko) }, ...this.systems.map(s => this.run && s.vars?.(this.worlds.get(s)) || {}));

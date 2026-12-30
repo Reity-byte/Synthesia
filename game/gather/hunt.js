@@ -2,7 +2,7 @@
 import { C } from '../../art/palette.js';
 import { windAt } from '../../art/wind.js';
 import { drawBeast } from '../../art/beasts.js';
-import { bowPose, drawArrow, drawBow, drawBush, drawTrail, kneelPose, sneakPose } from '../../art/gather.js';
+import { bowPose, drawArrow, drawBow, drawBush, drawTrail, kneelPose, leafOf, sneakPose } from '../../art/gather.js';
 import data from '../../design/sber.json' with { type: 'json' };
 import { overlap } from '../../core/src/physics.js';
 import { Beast, KINDS, lootOf } from './beasts.js';
@@ -18,7 +18,8 @@ export class Hunt {
     this.beasts = []; this.bushes = [];
     const pool = data.mista[w.id]; if (!pool) return; const list = pool.flatMap(([k, n]) => Array(n).fill(k));
     w.spots('zver').forEach((s, i) => {
-      const key = `${w.id}.${s.id}`, roll = w.random(), stag = w.random() < .34, spots = w.random(); let kind = list[Math.floor(roll * list.length)];
+      const key = `${w.id}.${s.id}`, roll = w.random(), stag = w.random() < .34, spots = w.random(); let kind = list[Math.floor(roll * list.length)]; for (let n = 0; n < 2 && list.length > 3; n++) if (list.includes(kind)) list.splice(list.indexOf(kind), 1);      // ať není pláň plná jen zajíců
+     
       if (w.id === 'les' && i === 3 && stag) kind = 'bilyjelen'; if (w.id === 'les' && i === 1) kind = 'kanec';
       for (const [n, d] of [[0, -96], [1, 104]]) { const x = s.x + d + (stable(key + n) % 40 - 20); if (!w.spots('strom').some(t => Math.abs(t.x - x) < 26)) this.bushes.push({ x, w: 46 + stable(key + n) % 26, seed: stable(key + n) % 50 }); }
       const [from, to] = KINDS[kind].hodiny, away = w.today.sel[key]; if (w.minutes < from || w.minutes > to || w.today.ulov[key] || away !== undefined && w.minutes < away) return;
@@ -60,7 +61,7 @@ export class Hunt {
     if (p.state !== 'free' || !this.calm) { this.bow.pull(false); this.sneak = this.sneak && p.state === 'free' && this.calm; } if (!p.onGround) this.sneak = false;
     heroMods.pace = this.bow.drawn ? DRAWN : this.sneak ? SNEAK : 1; this.bow.update(dt, this.bow.drawn ? this.#target() : null);
     const hero = { x: p.x, y: p.y, vx: p.vx, sneak: this.sneak || this.bow.drawn, hidden: this.hidden, loud: f.loud > 0 || p.state === 'attack' };
-    for (const b of this.beasts) this.#beast(b, dt, hero);
+    for (const b of this.beasts) this.#beast(b, dt, hero); this.#trunks();
     for (const a of this.arrows) this.#arrow(a, dt); this.arrows = this.arrows.filter(a => !a.gone); this.#fists(p);
     this.beasts = this.beasts.filter(b => b.state !== 'pryc' && !b.done);
   }
@@ -76,8 +77,14 @@ export class Hunt {
   }
   /** Kanec se neplaší. Od téhle chvíle je to soupeř a platí pravidla souboje. */
   #rage(b) {
-    const { f, w } = this, e = w.enemy({ id: `kanec-${b.id}-${w.day}`, kind: 'kanec', x: b.x, y: b.y, range: b.range }); if (!e) { b.done = true; return; }
+    const { f, w } = this, e = w.enemy({ id: `kanec-${b.id}-${w.day}`, kind: 'kanec', x: b.x, y: b.y, range: [Math.max(20, b.x - 420), Math.min(w.place.width - 20, b.x + 420)] }); if (!e) { b.done = true; return; }
     e.hp = Math.max(12, Math.round(BOAR_HP * b.hp / b.spec.zivot)); e.facing = b.facing; b.boar = e; b.alert = 1; f.sound('sber.kanec', b.x);
+  }
+  /** Kdo se v rozběhu trefí do kmene, tomu se zatmí před očima. Strom je krytí. */
+  #trunks() {
+    const { f, w } = this; for (const e of w.game.enemies) { const was = e.sberX; e.sberX = e.x; if (e.kind !== 'kanec' || e.attack?.name !== 'rozbeh' || e.attack.phase !== 'active' || was === undefined) continue;
+      const tree = f.labour.trees.find(t => !t.stump && !t.fell?.done && (t.x - was) * (t.x - e.x) <= 0 && Math.abs(t.y - e.y) < 30 && e.rammed !== t); if (!tree) continue; e.rammed = tree;       // podruhé už ten samý kmen oběhne
+      e.staggerNow('wall', 1.7); tree.shake = 3; f.sound('sber.sekera', tree.x); w.game.camera.shake(.5, e.facing); f.burst(tree.x, tree.y - 90, 14, leafOf(tree.kind), 50, 0, 40); }
   }
   /** Rána zvířeti, ať šípem, pěstí nebo stromem. */
   strikeBeast(b, hit) {

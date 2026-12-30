@@ -373,7 +373,8 @@
    "maso",
    "paroh",
    "kuze_kanec"
-  ]
+  ],
+  "ruda": 0.6
  },
  "jmena": {
   "rohlena": "Rohlena",
@@ -389,13 +390,15 @@
   "pada": "Padá!",
   "uvizla": "Drží ji!",
   "strop": "Sype se to!",
-  "otoc": "Teď z druhé strany, ať spadne tam.",
+  "otoc": "Zásek je. Teď z druhé strany.",
   "jelen": "To snad není možné.",
   "stopy": "Trefa. Teď po zlámané trávě.",
   "utekl": "Slyšel mě.",
   "plno": "Další úlovek počká.",
   "jantar": "V kořenech něco svítí.",
-  "krystal": "Tohle není ruda. Bzučí to."
+  "krystal": "Tohle není ruda. Bzučí to.",
+  "navrh": "Do návrhu ještě {n}.",
+  "navrh_dost": "Tohohle už mám na návrh dost."
  },
  "obchod": {
   "rohlena": {
@@ -406,7 +409,7 @@
    ],
    "shana": [
     "Tohle dnes sháním. {c}.",
-    "Po tom se ptají. {c}."
+    "Po tomhle se ptají. {c}."
    ],
    "prodal": [
     "Beru.",

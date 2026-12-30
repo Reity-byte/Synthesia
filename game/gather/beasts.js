@@ -15,7 +15,7 @@ const near = (d, reach) => d >= reach ? 0 : 1 - d / reach;
 export function notice(beast, hero, wind) {
   const { spec } = beast, dx = beast.x - hero.x, d = Math.hypot(dx, (beast.y - hero.y) * .7), gust = Math.min(1, Math.abs(wind));
   const noise = hero.loud ? NOISE.crash : hero.sneak || Math.abs(hero.vx) < 8 ? Math.abs(hero.vx) < 8 ? NOISE.still : NOISE.sneak : NOISE.run;
-  const heard = near(d, noise * spec.sluch * (1 - gust * .45)) * 3.2;
+  const heard = near(d, noise * spec.sluch * (1 - gust * .45)) * 5.5;
   const looking = Math.sign(hero.x - beast.x) === beast.facing, seen = near(d, spec.zrak * (looking ? 1 : .22) * (hero.hidden ? .16 : hero.sneak ? .55 : 1)) * (looking ? 1.7 : .7);
   const smelled = Math.sign(dx) === Math.sign(wind) ? near(d, (40 + 150 * gust) * spec.cich) * 1.1 : 0;
   return heard + seen + smelled;

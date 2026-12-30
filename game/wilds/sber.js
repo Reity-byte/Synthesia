@@ -1,6 +1,7 @@
 // Sběr venku: lov, těžba a dřevorubectví. Zapojuje pravidla z game/gather/ do světa, popis v design/venek-rozhrani.md.
-import { drawHuntCamp, drawTable, drawWoodCamp } from '../../art/gather.js';
+import { drawHuntCamp, drawTable } from '../../art/gather.js';
 import { paintFolk } from '../../art/scenes/townsfolk.js';
+import { hints, purse } from '../work/place.js';
 import { windAt } from '../../art/wind.js';
 import data from '../../design/sber.json' with { type: 'json' };
 import { Field } from '../gather/field.js';
@@ -16,7 +17,7 @@ export const sber = {
   enter(w) {
     const f = new Field(w); f.hunt = new Hunt(f); f.labour = new Labour(f); f.trade = new Trade(f); fields.set(w, f);
     for (const [id, [place, kind, label]] of Object.entries(PEOPLE)) {
-      if (w.id !== place) continue; const spot = w.spots(kind).find(s => !s.who || s.who === 'drevorubci'); f.camp = { id, x: spot.x + (id === 'parez' ? -40 : 22), y: spot.y };
+      if (w.id !== place) continue; const spot = w.spots(kind).find(s => !s.who || s.who === 'drevorubci'); f.camp = { id, x: spot.x + (id === 'parez' ? -40 : 2), y: spot.y };
       w.add({ id, kind: id, x: f.camp.x, text: 'Promluvit', facing: -1 }); w.mark({ id, x: spot.x, label, icon: kind });
     }
   },
@@ -49,7 +50,7 @@ export const sber = {
   held(easel, view, w, heroArt) { const f = at(w); if (!f) return; f.labour.held(easel, view, heroArt); f.hunt.held(easel, view, heroArt); },
   paint(easel, w, layer) {
     const f = at(w); if (!f) return; const put = (x, y, c, d) => easel.put(x - easel.cam, y, c, d), front = layer === 'front', { camp } = f;
-    if (!front && camp && w.visible(camp.x, 190)) camp.id === 'rohlena' ? drawHuntCamp(put, camp.x + 14, camp.y, f.t, windAt(f.t, camp.x)) : drawWoodCamp(put, camp.x - 150, w.ground(camp.x - 130), f.t);
+    if (!front && camp?.id === 'rohlena' && w.visible(camp.x, 190)) drawHuntCamp(put, camp.x + 14, camp.y, f.t, windAt(f.t, camp.x));
     f.labour.paint(put, front); f.hunt.paint(put, front, easel);
     if (!front) { if (camp && w.visible(camp.x, 190)) { drawTable(put, camp.x + 14, camp.y); f.trade.paint(put); } f.paint(put); } else f.paintFront(put);
   },
@@ -57,9 +58,10 @@ export const sber = {
     const f = at(w); if (!f) return false; if (view.kind in PEOPLE) { paintFolk(easel, { ...view, hero: f.hero.x, talking: w.story.ui.screen === 'talk' || f.trade.job?.who === view.kind }); return true; }
     return f.hunt.figure(easel, view) || f.labour.figure(easel, view);
   },
-  lights(w) { const f = at(w); return f ? [...f.labour.lights(), ...(f.camp?.id === 'parez' && ['soumrak', 'noc'].includes(w.mood) ? [{ x: f.camp.x - 76, y: f.camp.y - 12, r: 60 }] : [])] : []; },
-  /** Nápověda dole na obrazovce: [[klávesa, co dělá]] nebo null. */
-  hints(w) { const f = at(w); return f ? f.labour.hints ?? f.trade.hints ?? f.hunt.hints : null; },
+  lights(w) { const f = at(w); return f ? f.labour.lights() : []; },
+  /** Nad světem: nápověda ke klávesám a při prodeji měšec. */
+  overlay(w, ctx) { const f = at(w), rows = f && (f.labour.hints ?? f.trade.hints ?? f.hunt.hints); if (rows) hints(ctx, rows); if (f?.trade.job || f?.trade.paid) purse(ctx, w.run.today.coins, f.trade.paid, f.t); },
+  busy(w) { return Boolean(at(w)?.job); },
   /** Pro zkoušky a ladění. */
   field: at,
 };
