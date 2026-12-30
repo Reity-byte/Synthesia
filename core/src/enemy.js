@@ -1,8 +1,13 @@
 import { ENEMIES } from '../data/enemies.js';
+import { MOVES } from '../data/moves.js';
 import { Actor, GRAVITY } from './actor.js';
 import { makeSigils } from './magic.js';
 import { approach, lerp } from './physics.js';
+import { SPELLS } from '../data/spells.js';
 import { allows, answer, trust, weightOf } from './study.js';
+
+/** The three ways a hero strikes: light blows, heavy ones, spells. */
+export const styleOf = (name, move) => name in SPELLS ? 'kouzla' : move?.heavy || /heavy|slam|konec/i.test(name) ? 'tezke' : 'lehke';
 
 /** Data-driven brawler: closes in, keeps its distance with footwork, telegraphs, strikes, backs off. */
 export class Enemy extends Actor {
@@ -48,7 +53,7 @@ export class Enemy extends Actor {
     if (this.sinceHurt > 1.4) { this.pressure = 0; this.poise = Math.min(this.maxPoise, this.poise + this.def.poiseRegen * dt); }
     const { enrage } = this.def;
     this.rate = enrage && this.hp < this.maxHp * enrage.below ? enrage.rate : 1;
-    this.suffer(dt);
+    this.suffer(dt); this.bend(dt);
     this[`_${this.state}`](dt);
     if (this.zone) {                           // also when beaten: nobody flies out through the ropes
       const half = this.w / 2, x = Math.max(this.zone.left + half, Math.min(this.zone.right - half, this.x));
@@ -130,13 +135,50 @@ export class Enemy extends Actor {
     if (burn.t <= 0) this.burn = null;
   }
 
+  // --- the cult: abilities that bend the rules of a fight ---
+  /** Why a blow does nothing right now: 'kniha' (it is being written down), 'svice' (its candles burn), 'navrat' (its time runs back). */
+  get refuses() {
+    if (this.state === 'vraceni') return 'navrat';
+    if (this.attack?.move.ledger && this.attack.phase === 'startup') return 'kniha';
+    return this.candles?.some(c => !c.dead) ? 'svice' : null;
+  }
+  refuse(damage) { this.flash = 0.5; if (this.refuses === 'kniha') this.debt = (this.debt ?? 0) + damage; }
+  /** How it fell last time does not work so well again. */
+  recall(name, move) { return this.deathBy && this.deathBy === styleOf(name, move) ? 0.35 : 1; }
+  bend(dt) {
+    const { wards, returns } = this.def;
+    if (wards && this.awake && !this.dead) {
+      if (this.candles?.length && this.candles.every(c => c.dead)) { this.candles = null; this.darkT = wards.again + wards.stun; this.emit('candles.out'); this.staggerNow('candles', wards.stun); }
+      else if (!this.candles && (this.darkT = (this.darkT ?? 0) - dt) <= 0) this.light(wards);
+    }
+    if (returns && this.state !== 'vraceni') { this.trace ??= []; if ((this.traceT = (this.traceT ?? 0) - dt) <= 0) { this.traceT = 0.05; this.trace.push([this.x, this.y]); if (this.trace.length > 70) this.trace.shift(); } }
+  }
+  light({ kind, count }) {
+    const { game } = this, z = this.zone ?? { left: this.x - 240, right: this.x + 240 }; this.lit = (this.lit ?? 0) + 1;
+    this.candles = Array.from({ length: count }, (_, i) => {
+      const x = z.left + (z.right - z.left) * (i + 0.5) / count, c = new Enemy(game, { id: `${kind}.${this.id}-${this.lit}-${i}`, kind, px: x, py: game.level.heights ? game.level.ground(x) : this.floor });
+      c.system = this.system; c.owner = this.id; return c;
+    });
+    game.enemies.push(...this.candles); game.actors = [game.player, ...game.enemies]; this.emit('candles.lit', { count });
+  }
+  _vraceni(dt) {
+    this.vx = 0; this.vy = 0; const to = this.trace?.pop(); if (to) [this.x, this.y] = to;
+    if (this.stateT < this.stateLen) return;
+    this.hp = Math.round(this.maxHp * this.def.returns.hp[this.returned - 1]); this.poise = this.maxPoise; this.pressure = 0; this.trace = []; this.phase = this.returned + 1;
+    this.setState('free'); this.think = 0.7; this.emit('enemy.return', { kind: this.kind, count: this.returned, by: this.deathBy });
+  }
+
   hurtBy(damage, by) {
+    if (this.refuses) return;
     this.flash = 1; this.sinceHurt = 0;
     if (this.def.passive) return;
     if (this.state === 'sleep') this.wakeUp();
     if (this.state === 'pile') { if (this.stateT > 0.35) { this.setState('dead'); this.game.enemyDied(this, by); } return; }      // scattered before it could get up
     this.hp = Math.max(0, this.hp - damage);
     if (this.hp <= 0 && this.def.rises && !this.risen) { this.risen = true; this.setState('pile', this.def.rises.after); this.emit('enemy.pile', { kind: this.kind }); return; }
+    if (this.hp <= 0 && this.def.returns && (this.returned ?? 0) < this.def.returns.hp.length) {
+      this.returned = (this.returned ?? 0) + 1; this.deathBy = styleOf(by, MOVES[by]); this.setState('vraceni', this.def.returns.after); this.emit('enemy.rewind', { kind: this.kind, count: this.returned }); return;
+    }
     if (this.hp <= 0) { this.setState('dead'); this.game.enemyDied(this, by); return; }
     const next = this.def.phases?.[this.phase - 1];
     if (!next || this.hp > this.maxHp * next.below) return;
@@ -289,6 +331,11 @@ export class Enemy extends Actor {
 
   /** The moment a blow comes out. */
   release(m, p) {
+    if (m.ledger) {                            // nobody lent it anything: it overbalances. Otherwise the marks carry the sum.
+      const owed = this.debt ?? 0; this.debt = 0;
+      if (!owed) { this.emit('ledger.empty'); return this.staggerNow('ledger', 1.9); }
+      m = { ...m, damage: Math.round(Math.min(m.ledger.cap, m.ledger.base + owed * m.ledger.share)) }; this.emit('ledger.pay', { owed, damage: m.damage });
+    }
     if (m.swoop) {
       const dx = p.x - this.x, dy = Math.min(p.y, this.floor) - this.y, time = Math.max(0.16, Math.hypot(dx, dy) / m.swoop);
       this.vx = Math.max(-m.swoop, Math.min(m.swoop, dx / time)); this.vy = Math.max(30, dy / time);   // comes down where the hero stands, also from far away

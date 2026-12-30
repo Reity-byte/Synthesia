@@ -107,7 +107,7 @@ export class Wave extends Body {
 export class Aftermath extends Body {
   constructor(game, enemy) {
     const { bursts } = enemy.def;
-    super(game, 'vybuch', enemy.x, enemy.y, bursts.w, bursts.h);
+    super(game, bursts.kind ?? 'vybuch', enemy.x, enemy.y, bursts.w, bursts.h);
     Object.assign(this, { state: 'warn', bursts, name: bursts.move });
     this.id = `${enemy.id}.vybuch`; this.from = enemy.def;
     game.bus.emit('burst.warn', { who: this.id, kind: enemy.kind, x: this.x, y: this.y });

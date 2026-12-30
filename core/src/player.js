@@ -81,7 +81,21 @@ export class Player extends Actor {
       mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
   }
 
+  /** Forgets one of its own skills for a while. A different one each time. */
+  seal(seconds) {
+    const all = ['dodge', 'heavy', 'guard', ...(this.magic ? ['magic'] : [])], skill = all[(this.seals = (this.seals ?? -1) + 1) % all.length];
+    this.sealed = { skill, t: seconds, of: seconds }; this.chargeLevel = 0; this.emit('seal', { skill, seconds });
+  }
+  /** The input as the hero remembers it: presses for the forgotten skill go nowhere. */
+  remembered(input) {
+    const lost = this.sealed?.skill; if (!lost) return input;
+    const deny = (name, args) => { if (args[0] !== lost) return input[name](...args); if (name === 'consume' && input.consume(...args)) this.emit('seal.deny', { skill: lost }); return false; };
+    return { get axis() { return input.axis; }, held: (...a) => deny('held', a), buffered: (...a) => deny('buffered', a), consume: (...a) => deny('consume', a), waited: a => input.waited(a) };
+  }
+
   update(dt, input) {
+    if (this.sealed && (this.sealed.t -= dt) <= 0) { const { skill } = this.sealed; this.sealed = null; this.emit('seal.end', { skill }); }
+    input = this.remembered(input);
     this.maxHp = this.game.heroMods.maxHp;
     this.tickTimers(dt);
     this.coyote = this.onGround ? FEEL.coyote : Math.max(0, this.coyote - dt);
