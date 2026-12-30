@@ -15,7 +15,7 @@ import { Beast, KINDS, lootOf } from '../game/gather/beasts.js';
 import { Arrow, aimAt, speedOf } from '../game/gather/bow.js';
 import { CREAK, Fell } from '../game/gather/fell.js';
 import { Dig, WARN } from '../game/gather/dig.js';
-import { offer, orderOf, wanted } from '../game/gather/trade.js';
+import { offer, orderOf, wanted, worth } from '../game/gather/trade.js';
 import { textPixels } from '../ui/src/font.js';
 import { wrap } from '../ui/src/dialogue.js';
 import { TALK } from '../ui/src/style.js';
@@ -128,4 +128,9 @@ test('každé místo má svou rudu, dřevo a zvěř; modrá je na dně štoly, n
 });
 test('při práci drží nástroj, jinak je jeho zbraň vidět', () => {
   const g = outdoors('les', { x: beside('les', 'strom', 2), memo: { sekera: 1 } }); g.game.heroWeapon = { druh: 'mec' }; const v = g.p.view(1); assert.equal(v.weapon?.druh, 'mec'); assert.equal(v.mana, 0); assert.equal(sber.pose(g.w, v), undefined); g.tap('interact'); assert.ok(sber.pose(g.w, g.p.view(1)).hf);
+});
+test('lov stojí čas a výkup se během dne nasytí', () => {
+  const g = outdoors('plane', { x: 420, memo: { luk: true } }), { run } = g.game, { today } = run, day = today.day; addMaterial(run, 'maso', 9, 2); today.coins = 0;
+  g.story.go('@sber_prodej_rohlena'); g.run(.5); g.tap('heavy'); let sum = 0; for (let i = 0; i < 9; i++) sum += worth('maso', 2, day, i); assert.equal(today.coins, sum); assert.ok(sum < 9 * offer('maso', 2, day)); assert.ok(worth('maso', 2, day, 5) > worth('maso', 2, day, 6)); assert.equal(worth('ruda_zelezo', 2, day, 50), offer('ruda_zelezo', 2, day));
+  const prey = g.w.add({ id: 'sber-kus-zkus', kind: 'mrsina', zver: 'srnec', x: 500, facing: 1, quality: 2, text: 'x' }), before = today.minutes; g.f.hunt.use(prey ?? g.w.prop('sber-kus-zkus')); assert.equal(today.minutes, before + data.zver.srnec.minut);
 });

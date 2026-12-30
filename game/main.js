@@ -215,8 +215,9 @@ export function start(canvas, how = {}) {
   }
   function drawPurse(ctx) {
     const talk = ui.screen === 'talk' && game.run?.today.flags.stage === 'mesto' && !story.sitting, show = ui.screen === 'hud' && money.t < 3.2;
+    if (purse.drawn) { purse.drawn = false; money.t = 9; return; }       // ve sněmu, u výkupu a u dveří se platí z jiného měšce
     if (story.activity || !talk && !show) return;
-    ctx.save(); ctx.translate(0, talk ? -226 : -194); purse(ctx, money.coins, money.t < 2.2 ? { amount: money.amount, t: money.t } : null, money.clock); ctx.restore();
+    ctx.save(); ctx.translate(0, talk ? -226 : -194); purse(ctx, money.coins, money.t < 2.2 ? { amount: money.amount, t: money.t } : null, money.clock); ctx.restore(); purse.drawn = false;
   }
   let drag = null;
   const noises = () => quietly(a => {
