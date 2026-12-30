@@ -698,6 +698,29 @@
  },
  "slyset": [
   {
+   "id": "k-mistr",
+   "misto": "hradby",
+   "x": 1000,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Kolbiště má prý nového mistra.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A Ozvěna?",
+     "s": 1.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Mlčí. Od té doby úplně.",
+     "s": 2
+    }
+   ],
+   "kdyz": "rec==kolbiste"
+  },
+  {
    "id": "p-vozka-splnit",
    "misto": "trh",
    "x": 620,
@@ -972,6 +995,23 @@
     }
    ],
    "kdyz": "cas==noc"
+  },
+  {
+   "id": "h-pisar",
+   "misto": "hradby",
+   "x": 860,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "V kolbišti došel písaři inkoust.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "Prý kvůli komusi zpod zdi.",
+     "s": 2.1
+    }
+   ]
   },
   {
    "id": "h-kun",

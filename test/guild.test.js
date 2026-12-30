@@ -106,7 +106,7 @@ test('vývěska dá jeden papír denně a ten leží na stole', () => {
   assert.ok(R.tableOf(v.game.run).some(j => pick.endsWith(j.id))); v.use('cedule'); assert.equal(v.ui.talk.start, 'cech.cedule.prazdna');
 });
 test('parťák jde ven, bojuje, vítězství zůstává tomu, komu patří, a po třech ranách si sedne', () => {
-  const v = visit(); R.found(v.game.run, 'x'); const g = R.guildOf(v.game.run); g.lide.push({ id: 'zuzka', nalada: 60, zkus: 0, uspechy: {}, spolu: 0 }); g.spolu = 'zuzka'; v.go('trh', 700); assert.ok(!v.game.bodies.some(b => b.who)); v.go('plane', 400);
+  const v = visit(); R.found(v.game.run, 'x'); const g = R.guildOf(v.game.run); g.lide.push({ id: 'zuzka', nalada: 60, zkus: 0, uspechy: {}, spolu: 0 }); g.spolu = 'zuzka'; v.go('trh', 700); assert.ok(!v.game.bodies.some(b => b.who)); v.go('kolbiste', 200); assert.ok(!v.game.bodies.some(b => b.who), 'v kruhu je hrdina sám'); v.go('plane', 400);
   const mate = () => v.game.bodies.find(b => b.who === 'zuzka'); assert.ok(mate()); v.game.player.x = 900; v.game.player.y = v.game.level.ground(900); v.run(4); assert.ok(Math.abs(mate().x - 900) < 80, `${mate().x}`);
   const foe = v.game.enemies[0]; Object.assign(v.game.player, { x: foe.x - 80, y: v.game.level.ground(foe.x - 80) }); const hp = foe.hp; v.game.player.invulnT = 99; v.run(12); assert.ok(foe.hp < hp || foe.dead); v.game.bus.emit('enemy.died', { who: foe.id, x: 0, y: 0 });
   mate().hp = 1; mate().hurt(0); assert.ok(mate().out); assert.equal(R.excuse(v.game.run, 'zuzka'), 'venku'); v.go('trh', 700); v.go('plane', 400); assert.equal(mate(), undefined);

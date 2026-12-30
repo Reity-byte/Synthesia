@@ -52,7 +52,7 @@ export class Mate extends Actor {
 export const companion = {
   id: 'cech_druh', jmena: {}, hlasy: {}, vyska: Object.fromEntries(data.lide.map(p => [p.id, 42])),
   enter(w) {
-    this.mate = null; const g = guildOf(w.run), m = g?.spolu && member(g, g.spolu); if (!m || w.today.sedi) return;
+    this.mate = null; const g = guildOf(w.run), m = g?.spolu && member(g, g.spolu); if (!m || w.today.sedi || w.id === 'kolbiste') return;            // do kruhu chodí hrdina sám
     const mate = this.mate = new Mate(w.game, m.id, m); this.art = new MemberArt(m.id); w.game.bodies.push(mate); w.add({ id: PROP, kind: m.id, x: mate.x, y: mate.y });
     mate.hurt = hp => { if (hp > 0) return w.say(m.id, H.druh_zasah[Math.floor(w.random() * H.druh_zasah.length)], 1.2); mate.out = true; mate.attack = null; mate.setState('free'); w.today.sedi = true; m.zranen = w.day + 2; m.nalada = Math.max(0, m.nalada - 4); w.say(m.id, H.druh_padl, 2.4); };
     if (!w.memo.rekl) { w.memo.rekl = true; this.greet = 1.4; }

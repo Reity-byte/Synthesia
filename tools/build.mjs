@@ -26,8 +26,9 @@ globalThis.renderWorkerUrl = URL.createObjectURL(new Blob([${JSON.stringify(work
 ${game}</script>`);
   return title ? html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`) : html;
 };
-// node tools/build.mjs zbrane = jen zkušebna zbraní
-const trial = process.argv[2] === 'zbrane', html = trial ? await page('trial', 'Zkušebna zbraní') : await page('main'), out = trial ? 'dist/zbrane.html' : 'dist/index.html';
+// node tools/build.mjs zbrane = jen zkušebna zbraní, kolbiste = ukázka, která začíná rovnou v kolbišti
+const PARTS = { zbrane: ['trial', 'Zkušebna zbraní'], kolbiste: ['arena/demo', 'Kolbiště'] };
+const part = PARTS[process.argv[2]] ? process.argv[2] : null, html = part ? await page(...PARTS[part]) : await page('main'), out = part ? `dist/${part}.html` : 'dist/index.html';
 mkdirSync(at('dist'), { recursive: true });
 writeFileSync(at(out), html);
 console.log(`${out} ${(html.length / 1024).toFixed(0)} kB`);

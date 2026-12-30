@@ -6,7 +6,7 @@ const FORGES = [418, 508], STACKS = [[1098, 22, 34], [1214, 10, 40], [1560, 30, 
 export default function kovarny(place) {
   const w = place.width, p = canvas(w), near = canvas(w), t = ROCK.tmava, z = ROCK.zed;
   // zpátky na trh
-  ashlar(p, 0, 96, 176, G, z, 9, 11, 24); cornice(p, -2, 180, 90, z, 6); arch(p, 90, 66, 88, z, (x, y) => y > 212 ? W3 : y > 176 && Math.abs(x - 90) < 22 ? (x * 5 + y * 3) % 17 < 3 ? V3 : W5 : y > 160 ? A3 : P3); for (let x = 14; x < 170; x += 38) { p.rect(x, 104, 10, 14, P1); p.rect(x, 104, 10, 1, z[4]); }
+  ashlar(p, 0, 96, 176, G, z, 9, 11, 24); cornice(p, -2, 180, 90, z, 6); arch(p, 90, 66, 88, z, (x, y) => { const o = Math.abs(x - 90), road = 8 + Math.max(0, y - 186) * .7; if (y > 186 && o < road) return y % 6 === 0 || (x + (y / 6 | 0) * 5) % 11 === 0 ? P2 : B1; const top = 180 - (o - 6) * 1.1; if (o > 6 && y > top) return y < top + 3 ? P2 : (o % 9 > 3 && o % 9 < 7 && (y + o) % 16 < 5 && y < 206) ? W5 : x < 90 ? P4 : P3; return y > 172 ? A4 : A3; }); for (let x = 14; x < 170; x += 38) { p.rect(x, 104, 10, 14, P1); p.rect(x, 104, 10, 1, z[4]); }
   soot(p, 0, 176, 96, 30);
   house(p, 194, { bays: 3, style: 'hrazdeny', stoneBase: 1, wall: 'ruze', stone: 'svestka', ground: ['okno', 'dvere', 'prazdno'], floors: [['okno', 'okno', 'okno']], roofH: 42, roofKind: 'bridlice', chimney: 70, seed: 34, glass: 1, shutter: 3, jut: 3, doorKind: 1 });
   coal(p, 330, 376, 186);

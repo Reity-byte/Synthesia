@@ -145,3 +145,11 @@ Svět musí být nakreslený jen barvami palety a bez interpolace.
 - Podzemí má tři stupně světla: žlutý kruh, šero kolem, tma s obrysy. Lampy a ohně určují cestu, hrdina má vlastní malý kruh.
 - Na každém místě něco reaguje: ptáci, netopýři, oči v dutinách, pyl v kruhu, křídla mlýna. Pohyb je v `game/scenes/biomes.js`.
 - Cestu k cíli ukazuje hrdinova červená nit (`game/wilds/thread.js`), na mapě je to steh. Jiná šipka ani značka na obrazovce být nemá.
+
+## Velké město (`scenes/city/`)
+- `kit.js` je stavebnice: kvádry (`ashlar`), římsy, oblouky, sloupy, kupole, štíty, věže hradeb, schodiště, dlažba, výhled. Obyčejné domy dál staví `houses.js`. Každá čtvrť je jeden soubor, přidává se v `index.js`.
+- Každá čtvrť má jinou dlažbu a jednu siluetu: hradby s prapory, kašna, komíny a pece, socha s vahami, věž vyšší než obraz, klenby nad vodou.
+- V každé čtvrti něco odpovídá hrdinovi (`life`): misky vah, zvon, lampiony, sedmé světlo na Domě Sedmi, oči ve tmě.
+- Průhled obloukem má vždy skutečnou dálku (cesta, domy, obloha), nikdy jen plochu barvy.
+- Do Podbrodí nechodí slunce ani déšť, světlo dávají jen lampy, lampiony a okna. Rozsvícené okno bez světla kolem do tmy nepatří.
+- `folk.js` jsou kolemjdoucí a obyvatelé. Obrys má jen ten, s kým se dá mluvit.

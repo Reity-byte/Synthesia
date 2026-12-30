@@ -26,6 +26,8 @@ export class Game {
     this.heroMods = { ...HERO_MODS };
     /** null = fists, else { druh, poskozeni, rychlost, vydrz, rarita, aura, vzhled }, see data/weapons.js. Read live, survives levels. */
     this.heroWeapon = null;
+    /** null, or what the arena knows about the hero (src/study.js). */
+    this.study = null;
     this.camera = new Camera(this.settings);
     this.seed = seed;
     this.mode = 'menu'; this.modeT = 0;
@@ -237,6 +239,7 @@ export class Game {
     if (this.locked) this.player.invulnT = Math.max(this.player.invulnT, 0.1);
     this.moveProps(dt);
     this.player.update(dt, this.locked ? NO_INPUT : input);
+    this.study?.update(dt);
     for (const e of this.enemies) e.update(dt);
     for (const b of this.bodies) b.update(dt);
     this.separate();

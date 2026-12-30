@@ -38,8 +38,9 @@ const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
-export function start(canvas) {
-  const storage = browserStorage(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** how: storage = kam se ukládá, ready = co udělat po spuštění (ukázky jednotlivých částí). */
+export function start(canvas, how = {}) {
+  const storage = how.storage ?? browserStorage(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let saved = {}; try { saved = JSON.parse(storage.getItem(SETTINGS_KEY)) ?? {}; } catch { /* poškozené nastavení: platí výchozí */ }
   const game = new Game({ level: alley(), storage, seed: Date.now() | 0 });
   const input = new Input(), devices = bindDevices(input, canvas.parentElement);
@@ -258,5 +259,6 @@ export function start(canvas) {
   }
   refresh();
   requestAnimationFrame(frame);
+  how.ready?.({ game, ui, story, stage, input });
   if (location.hash === '#ladit') globalThis.hra = { sber: SYSTEMS.find(s => s.id === 'sber'), game, ui, story, stage, overlay, input, audio, tick, state };
 }
