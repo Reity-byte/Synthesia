@@ -184,6 +184,13 @@ export class Stage {
     for (const [dy, tilt] of [[-32, 1], [-20, -1]]) for (let i = -13; i <= 13; i++) for (let j = 0; j < 6; j++) e.put(x + i, y + dy + j + Math.round(i / 9) * tilt, j === 0 || j === 5 || Math.abs(i) === 13 ? C.P1 : j === 1 ? C.W5 : Math.abs(i) === 10 && j === 3 ? C.B3 : (i + j * 3) % 9 ? C.W4 : C.W3, 4);
   }
 
+  /** Kde stojí mluvčí, na kterého by od hrdiny nebylo vidět; jinak null a záběr se nehne. */
+  faraway(kind) {
+    const { game } = this, who = game.props.find(p => p.type === 'npc' && p.kind === kind) ?? game.enemies.find(e => e.kind === kind); if (!who) return this.away = null;
+    const x = who.px !== undefined && who.type === 'npc' ? who.px : who.x, gap = Math.abs(x - game.player.x);
+    return this.away = gap > (this.away === null ? 150 : 110) && gap < 520 ? x : null;
+  }
+  away = null;
   /** Bod na obrazovce nad hlavou postavy. */
   above(px, y) { return [Math.max(14, Math.min(466, Math.round(px - this.easel.cam))), Math.max(46, Math.round(y - (this.top ?? 0)))]; }
   #height(kind) { return HEIGHT[kind] ?? SYSTEMS.find(s => s.vyska?.[kind])?.vyska[kind] ?? 36; }

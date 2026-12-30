@@ -23,6 +23,8 @@ import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
 import { whoState } from './growth.js';
+import { aimsOf } from './aims.js';
+import { hints, purse } from './work/place.js';
 import mesto from '../design/mestecko.json' with { type: 'json' };
 import vyzvy from '../design/vyzvy.json' with { type: 'json' };
 
@@ -59,7 +61,7 @@ export function start(canvas, how = {}) {
       crowd: mood => { if (stage.crowd === mood) return; stage.crowd = mood; quietly(a => a.setCrowd(game.enemies.some(e => e.kind === 'zvon') && mood !== 'jasot' ? 'hush' : CROWD[mood])); },
       stage: () => stage, place: () => place(),
       townTouch: id => { if (id === 'studna') stage.scene.draw(); },
-      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }),
+      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points),
       end: data => overlay.end(data),
       map: () => openMap(), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
     } });
@@ -192,15 +194,29 @@ export function start(canvas, how = {}) {
   function refresh() {                                   // jeden objekt, aby ho UI mohlo číst mezi snímky
     const hud = game.hud();
     wear(game.run?.keep.look, story.body, armorOf(game.run));
-    Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, tutorial: story.tutorial?.state ?? null, bark: null });
+    Object.assign(state, hud, { foes: hud.foes.filter(f => f.id !== 'starosta'), who: game.run ? whoState(game.run) : null, bag: ui.under === 'hud' && story.bagFree, aims: ui.screen === 'pause' && game.run ? aimsOf(game.run, story.vars()) : null, tutorial: story.tutorial?.state ?? null, bark: null });
     stage.calm = Boolean(ui.settings.calm); stage.sitting = story.sitting; stage.tutorial = story.tutorial;
     stage.effects.force = Math.min(1, game.settings.shake);
     stage.activity = story.activity; stage.danger = stage.inTown && story.ambush.busy; stage.voices = story.life.places; story.life.kids = stage.inTown && stage.scene.S.voices.kids > 0;
     stage.speaker = ui.screen === 'talk' ? speaker : null;
+    if (ui.screen !== 'talk' && ui.screen !== 'pause') speaker = null;
+    if (ui.screen !== 'pause' && speaker !== 'hrdina' && speaker !== 'mysl') game.camera.focus = speaker && !story.activity ? stage.faraway(speaker) : null;      // když odpovídá hrdina, záběr počká
     story.wilds.aim = mouse && { x: mouse[0] + stage.easel.cam, y: mouse[1] + (stage.top ?? 0) };
     if (story.anchors) stage.anchors(story.anchors);
     const b = story.barkState;
     if (b) { const [x, y] = stage.anchors({})[b.who] ?? [240, 110]; state.bark = { who: b.who, text: b.text, x, y }; }
+  }
+  /** Peníze venku: měšec se ukáže, když v něm přibylo nebo ubylo, a celou dobu, kdy se mluví. */
+  const money = { run: null, coins: 0, amount: 0, t: 9, clock: 0 };
+  function count(dt) {
+    const run = game.run, now = run?.today.coins ?? 0; money.t += dt; money.clock += dt;
+    if (run !== money.run || story.activity || !['play', 'paused'].includes(game.mode)) return Object.assign(money, { run, coins: now, t: 9 });
+    if (now !== money.coins) Object.assign(money, { amount: now - money.coins + (money.t < .6 ? money.amount : 0), coins: now, t: 0 });
+  }
+  function drawPurse(ctx) {
+    const talk = ui.screen === 'talk' && game.run?.today.flags.stage === 'mesto' && !story.sitting, show = ui.screen === 'hud' && money.t < 3.2;
+    if (story.activity || !talk && !show) return;
+    ctx.save(); ctx.translate(0, talk ? -226 : -194); purse(ctx, money.coins, money.t < 2.2 ? { amount: money.amount, t: money.t } : null, money.clock); ctx.restore();
   }
   let drag = null;
   const noises = () => quietly(a => {
@@ -235,7 +251,7 @@ export function start(canvas, how = {}) {
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
-    noises(); townSound(); settle(dt);
+    noises(); townSound(); settle(dt); count(dt);
   }
   function draw() {
     const covered = ui.screen === 'menu' || ui.screen === 'look' || ui.screen === 'wish' || ui.under === 'menu';
@@ -243,6 +259,7 @@ export function start(canvas, how = {}) {
     screen.overlay(ctx => {
       if (story.activity) { story.activity.draw?.(ctx, state); if (ui.screen !== 'hud') ui.draw(ctx, state); else if (state.bark) drawSpeech(ctx, state.bark.who, state.bark.text, [state.bark.x, state.bark.y]); }
       else if (!overlay.ending) { ui.draw(ctx, state); if (ui.screen === 'hud' && state.prompt && !overlay.busy && !story.wilds.eachHere((q, w) => q.busy?.(w))) prompt(ctx, state.prompt); if (ui.screen === 'hud') swap.draw(ctx, stage.anchors({}).hrdina); if (ui.screen === 'hud' && !overlay.busy) story.wilds.eachHere((q, w) => { q.overlay?.(w, ctx); }); }
+      if (!overlay.busy) { drawPurse(ctx); if (story.firstSteps && ui.screen === 'hud') hints(ctx, [['A D', 'chodit'], ['mezerník', 'skočit']], 250, 300); }
       overlay.draw(ctx);
     });
   }

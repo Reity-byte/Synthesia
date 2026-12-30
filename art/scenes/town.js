@@ -8,7 +8,7 @@ const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S1, S2, 
 const G = 224, W = 2400;
 
 export const TOWN = {
-  w: W, ground: G, gate: 62, inn: 392, well: 560, board: 694, stall: 934, tavern: 1860, river: [1336, 1560], bridge: [1326, 1570],
+  w: W, ground: G, gate: 62, inn: 392, well: 560, forge: 1102, board: 694, stall: 934, tavern: 1860, river: [1336, 1560], bridge: [1326, 1570],
   wheel: { x: 1352, y: 208, r: 36 }, hearth: { x: 1216, y: 200 }, anvil: { x: 1273, y: 206 }, boat: { x: 1600, w: 156, door: 1676 }, portcullis: [2278, 2330],
   lanterns: [[322, 158], [742, 160], [1030, 160], [1588, 156], [1782, 158], [2024, 160], [2222, 156]],
   awnings: [{ id: 'plachta-zelenina', x: 768, w: 78, y: 166, c: [C.V4, C.V2] }, { id: 'plachta-ryby', x: 896, w: 74, y: 166, c: [C.A2, C.A1] }, { id: 'plachta-kupec', x: 2040, w: 46, y: 162, c: [C.P5, C.P3] }],
@@ -17,10 +17,10 @@ export const TOWN = {
 };
 /** Hloučky, které stojí a povídají si: [x, druh, semínko, kam kouká, v kterou dobu]. Kdo co říká, je v design/mestecko.json. */
 export const CHATS = [[728, 'kosik', 3, 1, 'den'], [750, 'hul', 6, -1, 'den'], [962, 'ucen', 8, 1, 'den'], [988, 'kosik', 12, -1, 'den'], [1876, 'nosic', 4, 1, 'vecer'], [1904, 'hul', 2, -1, 'vecer'], [2196, 'kapuce', 5, 1, 'vecer']];
-/** Stálí obyvatelé. place = dveře, za kterými je práce. hours = kdy tu jsou, v minutách dne. */
+/** Stálí obyvatelé. hours = kdy tu jsou, v minutách dne. */
 export const FOLK = [
   { id: 'matlova', x: 428, facing: -1 }, { id: 'repka', x: 866, facing: -1, hours: [420, 1080] }, { id: 'tuhyk', x: 1128, y: 116, facing: 1, hours: [430, 1170] },
-  { id: 'mechova', x: 1250, facing: 1, hours: [0, 1200], anim: 'work', place: { id: 'kovarna', text: 'Do kovárny' } }, { id: 'sudy', x: 1704, facing: -1, place: { id: 'herna', text: 'Do herny' } },
+  { id: 'mechova', x: 1250, facing: 1, hours: [0, 1200], anim: 'work' }, { id: 'sudy', x: 1712, facing: -1 },
   { id: 'ondrej', x: 1944, facing: -1, hours: [600, 1439] }, { id: 'klika', x: 2130, facing: -1, hours: [420, 1140] }, { id: 'kubat', x: 2256, facing: -1 },
 ];
 /** Horní cesta: hranice dřeva, prkna na střechách, větev lípy, lešení. Plachty vymrští. */

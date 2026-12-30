@@ -1,0 +1,36 @@
+{
+ "verze": 1,
+ "poznamka": "Stránka Co dál v pauze: co má hrdina v hlavě. Ukáže se prvních sedm řádků, jejichž podmínka platí. kdyz = stejné podmínky jako v rozhovorech, proměnné dodává game/aims.js. hotovo = podmínka, kdy je uzel utažený.",
+ "radky": [
+  { "text": "Vedle louže někdo sedí a mluví na mě. Poslechnout si ho.", "kdyz": "stav==ulicka" },
+  { "text": "Za cestou je Ohrada. U vrat sedí Důra.", "kdyz": "stav==cesta" },
+  { "text": "Důra mi ukáže, jak se tu bije.", "kdyz": "stav==tutorial" },
+  { "text": "Vstoupit do kruhu. Čeká tam Jíra.", "kdyz": "stav==jira" },
+  { "text": "Umýt se v korytě a vydechnout. Pak přijde Vrána.", "kdyz": "stav==koryto" },
+  { "text": "Vrána stojí v kruhu a nemá ráda čekání.", "kdyz": "stav==vrana" },
+  { "text": "Zvon. Komu patří Ohrada, ten se neptá.", "kdyz": "stav==zvon||stav==osud" },
+
+  { "text": "Mám {volne_body} u Kdo jsem. Nitka čeká na uzel.", "kdyz": "body>0" },
+  { "text": "V Ohradě na mě někdo čeká. Důra to vyřídila.", "kdyz": "vyzva_ceka" },
+  { "text": "Nesu balíček. Muž v koutě sedí v krčmě.", "kdyz": "balicek==nese" },
+  { "text": "Dům Sedmi chce zpátky {dluh_text}.", "kdyz": "dluh>0" },
+  { "text": "Nesu dopis Sestře Ticho. Je ve Zvonici.", "kdyz": "dopis==1" },
+
+  { "text": "U městské brány stojí Kubát. Zeptat se ho na papír.", "kdyz": "stav==mesto&&!papir" },
+  { "text": "Papír potřebuje podpis, ať mě pustí do města. Stačí jeden:", "kdyz": "papir&&!propustka" },
+  { "text": "od Zvona, dluží mi ráno. Je v Ohradě.", "kdyz": "papir&&!propustka&&osud==spojenec", "pod": true },
+  { "text": "od Hromka za dobré kusy z kovárny: {kusu_text}.", "kdyz": "papir&&!propustka&&kusu<3", "pod": true },
+  { "text": "od Hromka. Kusy mám, říct si o něj Mechové u výhně.", "kdyz": "papir&&!propustka&&kusu>=3", "pod": true },
+  { "text": "od Kubáta za celou mapu: {mapa_n} ze 6 míst.", "kdyz": "papir&&!propustka&&!mapa_cela", "pod": true },
+  { "text": "od Kubáta. Mapu mám celou, jen mu ji ukázat.", "kdyz": "papir&&!propustka&&mapa_cela", "pod": true },
+  { "text": "od Kliky, falešný a za 40 grošů.", "kdyz": "papir&&!propustka", "pod": true },
+  { "text": "Podpis mám. Kubát mi zvedne bránu.", "kdyz": "propustka&&!vpusten" },
+
+  { "text": "Kubát platí za každé nové místo na mapě.", "kdyz": "papir&&mapa_novych>0" },
+  { "text": "Rozhlédnout se po velkém městě: {ctvrti_n} ze 6 čtvrtí.", "kdyz": "vpusten&&ctvrti_n<6" },
+  { "text": "Mistrovské kusy na trámu u Hromka: {mistr_n} z 5. Pak dá kladivo.", "kdyz": "stav==mesto&&hromek&&!kladivo" },
+  { "text": "V kovárně berou každého, kdo unese kladivo.", "kdyz": "stav==mesto&&!hromek" },
+  { "text": "Na ponku si můžu ukovat vlastní věc.", "kdyz": "kladivo" },
+  { "text": "Někdo umí světlo, které nehřeje. Prý v kamenném kruhu.", "kdyz": "papir&&!kouzlo" }
+ ]
+}
