@@ -4,6 +4,7 @@ import { C } from './palette.js';
 import { POSES, blend, drawHero, OX, OY } from './rig.js';
 import { heroPose, contactPose, swoosh } from './heroview.js';
 import { drawFoe, layDown } from './foes.js';
+import { paintCast, paintKnots } from './spells.js';
 
 const { R3, B2, B5, A2, P4 } = C;
 const step = (v, n = 12) => Math.floor(v * n) / n, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -65,6 +66,8 @@ export class HeroArt {
       const a = this.thread[i - 1], b = this.thread[i];
       easel.seg(easel.wx(a.x), a.y, easel.wx(b.x), b.y, R3);
     }
+    if (v.mana > 0) paintKnots(easel, this.thread, v.mana, this.t);
+    if (v.anim === 'cast') paintCast(easel, v, this.t);
     if (this.arc && !this.arc.done) swoosh(this.arc.key, Math.max(0, this.arc.age), LINGER, (x, y, c) => easel.put(easel.wx(v.x) + x * v.facing, v.y + y, c, 3));
   }
   /** Obraz po úskoku: rastr v jedné barvě, řídne. Po dokonalém úskoku svítí. */

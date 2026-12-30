@@ -24,6 +24,7 @@ npm test
 | těžký úder, podržením se nabije | stisk kolečka nebo R (nebo K) |
 | kryt, na poslední chvíli odražení | pravé tlačítko nebo F (nebo L) |
 | úhyb | Shift |
+| kouzlo, až se ho hrdina naučí | C (podržet: celé slovo) |
 | promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
 | pauza | Esc |
 

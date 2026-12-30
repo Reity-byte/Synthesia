@@ -1,3 +1,5 @@
+import { WILD_MOVES } from './wild.js';
+
 /*
  * Attacks. Times in seconds, distances in px, box relative to the feet, facing right.
  *   startup / active / recovery   phase lengths
@@ -103,4 +105,6 @@ export const MOVES = {
                telegraph: 'unblockable', wallStagger: 1.6 },
   vir:       { startup: 0.62, active: 0.62, recovery: 0.95, run: 95, keepGoing: true, through: true, box: { x: -44, y: -30, w: 88, h: 18 },
                damage: 17, guardDamage: 34, knock: [220, -100], stun: 0.34, hitstop: 0.09, armor: true, telegraph: 'heavy' },
+  // --- Venek: goblini, bandité, bestie ---
+  ...WILD_MOVES,
 };

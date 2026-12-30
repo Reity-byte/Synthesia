@@ -1,3 +1,5 @@
+import { WILD_ENEMIES } from './wild.js';
+
 /*
  * Enemies that share the brawler brain (src/enemy.js).
  *   attacks   range [min,max] from body to body, weight = how often, cooldown in s
@@ -90,5 +92,6 @@ export const ENEMIES = {
       { move: 'vir', range: [0, 62], weight: 5, cooldown: 2.6, phase: 2 },
     ],
   },
+  ...WILD_ENEMIES,
   dummy: { name: 'Slaměný panák', w: 14, h: 28, hp: 9999, poise: 60, poiseRegen: 40, stagger: 0.9, passive: true, attacks: [] },
 };

@@ -63,6 +63,7 @@ export class Game {
   save() {
     if (!this.run || !['play', 'paused'].includes(this.mode)) return;
     this.run.today.hp = Math.ceil(this.player.hp);
+    if (this.player.magic) this.run.today.mana = this.player.mana;
     this.store.save(this.run);
   }
 
@@ -155,8 +156,20 @@ export class Game {
     if (this.run) this.run.today.coins += amount;
     const at = { who: enemy.id, x: enemy.x, y: enemy.y };
     this.bus.emit('enemy.died', { ...at, kind: enemy.kind, by });
+    if (enemy.def.splits) this.split(enemy);
     if (amount) this.bus.emit('coins', { ...at, amount });
     this.save();
+  }
+
+  /** What crawls out of a fallen enemy. */
+  split(enemy) {
+    const { kind, count } = enemy.def.splits;
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 ? 1 : -1, e = new Enemy(this, { id: `${enemy.id}-${i}`, kind, px: enemy.x + side * 8, py: enemy.y });
+      Object.assign(e, { zone: enemy.zone, floor: enemy.floor, awake: true, think: 1 + i * 0.4, fought: enemy.fought, pack: enemy.pack });
+      e.takePush(side, [130, -170]);
+      this.enemies.push(e);
+    }
   }
 
   // --- feel -------------------------------------------------------------
@@ -189,7 +202,7 @@ export class Game {
         this.bus.emit('return.begin', this.returnInfo());
       }
     } else if (this.mode === 'knockedOut' && this.modeT >= KNOCKED_OUT) {
-      this.run.today.hp = null;
+      this.run.today.hp = null; this.run.today.mana = undefined;
       this.loadWorld({ wake: true });
       this.setMode('play');
       this.save();
@@ -324,6 +337,7 @@ export class Game {
     const p = this.player, t = this.run?.today, prop = this.mode === 'play' ? this.usable() : null;
     return {
       mode: this.mode, modeT: this.modeT, hp: p.hp, maxHp: p.maxHp, guard: p.guard, maxGuard: FEEL.guardMax,
+      mana: p.magic ? p.mana : 0, maxMana: p.magic?.max ?? 0,
       combo: this.combo, coins: t?.coins ?? 0, day: t?.day ?? 1, minutes: Math.floor(t?.minutes ?? 420),
       difficulty: this.run?.difficulty ?? null, returnsLeft: this.run ? returnsLeft(this.run) : 0, hasSave: Boolean(this.run),
       prompt: prop ? { text: prop.use.text, x: prop.px, y: prop.py - 30,

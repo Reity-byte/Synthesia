@@ -263,3 +263,8 @@ Zkušební ring je `levels/ohrada.js`: `ohrada('jira' | 'vrana' | 'zvon')`.
 - **Mince** za Jíru (6) a Vránu (10) přičítá jádro samo a pošle `coins`. Nepřičítejte je podruhé.
 - Z kůlu srazí hrdinu každý soupeř tahem `perch` (`post.shake`). Kůl tedy není bezpečné místo.
 - `through: true` u útoku (Zvonův `retez`): jeden dobře načasovaný úskok projde celým útokem, další zásahy už hrdinu neberou.
+
+## 9. Venek a magie
+- `data/wild.js` přidává nepřátele a útoky, `enemies.js` a `moves.js` je jen rozbalí. Nové klíče (`sight`, `splits`, `sigil`, `throw.y`, `throw.gravity`) popisuje hlavička souboru.
+- Kouzla jsou v `data/spells.js`, chování v `src/magic.js`. Hrdina čaruje, jen když je `game.heroMods.magic = { spell, max, power, blood }`, jinak `null`. Akce se jmenuje `magic` (klávesa C).
+- Události: `cast.start`, `cast.full`, `cast { spell, form, word }`, `mana`, `magic.empty`, `sigil`, `sigil.burst`, `bolt.end`.

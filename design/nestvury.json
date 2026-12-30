@@ -1,0 +1,379 @@
+{
+ "verze": 1,
+ "poznamka": "Nestvůry, bandité a první magie. xp za kus; korist: [surovina, šance, kusů]; lup = jaký díl grošů vezmou, když hrdinu omráčí.",
+ "xp": {
+  "goblin": 16,
+  "prakac": 14,
+  "svetlonos": 70,
+  "cepnik": 26,
+  "kusnik": 26,
+  "sliz": 20,
+  "slizek": 3,
+  "rudozrout": 60,
+  "hejkal": 110
+ },
+ "korist": {
+  "goblin": [
+   [
+    "zub_goblini",
+    0.55,
+    1
+   ],
+   [
+    "latka_goblini",
+    0.45,
+    1
+   ]
+  ],
+  "prakac": [
+   [
+    "latka_goblini",
+    0.6,
+    1
+   ],
+   [
+    "zub_goblini",
+    0.3,
+    1
+   ]
+  ],
+  "svetlonos": [
+   [
+    "krystal_many",
+    1,
+    1
+   ],
+   [
+    "latka_hedvabi",
+    0.5,
+    1
+   ]
+  ],
+  "cepnik": [
+   [
+    "latka_platno",
+    0.7,
+    1
+   ]
+  ],
+  "kusnik": [
+   [
+    "latka_modra",
+    0.45,
+    1
+   ],
+   [
+    "latka_platno",
+    0.4,
+    1
+   ]
+  ],
+  "sliz": [
+   [
+    "krystal_many",
+    0.18,
+    1
+   ],
+   [
+    "jantar",
+    0.22,
+    1
+   ]
+  ],
+  "rudozrout": [
+   [
+    "ruda_stribro",
+    1,
+    2
+   ],
+   [
+    "ruda_modra",
+    0.6,
+    1
+   ],
+   [
+    "krystal_many",
+    0.2,
+    1
+   ]
+  ],
+  "hejkal": [
+   [
+    "drevo_tis",
+    1,
+    2
+   ],
+   [
+    "jantar",
+    0.8,
+    1
+   ],
+   [
+    "krystal_many",
+    0.5,
+    1
+   ],
+   [
+    "oko_draci",
+    0.06,
+    1
+   ]
+  ]
+ },
+ "lup": {
+  "goblini": 0.25,
+  "bandite": 0.4
+ },
+ "soumrak": 1110,
+ "magie": {
+  "uzly": 3,
+  "pustil": {
+   "uzly": 4,
+   "sila": 1
+  },
+  "lucerna": {
+   "uzly": 3,
+   "sila": 1.6,
+   "krev": 3
+  },
+  "um": 0.06
+ },
+ "napoveda": [
+  "C: jiskra. Stojí jeden uzel na niti.",
+  "Podržet C: celé slovo. Stojí tři uzly."
+ ],
+ "napoveda_nabiti": "Uzly se vracejí, když rány dopadají.",
+ "dosah": 170,
+ "pokrik": {
+  "goblin": [
+   "Moje hrnec!",
+   "Boty! Má boty!",
+   "Kdo sní, toho sním!"
+  ],
+  "prakac": [
+   "Hlavu, hlavu!",
+   "Mám ještě kámen!"
+  ],
+  "cepnik": [
+   "Na pole nesmím. Tak mlátím tady.",
+   "Sežeň si vlastní cestu."
+  ],
+  "kusnik": [
+   "Stůj, nebo stůj.",
+   "Šipky jsou drahé. Nehýbej se."
+  ],
+  "svetlonos": [
+   "Cink."
+  ],
+  "hejkal": [
+   "Hééééj!"
+  ]
+ },
+ "jmena": {
+  "svetlonos": "Světlonoš",
+  "bludicka": "Bludička",
+  "goblin": "Goblin",
+  "prakac": "Goblin",
+  "cepnik": "Sedlák",
+  "kusnik": "Zběh",
+  "hejkal": "Hejkal"
+ },
+ "dialogy": {
+  "nestvury.kruh": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Světlo, které nehřeje. Nevím, co to je. A přitom vím, jak to zní."
+    },
+    {
+     "kdo": "svetlonos",
+     "text": "Nešlapat. Kruh ještě schne."
+    },
+    {
+     "kdo": "svetlonos",
+     "text": "Ona cinkne, když někdo umře. Ty cinkáš pořád. Proč ty cinkáš pořád?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co máš v té lucerně?",
+     "do": "nestvury.kruh.co"
+    },
+    {
+     "text": "Pusť to světlo.",
+     "do": "nestvury.kruh.pust"
+    },
+    {
+     "text": "[Vzpomínka] Kruh udeří tam, kde stojím.",
+     "do": "nestvury.kruh.vim",
+     "kdyz": "zna_kruh&&navraty>0"
+    },
+    {
+     "text": "Radši půjdu.",
+     "do": "nestvury.kruh.jdu"
+    }
+   ]
+  },
+  "nestvury.kruh.co": {
+   "radky": [
+    {
+     "kdo": "svetlonos",
+     "text": "Kus zvonu, který se nenaučil mlčet. Našel já. Krmil já."
+    },
+    {
+     "kdo": "svetlonos",
+     "text": "Teď chce tebe. To se nedělá!"
+    }
+   ],
+   "do": "@nestvury_boj"
+  },
+  "nestvury.kruh.pust": {
+   "radky": [
+    {
+     "kdo": "svetlonos",
+     "text": "Pustit? A čím bych pak byl?"
+    },
+    {
+     "kdo": "svetlonos",
+     "text": "Goblin. Zase jenom goblin."
+    }
+   ],
+   "do": "@nestvury_boj"
+  },
+  "nestvury.kruh.vim": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Klekneš, sáhneš do lucerny a kruh vyroste pode mnou. Pak už stačí jen odejít."
+    },
+    {
+     "kdo": "svetlonos",
+     "text": "…Tohle ještě nebylo. Tohle ještě nebylo!"
+    }
+   ],
+   "do": "@nestvury_znam"
+  },
+  "nestvury.kruh.jdu": {
+   "radky": [
+    {
+     "kdo": "svetlonos",
+     "text": "Ano. Jdi. Cinkej jinde."
+    }
+   ],
+   "do": "@nestvury_odejit"
+  },
+  "nestvury.lucerna": {
+   "radky": [
+    {
+     "kdo": "bludicka",
+     "text": "Tebe znám. Tebe už jsem zvonila."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kdy?"
+    },
+    {
+     "kdo": "bludicka",
+     "text": "Ráno. Vždycky ráno."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Nit na zápěstí se zauzlila. Sama. A uzly svítí."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Otevřít dvířka.",
+     "do": "nestvury.lucerna.pustit"
+    },
+    {
+     "text": "Vzít lucernu s sebou.",
+     "do": "nestvury.lucerna.vzit"
+    },
+    {
+     "text": "Nechat ji stát.",
+     "do": "nestvury.lucerna.nechat"
+    }
+   ]
+  },
+  "nestvury.lucerna.pustit": {
+   "radky": [
+    {
+     "kdo": "bludicka",
+     "text": "Jedno slovo ti nechám. Říkej ho nahlas, ať vím, kde jsi."
+    },
+    {
+     "kdo": "mysl",
+     "text": "V prázdné lucerně zůstal malý zvonek. Nezvoní. Jen poslouchá."
+    }
+   ],
+   "do": "@nestvury_pustit"
+  },
+  "nestvury.lucerna.vzit": {
+   "radky": [
+    {
+     "kdo": "bludicka",
+     "text": "Tak dobře. Budu svítit. Ale svítí se z něčeho."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Sklo je teplé jako ruka. Jeden střep se odlomil a zůstal v dlani."
+    }
+   ],
+   "do": "@nestvury_vzit"
+  },
+  "nestvury.lucerna.nechat": {
+   "radky": [
+    {
+     "kdo": "bludicka",
+     "text": "Počkám. Umím to líp než ty."
+    }
+   ],
+   "do": "@nestvury_nechat"
+  },
+  "nestvury.okraden": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Leží se tu dobře. Někdo mi přendal boty na opačné nohy."
+    },
+    {
+     "kdo": "mysl",
+     "text": "A měšec je lehčí. Goblini."
+    }
+   ],
+   "do": "@konec"
+  },
+  "nestvury.okraden_nic": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Goblini nenašli nic, co by se dalo vzít. Aspoň mi zapletli vlasy."
+    }
+   ],
+   "do": "@konec"
+  },
+  "nestvury.obran": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Vyhodili mě na stezku. Měšec prohledali pečlivě, skoro slušně."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Nechali mi na cestu do města. To je horší, než kdyby nenechali nic."
+    }
+   ],
+   "do": "@konec"
+  },
+  "nestvury.obran_nic": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Bandité mi do prázdného měšce hodili groš. Z lítosti."
+    }
+   ],
+   "do": "@nestvury_gros"
+  }
+ }
+}

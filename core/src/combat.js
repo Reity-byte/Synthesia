@@ -1,4 +1,5 @@
 import { FEEL } from './player.js';
+import { MANA } from './magic.js';
 import { clamp, lerp, overlap } from './physics.js';
 
 export function resolveCombat(game) {
@@ -23,7 +24,7 @@ function strike(game, attacker, target) {
       // Not marked as hit: leaving the dodge inside the blow still hurts, except in one too long and wide to cross (`through`).
       if (m.through) a.hit.add(target.id);
       attacker.onResult?.('dodged');
-      if (!target.perfect) { target.perfect = true; game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
+      if (!target.perfect) { target.perfect = true; target.gainMana(MANA.dodge); game.bus.emit('perfectDodge', at); game.slow(0.4, 0.22); }
       return;
     }
     if (target.invulnT > 0) return;
@@ -43,6 +44,7 @@ function guard(game, attacker, player, m, dir, at) {
   if (player.parryT > 0) {
     player.guard = Math.min(player.maxGuard, player.guard + 25);
     player.sinceGuard = FEEL.parryCooldown;    // a good parry is ready again at once
+    player.gainMana(MANA.parry);
     game.bus.emit('parry', at);
     game.freeze(0.11); game.slow(0.35, 0.3); game.camera.shake(0.35, dir);
     attacker.takePush(player.facing, [110, 0]);
@@ -107,6 +109,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);
   enemy.pressure++;
+  if (attacker === game.player) attacker.gainMana(a.name === 'heavy' || a.name === 'slam' ? MANA.heavy : MANA.light);
   if (!critical) enemy.poise -= m.poise * scale;
   if (m.hover && !attacker.onGround) attacker.vy = m.hover;
   game.addCombo();

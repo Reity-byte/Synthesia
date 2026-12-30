@@ -2,11 +2,11 @@
 // Jiskry a tvary jdou do vrstvy RAW (nesvítí se, v šeru nezhasnou), prach zůstává ve světle světa.
 // Efekty si zároveň pamatují, koho rána zasáhla: touch(view) mu přidá bliknutí, třes, trhnutí a vlání.
 import { C } from './palette.js';
-const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3 } = C;
+const { P1, P4, B1, B2, B3, B4, B5, W2, W3, W4, W5, F2, F3, F4, A3, R2, R3, X1, X2 } = C;
 const RAW = 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = { vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
-const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir']);
-const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
+const HEAD = { goblin: 34, prakac: 32, svetlonos: 44, cepnik: 46, kusnik: 44, sliz: 26, slizek: 16, rudozrout: 42, hejkal: 72, vorar: 42, jiskra: 40, rytir: 46, klin: 44, sojka: 38, jira: 42, vrana: 36, zvon: 64, dummy: 48, starosta: 48 };
+const HEAVY = new Set(['light3', 'heavy', 'slam', 'lopata', 'beran', 'srdce', 'rozmach', 'slet', 'haymaker', 'charge', 'uder_na_zvon', 'podmet', 'preskok', 'ohen', 'sek', 'stit', 'klani', 'vir', 'kotoul', 'lucerna', 'cep', 'placnuti', 'chramst', 'valeni', 'drapanec', 'hejkani', 'koreny', 'kruh', 'krystaly', 'jiskraPlna']);
+const SPINS = new Set(['retez', 'vir', 'hvezda', 'ohen', 'kotoul', 'valeni', 'hejkani']);   // točí se nebo trvá: průběh se po zásahu nepřeskakuje
 
 export class Effects {
   constructor(bus, easel) {
@@ -47,6 +47,12 @@ export class Effects {
     bus.on('guardBreak', e => { touching(e); const [x, y] = at(e), dir = way(e); react(e.target, { power: 1, dir, flinch: 0 }); this.mark('fan', x, y, dir, 24, B5, F2, 11); this.mark('bar', x, y, dir, 15, F2, W5, 9); for (let i = 0; i < 14; i++) this.spark(x, y, rnd(-2.6, 2.6), -rnd(.4, 3.6), i & 1 ? F2 : W5, rnd(14, 26), .16); });
     bus.on('stagger', e => { if (e.cause !== 'wall') return; const y = e.y - easel.drop, s = this.seen.get(e.who), x = e.x + (s?.facing ?? 1) * 14; react(e.who, { power: 1, dir: -(s?.facing ?? 1), white: false }); this.mark('cross', x, y - 20, 1, 20, B5, W5, 9); for (let i = 0; i < 12; i++) this.add(x, y - rnd(6, 30), -(s?.facing ?? 1) * rnd(.4, 3), -rnd(.6, 3), i % 3 ? W4 : W2, rnd(22, 40), .14, 2); this.ridge(x, y, 5, 2.4); });
     bus.on('enemy.died', e => { const [x, y] = at(e); this.mark('cross', x, y - 20, 1, 34, B5, F4, 13); this.mark('ring', x, y - 20, 1, 38, B4, W5, 15); });
+    // magie: jediné místo, kde smí svítit cizí zelená
+    bus.on('cast.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x, s.y - 18, 1, 20, B5, X2, 10); });
+    bus.on('cast', e => { const s = this.seen.get(e.who); if (!s) return; const big = e.form === 'full', x = s.x + s.facing * 15, y = s.y - 17; this.mark(big ? 'ring' : 'glare', x, y, s.facing, big ? 30 : 13, B5, X2, big ? 13 : 6); for (let i = 0; i < (big ? 18 : 6); i++) this.spark(x, y, -s.facing * rnd(.2, 2.6), rnd(-1.8, 1.2), i & 1 ? X2 : X1, rnd(10, 22)); });
+    bus.on('bolt.end', e => { const y = e.y - easel.drop; this.mark('ring', e.x, y, 1, e.kind.endsWith('Plna') ? 26 : 13, X2, X1, 9); this.spray(e.x, y, 9, X2, 1.7); });
+    bus.on('sigil.burst', e => { const [x, y] = at(e); if (e.kind === 'koreny') return this.ridge(x, y, 7, 2.4); for (let i = 0; i < 14; i++) this.spark(x + rnd(-20, 20), y, rnd(-.5, .5), -rnd(2, 5), i & 1 ? X2 : B5, rnd(12, 24), .1); });
+    bus.on('magic.empty', e => { const s = this.seen.get(e.who); if (s) this.spray(s.x + s.facing * 10, s.y - 16, 4, X1, .7); });
     bus.on('charge.full', e => { const s = this.seen.get(e.who); if (s) this.mark('ring', s.x - s.facing * 9, s.y - 19, 1, 13, B5, R3, 9); });
     bus.on('swing', e => this.#swing(e));
     bus.on('coins', e => { const [x, y] = at(e); for (let i = 0; i < Math.min(9, e.amount); i++) this.add(x, y - 12, rnd(-1, 1), rnd(-3, -1.6), i % 3 ? F3 : F4, 50, .14, 2); });
@@ -64,6 +70,9 @@ export class Effects {
     if (e.move === 'bodnuti' || e.move === 'stit') for (let i = 0; i < 5; i++) this.puff(x - f * rnd(6, 14), y, -f * rnd(.4, 1.6), -rnd(0, .4), rnd(1.4, 2.4));
     if (e.move === 'sek') this.later.push({ t: 4, do: () => { const X = x + f * 46; this.mark('crack', X, y, 0, 13, B5, W5, 8); for (let i = 0; i < 10; i++) this.add(X, y - 2, rnd(-1.8, 1.8), -rnd(1, 3.4), i % 3 ? W3 : W5, rnd(22, 40), .17, i % 3 ? 1 : 2); } });
     if (e.move === 'ohen') for (let i = 0; i < 26; i++) this.add(x + f * rnd(20, 66), y - rnd(12, 34), f * rnd(.4, 2), -rnd(.3, 1.6), [F4, F3, F2][i % 3], rnd(16, 40), -.01, 1, 'spark');
+    if (e.move === 'cep' || e.move === 'mlaceni') { const X = x + f * 46; if (e.move === 'cep') this.later.push({ t: 5, do: () => { this.ridge(X, y, 7, 2.6); this.mark('crack', X, y, 0, 15, B5, W5, 8); } }); else for (let i = 0; i < 5; i++) this.puff(X - f * rnd(0, 26), y, f * rnd(.4, 1.6), -rnd(.1, .6), rnd(1.2, 2.4)); }
+    if (e.move === 'hejkani') for (let i = 0; i < 26; i++) this.add(x + f * rnd(14, 90), y - rnd(2, 56), f * rnd(2, 5), rnd(-.9, .5), i % 3 ? W4 : B4, rnd(16, 34), .03, i % 4 ? 1 : 2);
+    if (e.move === 'krystaly' || e.move === 'koreny') this.ridge(x + f * 16, y, 8, 3);
     if (e.move === 'kopanec') for (let i = 0; i < 4; i++) this.puff(x - f * 6, y, -f * rnd(.3, 1.2), 0, 2);
   }
 
@@ -117,7 +126,7 @@ export class Effects {
       if (this.clock - s.stamp > 60) { this.seen.delete(id); continue; }
       if (s.hit && ++s.hit.t > 20) s.hit = null; if (s.perfect > 0) s.perfect--; if (s.landed > 0) s.landed--;
       s.swing += (clamp(s.vx * s.facing / -24, -8, 8) - s.sway) * .16; s.swing *= .78; s.sway += s.swing;   // látka dobíhá za tělem
-      if ((s.anim === 'beran' || s.anim === 'klani') && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
+      if (['beran', 'klani', 'kotoul', 'valeni'].includes(s.anim) && s.phase === 'active' && this.clock % 3 === 0) this.puff(s.x - s.facing * 12, s.y, -s.facing * rnd(.4, 1.4), -rnd(0, .5), rnd(2, 3.4));
       if (s.anim === 'charge' && s.team === 'hero' && this.clock % 4 === 0) { const a = rnd(0, 6.28); this.add(s.x - s.facing * 9 + Math.cos(a) * 17, s.y - 19 + Math.sin(a) * 17, -Math.cos(a) * 1.9, -Math.sin(a) * 1.9, this.clock % 8 ? B4 : R3, 8, 0, 1, 'spark'); }
     }
   }
