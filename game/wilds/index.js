@@ -1,4 +1,5 @@
 // Venek: chození mezi místy, papírová mapa, cíl a zapojení systémů (lov, těžba, nestvůry...). Pravidla jednotlivých systémů tu nejsou.
+import { LAST_MINUTE } from '../../core/src/save.js';
 import { parseLevel } from '../../core/src/level.js';
 import { Enemy } from '../../core/src/enemy.js';
 import { moodAt } from '../../art/scenes/sky.js';
@@ -11,7 +12,7 @@ import { wildLevel } from './levels.js';
 import { HOMELAND, NODES, PLACES, SHAFTS, WICKET, arrival, exitX, wayTo } from './places.js';
 import { SYSTEMS } from './systems.js';
 
-const LAST_MINUTE = 1434, NEAR_MARK = 90;
+const NEAR_MARK = 90;
 const hash = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 function seeded(seed) { return () => { let t = seed = (seed + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -101,9 +102,8 @@ export class Wilds {
     this.game.save();
   }
   update(dt) {
-    const { game, place } = this, { player: p } = game, { today } = this.run;
+    const { game, place } = this, { player: p } = game;
     if (!place) return;
-    if (today.minutes < 420 || today.minutes > LAST_MINUTE) today.minutes = LAST_MINUTE;     // po půlnoci čeká noc, dokud si hrdina nelehne
     this.arrived += dt; this.#where(place.id, { x: Math.round(p.x), y: place.height ? Math.round(p.y) : undefined });
     if (this.fresh && this.arrived > 1.2 && !game.nearestFoe()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
     for (const m of Object.values(this.map.marks)) if (!m.known && m.place === place.id && Math.abs(m.x - p.x) < NEAR_MARK) { m.known = true; this.story.sound('ui.page'); }

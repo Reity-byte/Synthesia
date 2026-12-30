@@ -117,7 +117,7 @@ renderer.placeholderHud = false;   // vypne dočasné UI
   modeT,                    // sekundy v tomto režimu
   hp, maxHp, guard, maxGuard,
   combo,                    // počet zásahů v řadě
-  coins, day, minutes,      // minutes = čas dne, 0..1439
+  coins, day, minutes,      // minutes = čas dne, 420..1434, další den začíná jen spánkem
   difficulty,               // 'normal' | 'easy' | null
   returnsLeft,              // číslo, nebo Infinity
   hasSave,

@@ -156,3 +156,9 @@ test('nit ve štole vede do druhého patra přes komín', () => {
   const { x, here } = wilds.lead(); assert.ok(!here); assert.ok(SHAFTS.some(([a, b]) => x > a && x < b));
   v.game.player.y = 496; assert.equal(wilds.lead().x, PLACES.stola.width);
 });
+
+test('otevřená mapa ani rozhovor v noci nepřetočí den', () => {
+  const v = outside(); leave(v); v.story.wilds.go('stola'); v.run(1); const { today } = v.game.run; today.minutes = 1430;
+  let low = Infinity; v.ui.show('map'); v.run(20, () => { low = Math.min(low, today.minutes); }); v.story.free(); v.run(2, () => { low = Math.min(low, today.minutes); });
+  assert.ok(low >= 1430, `hodiny spadly na ${low}`); assert.equal(today.minutes, 1434);
+});

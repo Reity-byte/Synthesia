@@ -537,3 +537,11 @@ test('levels: the arena is valid and mistakes are reported', () => {
   assert.throws(() => parseLevel({ id: 'a', rows: ['.?'], entities: [] }), /"\?" at 1,0/);
   assert.throws(() => parseLevel({ id: 'a', rows: ['..'], entities: [] }), /exactly one player/);
 });
+
+test('the day stops before midnight and never wraps, even with a menu open or after long work', () => {
+  const w = world(), { today } = w.game.run;
+  today.minutes = 1430; const release = w.game.lockControl(); w.sim(20); assert.equal(today.minutes, 1434); release();
+  today.minutes += 45; w.sim(.1); assert.equal(today.minutes, 1434);
+  today.minutes = 12; w.sim(.1); assert.equal(today.minutes, 1434, 'an old save from after midnight waits in the night too');
+  w.game.sleep(); w.sim(.5); near(w.game.run.today.minutes, 420, 1);
+});
