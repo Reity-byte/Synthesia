@@ -1,0 +1,228 @@
+{
+ "minut": 60,
+ "strop": 2,
+ "prirustek": [
+  {
+   "od": 0.85,
+   "kolik": 0.34,
+   "nadpis": "Poctivá dřina",
+   "slova": [
+    "Ty jo. To bych dneska nedal ani já.",
+    "Zejtra to ucejtíš. A pozejtří to uviděj ostatní.",
+    "Čistý. Od začátku do konce."
+   ]
+  },
+  {
+   "od": 0.6,
+   "kolik": 0.24,
+   "nadpis": "Dobrá práce",
+   "slova": [
+    "Dobrý. Tělo si to přes noc přebere.",
+    "Jde ti to líp než mně po obědě.",
+    "Dobře! Teď hodně jez a hodně spi."
+   ]
+  },
+  {
+   "od": 0.4,
+   "kolik": 0.12,
+   "nadpis": "Ujde to",
+   "slova": [
+    "Něco z toho v tobě zůstane.",
+    "Šlo to. Trochu bokem, ale šlo.",
+    "Zejtra to bude lehčí. Neboj."
+   ]
+  },
+  {
+   "od": 0,
+   "kolik": 0,
+   "nadpis": "Nic moc",
+   "slova": [
+    "To nic. Já se učil měsíc nespadnout.",
+    "Pardon. Asi jsem špatně počítal.",
+    "Hlavně že máš obě nohy."
+   ]
+  }
+ ],
+ "nocni": {
+  "klada": "Přes noc zesílíš.",
+  "hrazda": "Přes noc povyrosteš.",
+  "nic": "Z tohohle se neroste.",
+  "strop": "Tady už jsi na vrcholu."
+ },
+ "rano": {
+  "vyska": [
+   "Protáhl{|a} jsem se. Země je o kousek dál.",
+   "Rukávy mi končí dřív než včera."
+  ],
+  "svaly": [
+   "Ramena bolí. A je jich víc.",
+   "Ten hadr mi býval volnější."
+  ],
+  "oboje": [
+   "Celý tělo bolí. A je ho víc než včera."
+  ],
+  "strop": [
+   "Víc už ze mě nebude. Stačí to."
+  ]
+ },
+ "klada": {
+  "tempo": [
+   0.8,
+   0.85,
+   1,
+   0.78,
+   1.12,
+   0.72,
+   1.25,
+   0.66
+  ],
+  "slova": {
+   "skvele": [
+    "{n}!"
+   ],
+   "dobre": [
+    "{n}."
+   ],
+   "nizko": [
+    "Vejš! Až k provazu."
+   ],
+   "pustil": [
+    "Pozor na nohy!"
+   ],
+   "prevazil": [
+    "Moc! Jde to přes tebe!"
+   ]
+  },
+  "pocty": [
+   "Jedna",
+   "Dva",
+   "Tři",
+   "Čtyři",
+   "Pět",
+   "Šest",
+   "Sedm",
+   "Osm"
+  ]
+ },
+ "hrazda": {
+  "sekund": 20,
+  "strky": [
+   [
+    1.2,
+    1.38
+   ],
+   [
+    3.9,
+    1.8
+   ],
+   [
+    6.8,
+    1.5
+   ],
+   [
+    9.2,
+    2.28
+   ],
+   [
+    12.2,
+    1.68
+   ],
+   [
+    14.4,
+    2.28
+   ],
+   [
+    17.1,
+    1.92
+   ]
+  ],
+  "slova": {
+   "strk": [
+    "Pardon!",
+    "Pardon!",
+    "Vítr!",
+    "Pardon, pardon!",
+    "Drž se!"
+   ],
+   "pul": "Půlka!",
+   "konec": "Ještě tři vteřiny!",
+   "pad": "Pardon! Žiješ?"
+  }
+ },
+ "dialogy": {
+  "mesto.klada": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Teď všichni koukají do kruhu. Kláda počká.",
+     "kdyz": "kruh_plny"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Ruce se mi ještě třesou. Až zítra.",
+     "kdyz": "!kruh_plny&&klada_dnes"
+    },
+    {
+     "kdo": "mysl",
+     "text": "{Sám|Sama} ji nezvednu. Jíra tu bývá do pěti.",
+     "kdyz": "!kruh_plny&&!klada_dnes&&!jira_tu"
+    }
+   ],
+   "do": "@konec"
+  },
+  "mesto.hrazda": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Teď všichni koukají do kruhu. Hrazda počká.",
+     "kdyz": "kruh_plny"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Prsty už dneska nic neudrží. Až zítra.",
+     "kdyz": "!kruh_plny&&hrazda_dnes"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Bez Jíry se tu jen houpu. Bývá tu do pěti.",
+     "kdyz": "!kruh_plny&&!hrazda_dnes&&!jira_tu"
+    }
+   ],
+   "do": "@konec"
+  },
+  "vycvik.klada": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Chceš zesílit? Ukážu ti, jak jsem zesílil já."
+    },
+    {
+     "kdo": "jira",
+     "text": "Zvedej, až se kláda dotkne provazu. Tam ji pusť. Osmkrát."
+    },
+    {
+     "kdo": "jira",
+     "text": "Sval neroste u klády, ale v posteli. Takže se pak vyspi."
+    }
+   ],
+   "do": "@zacit"
+  },
+  "vycvik.hrazda": {
+   "radky": [
+    {
+     "kdo": "jira",
+     "text": "Kdo spí v louži, ten se scvrkne. Vytáhneme tě zpátky."
+    },
+    {
+     "kdo": "jira",
+     "text": "Vis rovně jako prádlo. Já do tebe budu strkat. Pardon předem."
+    },
+    {
+     "kdo": "jira",
+     "text": "Když se rozhoupeš, zaber proti tomu. A ráno budeš delší."
+    }
+   ],
+   "do": "@zacit"
+  }
+ }
+}

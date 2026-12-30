@@ -9,13 +9,16 @@ import { alley, town, yard, HOME, NIGHT_START } from './levels.js';
 import { TownLife, fill } from './town-life.js';
 import * as work from './work/index.js';
 import { Ambush } from './work/ambush.js';
+import vycvik from '../design/vycvik.json' with { type: 'json' };
+import { bodyOfRun, grow, roomFor } from './work/drill.js';
+import { trainVars } from './work/training.js';
 import vydelky from '../design/vydelky.json' with { type: 'json' };
 import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
-const NODES = { ...data.dialogy, ...mesto.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
+const NODES = { ...data.dialogy, ...mesto.dialogy, ...vycvik.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
 const say = id => data.dialogy[id].radky[0].text;
 const CLOCK = { cesta: 540, tutorial: 600, jira: 720, koryto: 870, vrana: 960, zvon: 1110, osud: 1200, konec: 1275 };
 const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle'] };   // poražení postávají u provazů a koukají
@@ -97,7 +100,7 @@ export class Story {
   vars() {
     const f = this.flags, knows = id => this.run.knowledge.includes(id);
     return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.run.today.coins, zabil_zvon: knows('zabil_zvon') ? 1 : 0,
-      ...this.life.vars(), ...this.ambush.vars(),
+      ...this.life.vars(), ...this.ambush.vars(), ...trainVars(this.game),
       jira_porazen: knows('jira_porazen'), vrana_vyresena: knows('vrana_vyresena'), dohoda_splnena: Boolean(f.dohoda_splnena) };
   }
   talk(start) {
@@ -242,9 +245,22 @@ export class Story {
       if (flags.stage !== 'mesto') { this.barkState = null; delete flags.armed; delete flags.zvonem; }
       Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined });
       this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
+      const before = bodyOfRun(this.run), grown = grow(this.run);
       game.run.today.minutes = 420; game.loadLevel(this.#townDef()); game.sleep();
       this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
+      if (grown) this.#stretch(before, grown);
     });
+  }
+  /** Ráno po výcviku: tělo se před očima protáhne do nové podoby. */
+  #stretch(before, grown) {
+    this.growing = { before, t: 0 };
+    const { rano } = vycvik, full = (grown.svaly && !roomFor(this.run, 'klada')) || (grown.vyska && !roomFor(this.run, 'hrazda')), lines = rano[full ? 'strop' : grown.svaly && grown.vyska ? 'oboje' : grown.svaly ? 'svaly' : 'vyska'];
+    this.later(1.1, () => { this.sound('hero.hint'); this.bark('hrdina', lines[this.run.today.day % lines.length], 3); });
+  }
+  /** Natrénovaná podoba pro kresbu: { vyska, svaly }. */
+  get body() {
+    const now = bodyOfRun(this.run), g = this.growing; if (!g || !this.run) return now;
+    const k = Math.max(0, Math.min(1, (g.t - .9) / .9)), e = k * k * (3 - 2 * k); return { vyska: g.before.vyska + (now.vyska - g.before.vyska) * e, svaly: g.before.svaly + (now.svaly - g.before.svaly) * e };
   }
   #travel(id) {
     if (!this.playing) return;
@@ -353,7 +369,7 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.release?.(); this.release = null; }
+  #clear() { this.growing = null; this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.release?.(); this.release = null; }
   /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
   hold() { this.#hold(); }
   free() { this.#hud(); }
@@ -364,6 +380,7 @@ export class Story {
   update(dt) {
     const { game } = this;
     if (game.mode === 'paused' || !this.run) return;
+    if (this.growing && (this.growing.t += dt) > 2) this.growing = null;
     if (this.barkState && (this.barkState.left -= dt) <= 0) this.barkState = null;
     if (game.mode === 'play' && this.afterKo) { const id = this.afterKo; this.afterKo = null; this.applyMods(); game.player.hp = game.player.maxHp; this.talk(id); }
     for (const t of [...this.timers]) if ((t.left -= dt) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); }
