@@ -15,6 +15,9 @@ import { SYSTEMS } from './wilds/systems.js';
 import { Thread } from './wilds/thread.js';
 import { gymMarks } from './work/training.js';
 import { createWild } from './scenes/wild.js';
+import { createCity } from './scenes/city.js';
+import { createKolbiste } from './scenes/kolbiste.js';
+import { CITY } from './city/places.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
@@ -49,7 +52,9 @@ export class Stage {
   get inAlley() { return this.game.level.id === 'ulicka'; }
   get inTown() { return this.game.level.id === 'mestecko'; }
   get inWild() { return this.game.level.wild; }
-  get scene() { if (this.inWild) return this.scenes[this.game.level.place] ??= createWild(this.easel, this.game.level.place); return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
+  get scene() { if (this.inWild) return this.scenes[this.game.level.place] ??= this.#site(this.game.level.place); return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
+  /** Krajina, čtvrť města, nebo Kolbiště: všechny scény mají stejný tvar. */
+  #site(id) { return id === 'kolbiste' ? createKolbiste(this.easel) : id in CITY ? createCity(this.easel, id) : createWild(this.easel, id); }
   get minutes() { return this.game.run?.today.minutes ?? 420; }
   /** Světlo jde za hodinami. Když příběh poskočí o hodiny, dožene je během pár vteřin, aby se nesetmělo naráz. */
   #clock(dt) {
@@ -145,9 +150,9 @@ export class Stage {
     this.screen.world(easel.fin, tall ? 0 : this.top, x - ix, y - iy, veil);
   }
   /** Zeptá se systémů venku; první odpověď platí. */
-  #each(fn) { const w = this.wilds; if (w?.place) for (const s of SYSTEMS) { const r = fn(s, w.worlds.get(s)); if (r) return r; } return null; }
-  #systems(layer) { const w = this.wilds; if (w?.place) for (const s of SYSTEMS) s.paint?.(this.easel, w.worlds.get(s), layer); }
-  #lights() { const w = this.wilds; return w?.place ? SYSTEMS.flatMap(s => s.lights?.(w.worlds.get(s)) ?? []).map(l => ({ ...l, x: l.x - this.easel.cam, y: l.y - this.easel.rise })) : []; }
+  #each(fn) { const w = this.wilds; if (w?.place) for (const s of w.active) { const r = fn(s, w.worlds.get(s)); if (r) return r; } return null; }
+  #systems(layer) { const w = this.wilds; if (w?.place) for (const s of w.active) s.paint?.(this.easel, w.worlds.get(s), layer); }
+  #lights() { const w = this.wilds; return w?.place ? w.active.flatMap(s => s.lights?.(w.worlds.get(s)) ?? []).map(l => ({ ...l, x: l.x - this.easel.cam, y: l.y - this.easel.rise })) : []; }
   /** Kreslí postavu ten systém, který ji zná. */
   #theirs(v) { return Boolean(this.#each((s, w) => s.figure?.(this.easel, v, w))); }
   #people(alpha) {
@@ -190,6 +195,7 @@ export class Stage {
     for (const p of [...game.props.filter(q => q.type === 'npc'), ...game.enemies]) into[p.kind] = this.above(p.px ?? p.x, (p.py ?? p.y) - this.easel.drop - (p.anim === 'sit' ? 32 : this.#height(p.kind)));
     into.dav = [240, 78];
     if (this.inTown) for (const [id, x, y] of this.scene.voices()) into[id] = this.above(x, y);
+    if (this.inWild) this.#each((s, w) => { for (const [id, [x, y]] of Object.entries(s.voices?.(w) ?? {})) into[id] = this.above(x, y); });
     return into;
   }
 }

@@ -123,6 +123,40 @@ export const PLACES = {
     room: 'stone', beds: { hush: () => 1.3, hearth: () => 0.8 },
     scatter: [['amb.ember', 0.8, 3, () => 1, 760], ['amb.drip', 1.5, 6, () => 0.7], ['amb.timber', 5, 14, () => 1], ['amb.mug', 6, 18, () => 0.6], ['amb.laugh', 10, 26, () => 0.45]],
   },
+  // The big city: stone streets, six districts. Every one is recognised with closed eyes.
+  hradby: {
+    room: 'stone', beds: { rain: (s) => s.rain, wind: () => 0.6 },
+    spots: [['crowdCalm', 1020, 120, 420, (s) => (day(s) ? 0.7 : 0.35)]],
+    scatter: [['amb.sparring', 3, 9, (s) => (day(s) ? 1 : 0.2), 660], ['amb.rope', 5, 14, () => 0.8], ['amb.crow', 14, 36, () => 0.7], ['amb.cart', 20, 50, (s) => (day(s) ? 0.7 : 0)], ['amb.crowd', 8, 20, () => 0.6, 1020], ['amb.dog', 26, 70, () => 0.7, 1740], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+  },
+  trh: {
+    room: 'yard', beds: { rain: (s) => s.rain, wind: () => 0.2 },
+    spots: [['market', 1070, 160, 620, (s) => (day(s) ? 1.1 : 0.15)], ['stream', 800, 24, 300, () => 0.9], ['tavernWall', 430, 40, 260, (s) => (s.time > EVENING ? 1 : 0.4)]],
+    scatter: [['amb.scale', 4, 11, (s) => (day(s) ? 0.9 : 0), 1070], ['amb.hen', 8, 22, (s) => (day(s) ? 0.7 : 0), 2160], ['amb.cart', 9, 24, (s) => (day(s) ? 1 : 0.2)], ['amb.crowd', 3, 9, (s) => (day(s) ? 0.8 : 0.3)], ['amb.laugh', 7, 20, (s) => (s.time > EVENING ? 0.8 : 0.3), 430], ['amb.quarrel', 18, 44, () => 0.7], ['amb.timber', 7, 18, () => 0.8, 2080], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+  },
+  kovarny: {
+    room: 'stone', beds: { rain: (s) => s.rain * 0.8, wind: () => 0.2 },
+    spots: [['forge', 1300, 160, 700, () => 1.2], ['forge', 470, 60, 320, () => 0.8], ['stream', 930, 40, 260, () => 0.7]],
+    scatter: [['amb.anvil', 1.4, 4.5, (s) => (s.time < NIGHT ? 1 : 0.5)], ['amb.ember', 1, 4, () => 1, 1300], ['amb.timber', 8, 22, () => 0.8], ['amb.cart', 14, 36, () => 0.7], ['amb.drip', 1, 3, () => 0.6, 930]],
+  },
+  vahy: {
+    room: 'stone', beds: { rain: (s) => s.rain, wind: () => 0.35 },
+    spots: [['crowdCalm', 940, 150, 360, (s) => (day(s) ? 0.9 : 0)]],
+    scatter: [['amb.scale', 3, 9, () => 0.8, 660], ['amb.bird', 3, 9, (s) => (dry(s) && day(s) ? 0.7 : 0)], ['amb.cart', 16, 40, (s) => (day(s) ? 0.6 : 0)], ['amb.crowd', 7, 18, (s) => (day(s) ? 0.6 : 0), 940], ['amb.owl', 22, 50, (s) => (s.time > NIGHT ? 1 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+  },
+  zvonice: {
+    room: 'stone', beds: { rain: (s) => s.rain, wind: () => 0.8 },
+    scatter: [['amb.bird', 1.6, 6, (s) => (dry(s) && day(s) ? 1 : 0)], ['amb.rope', 9, 24, () => 0.8, 1180], ['amb.crow', 16, 40, () => 0.6, 1180], ['amb.timber', 12, 30, () => 0.5, 1300], ['amb.owl', 14, 36, (s) => (s.time > DUSK ? 1 : 0)], ['amb.cricket', 0.8, 2.6, (s) => (s.time > DUSK && dry(s) ? 1 : 0)], ['amb.drip', 0.6, 2.4, (s) => s.rain]],
+  },
+  podbrodi: {
+    room: 'stone', beds: { stream: () => 0.9, hush: () => 0.9 },
+    spots: [['tavernWall', 1000, 60, 300, () => 0.8]],
+    scatter: [['amb.drip', 0.4, 1.8, () => 1], ['amb.timber', 6, 16, () => 0.8, 760], ['amb.dice.far', 6, 16, () => 0.8, 1000], ['amb.laugh', 14, 34, () => 0.4], ['amb.frog', 5, 14, () => 0.5], ['amb.quarrel', 24, 60, () => 0.6]],
+  },
+  kolbiste: {
+    room: 'hall', beds: { wind: () => 0.2 },
+    scatter: [['amb.rope', 7, 18, () => 0.7], ['amb.timber', 9, 24, () => 0.6]],
+  },
 };
 const INDOORS = { kovarna: 'kovarna', herna: 'herna', trziste: 'trziste', krcma: 'krcma' };
 const DOORS = new Set(['herna', 'krcma']);
