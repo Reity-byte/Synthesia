@@ -54,7 +54,7 @@ export function drawFace(b, id, x, y, { skin: [dark, mid], hair: [h0, h1] }) {
   const p = (c, ...at) => { for (const [i, j] of at) b.px(x + i, y + j, c); };
   switch (id) {
     case 'rasy': return p(P1, [6, 7], [12, 7]);
-    case 'pihy': return p(mid, [6, 10], [8, 10], [10, 10], [9, 9]);
+    case 'pihy': return p(mid, [5, 9], [6, 10], [9, 9], [11, 10]);
     case 'jizva': return p(dark, [8, 7], [6, 9], [6, 10], [5, 11]);
     case 'strniste': return p(dark, [5, 10], [7, 11], [9, 11], [6, 12], [8, 12], [11, 10]);
     case 'vousy': p(h0, [4, 9], [4, 10], [5, 10], [5, 11], [6, 11], [6, 12], [7, 12], [8, 12], [7, 13], [8, 13], [11, 10], [10, 11], [9, 12]); return p(h1, [7, 10], [8, 10], [9, 10], [10, 10], [7, 11], [9, 11]);
