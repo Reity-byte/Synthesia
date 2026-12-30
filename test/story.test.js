@@ -117,3 +117,9 @@ test('panáka jde rozhodit a hra běží dál', () => {
   dummy.staggerNow('poise'); p.run(3);
   assert.equal(dummy.state, 'free');
 });
+
+test('poražená Vrána už znovu nevyzývá', () => {
+  const p = play({ picks: { 'brana.umis': 'Umím', 'cvrcek.nabidka': 'Zmiz' } }); toRing(p); p.win('jira');
+  p.walk(620, 9); p.run(1); assert.ok(p.foe('vrana')); p.game.player.x = p.foe('vrana').x - 30; p.win('vrana');
+  assert.equal(p.said.filter(id => id === 'vrana.pred').length, 1); assert.ok(p.said.includes('vrana.vyhra'));
+});
