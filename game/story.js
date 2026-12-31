@@ -270,7 +270,7 @@ export class Story {
       Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined }); delete flags.vyzva_boj; delete flags.venek;
       this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
       const before = bodyOfRun(this.run), grown = grow(this.run);
-      game.run.today.minutes = 420; game.loadLevel(this.#homeDef()); game.sleep();
+      game.run.today.minutes = 420; game.loadLevel(this.#homeDef()); game.sleep(); for (const s of SYSTEMS) s.rano?.(this.run, this);
       this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
       if (grown) this.#stretch(before, grown);
     });
