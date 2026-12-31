@@ -4,6 +4,7 @@ import { bodyOfRun } from './work/drill.js';
 import { knownSpells, magicOf } from './magic.js';
 import { NEUTRAL, magicWith, merge } from './bonuses.js';
 import { treeBonus, treeState } from './tree.js';
+import KULT from '../design/kult.json' with { type: 'json' };
 import { skillsOf, tuned } from './teachers/skills.js';
 import { MAX, bonusesOf, giftsOf, growthOf, nextWaking } from './gifts/index.js';
 import dary from '../design/dary.json' with { type: 'json' };
@@ -21,6 +22,8 @@ export function heroMods(run) {
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
+  const gift = KULT.dar[run.keep.kult?.osud];      // co si hrdina odnesl od němého zvonu, zůstává i po smrti
+  if (gift) { mods.maxHp += gift.maxHp ?? 0; mods.damage += gift.damage ?? 0; }
   treeBonus(run, mods);
   // sem patří další zdroje bonusů: merge(mods, …)
   for (const bonus of bonusesOf(run, mods)) merge(mods, bonus);

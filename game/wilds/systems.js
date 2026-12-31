@@ -1,5 +1,6 @@
 // Co všechno venku žije. Každé vlákno přidá svůj import a jeden řádek, tvar systému popisuje design/venek-rozhrani.md.
 import { monsters } from './nestvury.js';
+import { kult } from './kult.js';
 import { prace } from '../trades/system.js';
 import { sber } from './sber.js';
 import { doly } from './doly.js';
@@ -17,6 +18,7 @@ export const SYSTEMS = [
   doly,                            // před sběrem: v koši vybírá S patro, sběr by si ho vzal na plížení
   sber,
   monsters,
+  kult,
   ucitele,
   kresba,
   // systémy velkého města (mesto: true) sem, před mesto: to je poslední a zavírá dveře, které nikdo neobsadil

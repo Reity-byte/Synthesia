@@ -2,6 +2,7 @@
 import { C } from '../../art/palette.js';
 import { LAYER } from '../../art/light.js';
 import { bayer } from '../../art/pix.js';
+import { belfry } from '../../art/scenes/belfry.js';
 import { depths } from '../../art/scenes/depths.js';
 import { CAMP, EYES, FIRE, circle, forest, oldwood } from '../../art/scenes/forest.js';
 import { MILL, plains } from '../../art/scenes/plains.js';
@@ -82,6 +83,19 @@ export const BIOMES = {
         },
         back() { for (const g of art.glow) if (g.w && seen(g.x)) for (let i = -g.w; i <= g.w; i++) { const d = 4 * Math.sqrt(1 - (i / g.w) ** 2); for (let j = 0; j < d; j++) { const k = Math.sin(i * .4 + S.t * 1.3) + Math.sin(i * .17 - S.t * .8 + j); put(g.x + i, g.y - 4 + j, j < 1 ? F1 : k > .7 ? F4 : k > -.5 ? F3 : F2, LAYER.RAW); } } },
         lights() { return [...art.lamps.map(([x, y], n) => ({ x: wx(x), y: y - easel.rise, r: 60 + Math.sin(S.t * (look.ice ? .9 : 4) + n * 2) * 3, plain: Boolean(look.ice || look.roots && !look.amber) })), ...art.glow.map((g, n) => ({ x: wx(g.x), y: g.y - easel.rise, r: (g.w ? 30 + g.w : 26) + Math.sin(S.t * 2 + n) * 3 }))].filter(l => l.y > -90 && l.y < VH + 90 && l.x > -90 && l.x < VW + 90); },
+      };
+    };
+    return art;
+  },
+  /** Zvonice pod kruhem: svíčky, které nikdo nezapálil, a zvony, které se hýbou bez hlasu. */
+  zvonice(place) {
+    const art = belfry(place);
+    art.life = kit => {
+      const { S, h, put, wx, seen, add, R, rnd } = kit;
+      return {
+        step() { if (R() > .86) add(S.cam + rnd(0, VW), rnd(40, 180), rnd(-.1, .1), rnd(-.12, .1), B3, 130, 0); },
+        back() { for (const [x, y] of art.lamps) if (seen(x)) { const f = Math.sin(S.t * 13 + x) * .8, lean = Math.max(-3, Math.min(3, (h.vx || 0) * (Math.abs(h.x - x) < 40 ? 1 : 0))); for (let j = 0; j < 5; j++) put(x + f * j * .25 + lean * j * .3, y + 2 - j, j < 2 ? F2 : j < 4 ? F3 : F4, LAYER.RAW); put(x + 1, y + 1, F3, LAYER.RAW); } },
+        lights() { return art.lamps.filter(([x]) => seen(x, 80)).map(([x, y], n) => ({ x: wx(x), y, r: 42 + Math.sin(S.t * 7 + n * 2) * 2 })); },
       };
     };
     return art;

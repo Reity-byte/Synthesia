@@ -3,6 +3,7 @@
 import text from '../design/kniha.json' with { type: 'json' };
 import predmety from '../design/predmety.json' with { type: 'json' };
 import nestvury from '../design/nestvury.json' with { type: 'json' };
+import kult from '../design/kult.json' with { type: 'json' };
 import sber from '../design/sber.json' with { type: 'json' };
 import ucitele from '../design/ucitele.json' with { type: 'json' };
 import cech from '../design/cech.json' with { type: 'json' };
@@ -73,7 +74,7 @@ const BUILD = {
   nepratele() {
     const order = Object.keys(text.nepratele), rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
     return Object.entries(ENEMIES).filter(([id, e]) => !e.passive && !(id in TEACHER_ENEMIES) && id !== 'brawler').sort(([a], [b]) => rank(a) - rank(b)).map(([id, e]) => {
-      const [name, where, ...tips] = text.nepratele[id] ?? [e.name, null], loot = (nestvury.korist[id] ?? []).map(([m, p, n]) => `${low(MATERIALS[m]?.nazev ?? m)}${n > 1 ? ` ${n}x` : ''}${p < 1 ? ` (${Math.round(p * 100)} %)` : ''}`);
+      const [name, where, ...tips] = text.nepratele[id] ?? [e.name, null], loot = (nestvury.korist[id] ?? kult.korist[id] ?? []).map(([m, p, n]) => `${low(MATERIALS[m]?.nazev ?? m)}${n > 1 ? ` ${n}x` : ''}${p < 1 ? ` (${Math.round(p * 100)} %)` : ''}`);
       return entry(id, name, [row(S.kde, where), tips, row(S.zivot, e.hp), row(S.zkusenosti, XP[id] && times(XP[id])), row(S.padne, join([...loot, e.coins ? inflect(e.coins) : null]))], { pic: portrait(id) }); });
   },
   dary: () => [...plain(text.dary), ...Object.entries(dary.stupne).flatMap(([n, s]) => dary.dary.filter(d => d.stupen === +n).map(d => entry(d.id, d.nazev, [`${up(d.efekt)}.`, row('Vyrůstá v', dary.rody[d.rod].krok), d.chce && 'Ozve se jen tomu, kdo umí kouzlo.'], { group: up(s.nazev) })))],

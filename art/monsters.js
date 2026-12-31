@@ -7,6 +7,7 @@ import { track, trail, glint, flinch } from './motion.js';
 import { NIGHTFOLK } from './nightfolk.js';
 import { DEEPFOLK } from './deepfolk.js';
 import { WARDENS } from './wardens.js';
+import { CULT } from './cult.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S3, B1, B2, B3, B4, B5, A1, A2, A3, A4, F2, F3, F4, D1, X1, X2 } = C;
 const wave = (t, f) => Math.sin(t * f), pained = v => v.anim === 'hurt' || v.flinch > .3, R = Math.round;
 /** Končetina s kloubem. */
@@ -304,4 +305,4 @@ function howl(p, x, y, v) {
   for (let i = 0; i < 5; i++) { const u = (v.progress * 2.2 + i / 5) % 1, r = 8 + u * 84, th = 2.6 * (1 - u * .6); for (let a = -.62; a <= .5; a += .6 / r) { const torn = Math.sin(a * 23 + i * 4 + v.t * 40) > .55 - u * .6; if (torn && u > .3) continue; for (let o = 0; o < th; o++) p.px(x + Math.cos(a) * (r + o), y + Math.sin(a) * (r + o) * .8, o < 1 ? B5 : u < .5 ? B4 : V6); } }
 }
 
-export const MONSTERS = { ...NIGHTFOLK, ...DEEPFOLK, ...WARDENS, sliz_jantar: drawAmber, goblin: drawGoblin, prakac: drawGoblin, svetlonos: drawLamp, sliz: drawSlime, slizek: drawSlime, rudozrout: drawOre, hejkal: drawHejkal };
+export const MONSTERS = { ...NIGHTFOLK, ...DEEPFOLK, ...WARDENS, ...CULT, sliz_jantar: drawAmber, goblin: drawGoblin, prakac: drawGoblin, svetlonos: drawLamp, sliz: drawSlime, slizek: drawSlime, rudozrout: drawOre, hejkal: drawHejkal };
