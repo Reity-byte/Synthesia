@@ -258,7 +258,7 @@
      "do": "valka.hrazna.popelec"
     },
     {
-     "text": "Mlč a kresli: kdo tady velí?",
+     "text": "Kdo tady vlastně velí?",
      "do": "valka.hrazna.veli",
      "kdyz": "!valka_konec"
     },

@@ -227,6 +227,14 @@
     "Každý styl má svého učitele a tři lekce: konec řady, úder z úskoku a mistrovskou.",
     "Naučené zůstane i po smrti. Kdo co učí, najdeš v kapitole Lidé."
    ]
+  },
+  {
+   "id": "valka",
+   "nazev": "Válka na východě",
+   "text": [
+    "Z plání vede válečná cesta na Pole beze jména. U hejtmanů v Zápěstí se podepíšeš na jeden den, bitva má tři vlny.",
+    "Prohra v bitvě nezabíjí. Když jedna strana získá dost pole, válka skončí. Jde to ale i jinak: ptej se, proč vlastně začala."
+   ]
   }
  ],
  "cisla": [
@@ -592,6 +600,36 @@
    "Lívie Běloručka",
    "Váhy, souboj na výzvu.",
    "Bílá rukavice. První v žebříčku a ví o tom."
+  ],
+  "zakopnik_m": [
+   "Modrý zákopník",
+   "Pole beze jména, když jsi u šedých.",
+   "Lopatu dlouho zvedá a pak se na chvíli zasekne v hlíně."
+  ],
+  "zakopnik_s": [
+   "Šedý zákopník",
+   "Pole beze jména, když jsi u modrých.",
+   "Rozběhne se hlavou napřed. Uhni a narazí do hlíny."
+  ],
+  "zved_m": [
+   "Modrý zvěd",
+   "Pole beze jména, druhá vlna. Taky hlídka u lípy.",
+   "Vrací ti ránu, když mácháš naprázdno. Počkej si na něj."
+  ],
+  "zved_s": [
+   "Šedý zvěd",
+   "Pole beze jména, druhá vlna. Taky hlídka u lípy.",
+   "Skáče shora. Krok stranou a dopadne do prázdna."
+  ],
+  "prapor_m": [
+   "Praporečník Jasan",
+   "Pole beze jména, každý třetí den.",
+   "Má štít, žerď je dlouhá. V půlce života se roztočí: běž od něj."
+  ],
+  "prapor_s": [
+   "Praporečnice Saze",
+   "Pole beze jména, každý třetí den.",
+   "Štít praskne po pár těžkých ranách. Pak je chvíli úplně otevřená."
   ]
  },
  "kouzla": {
@@ -640,7 +678,11 @@
   "hvozd": "Nejhustší les: borovice, javory, tisy, stromy po blesku a železníky. Vede sem pěšina se šipkou na konci Šeptavého lesa.",
   "hlubina-1": "Hlubina, deset pater pod štolou. Nahoře cín a olovo, níž síra, magnetovec a krevel, od 6. patra žár, sopečná a dračí ruda.",
   "koreni-1": "Kořeny, deset pater pod vyvráceným obrem ve hvozdu. Mechová, rtuťová, manová, opálová a úplně dole sluneční ruda.",
-  "sluj-1": "Mrazivá sluj, deset pater, vchod je trhlina nahoře ve skalách. Sůl, led, bouřková, měsíční a hvězdná ruda. Nejtěžší důl."
+  "sluj-1": "Mrazivá sluj, deset pater, vchod je trhlina nahoře ve skalách. Sůl, led, bouřková, měsíční a hvězdná ruda. Nejtěžší důl.",
+  "bojiste": "Dva zákopy a lípa, na kterou se nestřílí. Za den v bitvě se platí, za donesené raněné taky. V noci sem chodí lidé v kápích.",
+  "zapesti": "Jedna brána a dva hejtmani. Hrázná bere lidi za Sedmibrod, Kyselo za Popelec. Lazaret léčí obě barvy.",
+  "dlan": "Město v ruce mrtvého obra. Bělka na radnici, Dvojákovy bedny, nocleh U Čáry života.",
+  "prsty": "Archiv písmáka Vrby, vyhlídka z Prostředníku a Hluchý Matěj se zvonky."
  },
  "lide": [
   {
@@ -802,6 +844,48 @@
    "nazev": "Lívie Běloručka",
    "text": [
     "Váhy. Bílá rukavice. První v žebříčku a ví o tom."
+   ]
+  },
+  {
+   "id": "hrazna",
+   "nazev": "Hejtmanka Hrázná",
+   "text": [
+    "Zápěstí. Bere na den do bitvy za modrý Sedmibrod."
+   ]
+  },
+  {
+   "id": "kyselo",
+   "nazev": "Hejtman Kyselo",
+   "text": [
+    "Zápěstí, stejný stůl. Bere na den do bitvy za šedý Popelec."
+   ]
+  },
+  {
+   "id": "jalovec",
+   "nazev": "Felčar Jalovec",
+   "text": [
+    "Pole beze jména, lazaret. Platí za každého doneseného raněného."
+   ]
+  },
+  {
+   "id": "belka",
+   "nazev": "Rychtářka Bělka",
+   "text": [
+    "Dlaň, radnice. Umí svolat oba hejtmany k jednomu stromu, když má proč."
+   ]
+  },
+  {
+   "id": "dvojak",
+   "nazev": "Dvoják",
+   "text": [
+    "Dlaň, krám. Dá bednu obilí na zálohu. Kdo prohrává, zaplatí za ni víc."
+   ]
+  },
+  {
+   "id": "vrba",
+   "nazev": "Písmák Vrba",
+   "text": [
+    "Prsty, archiv. Ví, jak to bylo s obrem, zvonem i čarodějnicí."
    ]
   }
  ],

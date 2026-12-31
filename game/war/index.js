@@ -8,6 +8,7 @@ import { paintBell, paintCarried, paintCrate, paintWounded } from '../../art/sce
 import { addMaterial } from '../items/bag.js';
 import { inflect } from '../work/place.js';
 import { battleWon, canEnd, cratePrice, endWar, knows, learnReason, N, pay, REASONS, rent, SIDES, suffix, other, warOf, waveOf } from './rules.js';
+import { WAR } from '../scenes/battlefield.js';
 import { EAST } from './places.js';
 
 const H = data.hlasky, FRONT = [820, 1980], LINDEN = 1400, TENT = 2596, CAMP = { modra: ['siska', 430], seda: ['mour', 2330] };
@@ -27,7 +28,7 @@ const pass = (w, minutes) => { w.run.today.minutes = Math.min(LAST_MINUTE, w.run
 const good = w => w.run.today.prace?.dobrych ?? 0;
 
 function foe(w, kind, x, id) {
-  const e = w.enemy({ id: `${kind}.valka-${w.day}-${id}`, kind, x, range: FRONT }); if (!e) return null;
+  const e = w.enemy({ id: `${kind}.valka-${warOf(w.run).dnes.pokus ?? 0}-${id}`, kind, x, range: FRONT }); if (!e) return null;
   const m = w.game.heroMods, up = r => 1 + Math.min(.8, Math.max(0, r - 1) * .5);           // kdo přijde silný, potká zkušenější vojáky
   e.hp = e.maxHp = Math.round(e.maxHp * up((m.damage ?? 1) * (w.game.heroWeapon?.poskozeni ?? 1) / 1.4)); e.might = up((m.maxHp ?? 100) / 140);
   e.war = true; e.think = .8; e.fought = true; e.facing = Math.sign(w.game.player.x - x) || -1; return e;
@@ -40,7 +41,7 @@ function wave(w) {
   if (!duel) w.say(CAMP[v.dnes.smlouva][0], H.vlna[n], 1.8);
 }
 function begin(w, kind) {
-  const { game, story } = w, v = warOf(w.run); clear(w); game.enemies = []; game.actors = [game.player]; S.fight = kind; S.wait = kind === 'souboj' ? 1 : .6; v.dnes.vlna = 0;
+  const { game, story } = w, v = warOf(w.run); clear(w); game.enemies = []; game.actors = [game.player]; S.fight = kind; S.wait = kind === 'souboj' ? 1 : .6; v.dnes.vlna = 0; v.dnes.pokus = (v.dnes.pokus ?? 0) + 1;
   for (const id of ['hrazna', 'kyselo']) w.remove(id); story.free(); w.sound('world.gate.open'); goal(w, 'bojiste', kind === 'souboj' ? LINDEN + 1 : v.dnes.smlouva === 'modra' ? 1000 : 1800, data.mapa_ukoly.bitva[0]);
 }
 function finish(w) {
@@ -69,7 +70,7 @@ function vars(w) {
   const v = warOf(w.run), k = knows(w.run), d = v.dnes, first = id => !k[`zna_${id}`];
   return { valka_konec: v.konec, valka_den: Boolean(v.den || k.den), valka_fronta: v.fronta, valka_smlouva: d.smlouva ?? '', valka_hotovo: Boolean(d.hotovo), valka_bedna: Boolean(v.bedna), valka_kseft: v.kseft, valka_kseft_dnes: Boolean(d.kseft),
     valka_ranenych: d.raneni.length, valka_nosil: v.nosil, valka_duvodu: k.duvody.length, valka_matej: Boolean(k.matej), valka_lipu_znam: Boolean(k.lipa), valka_hlidku_znam: k.hlidka === w.day, valka_listina: v.listina ?? '', valka_svolano: Boolean(v.svolano), valka_najem: rent(w.run),
-    valka_poprve: first('hrazna'), valka_poprve_k: first('kyselo'), valka_poprve_b: first('belka'), valka_poprve_t: first('matej'), kult_n: w.run.keep.kult?.hlasy?.length ?? 0, valka_slysel: k.duvody.length > 0 };
+    valka_poprve: first('hrazna'), valka_poprve_k: first('kyselo'), valka_poprve_b: first('belka'), valka_poprve_t: first('matej'), kult_n: w.run.keep.kult?.hlasy?.length ?? 0, valka_byl: Boolean(k.byl_pole) };
 }
 function numbers(w) {
   const v = warOf(w.run), k = knows(w.run), side = v.dnes.smlouva;
@@ -98,7 +99,7 @@ function go(w, id) {
   if (what.startsWith('prodat_') && what !== 'prodat_listinu') { const side = what.slice(7); if (!v.bedna || v.konec) return done(); coins(w, cratePrice(v, side) + N.zaloha); v.bedna = false; v.kseft++; story.reward(N.xp.bedna, 2); return done(H.prodano); }
   if (what.startsWith('konec_')) {
     const how = what.slice(6); if (canEnd(run, how, good(w)) || how === 'slava' && !v.souboj) return done();
-    endWar(run, how); clear(w); S.fight = null; w.sound('world.chime'); story.reward(N.xp.konec, 3); talkAbout(w, `valka_${how}`); if (how === 'dilo') addMaterial(run, 'ruda_zelezo', 8, 3); if (how === 'pravda') k.svedek = true;
+    endWar(run, how); WAR.on = false; clear(w); S.fight = null; w.sound('world.chime'); story.reward(N.xp.konec, 3); talkAbout(w, `valka_${how}`); if (how === 'dilo') addMaterial(run, 'ruda_zelezo', 8, 3); if (how === 'pravda') k.svedek = true;
     w.game.save(); if (data.dialogy[`valka.konec.${how}`]) w.talk(`valka.konec.${how}`); else story.free(); return true;
   }
   switch (what) {
@@ -142,7 +143,7 @@ export const valka = {
   hlasy: { hrazna: ['vrana', .95], kyselo: ['zvon', 1.25], siska: ['jira', 1.2], mour: ['jira', .85], jalovec: ['dura', .9], raneny: ['cvrcek', .9], zved: ['vrana', 1.3], belka: ['dura', 1.2], cara: ['vrana', 1.1], dvojak: ['cvrcek', 1.2], vrba: ['kvicala', 1.05], matej: ['jira', 1.35], sepot: ['kvicala', 1.4] },
   vyska: { hrazna: 44, kyselo: 46, siska: 46, mour: 46, jalovec: 42, raneny: 16, belka: 42, cara: 42, dvojak: 40, vrba: 44, matej: 38, zakopnik_m: 46, zakopnik_s: 46, zved_m: 40, zved_s: 40, prapor_m: 52, prapor_s: 52 },
   enter(w) {
-    Object.assign(S, { fight: null, carry: null, near: null }); if (S.said !== w.day) S.said = 0; if (w.id !== 'bojiste') return; const v = warOf(w.run), k = knows(w.run); marks(w);
+    Object.assign(S, { fight: null, carry: null, near: null }); if (S.said !== w.day) S.said = 0; if (w.id !== 'bojiste') return; const v = warOf(w.run), k = knows(w.run); WAR.on = !v.konec; marks(w);
     for (const [id, x] of Object.values(CAMP)) w.add({ id, kind: id, x, facing: id === 'siska' ? 1 : -1, text: 'Promluvit' });
     w.add({ id: 'jalovec', kind: 'jalovec', x: TENT - 74, facing: -1, text: 'Promluvit' }); w.add({ id: 'lipa', kind: 'lipa', type: 'spot', x: LINDEN, text: 'Stará lípa' });
     w.mark({ id: 'lipa', x: LINDEN, label: 'Stará lípa', icon: 'strom', known: false }); assemble(w); layWounded(w); S.patrol = Boolean(v.bedna) && !v.dnes.hlidka && w.random() < .7; strangers(w);
