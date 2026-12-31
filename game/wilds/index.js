@@ -132,7 +132,7 @@ export class Wilds {
     const { game, place } = this, { player: p } = game;
     if (!place) return;
     this.arrived += dt; this.#where(place.id, { x: Math.round(p.x), y: place.height ? Math.round(p.y) : undefined });
-    if (this.fresh && this.arrived > 1.2 && !game.nearestFoe()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
+    if (this.fresh && this.arrived > 1.2 && !game.nearestFoe() && !this.story.hooks.titled?.()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
     for (const m of Object.values(this.map.marks)) if (!m.known && m.place === place.id && Math.abs(m.x - p.x) < NEAR_MARK) { m.known = true; this.story.sound('ui.page'); }
     this.#follow(p);
     if (!place.terrain) return this.#edges(p) || this.#tick(dt);

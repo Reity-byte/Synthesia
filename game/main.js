@@ -72,7 +72,7 @@ export function start(canvas, how = {}) {
       levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points, treePoints(game.run)),
       gift: (title, lines, great) => overlay.gift(title, lines, () => sound(great ? 'hero.blessing' : 'hero.hint')),
       end: data => overlay.end(data),
-      map: () => openMap(), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
+      map: () => openMap(), titled: () => Boolean(overlay.level), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
     } });
 
   stage.wilds = story.wilds;
@@ -267,7 +267,7 @@ export function start(canvas, how = {}) {
     input.captured = ui.screen !== 'hud' || overlay.busy || Boolean(story.activity);
     pending += game.advanceClock(dt);
     try { while (pending >= STEP) { pending -= STEP; game.step(input); } } catch (err) { recover(err); }
-    swap.update(dt); story.update(dt); overlay.update(dt, ui.screen === 'hud');
+    swap.update(dt); story.update(dt); overlay.update(dt, ui.screen === 'hud' && (overlay.level?.t > 0 || !stage.thread.title));     // jméno místa a nová úroveň přes sebe nesmí
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });
