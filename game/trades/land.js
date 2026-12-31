@@ -33,14 +33,23 @@ export function dayTake(seed, id, b, day) {
   const luck = 1 + (noise(seed, day, 70 + Object.keys(SITES).indexOf(id)) - .5) * 2 * kind.kolisa;
   return kind.den * luck * RULES.stupen[b.stupen] * (1 + b.povest * RULES.povest);
 }
-/** Co leží v kase. Plná kasa už nepřibývá. */
-export function till(run, id) {
-  const b = owned(run)[id]; if (!b?.druh) return 0;
-  const { day } = run.today, who = managerOf(run, id), days = Math.min(day - b.vybrano, who ? RULES.spravce_dni : RULES.kasa_dni); let sum = 0;
+/** Pomocníci: každý přidá kus tržby a svou mzdu si bere z kasy. Kolik se jich vejde, záleží na velikosti. */
+export const handsOf = (run, id) => owned(run)[id]?.lide ?? 0;
+export const canTakeOn = (run, id) => Boolean(owned(run)[id]?.druh) && handsOf(run, id) <= owned(run)[id].stupen;
+export function takeOn(run, id) { if (!canTakeOn(run, id)) return false; collect(run, id); owned(run)[id].lide = handsOf(run, id) + 1; return true; }
+export function sendAway(run, id) { if (!handsOf(run, id)) return false; collect(run, id); owned(run)[id].lide--; return true; }
+/** Co je v kase k danému ránu: hrubá tržba a z ní mzdy pomocníků. Plná kasa už nepřibývá a nikdo v ní nepracuje. */
+function inside(run, id, day) {
+  const b = owned(run)[id]; if (!b?.druh) return { hrube: 0, mzdy: 0 };
+  const who = managerOf(run, id), hands = handsOf(run, id), days = Math.max(0, Math.min(day - b.vybrano, who ? RULES.spravce_dni : RULES.kasa_dni)); let sum = 0;
   for (let d = day - days; d < day; d++) sum += dayTake(seedOf(run), id, b, d);
-  return Math.round(sum * skillOf(who));
+  const hrube = Math.round(sum * skillOf(who) * (1 + hands * RULES.pomocnik)); return { hrube, mzdy: Math.min(hrube, days * hands * SITES[id].mzda) };
 }
+/** Co z kasy zbude majiteli. */
+export function till(run, id) { const { hrube, mzdy } = inside(run, id, run.today.day); return hrube - mzdy; }
 export function collect(run, id) { const take = till(run, id); owned(run)[id].vybrano = run.today.day; return earn(run, take); }
+/** Kasu vybere účetní: peníze nejdou do měšce, dostane je volající. */
+export function takeOut(run, id, day) { const got = inside(run, id, day), b = owned(run)[id]; b.vybrano = Math.max(b.vybrano, day); return got; }
 
 /** Rozhodnutí dne: jedno za den, první až den po otevření. */
 export function eventOf(run, id) {

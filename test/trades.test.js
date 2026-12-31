@@ -20,7 +20,9 @@ import { Shells, Hustle, apprentice, follow as followPea, leadRefusal, round } f
 import { LANES, Market, watchRefusal } from '../game/trades/market.js';
 import { Cups, Lead } from '../game/trades/cups.js';
 import { Watch } from '../game/trades/watch.js';
-import { benchOf, found, hire } from '../game/guild/rules.js';
+import { benchOf, catchUp, found, hire, payWages } from '../game/guild/rules.js';
+import * as books from '../game/trades/books.js';
+import { Ledger, linesOf } from '../game/trades/ledger.js';
 import { HIDES } from '../art/trades-street.js';
 import { prace } from '../game/trades/system.js';
 
@@ -136,7 +138,7 @@ test('sledování: opatrný se dozví pravdu, kdo běží, toho uvidí', () => {
 test('rozhovory vedou někam, písmo je umí a vejdou se', () => {
   const nodes = data.dialogy, all = []; const known = new Set(Object.keys(data.jmena)); known.add('mysl');
   for (const [id, n] of Object.entries(nodes)) { for (const g of [n.do, ...(n.volby ?? []).map(v => v.do)].filter(Boolean)) assert.ok(g[0] === '@' ? g === '@konec' || g.startsWith('@prace_') : nodes[g], `${id}: ${g}`); assert.ok(n.do || n.volby); for (const r of n.radky) { assert.ok(known.has(r.kdo) || r.kdo[0] === '{', r.kdo); all.push(r.text); } if (n.volby) { assert.ok(n.volby.some(v => !v.kdyz), id); for (const v of n.volby) { all.push(v.text); assert.ok(measure(v.text) < 380); } } }
-  const walk = o => { if (typeof o === 'string') all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; for (const k of ['burza', 'podniky', 'opisovna', 'karty', 'zakazky', 'kapsari', 'skorapky']) walk(data[k]);
+  const walk = o => { if (typeof o === 'string') all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; for (const k of ['burza', 'podniky', 'opisovna', 'karty', 'zakazky', 'kapsari', 'skorapky', 'ucetni']) walk(data[k]);
   for (const text of all) { for (const ch of inForm(text).replace(/\{\w+\}/g, '')) if (ch.trim() && ch !== '?' && ch !== '_') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${text}: ${ch}`); assert.ok(wrap(text, 214).length <= 4, text); }
 });
 test('systém: dveře, lidé a podnik ve čtvrti', () => {
@@ -177,4 +179,35 @@ test('nová místa jdou odehrát klávesami a Esc vede ven', () => {
   const l = room(Lead, r); l.go(1); l.end('@prace_stul_start'); l.go(90, () => { const { a } = l; if (a.state !== 'play' || a.st < .3) return; if (a.game.i < 3) l.tap('left'); else if (!a.looking && a.turn < .4) l.tap('right'); }); assert.equal(l.seen.gone, 1); assert.ok(r.today.coins > 200 + data.skorapky.banka);
   const w = run(0, 2); w.today.minutes = 600; const m = room(Watch, w); m.go(200, () => { const { a } = m; if (m.ui.screen === 'talk') return m.end(m.talks.at(-1).start === 'prace.kluk' ? '@prace_kluk_1' : '@prace_dal'); const q_ = a.market.thief; if (q_?.thief === 'bezi' && q_.clock > 1) { a.point(q_.x, LANES[q_.lane] - 20, true); } }); assert.equal(m.seen.gone, 1); assert.equal(memoOf(w).kluk, 1); assert.ok(w.today.coins >= 24);
   for (const Kind of [Cups, Lead, Watch]) { const z = room(Kind, run(50)); z.go(2); z.a.back(); z.go(4); assert.equal(z.seen.gone, 1); }
+});
+
+const firm = (coins = 3000, day = 3) => { const r = run(coins, day); land.buySite(r, 'stanek'); land.openWith(r, 'stanek', 'polevka'); land.buySite(r, 'dilna'); land.openWith(r, 'dilna', 'hrnce'); return r; };
+const total = r => r.today.coins + (books.bookkeeperOf(r)?.truhla ?? 0) + land.vault(r).ulozeno;
+test('účetní: vybere kasy, zaplatí v pořadí lidem, cechu a sobě, a nic se neztratí ani nezdvojí', () => {
+  assert.ok(!books.employ(run(500))); const r = firm(); found(r, 'Zkouška'); hire(r, benchOf(r)[0]); land.takeOn(r, 'dilna'); assert.ok(books.employ(r)); assert.ok(!books.employ(r)); assert.equal(books.rounds(r), null); books.putIn(r, 200);
+  const purse = r.today.coins; for (let d = 0; d < 6; d++) {
+    startNextDay(r); const was = total(r), page = books.rounds(r), take = page.kasy.reduce((n, [, a, b]) => n + a - b, 0); assert.equal(books.rounds(r), null); assert.equal(page.kasy.length, 2); assert.ok(page.kasy[1][2] === 5 && page.cech > 0 && page.ona >= 3);
+    assert.equal(total(r), was + take - page.cech - page.ona); assert.equal(r.today.coins, purse); assert.equal(r.today.cech.mzdy, 0); assert.equal(land.till(r, 'stanek'), 0);
+  }
+  const box = books.bookkeeperOf(r).truhla; assert.equal(books.takeAll(r), box); assert.equal(r.today.coins, purse + box); assert.equal(books.takeAll(r), 0); assert.ok(books.bookkeeperOf(r).kniha.length <= data.ucetni.stran);
+});
+test('účetní: když peníze nestačí, řekne kolik, po čtyřech dnech zavře knihu a dosypání ji vrátí', () => {
+  const r = run(3000, 3); found(r, 'Zkouška'); for (const id of benchOf(r).slice(0, 2)) hire(r, id); books.employ(r); startNextDay(r); assert.ok(books.rounds(r).chybi > 0); assert.equal(books.missing(r), r.today.cech.mzdy);
+  for (let d = 0; d < 3; d++) { startNextDay(r); books.rounds(r); } const u = books.bookkeeperOf(r); assert.ok(u.stoji); startNextDay(r); assert.equal(books.rounds(r), null); const was = total(r), owed = u.dluh; catchUp(r); const guild = r.today.cech.mzdy;
+  books.putIn(r, 400); assert.ok(!u.stoji && !u.dluh && !r.today.cech.mzdy); assert.equal(total(r), was - guild - owed); startNextDay(r); assert.ok(books.rounds(r).cech > 0);
+  payWages(r); const left = u.truhla, purse = r.today.coins; assert.equal(books.letGo(r), left); assert.equal(r.today.coins, purse + left); assert.equal(books.bookkeeperOf(r), null);
+});
+test('účetní: přebytek nosí do banky, po smrti den dopadne stejně a tržby pomocníků stojí za mzdu', () => {
+  const r = firm(); books.employ(r); books.toBank(r, true); for (let d = 0; d < 8; d++) { startNextDay(r); books.rounds(r); } const u = books.bookkeeperOf(r); assert.ok(land.vault(r).ulozeno > 100); assert.ok(u.truhla <= books.dailyNeed(r) * 2);
+  startNextDay(r); const a = structuredClone(books.rounds(r)); die(r); assert.deepEqual(books.rounds(r), a);
+  for (const [id, site] of Object.entries(land.SITES)) assert.ok(site.druhy[Object.keys(site.druhy)[0]].den * data.podniky.pomocnik > site.mzda + 1, id);
+  const q = firm(); assert.ok(land.takeOn(q, 'stanek')); assert.ok(!land.takeOn(q, 'stanek')); land.growSite(q, 'stanek'); assert.ok(land.takeOn(q, 'stanek')); assert.equal(land.handsOf(q, 'stanek'), 2); land.sendAway(q, 'stanek'); assert.equal(land.handsOf(q, 'stanek'), 1);
+});
+test('účetní: dlouho nehlídaná kasa se vybere celá, ale jen jednou', () => {
+  const r = firm(); for (let d = 0; d < 4; d++) startNextDay(r); const waiting = land.till(r, 'stanek'); books.employ(r); startNextDay(r); const [, take] = books.rounds(r).kasy[0]; assert.ok(take > waiting); assert.equal(land.till(r, 'stanek'), 0);
+  startNextDay(r); startNextDay(r); startNextDay(r); const n = books.bookkeeperOf(r).kniha.length; books.rounds(r); assert.equal(books.bookkeeperOf(r).kniha.length, n + 3);
+});
+test('kniha účetní: listuje se klávesami a Esc ji zavře', () => {
+  const r = firm(); books.employ(r); for (let d = 0; d < 3; d++) { startNextDay(r); books.rounds(r); } const l = room(Ledger, r); l.go(1); assert.equal(l.a.i, 2); l.tap('left'); assert.equal(l.a.i, 1); l.tap('right'); l.tap('right'); assert.equal(l.a.i, 2);
+  assert.ok(linesOf(l.a.page).vlevo.length === 2 && linesOf(l.a.page).vpravo.length === 1); l.a.back(); l.go(1); assert.equal(l.seen.gone, 1);
 });

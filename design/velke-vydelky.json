@@ -22,7 +22,8 @@
   "palec": "Palec",
   "jitka": "Drábka Jitka",
   "zakaznik": "",
-  "kluk": "Kluk"
+  "kluk": "Kluk",
+  "souckova": "Běla Součková"
  },
  "burza": {
   "otevreno": [
@@ -257,7 +258,8 @@
       "kolisa": 0.95,
       "koho": "ryby"
      }
-    }
+    },
+    "mzda": 3
    },
    "dilna": {
     "nazev": "Dílna v Kovárnách",
@@ -276,7 +278,8 @@
       "kolisa": 0.95,
       "koho": "hračky"
      }
-    }
+    },
+    "mzda": 5
    },
    "sklad": {
     "nazev": "Sklad karavan",
@@ -295,7 +298,8 @@
       "kolisa": 0.95,
       "koho": "víno"
      }
-    }
+    },
+    "mzda": 7
    }
   },
   "udalosti": [
@@ -718,7 +722,8 @@
     ]
    }
   },
-  "spravce_rec": 0.04
+  "spravce_rec": 0.04,
+  "pomocnik": 0.35
  },
  "opisovna": {
   "otevreno": [
@@ -1436,7 +1441,7 @@
     {
      "kdo": "{zam}",
      "text": "Kasa je prázdná, ještě jsme neotevřeli.",
-     "kdyz": "kasa==0"
+     "kdyz": "kasa==0&&!uc_dnes"
     },
     {
      "kdo": "{zam}",
@@ -1452,6 +1457,11 @@
      "kdo": "{zam}",
      "text": "Dohlíží na nás {spravce}.",
      "kdyz": "ma_spravce"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Kasu mi ráno vybrala Součková. Ani nepozdravila.",
+     "kdyz": "uc_dnes&&kasa==0"
     }
    ],
    "volby": [
@@ -1475,14 +1485,8 @@
      "do": "@prace_zmenit"
     },
     {
-     "text": "Ať na vás dohlédne někdo z cechu.",
-     "do": "prace.spravce",
-     "kdyz": "!ma_spravce&&sp>0"
-    },
-    {
-     "text": "Správce už netřeba.",
-     "do": "@prace_odvolat",
-     "kdyz": "ma_spravce"
+     "text": "Promluvme si o lidech.",
+     "do": "prace.podnik.lide"
     },
     {
      "text": "Nic, jen koukám.",
@@ -2008,6 +2012,285 @@
     }
    ],
    "do": "prace.podnik"
+  },
+  "prace.souckova": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Součková. Počítám cizí peníze, protože vlastní bych měla hned.",
+     "kdyz": "!uc_ma"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Přijď, až budeš mít co počítat. Podnik, nebo lidi.",
+     "kdyz": "!uc_ma&&!uc_lze"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Knihu mám zavřenou. Dlužíš mi {uc_dluh} a zadarmo umím jen mlčet.",
+     "kdyz": "uc_stoji"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Klíče od kas už mám. Ráno je obejdu.",
+     "kdyz": "uc_ma&&!uc_stoji&&uc_kniha==0"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Na mzdy pro cech chybí {uc_chybi}. Říkala jsem jim to já. Nebylo to hezké.",
+     "kdyz": "uc_ma&&uc_chybi>0"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Každý má zaplaceno. V truhlici je {uc_truhla}.",
+     "kdyz": "uc_ma&&!uc_stoji&&uc_kniha>0&&uc_chybi==0"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co bys pro mě dělala?",
+     "do": "prace.souckova.co",
+     "kdyz": "!uc_ma"
+    },
+    {
+     "text": "Vezmi to za mě.",
+     "do": "@prace_uc_najmout",
+     "kdyz": "uc_lze"
+    },
+    {
+     "text": "Ukaž mi knihu.",
+     "do": "@prace_uc_kniha",
+     "kdyz": "uc_kniha>0"
+    },
+    {
+     "text": "Vydej mi, co zbylo.",
+     "do": "@prace_uc_vydej",
+     "kdyz": "uc_truhla>0"
+    },
+    {
+     "text": "Dosypu ti na mzdy.",
+     "do": "prace.souckova.dosyp",
+     "kdyz": "uc_ma"
+    },
+    {
+     "text": "Promluvme si o tom, jak pracuješ.",
+     "do": "prace.souckova.jak",
+     "kdyz": "uc_ma"
+    },
+    {
+     "text": "Nic.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "prace.souckova.co": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Ráno obejdu tvoje podniky a vyberu kasy. Pak zaplatím lidem. Pomocníkům i těm z cechu."
+    },
+    {
+     "kdo": "souckova",
+     "text": "Co zbyde, schovám, dokud si nepřijdeš."
+    },
+    {
+     "kdo": "souckova",
+     "text": "Beru tři groše denně a k tomu každý desátý z tržby."
+    }
+   ],
+   "do": "prace.souckova"
+  },
+  "prace.souckova.najata": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Dobře. Nejdřív lidi, pak já, pak ty. V tomhle pořadí."
+    },
+    {
+     "kdo": "souckova",
+     "text": "Mzdy ti denně spolknou {uc_denne}, i se mnou. Když tržby nestačí, dosyp mi do truhlice."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.souckova.vydano": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Tady. Přepočítej si to. Všichni to dělají a pak se omlouvají."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.souckova.dosyp": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "V truhlici je {uc_truhla}. Na den je potřeba {uc_denne}."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Dvacet grošů.",
+     "do": "@prace_uc_20",
+     "kdyz": "grose>=20"
+    },
+    {
+     "text": "Padesát.",
+     "do": "@prace_uc_50",
+     "kdyz": "grose>=50"
+    },
+    {
+     "text": "Dvě stě.",
+     "do": "@prace_uc_200",
+     "kdyz": "grose>=200"
+    },
+    {
+     "text": "Teď ne.",
+     "do": "prace.souckova"
+    }
+   ]
+  },
+  "prace.souckova.dosypano": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Zapsáno. Komu se dlužilo, tomu už se nedluží.",
+     "kdyz": "uc_chybi==0&&!uc_stoji"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Pořád to nestačí. Lidem z cechu chybí {uc_chybi}.",
+     "kdyz": "uc_chybi>0"
+    },
+    {
+     "kdo": "souckova",
+     "text": "To je začátek. Mně pořád dlužíš {uc_dluh}.",
+     "kdyz": "uc_stoji&&uc_chybi==0"
+    }
+   ],
+   "do": "prace.souckova"
+  },
+  "prace.souckova.jak": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Teď nechávám přebytek tady v truhlici. Klíč nosím na krku.",
+     "kdyz": "!uc_banka"
+    },
+    {
+     "kdo": "souckova",
+     "text": "Teď nosím přebytek do banky. Když chybí na mzdy, vezmu si ho zpátky.",
+     "kdyz": "uc_banka"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nos přebytek do banky.",
+     "do": "@prace_uc_banka",
+     "kdyz": "!uc_banka"
+    },
+    {
+     "text": "Nech přebytek u sebe.",
+     "do": "@prace_uc_truhla",
+     "kdyz": "uc_banka"
+    },
+    {
+     "text": "Už tě nebudu potřebovat.",
+     "do": "@prace_uc_konec"
+    },
+    {
+     "text": "Nech to tak.",
+     "do": "prace.souckova"
+    }
+   ]
+  },
+  "prace.souckova.banka": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Na mzdy si nechám na dva dny. Zbytek ponesu Truhlové. Směje se jen u vkladů."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.souckova.truhla": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Zůstane to tady. A já taky, takže na to někdo dohlédne."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.souckova.konec": {
+   "radky": [
+    {
+     "kdo": "souckova",
+     "text": "Co bylo v truhlici, je tvoje. Moje jsem si vzala. Klíče vrátím sama."
+    }
+   ],
+   "do": "@konec"
+  },
+  "prace.podnik.lide": {
+   "radky": [
+    {
+     "kdo": "{zam}",
+     "text": "Jsem tu na všechno sám. Teda já a dveře.",
+     "kdyz": "lidi==0&&zam_on"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Jsem tu na všechno sama. Teda já a dveře.",
+     "kdyz": "lidi==0&&!zam_on"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Mám tu jednoho člověka navíc.",
+     "kdyz": "lidi==1"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Mám tu dva lidi navíc. Skoro si nepřekážejí.",
+     "kdyz": "lidi==2"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Mám tu tři lidi navíc. Už si pamatuju jména.",
+     "kdyz": "lidi==3"
+    },
+    {
+     "kdo": "{zam}",
+     "text": "Víc se nás sem nevejde. Leda to rozšířit.",
+     "kdyz": "!lidi_jde"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Přiber pomocníka. ({mzda} denně z kasy)",
+     "do": "@prace_pribrat",
+     "kdyz": "lidi_jde"
+    },
+    {
+     "text": "Jednoho propusť.",
+     "do": "@prace_propustit",
+     "kdyz": "lidi>0"
+    },
+    {
+     "text": "Ať na vás dohlédne někdo z cechu.",
+     "do": "prace.spravce",
+     "kdyz": "!ma_spravce&&sp>0"
+    },
+    {
+     "text": "Správce už netřeba.",
+     "do": "@prace_odvolat",
+     "kdyz": "ma_spravce"
+    },
+    {
+     "text": "Nech to tak.",
+     "do": "prace.podnik"
+    }
+   ]
   }
  },
  "kapsari": {
@@ -2134,6 +2417,39 @@
     "straz": "Stráž! Kelímky nech ležet a běž!",
     "nic": "Nevadí. Hrášek máme pořád."
    }
+  }
+ },
+ "ucetni": {
+  "mzda": 3,
+  "podil": 0.1,
+  "trpelivost": 4,
+  "zasoba": 2,
+  "stran": 7,
+  "xp": 0,
+  "slova": {
+   "chybi": "Součková nemá na mzdy. Lidi z cechu dnes nedostali nic.",
+   "stoji": "Součková zavřela knihu. Už čtyři dny nedostala zaplaceno.",
+   "ukol": "Součkové chybí na mzdy",
+   "ukol_text": "Účetní u Vah nemá čím zaplatit. Dosyp jí do truhlice aspoň {kolik}.",
+   "den": "Den",
+   "kasy": "Vybráno",
+   "vyplaceno": "Zaplaceno",
+   "lide": "pomocníci",
+   "cech": "lidé z cechu",
+   "ona": "Součková",
+   "banka": "do banky",
+   "dal": "dosypáno",
+   "vzal": "vydáno",
+   "truhla": "V truhlici",
+   "chybi_radek": "chybí",
+   "nic": "Nic nebylo otevřeno.",
+   "nikdo": "Nikdo nic nečekal.",
+   "dobre": [
+    "Sedí to na groš.",
+    "Kdo chce co, má to.",
+    "Dvakrát přepočítáno."
+   ],
+   "zle": "Tady dole mi to nevychází."
   }
  }
 }
