@@ -82,6 +82,11 @@ export const GROUPS = [
     ['kov.odhaleni.bozske', 'Hotovo: božský kus', 'Má to být odměna za hodiny práce.'], ['kov.odhaleni.proklete', 'Hotovo: prokletý kus'], ['kov.odhaleni.svate', 'Hotovo: svatý kus'],
     ['blade.swing.kosa', 'Švih kosy'], ['blade.reap', 'Kosa zahákla'], ['hut.mech', 'Měch v huti'], ['hut.vsadit', 'Kov do kelímku'], ['hut.lit', 'Lití kovu'], ['hut.hotovo', 'Hotový ingot'], ['hut.rozlito', 'Rozlitý kov'],
   ] },
+  { id: 'kult', title: 'Kult Nedoznělých', items: [
+    ['mon.nedoznely', 'Nedoznělý', 'Zvon, na který někdo položil ruku.'], ['mon.septac', 'Šeptač'], ['mon.kult', 'Hlas kultu'], ['kult.kniha', 'Ambrož počítá rány'], ['kult.zapsano', 'Rána zapsaná do knihy'], ['kult.splatka', 'Kniha se splácí'], ['kult.prazdno', 'Prázdná kniha'],
+    ['kult.svice', 'Svíce vzplály'], ['kult.vosk', 'Rána do vosku'], ['kult.zhasnuti', 'Svíce zhasly'], ['kult.pecet', 'Zapomněl jsi, jak na to', 'Má to být okamžik zaskočení.'], ['kult.pecet.ne', 'Zapomenutý pohyb'], ['kult.pecet.konec', 'Vzpomněl sis'],
+    ['kult.pretoceni', 'Ludmila vrací včerejšek'], ['kult.hlas', 'Hlas padl, zvon dozněl'],
+  ] },
   { id: 'rudy', title: 'Účinky rud', items: [
     ['ruda.zazeh', 'Oheň vzplál', 'Hraje přes ránu. Není toho moc?'], ['ruda.horeni', 'Soupeř hoří'], ['ruda.zmrazeni', 'Led ztuhl'], ['ruda.blesk', 'Blesk'], ['ruda.jiskra', 'Malý blesk'], ['ruda.ozvena', 'Cín zní dál'], ['ruda.uskok', 'Rána po úskoku'],
     ['ruda.vybuch', 'Výbuch'], ['ruda.krev', 'Krev vrací život'], ['ruda.hora', 'Srdce hory sílí'], ['ruda.stit', 'Štít hory'],

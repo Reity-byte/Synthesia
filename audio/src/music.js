@@ -428,6 +428,27 @@ export const TRACKS = {
     win: { cimbal: 'D4! F4 A4 D5! . .', frame: 'X..X..', stomp: 'X..X..' },
   },
 
+  // The cult. The hero's own motif on strings held by a hand, always one note short. 1 the congregation, 2 one of the four Voices, 3 the Voice is losing.
+  kult: {
+    bpm: 92, beats: 5, humanize: 0.008, room: 'stone',
+    lanes: [
+      { inst: 'cimbalMuted', on: [0], gain: 0.29, send: 0.75, pan: 0.15, text: "A3 . D4 . E4 | F4 . G#4 . . | . . . . . | A4 . . . . | . . . . . | D4 . F4 . G#4 | . . . . . | . . . . ." },
+      { inst: 'strings', on: [0, 1], gain: 0.116, send: 0.7, text: 'D2+A2 - - - - | - - - - . | D2+G#2 - - - - | - - - . .' },
+      { inst: 'cimbalMuted', on: [1, 2, 3], gain: 0.522, send: 0.25, pan: -0.2, text: riff("D3! . D3' G#3 .", 'D2 D2 F2 E2 D2 D2 C2 A1') },
+      { inst: 'stomp', on: [1, 2, 3], gain: 0.493, send: 0.35, text: 'X..X. | X..X.' },
+      { inst: 'stick', on: [1, 2], gain: 0.406, send: 0.4, pan: 0.35, text: '..x.o | ..xx.' },
+      { inst: 'chug', on: [2, 3], gain: 0.493, send: 0.16, text: riff("D2! . D2 D2' G#2", 'D2 D2 F2 E2 D2 D2 C2 A1') },
+      { inst: 'gurdy', on: [2, 3], gain: 0.174, send: 0.4, text: 'D2+A2 - - - - | - - - - - | D2+G#2 - - - - | - - - - .' },
+      { inst: 'pipe', on: [2, 3], grace: 'A4', gain: 0.304, send: 0.45, pan: 0.15, text: 'A4! . D5 . E5 | F5 . G#5 . . | . . . . . | A5 . . . . | F5! . E5 . D5 | G#4 . B4 . . | . . . . . | A4 . . . .' },
+      { inst: 'frame', on: [2, 3], gain: 0.58, send: 0.25, text: 'X.oX. | X.oXo' },
+      { inst: 'bigDrum', on: [3], gain: 0.638, send: 0.35, text: 'X.... | X..x.' },
+      { inst: 'frameSlap', on: [3], gain: 0.551, send: 0.25, pan: -0.35, text: '..x.x | .xx.x' },
+      { inst: 'strings', on: [2, 3], gain: 0.189, send: 0.5, text: 'D3+G#3 - - - - | - - - - . | F3+B3 - - - - | E3+A3 - - - .' },
+    ],
+    rise: [['bigDrum', 0, 0.9]],
+    win: { cimbal: 'A3 D4 E4 F4 G#4 A4 D5!', stomp: 'X.....X' },
+  },
+
   // Hejkal. The forest breaks off every phrase, so does this. 1 it has seen the hero, 2 the roots are awake.
   hejkal: {
     bpm: 92, beats: 4, humanize: 0.01, room: 'wood',
