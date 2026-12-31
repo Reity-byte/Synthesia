@@ -25,7 +25,7 @@ const seeded = (s = 1) => () => { s = Math.imul(s, 16807) & 0x7fffffff; return s
 function outdoors(place, { x, day = 2, minutes = 700, memo = {} } = {}) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input();
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } }); input.filter = (a, d) => story.wilds.input(a, d);
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } }); input.filter = (a, d) => story.wilds.input(a, d);
   const run = (seconds, each) => { for (let t = 0; t < seconds; t += 1 / 60) { if (each?.() === false) return; let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' }); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);
   Object.assign(game.run.today, { day, minutes }); Object.assign(game.run.today.flags, { papir: true, venek_memo: { sber: memo } }); story.wilds.systems = [sber]; story.wilds.go(place, x); run(.4);         // bez nestvůr: ty mají vlastní zkoušky

@@ -19,7 +19,7 @@ import { PLACES, SITES } from '../game/wilds/places.js';
 export function outside(place, x, { minutes = 700, coins = 40, magic = false, seed = 5 } = {}) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed }), input = new Input();
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   const run = (s, each) => { for (let t = 0; t < s; t += 1 / 60) { each?.(); let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' }); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1); story.go('@venek_papir');
   if (magic) game.run.keep.magie = 'jiskra'; Object.assign(game.run.today, { coins, minutes }); story.wilds.go(place, x); run(.4);

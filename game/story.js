@@ -38,7 +38,8 @@ const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle']
  * ui: rozhraní z ui/, sound(name, options): zvuk, hooks: { fade(fn), crowd(nálada), end(konec) }
  */
 export class Story {
-  constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
+  constructor({ game, ui, sound = () => {}, music = () => {}, hooks, random = Math.random }) {
+    this.random = random;                                    // los darů; testy si ho drží pevný
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
     this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this); this.waking = new Waking(this);
     const on = (name, fn) => game.bus.on(name, fn); bindGear(game);
@@ -80,7 +81,7 @@ export class Story {
     this.#clear(); this.game.loadLevel(alley());
     this.game.newRun(difficulty);
     if (look) this.run.keep.look = look;
-    rollGift(this.run); this.game.save();
+    rollGift(this.run, this.random); this.game.save();
     this.applyMods(); this.#wake();
   }
   resume() {

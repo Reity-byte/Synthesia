@@ -16,7 +16,7 @@ import { textPixels } from '../ui/src/font.js';
 function visit(storage = memoryStorage()) {
   const game = new Game({ level: alley(), storage, seed: 5 }), input = new Input();
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   const run = (seconds, each) => { for (let t = 0; t < seconds; t += 1 / 60) { each?.(); let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   return { game, input, ui, story, run, storage };
 }

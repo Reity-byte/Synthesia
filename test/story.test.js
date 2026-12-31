@@ -15,7 +15,7 @@ function play({ storage = memoryStorage(), picks = {} } = {}) {
   let story, talk = null;
   const ui = { screen: 'menu', show(name, info) { this.screen = name; log.push(name); talk = name === 'talk' ? info : null; } };
   const hooks = { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp: level => log.push(`level ${level}`), end: end => log.push(end) };
-  story = new Story({ game, ui, hooks });
+  story = new Story({ random: () => .05, game, ui, hooks });
   /** Odehraje celý rozhovor: vybere volbu podle picks, jinak první možnou. */
   const converse = () => {
     let id = talk.start; const { vars } = talk;

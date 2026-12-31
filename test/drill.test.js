@@ -48,7 +48,7 @@ test('natrénované tělo je vidět a vejde se do obrázku i při cvičení', ()
 
 function yard() {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), ui = { screen: 'menu', show(name, info) { this.screen = name; this.info = info; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true }); game.run.knowledge.push('jira_porazen');
   story.nextMorning('ohrada'); game.bus.emit('cesta', { prop: 'ohrada' }); return { game, ui, story };
 }

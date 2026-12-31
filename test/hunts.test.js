@@ -56,7 +56,7 @@ test('rumělka a kyselá zeleň na praporech nejsou a na ulici chodí lidé kaž
 
 function visit() {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input(), ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); story.activity?.update?.(1 / 60); story.wilds.tick(); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal'); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1); Object.assign(game.run.today.flags, { papir: true, propustka: 'zvon', vpusten: true }); game.run.today.coins = 400;
   return { game, ui, story, run, use: id => game.bus.emit('venek', { prop: id }), answer(go) { ui.show('hud'); (story.activity ? story.activity.talkEnd(go) : story.go(go)); }, go(place, x) { story.wilds.go(place, x); run(.4); } };

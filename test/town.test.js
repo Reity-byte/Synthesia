@@ -21,7 +21,7 @@ function visit(storage = memoryStorage()) {
   let story;
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
   const hooks = { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} };
-  story = new Story({ game, ui, hooks });
+  story = new Story({ random: () => .05, game, ui, hooks });
   const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal');
   Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' });
@@ -41,7 +41,7 @@ test('do Ohrady a zpět; pokračování uložené hry začne ve městě', () => 
   v.game.bus.emit('cesta', { prop: 'ohrada' }); v.run(.5); assert.ok(v.story.inYard && !v.game.locked);
   v.game.bus.emit('cesta', { prop: 'mesto' }); v.run(.5); assert.ok(v.story.inTown && !v.game.locked);
   const again = visit(v.storage); again.game.loadLevel(alley());
-  const w = new Story({ game: again.game, ui: again.ui, hooks: again.story.hooks });
+  const w = new Story({ random: () => .05, game: again.game, ui: again.ui, hooks: again.story.hooks });
   v.game.store.save(v.game.run); w.resume(); assert.equal(again.game.level.id, 'mestecko');
 });
 

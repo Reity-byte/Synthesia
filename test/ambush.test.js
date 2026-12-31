@@ -15,7 +15,7 @@ const R = data.lapkove, night = (more = {}, flags = {}) => ({ day: 4, minutes: 1
 function bridge({ coins = 60, flags = {}, from = 1140, ...rest } = {}) {
   const game = new Game({ level: alley(), seed: 5 }), input = new Input(); let story;
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); } };
   story.begin('normal'); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);
   Object.assign(game.run.today, { coins, minutes: 1300, ...rest }); Object.assign(game.run.today.flags, flags); game.player.x = from;
