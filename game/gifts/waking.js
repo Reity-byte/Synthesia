@@ -30,7 +30,7 @@ export class Waking {
     if ((this.wait -= dt) > 0) return false;
     this.wait = WAIT;
     if (stateOf(this.run).prosby > 0) { story.talk('dary.prosba'); return true; }
-    const got = waken(this.run, this.random); if (!got) return false;
+    const got = waken(this.run, story.random); if (!got) return false;
     this.wait = CALM; story.applyMods();
     if (got.slysen) this.#show(SAY.vyslysen, [`${up(data.vyslysen.efekt)}.`], true);
     if (got.co === 'dar') this.#tell(got.dar);
