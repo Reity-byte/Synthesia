@@ -1,6 +1,7 @@
 // Co hrdina umí z magie. Slovo si pamatuje i po smrti, osud bludičky ne: ten patří dni.
 import { SPELLS } from '../core/data/spells.js';
 import data from '../design/nestvury.json' with { type: 'json' };
+import kult from '../design/kult.json' with { type: 'json' };
 
 const M = data.magie;
 export const fateOf = run => run.today.flags.venek_memo?.nestvury?.osud ?? null;      // 'pustil' | 'lucerna' | null
@@ -8,8 +9,8 @@ export const fateOf = run => run.today.flags.venek_memo?.nestvury?.osud ?? null;
 export function magicOf(run) {
   if (!run.keep.magie) return null;
   const more = M[fateOf(run)] ?? {}, um = (run.today.stats?.um ?? 1) - 1;
-  const known = knownSpells(run);                  // každé druhé kouzlo navíc uváže na nit uzel
-  return { spell: run.keep.magie, known, max: (more.uzly ?? M.uzly) + Math.ceil((known.length - 1) / 2), power: (more.sila ?? 1) * (1 + um * M.um), blood: more.krev ?? 0 };
+  const known = knownSpells(run), dar = kult.dar[run.keep.kult?.osud] ?? {};                  // každé druhé kouzlo navíc uváže na nit uzel
+  return { spell: run.keep.magie, known, max: (more.uzly ?? M.uzly) + Math.ceil((known.length - 1) / 2) + (dar.uzel ?? 0), power: (more.sila ?? 1) * (1 + (dar.power ?? 0)) * (1 + um * M.um), blood: more.krev ?? 0 };
 }
 export const SPELL_IDS = Object.keys(SPELLS);
 /** Kouzla, která hrdina umí, v pořadí, jak se je naučil. První je vždy jiskra. */

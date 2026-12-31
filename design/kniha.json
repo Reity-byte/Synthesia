@@ -353,6 +353,36 @@
   ]
  },
  "nepratele": {
+  "nedoznely": [
+   "Nedoznělý",
+   "Venku v noci, víc a víc s každou tvou smrtí. Němá zvonice.",
+   "Když padne, jeho poslední rána teprve přijde. Od těla hned odstup."
+  ],
+  "septac": [
+   "Šeptač",
+   "S Nedoznělými v noci a v Němé zvonici.",
+   "Slovo přeskoč nebo odraz. Zblízka je bezbranný, jen tě odstrčí rohem."
+  ],
+  "uctar": [
+   "Ambrož Úrok",
+   "Němá zvonice, první síň.",
+   "Dokud má otevřenou knihu, rány ho nebolí a vrátí ti je s úrokem. Nebij ho a zavrávorá sám."
+  ],
+  "bozena": [
+   "Božena Devět plamínků",
+   "Němá zvonice, druhá síň.",
+   "Nezranitelná, dokud hoří tři svíce kolem ní. Zhasni je a máš chvíli, než zapálí nové."
+  ],
+  "vratislav": [
+   "Vratislav Cizí ruka",
+   "Němá zvonice, třetí síň.",
+   "Hlídej stíny rukou na zemi. Kdo se nechá chytit, na chvíli zapomene úskok, kryt, těžkou ránu nebo kouzlo."
+  ],
+  "ludmila": [
+   "Ludmila Včerejší",
+   "Němá zvonice, poslední síň.",
+   "Dvakrát se vrátí a pamatuje si, čím umřela. Pokaždé ji doraž jiným druhem útoku."
+  ],
   "jira": [
    "Jíra Špalek",
    "Ohrada, první soupeř.",

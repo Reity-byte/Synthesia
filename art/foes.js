@@ -321,7 +321,7 @@ const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i 
 const DRAW = { ...ARENA, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
-const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec', 'netopyr', 'mimik', 'pavouk', 'golem', 'obr', 'bedlak', 'baba', 'krtek', 'san', 'kralovna']);
+const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec', 'netopyr', 'mimik', 'pavouk', 'golem', 'obr', 'bedlak', 'baba', 'krtek', 'san', 'kralovna', 'plamen']);
 export const FOES = Object.keys(DRAW);
 /** Vůdce smečky má za zády praporek, aby ho bylo poznat z dálky. */
 function pennant({ buf: b, ox, oy }, v) {

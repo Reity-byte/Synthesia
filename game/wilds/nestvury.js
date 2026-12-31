@@ -11,7 +11,7 @@ import { MATERIALS, addMaterial } from '../items/bag.js';
 import { materialPix } from '../items/art.js';
 import { knowsSpell, learnSpell } from '../magic.js';
 
-const GOBLINS = new Set(['goblin', 'prakac', 'svetlonos', 'saman']), OURS = new Set([...Object.keys(MONSTERS), ...Object.keys(BANDITS)]);
+const GOBLINS = new Set(['goblin', 'prakac', 'svetlonos', 'saman']), OURS = new Set([...Object.keys(MONSTERS), ...Object.keys(BANDITS)].filter(k => !ENEMIES[k]?.kult));
 const RAW = 3, WOKE = 15;
 /** Kdo stojí na kterém bodě. Funkce dostane svět a vrátí druh, nebo null. Bod bez řádku zůstane prázdný. */
 const ANY = (...kinds) => w => kinds[Math.floor(w.random() * kinds.length)];

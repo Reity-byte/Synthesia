@@ -3,6 +3,7 @@
 import { TOWN } from '../../art/scenes/town.js';
 import { CITY, PORTAL } from '../city/places.js';
 import { DEPTHS } from './depths.js';
+import { ZVONICE } from './zvonice.js';
 import data from '../../design/sber.json' with { type: 'json' };
 
 const spots = (kind, list) => list.map(([x, more], i) => ({ id: `${kind}-${i}`, kind, x, ...more }));
@@ -50,7 +51,7 @@ export const PLACES = {
     id: 'kruh', name: 'Kamenný kruh', width: 1440, biome: 'kruh', ambience: 'kruh', map: [610, 130],
     terrain: [[0, 218], [260, 226], [480, 202], [620, 196], [1000, 196], [1140, 204], [1300, 226], [1440, 222]],
     ledges: [{ id: 'preklad-0', x0: 584, x1: 654, y: 150, surface: 'stone' }, { id: 'kamen-0', x0: 530, x1: 562, y: 160, surface: 'stone' }, { id: 'preklad-1', x0: 946, x1: 1016, y: 150, surface: 'stone' }, { id: 'kamen-1', x0: 1040, x1: 1070, y: 164, surface: 'stone' }],
-    exits: [{ id: 'les', to: 'les', side: -1 }, { id: 'dira', to: 'doupe', x: 1300, text: 'Slézt do díry' }],
+    exits: [{ id: 'les', to: 'les', side: -1 }, { id: 'dira', to: 'doupe', x: 1300, text: 'Slézt do díry' }, { id: 'schody', to: 'nema', x: 620, text: 'Sejít po schodech pod překladem' }],
     spots: [...spots('magie', [[800]]), ...spots('strom', [[190], [1200], [270]]), ...spots('nepratele', [[420, { rank: 2, range: [160, 640] }], [1120, { rank: 2, range: [900, 1380] }]])],
   },
   skaly: {
@@ -80,7 +81,7 @@ export const PLACES = {
 };
 
 // Co se kde najde a jak je tam nebezpečno. Čte to mapa a cechovní výpravy.
-const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, skaly: 2, stola: 3, doupe: 4 };
+const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, nema: 6, skaly: 2, stola: 3, doupe: 4 };
 for (const p of Object.values(PLACES)) Object.assign(p, { nebezpeci: DANGER[p.id], nalezy: [...new Set([...(data.rudy[p.id] ?? []).map(k => data.zily[k].ruda), ...(data.zeme[p.id] ?? []).map(k => data.stromy[k].drevo), ...(data.mista[p.id] ?? []).flatMap(([k]) => data.zver[k].korist.map(([id]) => id))])] });
 
 /** Branka v městské zdi, kterou se chodí ven. */
@@ -91,7 +92,7 @@ export const HOMELAND = {
   ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [66, 352], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
 };
 /** Všechna místa, kde běží systémy: krajina za zdí i čtvrti města. */
-export const SITES = { ...PLACES, ...DEPTHS, ...CITY };
+export const SITES = { ...PLACES, nema: ZVONICE, ...DEPTHS, ...CITY };
 export const NODES = { ...HOMELAND, ...SITES };
 
 /** Kudy z místa `from` do `to`: první východ na nejkratší cestě, nebo null. open(exit) = dá se tudy projít? */

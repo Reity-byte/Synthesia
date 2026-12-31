@@ -2,9 +2,7 @@
 // Schopnosti Hlasů jsou v jádru (core/data/cult.js, core/src/enemy.js), kresba v art/cult.js.
 import data from '../../design/kult.json' with { type: 'json' };
 import { C } from '../../art/palette.js';
-import { CULT } from '../../art/cult.js';
 import { addMaterial, MATERIALS } from '../items/bag.js';
-import { drawText } from '../../ui/src/font.js';
 import { toughness } from './nestvury.js';
 import { HALLS, DOORS, BELL } from './zvonice.js';
 
@@ -36,12 +34,12 @@ export const kult = {
 
   enter(w) {
     listen(w); S.hot = false; S.calm = 0; S.said.clear(); const k = kultOf(w.run);
-    if (w.id === 'zvonice') {
+    if (w.id === 'nema') {
       HALLS.forEach(([a, b], i) => {
-        const kind = VOICES[i], free = beaten(w.run, kind); if (!free) put(w, `${kind}.zvonice`, kind, b - 150, [a + 12, b - 12]);
-        if (free && k.osud === null) put(w, `nedoznely.zvonice-${i}`, w.random() < .5 ? 'nedoznely' : 'septac', (a + b) / 2, [a + 12, b - 12]);
+        const kind = VOICES[i], free = beaten(w.run, kind); if (!free) put(w, `${kind}.nema`, kind, b - 150, [a + 12, b - 12]);
+        if (free && k.osud === null) put(w, `nedoznely.nema-${i}`, w.random() < .5 ? 'nedoznely' : 'septac', (a + b) / 2, [a + 12, b - 12]);
       });
-      put(w, 'nedoznely.zvonice-vchod', 'nedoznely', 430, [300, 560]);
+      put(w, 'nedoznely.nema-vchod', 'nedoznely', 430, [300, 560]);
       if (!next(w.run) && !k.osud) w.add({ id: 'nemy-zvon', kind: 'nemyzvon', x: BELL, text: data.zvon });
       return;
     }
@@ -54,7 +52,7 @@ export const kult = {
   update(w, dt) {
     const { game } = w, p = game.player, mine = game.enemies.filter(e => e.system === 'kult');
     for (const e of mine) if (e.awake && !e.dead && !S.said.has(e.id) && data.pokrik[e.kind]) { S.said.add(e.id); const list = data.pokrik[e.kind]; w.say(e.kind, w.run.deaths && list.znovu ? list.znovu.replace('{n}', w.run.deaths) : list.poprve ?? list[Math.floor(w.random() * list.length)], 3); }
-    if (w.id === 'zvonice') DOORS.forEach((x, i) => { if (!beaten(w.run, VOICES[i]) && p.x > x - 14) { p.x = x - 14; p.vx = Math.min(0, p.vx); if (!S.told[`dvere-${i}`]) { S.told[`dvere-${i}`] = true; w.say('mysl', data.zavreno, 2.6); } } });
+    if (w.id === 'nema') DOORS.forEach((x, i) => { if (!beaten(w.run, VOICES[i]) && p.x > x - 14) { p.x = x - 14; p.vx = Math.min(0, p.vx); if (!S.told[`dvere-${i}`]) { S.told[`dvere-${i}`] = true; w.say('mysl', data.zavreno, 2.6); } } });
     const fight = mine.some(e => e.awake && !e.dead); if (fight) { S.hot = true; S.calm = 0; } else if (S.hot && (S.calm += dt) > 3) { S.hot = false; w.story.calm(); }
   },
   tick() { S.t += 1 / 60; },
@@ -82,22 +80,24 @@ export const kult = {
     w.game.save(); return true;
   },
   /** Vchod do zvonice na papíře. */
-  point(w) { w.mark({ id: 'zvonice', place: 'kruh', x: 660, label: data.znacka, icon: 'otaznik', known: true }); },
+  point(w) { w.mark({ id: 'nema', place: 'kruh', x: 620, label: data.znacka, icon: 'otaznik', known: true }); },
 
   figure(easel, v) {
     if (v.kind !== 'nemyzvon') return false; const x = easel.wx(v.x), y = v.y - 36, sw = Math.sin(S.t * .8) * 2;
     for (let r = 0; r < 3; r++) for (let a = 0; a < Math.PI * 2; a += .1) if (Math.sin(a * 6 + S.t * 2 + r) > .1) easel.put(x + Math.cos(a) * (18 + r * 9 + sw), y + Math.sin(a) * (15 + r * 7), r ? C.X1 : C.X2, RAW); return true;
   },
   paint(easel, w, layer) {
-    if (layer === 'back') { if (w.id === 'zvonice') DOORS.forEach((x, i) => { if (!beaten(w.run, VOICES[i])) curtain(easel, x, w.ground(x)); }); return; }
+    if (layer === 'back') {
+      if (w.id === 'kruh') stairs(easel, 620, Math.round(w.ground(620))); if (w.id === 'nema') DOORS.forEach((x, i) => { if (!beaten(w.run, VOICES[i])) curtain(easel, x, w.ground(x)); }); return; }
     const p = w.game.player;
-    if (p.sealed) { const word = data.dovednost[p.sealed.skill], x = Math.round(easel.wx(p.x)), y = p.y - 52, k = p.sealed.t / p.sealed.of; for (let i = -14; i <= 14; i++) if (Math.abs(i) <= 14 * k) easel.put(x + i, y, C.B5, RAW); GLYPH[p.sealed.skill].forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') easel.put(x - 4 + i, y - 11 + j, C.B3, RAW); })); for (let i = 0; i < 9; i++) easel.put(x - 4 + i, y - 3 - i, C.F2, RAW); void word; }
+    if (p.sealed) { const x = Math.round(easel.wx(p.x)), y = p.y - 52, k = p.sealed.t / p.sealed.of; for (let i = -14; i <= 14; i++) if (Math.abs(i) <= 14 * k) easel.put(x + i, y, C.B5, RAW); easel.disc(x - .5, y - 8, 8, C.P1, RAW); GLYPH[p.sealed.skill].forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') easel.put(x - 4 + i, y - 11 + j, C.B4, RAW); })); for (let i = 0; i < 9; i++) easel.put(x - 4 + i, y - 3 - i, C.F2, RAW); }
     for (const e of w.game.enemies) if (e.system === 'kult' && e.debt && e.attack?.move.ledger) { const x = Math.round(easel.wx(e.x)), n = Math.min(16, Math.ceil(e.debt / 7)); for (let i = 0; i < n; i++) { const X = x - 15 + (i % 8) * 4, Y = e.y - 66 - Math.floor(i / 8) * 4; easel.box(X, Y, 3, 3, i & 1 ? C.F3 : C.F4, RAW); } }
-    if (S.gift !== null && w.id === 'zvonice') { S.gift += 1 / 60; const r = S.gift * 170, x = easel.wx(BELL), y = w.ground(BELL) - 40; for (let q = 0; q < 4; q++) for (let a = 0; a < Math.PI * 2; a += .02) { const R = r - q * 22; if (R > 4 && Math.sin(a * 13 + q) > -.3) easel.put(x + Math.cos(a) * R, y + Math.sin(a) * R * .7, q & 1 ? C.X1 : C.X2, RAW); } if (S.gift > 3) S.gift = null; }
+    if (S.gift !== null && w.id === 'nema') { S.gift += 1 / 60; const r = S.gift * 170, x = easel.wx(BELL), y = w.ground(BELL) - 40; for (let q = 0; q < 4; q++) for (let a = 0; a < Math.PI * 2; a += .02) { const R = r - q * 22; if (R > 4 && Math.sin(a * 13 + q) > -.3) easel.put(x + Math.cos(a) * R, y + Math.sin(a) * R * .7, q & 1 ? C.X1 : C.X2, RAW); } if (S.gift > 3) S.gift = null; }
   },
-  lights(w) { const L = []; for (const e of w.game.enemies) if (e.system === 'kult' && !e.dead) { if (e.kind === 'plamen') L.push({ x: e.x, y: e.y - 34, r: 52 + Math.sin(S.t * 11 + e.x) * 3 }); else if (e.kind === 'bozena') L.push({ x: e.x, y: e.y - 66, r: e.refuses ? 86 : 26 }); else L.push({ x: e.x, y: e.y - 28, r: CULT[e.kind] ? 34 : 0, plain: true }); } return L; },
+  lights(w) { const L = []; for (const e of w.game.enemies) if (e.system === 'kult' && !e.dead) { if (e.kind === 'plamen') L.push({ x: e.x, y: e.y - 34, r: 52 + Math.sin(S.t * 11 + e.x) * 3 }); else if (e.kind === 'bozena') L.push({ x: e.x, y: e.y - 66, r: e.refuses ? 86 : 26 }); else L.push({ x: e.x, y: e.y - 28, r: 34, plain: true }); } return L; },
 };
 const GLYPH = { dodge: ['.......', '#..#...', '.#..#..', '..#..#.', '.#..#..', '#..#...', '.......'], heavy: ['.####..', '######.', '######.', '.####..', '..##...', '..##...', '..##...'], guard: ['#######', '#.....#', '#.....#', '#.....#', '.#...#.', '..#.#..', '...#...'], magic: ['...#...', '..###..', '.#####.', '#######', '.#####.', '..###..', '...#...'] };
 /** Závěs z hadrů, kterými byl umlčený zvon. Padne s Hlasem, který ho hlídá. */
 function curtain(easel, X, y) { const x = Math.round(easel.wx(X)); if (x < -30 || x > 510) return; for (let i = -9; i <= 9; i++) { const f = Math.sin(i * 1.1), len = y - 34 - Math.abs(Math.sin(i * 2.3)) * 7 + Math.sin(S.t * 1.4 + i * .5) * 2; for (let j = 0; j < len; j++) easel.put(x + i, 32 + j, f > .5 ? C.B3 : f > -.3 ? C.B2 : C.P4, 2); } for (let j = 60; j < y - 50; j += 34) { easel.disc(x, j, 4, C.P2, 2); easel.disc(x, j, 2, C.X1, 2); } }
-void drawText;
+/** Schody pod překladem: stupně mizí ve tmě a zdola občas zasvítí svíčka. */
+function stairs(easel, X, y) { const x = Math.round(easel.wx(X)); if (x < -40 || x > 520) return; for (let i = -19; i <= 19; i++) for (let j = 0; j < 34; j++) { const top = 34 - Math.max(0, Math.abs(i) - 12) * 2; if (j < top) easel.put(x + i, y - j, Math.abs(i) > 16 || j > top - 3 ? C.B2 : j > 26 ? C.P2 : C.P1, 2); } for (let n = 0; n < 5; n++) for (let i = -14 + n; i <= 14 - n; i++) { easel.put(x + i, y - 1 - n * 5, n < 2 ? C.B3 : n < 4 ? C.B1 : C.P3, 2); easel.put(x + i, y - 2 - n * 5, C.P2, 2); } if (Math.sin(S.t * 2.7) > -.6) { easel.put(x + 6, y - 27, C.F3, RAW); easel.put(x + 6, y - 28, C.F4, RAW); } }

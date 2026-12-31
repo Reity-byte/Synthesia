@@ -1,4 +1,5 @@
 // Nestvůry, bandité a první magie. Jádro je skutečné, rozhraní jen přikyvuje.
+import kult from '../design/kult.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../design/nestvury.json' with { type: 'json' };
@@ -32,7 +33,7 @@ test('rozhovory drží pohromadě a vejdou se', () => {
   const words = [...Object.values(all).flatMap(d => [...d.radky.map(r => r.text), ...(d.volby ?? []).map(o => o.text)]), ...Object.values(data.pokrik).flat(), ...data.napoveda, data.napoveda_nabiti];
   for (const w of words) { for (const ch of w) if (ch.trim() && ch !== '?') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${w}: ${ch}`); assert.ok(!/[—–]/.test(w), w); }
   for (const list of Object.values(data.korist)) for (const [id, chance, n] of list) assert.ok(MATERIALS[id] && chance > 0 && chance <= 1 && n > 0, id);
-  for (const kind of Object.keys(WILD_ENEMIES)) assert.ok(data.xp[kind] > 0, kind);
+  for (const kind of Object.keys(WILD_ENEMIES)) assert.ok(data.xp[kind] > 0 || kult.xp[kind] >= 0, kind);
 });
 test('každý útok má vlastní nápřah a barva záblesku sedí s tím, jestli jde krýt', () => {
   for (const [kind, def] of Object.entries(WILD_ENEMIES)) {
@@ -156,7 +157,7 @@ test('Truhlík spí jako truhla, dokud nepřijdeš blízko nebo do něj neprašt
   const w = field('mimik', 200); w.e.hurtBy(5, w.p); w.run(.3); assert.notEqual(w.e.state, 'sleep');
 });
 test('každá střela i znamení nových nestvůr mají kresbu a ork bere groše, ne život', async () => {
-  const { DEEP_BODIES } = await import('../art/deepspells.js'), { paintSpell } = await import('../art/spells.js'); assert.equal(typeof paintSpell, 'function');
-  for (const [id, m] of Object.entries(WILD_MOVES)) for (const kind of [m.throw?.kind, m.sigil?.kind]) if (kind && !['kruh', 'koreny', 'bludicka', 'kamen', 'sipka', 'prach'].includes(kind)) assert.ok(DEEP_BODIES[kind], `${id}: ${kind}`);
+  const { CULT_BODIES } = await import('../art/cult.js'), { DEEP_BODIES } = await import('../art/deepspells.js'), { paintSpell } = await import('../art/spells.js'); assert.equal(typeof paintSpell, 'function');
+  for (const [id, m] of Object.entries(WILD_MOVES)) for (const kind of [m.throw?.kind, m.sigil?.kind]) if (kind && !['kruh', 'koreny', 'bludicka', 'kamen', 'sipka', 'prach'].includes(kind)) assert.ok(DEEP_BODIES[kind] ?? CULT_BODIES[kind], `${id}: ${kind}`);
   assert.equal(ALL.ork.defeat, 'knockout');
 });

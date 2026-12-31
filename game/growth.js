@@ -2,6 +2,7 @@
 import { inForm } from '../art/look.js';
 import { bodyOfRun } from './work/drill.js';
 import { knownSpells, magicOf } from './magic.js';
+import KULT from '../design/kult.json' with { type: 'json' };
 import { skillsOf, tuned } from './teachers/skills.js';
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
@@ -17,6 +18,8 @@ export function heroMods(run) {
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
+  const gift = KULT.dar[run.keep.kult?.osud];      // co si hrdina odnesl od němého zvonu, zůstává i po smrti
+  if (gift) { mods.maxHp += gift.maxHp ?? 0; mods.damage += gift.damage ?? 0; }
   mods.magic = tuned(run, magicOf(run)); mods.skills = skillsOf(run);
   return mods;
 }

@@ -8,13 +8,13 @@
 const boss = { nestvura: true, kult: true, warden: true, defeat: 'death', steadfast: true, sight: 440, poiseRegen: 10, patience: null, jump: null, think: [0.45, 0.85] };
 export const CULT_ENEMIES = {
   nedoznely: {
-    name: 'Nedoznělý', nestvura: true, kult: true, w: 14, h: 40, hp: 88, poise: 46, poiseRegen: 12, stagger: 1.3, defeat: 'death', sight: 260,
+    name: 'Nedoznělý', nestvura: true, kult: true, w: 14, h: 40, hp: 125, poise: 52, poiseRegen: 12, stagger: 1.3, defeat: 'death', sight: 260,
     walk: 48, run: 104, spacing: 46, think: [0.5, 1.0], patience: 5, counter: 'srpek', coins: 5, jump: 260, perch: 'srpek',
     bursts: { kind: 'dozneni', move: 'dozneni', delay: 1.05, w: 70, h: 44 },
     attacks: [{ move: 'srpek', range: [0, 26], weight: 5, cooldown: 0.6 }, { move: 'poklona', range: [40, 120], weight: 3, cooldown: 3 }],
   },
   septac: {
-    name: 'Šeptač', nestvura: true, kult: true, w: 14, h: 42, hp: 72, poise: 36, poiseRegen: 10, stagger: 1.5, defeat: 'death', sight: 320,
+    name: 'Šeptač', nestvura: true, kult: true, w: 14, h: 42, hp: 95, poise: 40, poiseRegen: 10, stagger: 1.5, defeat: 'death', sight: 320,
     walk: 44, run: 84, spacing: 150, think: [0.7, 1.3], patience: 4, counter: 'odstrceni', coins: 7, jump: 260,
     attacks: [{ move: 'slovo', range: [60, 260], weight: 5, cooldown: 1.8 }, { move: 'septani', range: [40, 260], weight: 3, cooldown: 4.5, anyHeight: true }, { move: 'odstrceni', range: [0, 24], weight: 4, cooldown: 1.5 }],
   },
@@ -42,8 +42,8 @@ export const CULT_ENEMIES = {
 };
 const NONE = { x: 0, y: 0, w: 0, h: 0 }, HOT = { armor: true, unblockable: true, telegraph: 'unblockable' };
 export const CULT_MOVES = {
-  srpek:     { startup: 0.50, active: 0.10, recovery: 0.60, box: { x: 4, y: -36, w: 34, h: 34 }, damage: 14, guardDamage: 24, lunge: 90, knock: [130, -70], stun: 0.28, hitstop: 0.07 },
-  poklona:   { startup: 0.72, active: 0.14, recovery: 0.85, box: { x: 0, y: -18, w: 34, h: 18 }, damage: 17, guardDamage: 30, lunge: 330, knock: [160, -140], stun: 0.34, hitstop: 0.08, armor: 0.6, telegraph: 'heavy' },
+  srpek:     { startup: 0.50, active: 0.10, recovery: 0.60, box: { x: 4, y: -36, w: 34, h: 34 }, damage: 17, guardDamage: 26, lunge: 90, knock: [130, -70], stun: 0.28, hitstop: 0.07 },
+  poklona:   { startup: 0.72, active: 0.14, recovery: 0.85, box: { x: 0, y: -18, w: 34, h: 18 }, damage: 20, guardDamage: 32, lunge: 330, knock: [160, -140], stun: 0.34, hitstop: 0.08, armor: 0.6, telegraph: 'heavy' },
   dozneni:   { startup: 0, active: 0.12, recovery: 0, box: { x: -35, y: -44, w: 70, h: 44 }, damage: 16, poise: 40, knock: [150, -120], stun: 0.32, hitstop: 0.08, unblockable: true },
   slovo:     { startup: 0.72, active: 0.06, recovery: 0.75, box: NONE, damage: 13, guardDamage: 20, knock: [100, -50], stun: 0.28, hitstop: 0.06, throw: { kind: 'slovo', speed: 190, y: 24, gravity: 0, damage: 26, poise: 40 } },
   septani:   { startup: 0.85, active: 0.10, recovery: 0.95, sigil: { kind: 'kruh', delay: 0.76, count: 2, gap: 60, w: 40, h: 60, stagger: 0.2 }, box: NONE, damage: 15, knock: [50, -200], stun: 0.36, hitstop: 0.08, unblockable: true, telegraph: 'unblockable' },
