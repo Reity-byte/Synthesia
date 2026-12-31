@@ -285,6 +285,9 @@ export class AudioEngine {
 
     n.roomIn = gain(); n.musicSend = gain(); n.musicSendVol = gain(this.volumes.music);
     n.musicSend.connect(n.musicSendVol).connect(n.roomIn);
+    // The echo of a sound obeys the same volume as the sound itself, otherwise a bus at zero is still heard from the room.
+    n.echo = {};
+    for (const bus of ['sfx', 'amb', 'ui']) { n.echo[bus] = gain(this.volumes[bus]); n.echo[bus].connect(n.roomIn); }
     this.rooms = {};
     for (const [id, { ir, wet }] of Object.entries(ROOMS)) {
       const conv = ctx.createConvolver(), out = gain(0), input = gain(0);
@@ -363,7 +366,7 @@ export class AudioEngine {
     const level = d.gain * (o.gain ?? 1) * (0.35 + 0.65 * strength) * (d.fixed ? 1 : 0.92 + this.r() * 0.16);
     const rate = (o.pitch ?? 1) * (1 + (this.r() * 2 - 1) * d.pitch) * (1 + (1 - strength) * 0.06);
     const [pan, far] = this.#place(o);
-    const h = this.#voice(s.buf, { t, rate, level: level * far, pan, bus: this.nodes[d.bus], send: d.send, from: o.from });
+    const h = this.#voice(s.buf, { t, rate, level: level * far, pan, bus: o.bus ?? d.bus, send: d.send, from: o.from });
     if (d.duck) this.duck(d.duck[0] * strength, d.duck[1]);
     return h;
   }
@@ -375,14 +378,14 @@ export class AudioEngine {
     return [clamp(d * 0.75, -0.85, 0.85), 1 / (1 + Math.max(0, Math.abs(d) - 0.8) * 1.6)];
   }
 
-  #voice(buf, { t, rate = 1, level, pan = 0, bus, send = 0, loop = false, from = 0, fade = 0 }) {
+  #voice(buf, { t, rate = 1, level, pan = 0, bus = 'sfx', send = 0, loop = false, from = 0, fade = 0 }) {
     const { ctx } = this;
     const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), s = ctx.createGain();
     src.buffer = buf; src.playbackRate.value = rate; src.loop = loop;
     g.gain.value = fade ? 0 : level;
     if (fade) g.gain.setTargetAtTime(level, t, fade / 3);
     p.pan.value = pan; s.gain.value = send;
-    src.connect(g).connect(p).connect(bus); p.connect(s).connect(this.nodes.roomIn);
+    src.connect(g).connect(p).connect(this.nodes[bus]); p.connect(s).connect(this.nodes.echo[bus]);
     src.start(t, from);
     const h = {
       duration: (buf.duration - from) / rate,
@@ -404,7 +407,7 @@ export class AudioEngine {
     const s = this.samples.get(`bed:${name}:0`);
     if (!s) return { set() {}, stop() {} };
     const [p, far] = this.#place({ x, pan });
-    return this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[name].gain * gain * far, pan: p, bus: this.nodes[bus], send, loop: true, fade });
+    return this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[name].gain * gain * far, pan: p, bus, send, loop: true, fade });
   }
 
   // ---------- notes for the music ----------
@@ -482,7 +485,7 @@ export class AudioEngine {
       if (this.beds.has(bed)) this.beds.get(bed).set({ gain: k }, fade / 3);
       else if (this.samples.has(`bed:${file}:0`)) {
         const s = this.samples.get(`bed:${file}:0`);
-        const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[file].gain, bus: this.nodes.amb, send: 0.05, loop: true, fade, from: this.r() * 3 });
+        const h = this.#voice(s.buf, { t: this.ctx.currentTime, level: BEDS[file].gain, bus: 'amb', send: 0.05, loop: true, fade, from: this.r() * 3 });
         if (spots.has(bed)) { h.place = place; h.gain = 0; h.pan = 0; h.set({ gain: 0 }, 0.001); } else h.set({ gain: k }, fade / 3);
         this.beds.set(bed, h);
       }
@@ -536,7 +539,7 @@ export class AudioEngine {
       if (t < due) continue;
       const g = k(this.world);
       this.scatterAt.set(name, t + wait / Math.max(0.3, g));
-      if (g > 0 && x !== undefined) { if (Math.abs(x - this.listener.x) < 620) this.play(name, { x: x + this.r() * 40 - 20, gain: (0.6 + this.r() * 0.6) * g }); } else if (g > 0) this.play(name, { pan: this.r() * 1.7 - 0.85, gain: (0.4 + this.r() * 0.6) * g });
+      if (g > 0 && x !== undefined) { if (Math.abs(x - this.listener.x) < 620) this.play(name, { bus: 'amb', x: x + this.r() * 40 - 20, gain: (0.6 + this.r() * 0.6) * g }); } else if (g > 0) this.play(name, { bus: 'amb', pan: this.r() * 1.7 - 0.85, gain: (0.4 + this.r() * 0.6) * g });
     }
   }
 
@@ -565,7 +568,7 @@ export class AudioEngine {
     this.volumes[bus] = v = clamp(v, 0, 1.5);
     const t = this.ctx.currentTime;
     this.nodes[bus].gain.setTargetAtTime(v, t, 0.03);
-    if (bus === 'music') this.nodes.musicSendVol.gain.setTargetAtTime(v, t, 0.03);
+    (bus === 'music' ? this.nodes.musicSendVol : this.nodes.echo[bus])?.gain.setTargetAtTime(v, t, 0.03);
   }
 
   // ---------- return by death ----------

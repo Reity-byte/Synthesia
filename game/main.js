@@ -82,6 +82,7 @@ export function start(canvas, how = {}) {
   // --- události rozhraní ----------------------------------------------------
 
   function setting(key, value) {
+    if (key === 'sfx') quietly(a => a.setVolume('ui', value / SETTINGS.sfx)); // menu, hovory a zvon patří pod Zvuky
     if (VOLUME[key]) quietly(a => a.setVolume(key, VOLUME[key] * value / SETTINGS[key]));
     if (key === 'shake') game.settings.shake = value * (ui.settings.calm ? .2 : 1);
     if (key === 'calm') setting('shake', ui.settings.shake);

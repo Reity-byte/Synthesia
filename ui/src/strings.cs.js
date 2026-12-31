@@ -38,7 +38,7 @@ export const T = {
   controls: [
     [['left', 'right'], 'chodit'], [['jump'], 'skočit'], [['light'], 'rychlý úder'], [['heavy'], 'těžký úder, drž a zesílí'], [['guard'], 'krýt se, včas odrazit'], [['dodge'], 'uhnout, s darem i běžet'],
     [['interact'], 'promluvit, použít'], [['M'], 'mapa a kam mě vést'], [['B'], 'batoh'], [['H'], 'kniha vysvětlivek'], [['Q'], 'vyměnit zbraň'], [['C'], 'kouzlo, drž celé slovo'], [['Esc'], 'zavřít oči'] ],
-  settings: { music: 'Hudba', sfx: 'Zvuky', amb: 'Déšť a ruch města', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
+  settings: { music: 'Hudba', sfx: 'Zvuky a menu', amb: 'Okolí a déšť', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
   body: { title: 'Postava', open: ['Postava', 'Podívat se na sebe zblízka a uvázat si, v čem budeš silnější.'], points: n => n ? `Volné uzly: ${n}` : 'Žádný volný uzel', next: n => `Další na úrovni ${n}`,
     have: 'uvázáno', locked: 'nejdřív uzel před ním', mute: 'poslouží, až budeš umět kouzlo', hint: { look: 'šipky prohlížet   Esc zpět', grow: 'šipky prohlížet   podrž Enter nebo myš a uvážeš   Esc zpět' } },
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}`,
