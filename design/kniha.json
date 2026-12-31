@@ -23,6 +23,10 @@
    "Nepřátelé"
   ],
   [
+   "dary",
+   "Dary"
+  ],
+  [
    "kouzla",
    "Kouzla"
   ],
@@ -107,7 +111,8 @@
    "text": [
     "Zkušenosti dávají souboje, práce, lov, kácení i kopání. Každá úroveň přidá zdraví a sílu a jeden volný bod.",
     "Bod přidáš v pauze na stránce Kdo jsem. Povýšení tě i uzdraví.",
-      "Každá pátá úroveň dá navíc volný uzel. Na stránce Kdo jsem otevři postavu vlevo a uvaž si ho: rychlejší běh, delší úskok, dvojitý sek, víc many a další."
+      "Každá pátá úroveň dá navíc volný uzel. Na stránce Kdo jsem otevři postavu vlevo a uvaž si ho: rychlejší běh, delší úskok, dvojitý sek, víc many a další.",
+    "Na sedmé úrovni a pak po každých pěti se probouzejí dary. Víc je v kapitole Dary."
    ]
   },
   {
@@ -305,9 +310,9 @@
   },
   {
    "id": "vlohy",
-   "nazev": "Skryté vlohy",
+   "nazev": "Stupně darů",
    "text": [
-    "Jednu máš od začátku. Pozná se až cestou. Může to být:"
+    "Čím vyšší stupeň, tím víc dar mění, jak hraješ. Co který umí, stojí v kapitole Dary."
    ]
   }
  ],
@@ -851,6 +856,33 @@
    "nazev": "Vzít někoho ven",
    "text": [
     "Jeden člen může jít s tebou za zeď a bije se. Po třech ranách si sedne, umřít tam nemůže."
+   ]
+  }
+ ],
+ "dary": [
+  {
+   "id": "odkud",
+   "nazev": "Odkud jsou",
+   "text": [
+    "S jedním darem ses narodil{|a}. Jeho jméno poznáš na třetí úrovni.",
+    "Další se můžou probudit na sedmé úrovni a pak po každých pěti. Druhý přijde vždycky, každý další je vzácnější. Víc než pět jich nikdo neunese.",
+    "Dary ti zůstanou i po smrti."
+   ]
+  },
+  {
+   "id": "rust",
+   "nazev": "Růst",
+   "text": [
+    "Když se nic nového neprobudí, vyroste tvůj základní dar. Přidá procenta podle toho, z jakého je rodu: tělo zdraví, ruka sílu, nohy rychlost, mysl kouzla, osud zkušenosti a groše.",
+    "Kdo má darů pět, tomu už základní dar jen roste. Bez konce."
+   ]
+  },
+  {
+   "id": "vyslyseni",
+   "nazev": "Vyslyšení",
+   "text": [
+    "Zvon občas někoho slyší. Tři lidi ze sta od narození, jiné až při probuzení.",
+    "Vyslyšený si při každém probuzení sám řekne, jaký dar chce. Dokud jich nemá pět."
    ]
   }
  ]

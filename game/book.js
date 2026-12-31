@@ -9,6 +9,7 @@ import cech from '../design/cech.json' with { type: 'json' };
 import arena from '../design/arena.json' with { type: 'json' };
 import vyzvy from '../design/vyzvy.json' with { type: 'json' };
 import navic from '../design/mesto-navic.json' with { type: 'json' };
+import dary from '../design/dary.json' with { type: 'json' };
 import hra from '../design/prvni-cast.json' with { type: 'json' };
 import { ENEMIES } from '../core/data/enemies.js';
 import { SPELLS } from '../core/data/spells.js';
@@ -50,7 +51,7 @@ const BUILD = {
   jak: () => plain(text.jak),
   cisla() {
     const more = { rarita: () => RARITIES.map(r => ({ label: `${r.nazev}${r.nazev.endsWith('í') ? '' : 'ý'}`, text: `${r.sila > 1 ? `síla +${Math.round(r.sila * 100 - 100)} %` : 'bez přídavku'}${r.aura ? ', aura' : ''}` })),
-      proklete: () => signs('cursed'), svate: () => signs('holy'), vlohy: () => hra.vlohy_v_casti.map(v => row(v.nazev, `${up(v.efekt)}.`)) };
+      proklete: () => signs('cursed'), svate: () => signs('holy'), vlohy: () => Object.values(dary.stupne).map((s, i) => row(up(s.nazev), join(dary.dary.filter(d => d.stupen === i + 1).map(d => low(d.nazev))))) };
     const signs = id => predmety.znaky[id].moznosti.map(m => row(m.nazev, inForm(m.text)));
     return text.cisla.map(a => entry(a.id, a.nazev, [a.text, more[a.id]?.() ?? []]));
   },
@@ -75,6 +76,7 @@ const BUILD = {
       const [name, where, ...tips] = text.nepratele[id] ?? [e.name, null], loot = (nestvury.korist[id] ?? []).map(([m, p, n]) => `${low(MATERIALS[m]?.nazev ?? m)}${n > 1 ? ` ${n}x` : ''}${p < 1 ? ` (${Math.round(p * 100)} %)` : ''}`);
       return entry(id, name, [row(S.kde, where), tips, row(S.zivot, e.hp), row(S.zkusenosti, XP[id] && times(XP[id])), row(S.padne, join([...loot, e.coins ? inflect(e.coins) : null]))], { pic: portrait(id) }); });
   },
+  dary: () => [...plain(text.dary), ...Object.entries(dary.stupne).flatMap(([n, s]) => dary.dary.filter(d => d.stupen === +n).map(d => entry(d.id, d.nazev, [`${up(d.efekt)}.`, row('Vyrůstá v', dary.rody[d.rod].krok), d.chce && 'Ozve se jen tomu, kdo umí kouzlo.'], { group: up(s.nazev) })))],
   kouzla: () => [entry('uzly', text.kouzla.uzly[0], text.kouzla.uzly.slice(1)), ...Object.entries(SPELLS).map(([id, s]) => { const [keys, ...say] = text.kouzla[id] ?? []; return entry(id, s.name, [row('Klávesy', keys), say, row('Stojí', s.tap && s.full ? `${s.tap.cost} ${s.tap.cost > 1 ? 'uzly' : 'uzel'}, celé slovo ${s.full.cost}` : null)]); })],
   lov() {
     const thing = id => ({ pic: MATERIALS[id] ? pixel(materialPix(id), 2) : null }), clock = m => `${Math.floor(m / 60)}`;

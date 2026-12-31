@@ -23,7 +23,7 @@ npm test
 | rychlý úder | levé tlačítko myši (nebo J) |
 | těžký úder, podržením se nabije | stisk kolečka nebo R (nebo K) |
 | kryt, na poslední chvíli odražení | pravé tlačítko nebo F (nebo L) |
-| úhyb | Shift |
+| úhyb (s darem Bouřlivé nohy po podržení běh) | Shift |
 | kouzlo, až se ho hrdina naučí | C (podržet: celé slovo) |
 | promluvit, použít | E (v souboji bude léčit, zatím nedělá nic) |
 | mapa, výběr cíle (papír dá Kubát u brány) | M |
@@ -50,10 +50,12 @@ Všechny zkušenosti násobí `xp.nasobek` v `design/prvni-cast.json`.
 | `ui/` | menu, rozhovory, ukazatele, pauza |
 | `audio/` | zvuky a hudba, všechno počítané |
 | `design/` | příběh, texty a čísla první části |
-| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa, `town-life.js` život městečka, `work/` práce a výdělky, `items/` kování a batoh, `wilds/` krajina za městem, mapa a systémy v ní, `city/` velké město za bránou, `trades/` výdělky v něm, `guild/` cech a najímání, `arena/` Kolbiště |
+| `game/` | spojení všeho dohromady: `main.js` smyčka a události, `story.js` průběh, `stage.js` kreslení světa, `town-life.js` život městečka, `work/` práce a výdělky, `items/` kování a batoh, `wilds/` krajina za městem, mapa a systémy v ní, `city/` velké město za bránou, `trades/` výdělky v něm, `guild/` cech a najímání, `arena/` Kolbiště, `gifts/` dary hrdiny |
 
 Prvních pět složek jsou kopie ze sdílené složky projektu. Neupravují se tady, nové verze stáhne `npm run pull` (nebo `node tools/pull.mjs art ui`).
 
 `node tools/build.mjs zbrane` složí `dist/zbrane.html`, zkušebnu všech zbraní, vzácností a aur (`game/trial.js`).
+
+Dary (`design/dary.json`): `gifts/index.js` rozhoduje, kdy se probudí a jak rostou, `gifts/deeds.js` co dělají v boji, `gifts/waking.js` je ohlásí a vyslyšeného nechá vybrat. `node tools/build.mjs dary` složí zkušebnu darů.
 
 `index.html#ladit` zpřístupní v konzoli objekt `hra`.

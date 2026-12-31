@@ -82,14 +82,14 @@ function guard(game, attacker, player, m, dir, at) {
 }
 
 /** A big weapon already on its way: the blow hurts, but does not stop it. */
-const steady = p => { const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
+const steady = (p, m) => { if (m.damage <= (p.game.heroMods.rooted ?? 0)) return true; const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
 
 function hurtPlayer(game, attacker, player, m, dir, at) {
   const { taken, planted } = game.heroMods, less = taken?.(attacker, m) ?? 1;       // what the armour is made of
   if (less !== 1) m = { ...m, damage: Math.max(1, Math.round(m.damage * less)) };
   if (planted && m.knock) m = { ...m, knock: [m.knock[0] * planted, m.knock[1] * planted] };
   const through = Math.round(m.damage * (player.arms.trait.tvrdy ?? 1));
-  if (steady(player) && player.hp > through) {
+  if (steady(player, m) && player.hp > through) {
     player.hp -= through; player.flash = 1; player.invulnT = 0.45;
     game.freeze(m.hitstop * 0.8); game.camera.shake(0.25, dir);
     game.bus.emit('hit', { ...at, damage: through, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: true });
@@ -104,7 +104,12 @@ function hurtPlayer(game, attacker, player, m, dir, at) {
   game.breakCombo();
   game.freeze(m.hitstop); game.camera.shake(clamp(m.damage / 26, 0.15, 0.9), dir);
   game.bus.emit('hit', { ...at, damage: m.damage, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: false });
-  if (player.hp <= 0) game.playerDefeated(attacker);
+  if (player.hp > 0) return;
+  const left = game.heroMods.lastStand?.() ?? 0;     // a gift that does not let the hero go yet
+  if (!left) return game.playerDefeated(attacker);
+  player.hp = left; player.invulnT = 1.6;
+  game.slow(0.25, 0.6); game.camera.shake(0.7, dir);
+  game.bus.emit('last.stand', at);
 }
 
 /** Trait of the weapon that struck: what the hero has made of it, or the plain one when it is no longer in hand. */

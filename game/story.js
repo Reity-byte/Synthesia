@@ -19,13 +19,17 @@ import vycvik from '../design/vycvik.json' with { type: 'json' };
 import { bodyOfRun, grow, roomFor } from './work/drill.js';
 import { trainVars } from './work/training.js';
 import vydelky from '../design/vydelky.json' with { type: 'json' };
-import { gainXp, giftOf, heroMods, nickname, rollGift } from './growth.js';
+import { gainXp, heroMods, nickname } from './growth.js';
+import { giftOf, rollGift } from './gifts/index.js';
+import { wearGifts } from './gifts/deeds.js';
+import { ASKING, Waking } from './gifts/waking.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
 
 const NODES = { ...data.dialogy, ...mesto.dialogy, ...vyzvy.dialogy, ...vycvik.dialogy, ...Object.fromEntries(Object.entries(vydelky.dialogy).filter(([id]) => id.startsWith('lapka.'))) };
 for (const s of SYSTEMS) Object.assign(NODES, s.dialogy);
+Object.assign(NODES, ASKING);
 const say = id => data.dialogy[id].radky[0].text;
 const CLOCK = { cesta: 540, tutorial: 600, jira: 720, koryto: 870, vrana: 960, zvon: 1110, osud: 1200, konec: 1275 };
 const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle'] };   // poražení postávají u provazů a koukají
@@ -36,7 +40,7 @@ const SIDE = { jira: ['jira', 706, -1, 'idle'], vrana: ['vrana', 318, 1, 'idle']
 export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks }) {
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
-    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this);
+    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this); this.waking = new Waking(this);
     const on = (name, fn) => game.bus.on(name, fn); bindGear(game);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
@@ -111,7 +115,7 @@ export class Story {
   vars() {
     const f = this.flags, knows = id => this.run.knowledge.includes(id);
     return { navraty: this.run.deaths, prani: this.run.keep.wish, grose: this.run.today.coins, zabil_zvon: knows('zabil_zvon') ? 1 : 0,
-      ...this.life.vars(), ...this.ambush.vars(), ...this.challenge.vars(), ...trainVars(this.game), ...this.wilds.vars(),
+      ...this.life.vars(), ...this.ambush.vars(), ...this.challenge.vars(), ...trainVars(this.game), ...this.waking.vars(), ...this.wilds.vars(),
       jira_porazen: knows('jira_porazen'), vrana_vyresena: knows('vrana_vyresena'), dohoda_splnena: Boolean(f.dohoda_splnena) };
   }
   talk(start) {
@@ -133,6 +137,7 @@ export class Story {
     const f = this.flags;
     if (id?.startsWith('@lapka_')) return this.ambush.go(id);
     if (id?.startsWith('@vyzva_')) return this.challenge.go(id);
+    if (id?.startsWith('@dar_')) return this.waking.go(id);
     if (id?.[0] === '@' && this.wilds.end(id)) return;
     switch (id) {
       case '@volba_prani': this.music.level?.(1); this.sound('world.item.float'); return this.ui.show('wish');
@@ -376,14 +381,14 @@ export class Story {
   // --- odměny a konec ------------------------------------------------------
 
   reward(xp, delay = .6) {
-    const up = gainXp(this.run, Math.round(xp * (data.xp.nasobek ?? 1)));      // jediné místo, kudy zkušenosti přicházejí
+    const up = gainXp(this.run, Math.round(xp * (data.xp.nasobek ?? 1) * (this.game.heroMods.xp ?? 1)));      // jediné místo, kudy zkušenosti přicházejí
     if (!up) return;
     this.applyMods(); this.game.player.hp = this.game.player.maxHp = this.game.heroMods.maxHp;
     this.game.save();
     this.later(delay, () => this.hooks.levelUp(this.run.today.level, giftOf(this.run)));
   }
   applyMods() {
-    Object.assign(this.game.heroMods, heroMods(this.run)); wearGear(this.game);
+    Object.assign(this.game.heroMods, heroMods(this.run)); wearGear(this.game); wearGifts(this.game);
     const p = this.game.player; p.maxHp = this.game.heroMods.maxHp; p.hp = Math.min(p.hp, p.maxHp);
     if (this.run.today.hp === null) p.hp = p.maxHp;
     if (p.magic && !p.manaKnown) { p.manaKnown = true; p.mana = Math.min(p.magic.max, this.run.today.mana ?? p.magic.max); }   // cestou se uzly nerozvážou
@@ -406,7 +411,7 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.growing = null; this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.challenge?.reset(); this.release?.(); this.release = null; }
+  #clear() { this.growing = null; this.waking?.reset(); this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.challenge?.reset(); this.release?.(); this.release = null; }
   /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
   hold() { this.#hold(); }
   free() { this.#hud(); }
@@ -426,6 +431,7 @@ export class Story {
     for (const t of [...this.timers]) if ((t.left -= dt) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); }
     this.wilds.sync(); this.#walkers(dt);
     if (!this.playing) return;
+    if (this.waking.update(dt)) return;
     if (this.wilds.place) return this.wilds.update(dt);
     this.wilds.follow();
     this.tutorial?.update(dt);

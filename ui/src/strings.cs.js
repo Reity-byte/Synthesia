@@ -36,7 +36,7 @@ export const T = {
     noAims: 'Nic. Tak se aspoň projdu.', parts: [[540, 'ráno'], [720, 'dopoledne'], [780, 'poledne'], [1080, 'odpoledne'], [1260, 'večer'], [1441, 'noc']],
     hint: { root: '↑ ↓ vybrat   Enter potvrdit   Esc zpět do hry', settings: '↑ ↓ vybrat   ← → změnit   Esc zpět', who: '← → prohlížet   Esc zpět', whoSpend: '← → prohlížet   ↑ přidat bod   Esc zpět', whoBody: '← → prohlížet   Enter otevřít   Esc zpět', aims: 'Esc zpět', keys: 'Esc zpět' } },
   controls: [
-    [['left', 'right'], 'chodit'], [['jump'], 'skočit'], [['light'], 'rychlý úder'], [['heavy'], 'těžký úder, drž a zesílí'], [['guard'], 'krýt se, včas odrazit'], [['dodge'], 'uhnout'],
+    [['left', 'right'], 'chodit'], [['jump'], 'skočit'], [['light'], 'rychlý úder'], [['heavy'], 'těžký úder, drž a zesílí'], [['guard'], 'krýt se, včas odrazit'], [['dodge'], 'uhnout, s darem i běžet'],
     [['interact'], 'promluvit, použít'], [['M'], 'mapa a kam mě vést'], [['B'], 'batoh'], [['H'], 'kniha vysvětlivek'], [['Q'], 'vyměnit zbraň'], [['C'], 'kouzlo, drž celé slovo'], [['Esc'], 'zavřít oči'] ],
   settings: { music: 'Hudba', sfx: 'Zvuky', amb: 'Déšť a ruch města', shake: 'Otřesy obrazu', numbers: 'Čísla u zdraví', calm: 'Klidný pohyb', on: 'ano', off: 'ne' },
   body: { title: 'Postava', open: ['Postava', 'Podívat se na sebe zblízka a uvázat si, v čem budeš silnější.'], points: n => n ? `Volné uzly: ${n}` : 'Žádný volný uzel', next: n => `Další na úrovni ${n}`,
@@ -44,6 +44,6 @@ export const T = {
   who: { level: n => `Úroveň ${n}`, life: (a, c) => `${a} let, ${c} ${c === 1 ? 'groš' : c > 1 && c < 5 ? 'groše' : 'grošů'}`, points: n => `Volné body: ${n}`,
     spells: { jiskra: 'Jiskra: C', koreny: 'Kořání: S + C', ticho: 'Ticho: v krytu C', krok: 'Ozvěna: při úskoku C' },
     stats: { sila: ['Síla', 'Každý bod přidá úderům 4 % síly.'], telo: ['Tělo', 'Každý bod přidá 6 zdraví.'], hbitost: ['Hbitost', 'Každý bod tě v úhybu déle ochrání.'], um: ['Um', 'Kladivo ti odpustí víc a kouzla budou silnější.'], jazyk: ['Jazyk', 'Líp prodáš lež a cech dostane lepší cenu.'] },
-    unknown: 'Něco v sobě máš. Zatím nevíš co.', sense: 'Něco se ukazuje', gift: 'Vloha: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
+    unknown: 'Něco v sobě máš. Zatím nevíš co.', next: n => `Ještě něco spí. Možná se to ozve na úrovni ${n}.`, sense: 'Něco se ukazuje', gift: 'Dar: ', weak: 'Slabina: ', noBlessing: 'Zvonek bez hlasu. Možná se někdy ozve.', noWish: 'Prázdná šňůrka.' },
   hint: { look: '↑ ↓ co změnit   ← → jak   Enter hotovo   Esc zpět', pick: '↑ ↓ vybrat   Enter potvrdit', side: '← → vybrat   Enter potvrdit   Esc zpět', wish: '← → prohlížet, co připlouvá   podrž Enter a chytíš to' },
 };

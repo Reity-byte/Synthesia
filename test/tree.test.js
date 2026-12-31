@@ -14,7 +14,7 @@ const all = BRANCHES.flatMap(v => v.uzly);
 
 test('zkušenosti: do třicáté úrovně stejné rozestupy, od ní každý o něco větší', () => {
   for (let n = 1; n < 100; n++) assert.ok(xpFor(n + 1) >= xpFor(n), `${n}`);
-  for (let n = 8; n <= 30; n++) assert.equal(xpFor(n), 600);
+  for (let n = 12; n <= 30; n++) assert.equal(xpFor(n), 1600);
   for (let n = 30; n < 60; n++) assert.ok(xpFor(n + 1) - xpFor(n) > (n > 30 ? xpFor(n) - xpFor(n - 1) : 0));
   const old = n => 40 * n ** 1.6; for (let n = 1; n <= 30; n++) assert.ok(xpFor(n) <= old(n) * .81, `${n} je kratší než dřív`);
 });

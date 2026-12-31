@@ -9,7 +9,7 @@ import { measure } from '../ui/src/font.js';
 
 const book = bookOf(null), chapter = id => book.chapters.find(c => c.id === id);
 test('kniha má u každého hesla text a nikde nezůstalo prázdné místo', () => {
-  assert.equal(book.chapters.length, 10);
+  assert.equal(book.chapters.length, 11);
   for (const c of book.chapters) { assert.equal(new Set(c.entries.map(e => e.id)).size, c.entries.length, c.id); for (const e of c.entries) { assert.ok(e.name && e.body.length, `${c.id}/${e.id}`); assert.doesNotMatch([e.name, ...e.body.flatMap(b => [b.label ?? '', b.text])].join('|'), /undefined|null|NaN|\[object|\{/, `${c.id}/${e.id}`); } }
 });
 test('nová surovina nebo soupeř se objeví sami, i beze slov', () => {

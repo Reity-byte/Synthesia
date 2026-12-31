@@ -5,24 +5,25 @@ import { knownSpells, magicOf } from './magic.js';
 import { NEUTRAL, magicWith, merge } from './bonuses.js';
 import { treeBonus, treeState } from './tree.js';
 import { skillsOf, tuned } from './teachers/skills.js';
+import { MAX, bonusesOf, giftsOf, growthOf, nextWaking } from './gifts/index.js';
+import dary from '../design/dary.json' with { type: 'json' };
 import data from '../design/prvni-cast.json' with { type: 'json' };
 
-export const GIFTS = data.vlohy_v_casti;
-const MODS = { tvrda_kost: { guardCut: .8 }, rychla_krev: { dodgeInvuln: 1.3 }, tezka_ruka: { heavy: 1.25 }, cteni_tela: { earlyTelegraph: .1 } };
 const K = data.xp.krivka;
 /** Kolik zkušeností stojí další úroveň: pár prvních je levných, pak jsou do `zlom` rozestupy stejné a od něj pomalu rostou. */
 export const xpFor = level => Math.round(Math.min(K.start * level ** K.mocnina, K.krok) + Math.max(0, level - K.zlom) * K.pak + Math.max(0, level - K.zlom) ** 2 * K.pak2);
 
-/** Všechno, co hrdina umí, podle úrovně a losované vlohy. Vloha účinkuje od začátku, jen se o ní neví. */
+/** Všechno, co hrdina umí, podle úrovně a darů. Dar účinkuje od začátku, jen se o ní neví. */
 export function heroMods(run) {
   const n = (run.today.level ?? 1) - 1, spent = stat => (run.today.stats?.[stat] ?? 1) - 1;
   const mods = { ...NEUTRAL(), maxHp: data.hrdina.hp + n * data.hrdina.hp_za_uroven + spent('telo') * 6, damage: 1 + n * data.hrdina.poskozeni_za_uroven + spent('sila') * .04,
-    heavy: 1, guardCut: .7, dodgeInvuln: 1, earlyTelegraph: 0, ...MODS[run.keep.gift] };
+    heavy: 1, guardCut: .7, dodgeInvuln: 1, earlyTelegraph: 0 };
   const body = bodyOfRun(run);                     // plně vytrénované tělo pomůže jako dva body Síly a dva body Těla
   mods.damage += Math.min(2, body.svaly) * .04; mods.maxHp += Math.round(Math.min(2, body.vyska) * 6);
   mods.dodgeInvuln += spent('hbitost') * .06;      // um a jazyk začnou účinkovat s řemesly a obchodem
   treeBonus(run, mods);
   // sem patří další zdroje bonusů: merge(mods, …)
+  for (const bonus of bonusesOf(run, mods)) merge(mods, bonus);
   mods.magic = magicWith(tuned(run, magicOf(run)), mods); mods.skills = skillsOf(run);
   return mods;
 }
@@ -39,16 +40,21 @@ export function gainXp(run, amount) {
   return up;
 }
 const know = (run, id) => { if (!run.knowledge.includes(id)) run.knowledge.push(id); };
-export const giftOf = run => GIFTS.find(g => g.id === run.keep.gift) ?? null;
-export function rollGift(run, random = Math.random) { run.keep.gift = GIFTS[Math.floor(random() * GIFTS.length)].id; }
+const upper = s => `${s[0].toUpperCase()}${s.slice(1)}`;
+/** Dary pro „Kdo jsem“: co hrdina zná, a poslední zavázaný raneček, dokud se další ještě vejde. */
+function bundles(run) {
+  const stage = run.knowledge.includes('vloha_jmeno') ? 2 : run.knowledge.includes('vloha_naznak') ? 1 : 0, grown = growthOf(run), list = giftsOf(run);
+  const known = list.map((g, i) => ({ stage: i ? 2 : stage, name: g.nazev, tier: g.stupen, effect: `${upper(g.efekt)}.${!i && grown ? ` Vyrostl ${grown.krok}x: ${grown.text}.` : ''}`, hint: g.napoveda }));
+  return known.length && known[0].stage === 2 && list.length < MAX ? [...known, { stage: 0, next: nextWaking(run) }] : known.length ? known : [{ stage: 0 }];
+}
 
 /** Údaje pro stránku „Kdo jsem“ v pauze. */
 export function whoState(run) {
-  const t = run.today, gift = giftOf(run), stage = run.knowledge.includes('vloha_jmeno') ? 2 : run.knowledge.includes('vloha_naznak') ? 1 : 0;
+  const t = run.today;
   const stats = { sila: 1, telo: 1, hbitost: 1, um: 1, jazyk: 1, ...t.stats };
   return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null,
-    points: t.points ?? 0, stats, tree: treeState(run), spells: knownSpells(run), blessing: null,
-    gifts: [stage && gift ? { stage, name: gift.nazev, effect: `${gift.efekt[0].toUpperCase()}${gift.efekt.slice(1)}.`, hint: gift.napoveda } : { stage: 0 }, { stage: 0 }] };
+    points: t.points ?? 0, stats, tree: treeState(run), spells: knownSpells(run), blessing: run.keep.dary?.vyslysen ? { name: dary.vyslysen.nazev, effect: `${upper(dary.vyslysen.efekt)}.` } : null,
+    gifts: bundles(run) };
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */
 export function nickname(run) {
