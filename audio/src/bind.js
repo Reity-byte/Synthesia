@@ -13,6 +13,7 @@ const FIGHT = {
   svetlonos: ['svetlonos', 1], hejkal: ['hejkal', 1], kanec: ['lov', 3],
   netopyr: ['lov', 1], bedlak: ['lov', 1], mimik: ['lov', 3], havir: ['lov', 3], pavouk: ['lov', 3], golem: ['lov', 3], ork: ['lov', 3],
   krtek: ['strazce', 1], baba: ['strazce', 1], obr: ['strazce', 1], kralovna: ['strazce', 2], zvonik: ['strazce', 2], san: ['strazce', 2],
+  nedoznely: ['kult', 1], septac: ['kult', 1], uctar: ['kult', 2], bozena: ['kult', 2], vratislav: ['kult', 2], ludmila: ['kult', 2],
   valcha: ['ohrada', 2], beta: ['ohrada', 2], andela: ['ohrada', 2], jilek: ['ohrada', 3], sidlo: ['ohrada', 3], // teachers: a sparring match, nobody's life is at stake
 };
 /** Pitch of a human voice. Creatures have sounds of their own below. */
@@ -20,6 +21,7 @@ const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojk
 /** Creatures: [pitch, alert, attack, hurt, death]. */
 const goblin = (pitch, attack = 'mon.goblin.attack') => [pitch, 'mon.goblin.alert', attack, 'mon.goblin.hurt', 'mon.goblin.die'];
 const sliz = (pitch) => [pitch, 'mon.sliz.wind', 'mon.sliz.wind', 'mon.sliz.hurt', 'mon.sliz.die'];
+const kult = (pitch) => [pitch, 'mon.kult', 'mon.kult', 'mon.nedoznely', 'mon.kult'];
 const CREATURE = {
   goblin: goblin(1), prakac: goblin(1.18), saman: goblin(0.85, 'mon.saman.attack'), sliz: sliz(1), slizek: sliz(1.45), sliz_jantar: sliz(0.65),
   rudozrout: [1, 'mon.kamen.attack', 'mon.kamen.attack', 'mon.kamen.hurt', 'mon.kamen.die'],
@@ -31,6 +33,8 @@ const CREATURE = {
   havir: [1, 'mon.havir', 'mon.havir', 'mon.kamen.hurt', 'mon.kamen.die'], pavouk: [1, 'mon.pavouk', 'mon.pavouk', 'mon.kamen.hurt', 'mon.kamen.die'], golem: [0.8, 'mon.golem', 'mon.golem', 'mon.kamen.hurt', 'mon.kamen.die'],
   krtek: [1, 'mon.krtek', 'mon.krtek', 'mon.ork', 'mon.krtek'], baba: [1, 'mon.baba', 'mon.baba', 'mon.bedlak', 'mon.baba'], obr: [1, 'mon.obr', 'mon.obr', 'mon.kamen.hurt', 'mon.obr'],
   kralovna: [1, 'mon.kralovna', 'mon.kralovna', 'mon.sliz.hurt', 'mon.kralovna'], zvonik: [1, 'mon.zvonik', 'mon.zvonik', 'zvon.wave', 'bell.cracked'], san: [1, 'mon.san', 'mon.san', 'mon.golem', 'mon.san'],
+  nedoznely: [1, 'mon.nedoznely', 'mon.nedoznely', 'mon.nedoznely', 'mon.nedoznely'], septac: [1, 'mon.septac', 'mon.septac', 'mon.nedoznely', 'mon.septac'], plamen: [1, 'kult.svice', 'kult.svice', 'kult.zhasnuti', 'kult.zhasnuti'],
+  uctar: kult(0.8), bozena: kult(1.2), vratislav: kult(1), ludmila: kult(1.45),
   kanec: [1, 'sber.kanec', 'sber.kanec', 'sber.kanec', 'sber.dopad'],
   kostlivec: [1, 'mon.kosti.rise', 'mon.kosti', 'mon.kosti.hurt', 'mon.kosti.pile'],
 };
@@ -55,15 +59,18 @@ const MOVE_SOUND = {
   klobouk: ['mon.bedlak', 'mon.bedlak'], vytrusy: ['mon.bedlak', 'mon.bedlak'], podkop: ['mon.krtek', 'sber.sypani'], zaval: ['mon.krtek', 'sber.praskani'], kloboucnice: ['mon.baba', 'mon.bedlak'], mracno: ['mon.baba', 'mon.bedlak'], podhoubi: ['mon.baba', 'mon.koren'],
   ledopest: ['mon.obr', 'combat.swing.heavy'], ledotres: ['mon.obr', 'combat.slam'], rampouchy: ['mon.obr', 'ruda.zmrazeni'], zezlo: ['mon.kralovna', 'combat.swing.heavy'], dosednuti: ['mon.kralovna', 'combat.slam'], smola: ['mon.kralovna', 'mon.sliz.wind'],
   odbiti: ['mon.zvonik', 'zvon.slam'], rozhoupani: ['mon.zvonik', 'zvon.sweep'], ozvuk: ['mon.zvonik', 'zvon.wave'], umiracek: ['mon.zvonik', 'bell.cracked'], tesaky: ['mon.san', 'combat.swing.heavy'], ocas: ['mon.san', 'zvon.sweep'], plamen: ['mon.san', 'mon.san.dech'], zar: ['mon.san', 'mon.san.dech'],
+  srpek: ['mon.nedoznely', 'blade.swing'], poklona: ['mon.nedoznely', 'combat.swing.heavy'], slovo: ['mon.septac', 'mon.septac'], septani: ['mon.septac', 'mon.septac'], odstrceni: ['combat.windup', 'combat.swing.light'],
+  pocitadlo: ['kult.zapsano', 'combat.swing.heavy'], mesec: ['kult.zapsano', 'world.coin.spend'], kniha: ['kult.kniha', 'combat.swing.heavy'], zhasinadlo: ['combat.windup', 'zvon.sweep'], vosk: ['mon.kult', 'mon.sliz.wind'], plameny: ['kult.svice', 'mon.san.dech'],
+  kop: ['combat.windup', 'combat.swing.heavy'], celo: ['mon.kult', 'combat.swing.heavy'], ruce: ['mon.kult', 'mon.koren'], srpy: ['mon.nedoznely', 'blade.swing'], predevcirem: ['kult.pretoceni', 'blade.swing.big'], hodiny: ['arena.hodiny', 'zvon.wave'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
 /** Things that fly and break without magic, and what comes out of the ground or the ceiling. */
 const THROWN = { // [leaves the hand, lands, pitch]; null = the move or the spell already says it
   repa: ['world.beet.throw', 'world.beet.splat', 1], kuzelka: ['world.beet.throw', 'dice.knock', 1.3], kamen: ['world.beet.throw', 'mon.kamen.hurt', 1.3], balvan: ['world.beet.throw', 'mon.kamen.die', 0.6], mince: ['world.beet.throw', 'world.coin.spend', 1.3],
   kahan: ['world.beet.throw', 'ruda.zazeh', 1.1], pavucina: ['world.beet.throw', 'mon.sliz.hit', 1.2], vytrus: [null, 'mon.bedlak', 1], sipka: [null, 'sber.sip', 1], bludicka: [null, 'kouzlo.zhaslo', 1],
-  pisk: [], prach: [], ozSrp: [], ozStrep: [null, 'ruda.jiskra', 1], odlesk: [],
+  slovo: [null, 'kouzlo.zhaslo', 1], pisk: [], prach: [], ozSrp: [], ozStrep: [null, 'ruda.jiskra', 1], odlesk: [],
 };
-const SIGIL = { koreny: 'mon.koren', kruh: 'zvon.wave', zaval: 'sber.zaval', rampouch: 'mon.krystal', zar: 'ruda.zazeh', houby: 'mon.bedlak', smola: 'mon.sliz.hit' };
+const SIGIL = { koreny: 'mon.koren', kruh: 'zvon.wave', zaval: 'sber.zaval', rampouch: 'mon.krystal', zar: 'ruda.zazeh', houby: 'mon.bedlak', splatka: 'kult.splatka', ruce: 'mon.koren', smola: 'mon.sliz.hit' };
 const HEAVY = new Set(['heavy', 'light3', 'slam', 'haymaker', 'charge', 'cross', 'lopata', 'beran', 'srdce', 'rozmach', 'podmet', 'hvezda', 'sek', 'stit', 'pestiKonec', 'pestiUskok', 'pestiOdveta']);
 
 /** Zvuk zbraní: [švih, zásah, výška]. Velké rány mají vlastní dvojici. */
@@ -172,19 +179,24 @@ export function bindGame(audio, { bus, game, rewindSeconds = 1.7 }) {
   on('kamen.ton', (e) => audio.play(`kruh.ton.${Math.max(0, Math.min(3, e.n | 0))}`, { x: e.x }));
   // What the ores in the hero's gear do. 'chlad' repeats and 'mech' is a slow trickle of health: both stay silent.
   on('ore', (e) => { if (SFX[`ruda.${e.kind}`]) audio.play(`ruda.${e.kind}`, { x: e.x, delay: e.kind === 'ozvena' ? 0.05 : 0 }); });
+  // The cult: each Voice breaks one rule of a fight, so each breach has to be heard at once.
+  on('refuse', (e) => audio.play({ kniha: 'kult.zapsano', svice: 'kult.vosk' }[e.why] ?? 'combat.block', { x: e.x }));
+  for (const [name, sound] of [['ledger.pay', 'kult.splatka'], ['ledger.empty', 'kult.prazdno'], ['candles.lit', 'kult.svice'], ['candles.out', 'kult.zhasnuti'], ['seal', 'kult.pecet'], ['seal.deny', 'kult.pecet.ne'], ['seal.end', 'kult.pecet.konec'], ['enemy.rewind', 'kult.pretoceni']]) on(name, (e) => audio.play(sound, { x: e.x }));
+  on('enemy.return', (e) => { cry(e.kind, 'alert', { x: e.x }); audio.music.play('kult', { level: 3 }); });
+  on('hlas.padl', () => audio.play('kult.hlas', { delay: 1.2 }));
   on('strazce.padl', () => audio.play('dul.patro', { delay: 1.6 }));
   on('reap', (e) => audio.play('blade.reap', { x: e.x, strength: e.strength }));
   on('coins', (e) => audio.play('world.coin.gain', { x: e.x, delay: 0.5 }));
   on('enemy.alert', (e) => {
     cry(e.kind, 'alert', { x: e.x });
-    const [track, level] = FIGHT[e.kind] ?? (NESTVURA(e.kind) && e.kind !== 'slizek' ? ['lov', 3] : []);
+    const [track, level] = FIGHT[e.kind] ?? (NESTVURA(e.kind) && !['slizek', 'plamen'].includes(e.kind) ? ['lov', 3] : []);
     if (!track || (audio.music.track === track && audio.music.level > level)) return; // a goblin never calms the music down
     audio.music.play(track, { level, fade: 0.5 });
   });
   on('enemy.phase', (e) => {
     const kind = kindOf(e.who), [track] = FIGHT[kind] ?? [];
     if (track === 'hejkal' || track === 'svetlonos') { cry(kind, 'alert', { x: e.x }); audio.music.setLevel(2); }
-    else if (track === 'strazce') { cry(kind, 'alert', { x: e.x }); audio.music.setLevel(Math.min(3, FIGHT[kind][1] + 1)); }
+    else if (track === 'strazce' || track === 'kult') { cry(kind, 'alert', { x: e.x }); audio.music.setLevel(Math.min(3, FIGHT[kind][1] + 1)); }
   });
   on('enemy.died', (e) => {
     if (!CREATURE[e.kind] || /goblin|prakac|saman/.test(e.kind)) audio.play('combat.ko', { x: e.x });

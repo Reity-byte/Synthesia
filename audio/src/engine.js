@@ -150,6 +150,11 @@ export const PLACES = {
     room: 'cavern', beds: { ice: () => 0.5, cave: () => 0.9 },
     scatter: [['dul.zila', 14, 34, () => 0.2], ['ruda.zmrazeni', 14, 34, () => 0.2], ['amb.kaminek', 6, 18, () => 1], ['amb.bell', 40, 90, () => 0.15]],
   },
+  // The Mute Belfry: candles, chains and bells that never answer.
+  nema: {
+    room: 'stone', beds: { hush: () => 1.4, cave: () => 0.35 },
+    scatter: [['amb.ember', 1, 4, () => 0.6], ['zvon.chain', 9, 24, () => 0.12], ['amb.septani', 6, 17, () => 0.7], ['mon.nedoznely', 13, 32, () => 0.14], ['amb.drip', 4, 12, () => 0.5], ['amb.timber', 8, 22, () => 0.6]],
+  },
   // The deep forest: the crowns close, fewer birds and more of everything else.
   hvozd: {
     room: 'wood', beds: { leaves: (s) => (s.time > NIGHT ? 0.6 : 0.8), hush: () => 0.8, rain: (s) => s.rain * 0.4 },
@@ -233,7 +238,7 @@ export const PLACES = {
 };
 const INDOORS = new Set(['kovarna', 'herna', 'trziste', 'krcma', 'klika', 'burza', 'opisovna', 'karty', 'cech', 'hut', 'stopovani', 'skorapky', 'kapsari']);
 const DOORS = new Set(['herna', 'krcma', 'klika', 'burza', 'opisovna', 'karty']);
-const TRACK_OF = { karty: 'herna', hvozd: 'les' };
+const TRACK_OF = { karty: 'herna', hvozd: 'les', nema: 'kult' };
 /** Where a street of the game lives in the sound: { place, track, level }. Mines are called hlubina-3: the deeper, the more of the music plays. */
 export function soundOf(street, time = 0) {
   const [, mine, n] = /^(hlubina|koreni|sluj)-(\d+)$/.exec(street) ?? [], floor = Number(n);
