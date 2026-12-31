@@ -27,7 +27,7 @@ ${game}</script>`);
   return title ? html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`) : html;
 };
 // node tools/build.mjs zbrane = jen zkušebna zbraní, kolbiste = ukázka, která začíná rovnou v kolbišti
-const PARTS = { zbrane: ['trial', 'Zkušebna zbraní'], kolbiste: ['arena/demo', 'Kolbiště'], ucitele: ['teachers/demo', 'Učitelé'], dary: ['gifts/demo', 'Zkušebna darů'] };
+const PARTS = { zbrane: ['trial', 'Zkušebna zbraní'], kolbiste: ['arena/demo', 'Kolbiště'], ucitele: ['teachers/demo', 'Učitelé'], dary: ['gifts/demo', 'Zkušebna darů'], dum: ['home/demo', 'Dům zámečníka'] };
 const part = PARTS[process.argv[2]] ? process.argv[2] : null, html = part ? await page(...PARTS[part]) : await page('main'), out = part ? `dist/${part}.html` : 'dist/index.html';
 mkdirSync(at('dist'), { recursive: true });
 writeFileSync(at(out), html);

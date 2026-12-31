@@ -33,9 +33,9 @@ export const CITY = {
     ledges: [ledge('podstavec', 636, 688, 184, { surface: 'stone' }), ledge('miska-0', 590, 630, 142, { surface: 'stone' }), ledge('miska-1', 694, 734, 142, { surface: 'stone' }), ledge('rimsa-burzy', 762, 1118, 100, { surface: 'stone' }), ledge('kurna-0', 1210, 1262, 182), ledge('kurna-1', 1276, 1366, 140)],
   },
   zvonice: {
-    id: 'zvonice', name: 'Zvonice', width: 1680, map: [700, 130], polite: true,
+    id: 'zvonice', name: 'Zvonice', width: 1920, map: [700, 130], polite: true,
     exits: [{ id: 'vahy', to: 'vahy', side: -1 }],
-    spots: [door('opisovna', 640), door('vez', 1180), ...people([420, 900, 1430])],
+    spots: [door('opisovna', 640), door('vez', 1180), door('dum', 1790), ...people([420, 900, 1430])],
     ledges: [ledge('zidka', 250, 330, 188, { surface: 'stone' }), ledge('vetev-0', 338, 400, 146), ledge('vetev-1', 270, 330, 104), ledge('ambit', 780, 980, 182, { surface: 'stone' }), ledge('ambit-strecha', 800, 970, 138, { surface: 'stone' }), ledge('leseni-0', 1280, 1340, 180), ledge('leseni-1', 1254, 1310, 137), ledge('leseni-2', 1280, 1340, 94)],
   },
   podbrodi: {

@@ -219,6 +219,15 @@
    ]
   },
   {
+   "id": "dum",
+   "nazev": "Vlastní dům a cestování",
+   "text": [
+    "Na konci Zvonice prodává Slávka Zámečná dům za 240 grošů. Spí se v něm zadarmo a ráno i po smrti začínáš tam.",
+    "Na zdi visí klíč od všeho, co máš: od cechu, stánku, dílny i skladu. U každého stojí, co se tam děje. Vezmi ho a dveře plné dírek tě tam pustí.",
+    "Zpátky domů vede zelená klíčová dírka na zdi vedle dveří."
+   ]
+  },
+  {
    "id": "nosit",
    "nazev": "Batoh a výměna zbraní",
    "text": [
@@ -824,6 +833,13 @@
    "nazev": "Kolík",
    "text": [
     "Váhy, pozemky. Prodává stánek, dílnu a sklad."
+   ]
+  },
+  {
+   "id": "slavka",
+   "nazev": "Slávka Zámečná",
+   "text": [
+    "Zvonice, úplně na konci u zábradlí. Prodává dům po muži zámečníkovi."
    ]
   },
   {

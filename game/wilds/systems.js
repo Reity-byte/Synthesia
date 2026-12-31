@@ -11,6 +11,7 @@ import { hlidka, jama, pramen } from '../city/more.js';
 import { hut } from '../items/smelter.js';
 import { kresba, kresbaVeMeste } from './mapmaker.js';
 import { valka, dlan } from '../war/index.js';
+import { dum } from '../home/index.js';
 import { mesto } from '../city/index.js';
 
 export const SYSTEMS = [
@@ -35,5 +36,6 @@ export const SYSTEMS = [
   hut,
   kresbaVeMeste,
   dlan,
+  dum,
   mesto,
 ];
