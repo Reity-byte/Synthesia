@@ -27,7 +27,7 @@ export function sites() {
   const far = { [START]: 0 }, queue = [START]; while (queue.length) { const at = queue.shift(); for (const e of NODES[at]?.exits ?? []) if (NODES[e.to] && !NODES[e.to].city && far[e.to] === undefined) { far[e.to] = far[at] + 1; queue.push(e.to); } }
   const all = new Map();
   for (const p of Object.values(NODES)) {
-    if (p.city || p.pribeh || p.id in HOMELAND) continue; const id = p.dul ?? p.id, s = all.get(id) ?? { id, jmeno: p.dul ? p.name.replace(/[,:]?\s*\(?\d+\.\s*patro\)?/, '') : p.name, map: p.map, biome: p.dul ? 'dul' : p.biome, mista: [], cesta: far[p.id] ?? 3 };
+    if (p.city || p.pribeh || p.biome === 'bojiste' || p.id in HOMELAND) continue; const id = p.dul ?? p.id, s = all.get(id) ?? { id, jmeno: p.dul ? p.name.replace(/[,:]?\s*\(?\d+\.\s*patro\)?/, '') : p.name, map: p.map, biome: p.dul ? 'dul' : p.biome, mista: [], cesta: far[p.id] ?? 3 };
     s.map ??= p.map; s.mista.push(p); s.cesta = Math.min(s.cesta, far[p.id] ?? 3); all.set(id, s);
   }
   for (const s of all.values()) { s.mista.sort((a, b) => (a.patro ?? 0) - (b.patro ?? 0)); s.map ??= [300, 214]; }

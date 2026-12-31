@@ -7,6 +7,7 @@ import { depths } from '../../art/scenes/depths.js';
 import { CAMP, EYES, FIRE, circle, forest, oldwood } from '../../art/scenes/forest.js';
 import { MILL, plains } from '../../art/scenes/plains.js';
 import { FALLS, HIDEOUT, LAMPS, POT, TORCHES, den, mine, rocks } from '../../art/scenes/rocks.js';
+import { battlefield } from './battlefield.js';
 import { VH, VW } from '../easel.js';
 const { P1, P2, P3, V3, V4, V5, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, F1, F2, F3, F4, A2, A3, A4, D1, S2 } = C;
 
@@ -20,6 +21,7 @@ function flock(kit, homes, tones) {
   };
 }
 export const BIOMES = {
+  bojiste: battlefield,
   louka(place, ground) {
     const art = plains(place, ground);
     art.life = kit => {

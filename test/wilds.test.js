@@ -140,7 +140,7 @@ test('texty venku umí písmo', () => {
 test('mapa ukáže jen to, co hrdina zná nebo na co mu někdo ukázal, a zapíše cíl', async () => {
   const { MapSheet } = await import('../ui/src/map.js'); const v = outside(); leave(v); const { wilds } = v.story, sheet = wilds.sheet();
   assert.deepEqual(sheet.places.filter(p => p.seen).map(p => p.id).sort(), ['mestecko', 'ohrada', 'plane']);
-  assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['les', 'skaly']);
+  assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['bojiste', 'les', 'skaly']);
   assert.ok(sheet.paths.length >= 4);
   assert.deepEqual(wilds.sheet().known.sort(), ['mestecko', 'ohrada', 'plane'], 'podruhé už se pláně nekreslí znovu');
   const sent = [], map = new MapSheet((e, d) => sent.push([e, d]), { calm: true }); map.enter(sheet); map.update(.5);
