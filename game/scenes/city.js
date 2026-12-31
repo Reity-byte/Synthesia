@@ -12,7 +12,7 @@ import { paintWalker } from '../../art/scenes/townsfolk.js';
 import '../../art/scenes/city/folk.js';
 import { crowdAt } from '../../art/scenes/city/davy.js';
 import { DISTRICTS } from '../../art/scenes/city/index.js';
-import { CITY } from '../city/places.js';
+import { SITES } from '../wilds/places.js';
 import { VH, VW } from '../easel.js';
 
 const { P1, P2, P3, W2, W3, W4, W5, B1, B2, B3, B4, B5, F2, F3, F4, A1, A2, A3, A4, D1, V3 } = C, G = 224;
@@ -23,7 +23,7 @@ const CAT = { sit: ['.........', '..k.k....', '..kkk....', '..eke....', '..kkk..
 const DOG = ['..........kk.k.', '..........kkkk.', '..........kekk.', '.kkkkkkkkkkwwwn', 'kkkkkkkkkkww...', 'kk.ww....ww....', '.k.ww....ww....'], NAP = ['..kkkkkk...kk..', '.kkkkkkkkkkkekk', 'kkkkkkkkkkwwwkn'];
 
 export function createCity(easel, id) {
-  const place = CITY[id], art = DISTRICTS[id](place), W = place.width, under = Boolean(place.under);
+  const place = SITES[id], art = DISTRICTS[id](place), W = place.width, under = Boolean(place.under);
   const { fb, depth, fin } = easel, R = rng(id.length * 173 + W), rnd = (a, b) => a + R() * (b - a), RB = new Int8Array(VW * VH);
   const S = { t: 0, cam: 0, mood: 'dopoledne', sky: { from: 'dopoledne', to: 'dopoledne', k: 1 }, calm: false, rain: 0, noise() {} };
   const h = { x: 0, y: G, vx: 0, face: 1, ground: true, free: true };
