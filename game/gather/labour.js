@@ -158,7 +158,7 @@ export class Labour {
     }
     for (const v of this.veins) {
       if (!w.visible(v.x, 60)) continue; const busy = this.job?.thing === v && v.dig;
-      drawVein(put, v.kind, v.seed, v.x, v.y, { empty: v.empty, spot: busy ? v.dig.spot : null, glow: busy ? v.dig.glow : 0, cracks: v.dig?.cracks, shake: v.shake > .3 ? Math.round(Math.sin(f.t * 60)) : 0, t: f.t, host: w.place.dul });
+      drawVein(put, v.kind, v.seed, v.x, v.y, { empty: v.empty, spot: busy ? v.dig.spot : null, glow: busy ? v.dig.glow : 0, cracks: v.dig?.cracks, shake: v.shake > .3 ? Math.round(Math.sin(f.t * 60)) : 0, t: f.t, host: w.place.dul, floor: w.place.terrain ? w.ground : undefined });
       if (busy && !v.empty) { const y = v.y - LEVELS[v.dig.aim], x = v.x + this.job.side * 32; for (let i = 0; i < 4; i++) for (const k of [-1, 1]) { put(x - this.job.side * i, y + k * (4 - i) , C.B5, 3); put(x - this.job.side * i, y + k * (5 - i), C.P1, 3); } }
     }
   }
