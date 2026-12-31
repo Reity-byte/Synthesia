@@ -126,7 +126,9 @@ export class Hunt {
   }
   paint(put, front, easel) {
     const { f, w } = this;
-    if (front) { for (const b of this.bushes) if (w.visible(b.x, 50)) drawBush(put, b.seed, b.x, w.ground(b.x), b.w, f.t, windAt(f.t, b.x), Math.abs(f.hero.x - b.x) < b.w / 2 + 8 ? f.hero.x : null); return; }
+    // Křoví zakryje hrdinu, jen když se v něm chce schovat. Jinak roste za ním a nepřekáží.
+    if (Boolean(front) === Boolean(this.sneak)) for (const b of this.bushes) if (w.visible(b.x, 50)) drawBush(put, b.seed, b.x, w.ground(b.x), b.w, f.t, windAt(f.t, b.x), front && Math.abs(f.hero.x - b.x) < b.w / 2 + 8 ? f.hero.x : null);
+    if (front) return;
     for (const b of this.beasts) {
       b.spots.forEach((s, i) => { if (w.visible(s.x)) drawTrail(put, s.x, s.y, i); }); if (b.boar || !w.visible(b.x, 50)) continue;
       easel.shadow(b.x, w.ground(b.x) + 1, Math.max(4, b.spec.w * .5 - b.lift / 12), C.P2); easel.figure(drawBeast(b.kind, { anim: b.anim, t: b.t, stride: b.stride, alert: b.alert, seed: b.seed }), b.x, b.y - b.lift, b.facing);

@@ -3,7 +3,7 @@
 import { C } from '../palette.js';
 import { Pix, rng } from '../pix.js';
 import { PAD, PRESETS, STONE, buildHouse, drawWindow, ivy, randomHouse, timber, wallStone } from '../houses.js';
-import { WATER_PX, barrel, crate, moss, stones } from './paint.js';
+import { WATER_PX, barrel, crate, moss, recede, stones } from './paint.js';
 const { P1, P2, P3, P4, P5, V1, V2, V3, V4, V5, V6, W1, W2, W3, W4, W5, S1, S2, S3, S4, B1, B2, B3, B4, B5, F1, F2, F3, A1, A2, A3, A4, D1 } = C;
 const G = 224, W = 2400;
 
@@ -162,5 +162,6 @@ export function buildTownNear() {
   for (const [n, q] of TOWN.awnings.entries()) { if (n > 1) continue; const x = q.x + 4, w = q.w - 8, y = 200; // pult se zbožím
     p.rect(x, y, w, 4, W4); p.rect(x, y, w, 1, W5); p.rect(x, y + 4, w, 1, P1); p.rect(x + 3, y + 5, w - 6, 19, W2); for (let i = 3; i < w - 6; i += 9) p.rect(x + i, y + 5, 1, 19, W1);
     for (let i = 0; i < (w - 6) / 13 | 0; i++) { const bx = x + 3 + i * 13; if (n === 0) { p.poly([[bx, y - 6], [bx + 12, y - 6], [bx + 10, y], [bx + 2, y]], W3); p.line(bx, y - 6, bx + 12, y - 6, W5); for (let k = 0; k < 5; k++) { const c = [P5, V4, W5, S2, B4][i % 5]; p.disc(bx + 2 + k * 2.3, y - 8 - (k & 1) * 2, 2, c); p.px(bx + 1 + k * 2.3, y - 9 - (k & 1) * 2, [D1, V6, S4, S3, B5][i % 5]); } } else { p.limb(bx + 1, y - 3, bx + 9, y - 4, 1.4, 2.4, i & 1 ? A2 : B2); p.line(bx + 2, y - 5, bx + 9, y - 6, A4); p.poly([[bx - 1, y - 6], [bx + 2, y - 3], [bx - 1, y - 1]], A1); p.px(bx + 10, y - 5, P1); } } }
+  for (const q of TOWN.awnings.slice(0, 2)) recede(p, G, q.x, q.x + q.w);
   return p;
 }

@@ -5,7 +5,7 @@ import { LAYER, WATER, amount, mixColor } from '../../art/light.js';
 import { windAt } from '../../art/wind.js';
 import { drawWindow, sign } from '../../art/houses.js';
 import { drawCloth, garment, stepCloth } from '../../art/cloth.js';
-import { WATER_PX } from '../../art/scenes/paint.js';
+import { WATER_PX, recede } from '../../art/scenes/paint.js';
 import { bunting, cloudShade, createAir, pennant } from '../../art/scenes/air.js';
 import { drawSky } from '../../art/scenes/sky.js';
 import { paintWalker } from '../../art/scenes/townsfolk.js';
@@ -33,6 +33,7 @@ export function createCity(easel, id) {
   const add = (x, y, vx, vy, c, life, g = .1, glow = false) => parts.length < 240 && parts.push({ x, y, vx, vy, c, life, g, glow });
   const ripple = (x, y) => ripples.length < 30 && ripples.push({ x, y, r: 1 });
   const kit = { S, h, W, place, easel, put, raw, wx, seen, near, add, ripple, rnd, R, wind: x => windAt(S.t, x), turn };
+  const stalls = art.near && recede(art.near, G);
   const life = art.life?.(kit) ?? {}, wet = (x, y) => art.ground.get(Math.round(x), Math.round(y)) === WATER_PX;
 
   const air = under ? null : createAir({ ground: G, width: W, chimneys: art.chimneys ?? [] }), stacks = under ? null : createAir({ ground: G, width: W, chimneys: (art.stacks ?? []).map(([x, y]) => [x, y, 1]) });
@@ -129,10 +130,11 @@ export function createCity(easel, id) {
     life.back?.(); hanging(t); back?.();
     lamps.forEach((l, n) => { const x = wx(l.x), lit = under || turn(glow, n) > 0, ex = x + Math.sin(l.a) * 11, ey = l.y + Math.cos(l.a) * 11; l.sx = ex; l.sy = ey + 5; if (x < -20 || x > VW + 20) return; easel.seg(x, l.y, ex, ey, B1); easel.box(ex - 4, ey, 8, 1, P1); easel.box(ex - 3, ey + 1, 6, 8, lit ? F3 : A3); easel.box(ex - 1, ey + 3, 3, 4, lit ? F4 : A4); raw(ex - 3, ey + 4, P2); raw(ex + 2, ey + 4, P2); easel.box(ex - 4, ey + 9, 8, 2, P2); });
     for (const [x, y] of art.fires ?? []) if (seen(x)) for (let i = -3; i <= 3; i++) { const n = 5 + Math.sin(t * 11 + i * 1.7 + x) * 2 + Math.sin(t * 17 + i) - Math.abs(i) * 1.4; for (let j = 0; j < n; j++) put(x + i, y - j, j < n * .3 ? F4 : j < n * .7 ? F3 : F2, LAYER.RAW); }
+    stalls?.blit(fb, -cam, 0, false, LAYER.NEAR, depth);     // pulty, kašna a zábradlí patří za lidi: po ulici se chodí před nimi
     beasts();
     const glows = [...lights], folk = [...walkers, ...chats.filter(c => c.on).map(c => ({ ...c, y: G, wait: 1, stride: 0, still: 1 }))];
     for (const w of folk) if (seen(w.x)) { easel.shadow(w.x, G + 1, 7, P2); const lamp = night > .5 && !w.still && w.kind !== 'mnich'; paintWalker(easel, { ...w, facing: w.face, anim: w.wait ? 'idle' : 'walk', t, talking: w.still && Math.sin(t * .7 + w.x) * w.face > 0, lantern: lamp }); if (lamp) glows.push({ x: wx(w.x) + w.face * 10, y: G - 13, r: 34 }); }
-    art.near?.blit(fb, -cam, 0, false, LAYER.NEAR, depth); air?.paint(raw, cam, t, sky);
+    air?.paint(raw, cam, t, sky);
     people?.(); front?.(); life.front?.();
     for (const q of parts) { put(q.x, q.y, q.c, q.glow ? LAYER.RAW : LAYER.NEAR); if (!q.glow && q.vy > 1) put(q.x, q.y - 1, q.c); }
     const lamp = amount(sky, LAMP), fl = Math.sin(t * 11) + Math.sin(t * 17) > .4 ? 2 : 0;
