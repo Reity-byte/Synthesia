@@ -82,6 +82,6 @@ export function paintCrate(easel, h) {
 export function paintBell(easel, x0) {
   const x = Math.round(easel.wx(x0)), t = performanceTick(), a = Math.sin(t * 1.1) * 1.6, y = 128; if (x < -50 || x > 530) return; const box = (i, j, w, h, c) => easel.box(x + i, j, w, h, c, LAYER.NEAR);
   for (const s of [-24, 21]) { box(s, 108, 4, 116, W2); box(s, 108, 1, 116, W4); box(s + 3, 108, 1, 116, P1); } box(-30, 106, 60, 5, W3); box(-30, 106, 60, 1, W5); box(-30, 111, 60, 1, P1); box(-2, 112, 4, y - 112, B1);
-  for (let j = 0; j < 30; j++) { const k = j < 5 ? 5 + j : j < 22 ? 10 + (j - 5) * .14 : 12.4 + (j - 22) * .75, o = a * j / 30; for (let i = -Math.round(k); i <= k; i++) easel.put(x + i + o, y + j, i < -k * .5 ? B4 : i > k * .55 ? B1 : (i * 5 + j * 3) % 23 === 0 ? A2 : B3); } box(-17 + a, y + 29, 35, 2, B1); easel.disc(x + a * 1.7, y + 32, 3, B2);
+  for (let j = 0; j < 30; j++) { const k = j < 5 ? 5 + j : j < 22 ? 10 + (j - 5) * .14 : 12.4 + (j - 22) * .75, o = a * j / 30; for (let i = -Math.round(k); i <= k; i++) easel.put(x + i + o, y + j, i < -k * .55 ? B3 : i > k * .5 ? P3 : (i * 5 + j * 3) % 23 === 0 ? A2 : i > 0 ? B1 : B2); } box(-17 + a, y + 29, 35, 2, B1); easel.disc(x + a * 1.7, y + 32, 3, B2);
 }
 let tick = 0; const performanceTick = () => tick += 1 / 60;
