@@ -222,7 +222,7 @@ export class Wilds {
       get memo() { return box(wilds.flags, 'memo'); },
       get keep() { return box(wilds.run.keep, 'keep'); },
       say: (who, text, seconds = 2.4) => story.bark(who, text, seconds), talk: id => story.talk(id), sound: (name, x) => story.sound(name, x === undefined ? undefined : { x }),
-      get aim() { return wilds.aim; }, open: activity => story.openActivity(activity), go: (id, x) => wilds.go(id, x),
+      get aim() { return wilds.aim; }, open: (activity, now) => story.openActivity(activity, now), go: (id, x) => wilds.go(id, x),
       mark: m => wilds.#mark(system, m), unmark: id => { delete wilds.map.marks[`${system.znacky ?? system.id}.${id}`]; },
     };
   }

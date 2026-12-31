@@ -37,7 +37,7 @@ export const cech = {
     if (p.id.startsWith('cech_ceka_')) { this.who = p.kind; load(benchNodes(w.run, p.kind)); w.talk(START); }
   },
   /** Činnost přes celou obrazovku: dům, lovecká mapa nebo žebříček. */
-  show(w, Kind) { const a = new Kind({ game: w.game, ui: w.story.ui, story: w.story, sound: (n, o) => w.story.sound(n, o), stage: w.story.hooks.stage?.(), done: () => a.done() }); a.where = 'cech'; w.open(a); },
+  show(w, Kind, now = false) { const a = new Kind({ game: w.game, ui: w.story.ui, story: w.story, sound: (n, o) => w.story.sound(n, o), stage: w.story.hooks.stage?.(), done: () => a.done() }); a.where = 'cech'; w.open(a, now); },
   boardOf(w) {
     const g = guildOf(w.run); if (!g) return w.talk('cech.cedule.nic'); if (g.cedule) return w.talk('cech.cedule.prazdna'); catchUp(w.run);
     Object.assign(live[BOARD], { radky: [{ kdo: 'cedule', text: data.cedule_vyber.text }], volby: [...boardOf(w.run).map(j => ({ text: `${j.nazev}: ${inflect(j.plat)}, ${data.deska.nebezpeci[j.nebezpeci]}.`, do: `@cech_papir_${j.id}` })), { text: data.cedule_vyber.nic, do: '@cech_nic' }] }); w.talk(BOARD);
@@ -69,5 +69,7 @@ export const cech = {
   figure(easel, view, w) { const p = this.waiting.includes(view.kind) && w.prop(seat(view.kind)); if (!p) return false; this.artOf(view.kind).paint(easel, { ...seated(p), y: view.y }); return true; },
   leave() { this.waiting = []; },
 };
+/** Rovnou do domu cechu, bez zastávky na ulici: tudy se chodí z hrdinova domu. */
+export const enterHall = w => cech.show(w, Hall, true);
 const spotAt = (place, id) => CITY[place].spots.find(q => q.id === id), HOUSE = spotAt('trh', 'cech'), BENCH = spotAt('trh', 'lavice'), BOARD_AT = spotAt('hradby', 'cedule');
 const seated = p => ({ x: p.px, y: p.py, vx: 0, vy: 0, facing: p.facing, anim: 'bench', stride: 0, t: 0, onGround: true, phase: null, progress: 0, squash: 1, flash: 0, charge: 0, flinch: 0 });

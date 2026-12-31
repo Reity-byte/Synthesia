@@ -34,6 +34,7 @@
   { "text": "Kubát platí za každé nové místo na mapě.", "kdyz": "papir&&mapa_novych>0" },
   { "text": "Založit cech: Dům převozníků na Velkém trhu.", "kdyz": "vpusten&&!cech_ma" },
   { "text": "Najmout lidi. Čekají na lavici na Velkém trhu.", "kdyz": "cech_ma&&cech_lidi==0" },
+  { "text": "Na konci Zvonice je dům na prodej. Na ten už mám.", "kdyz": "vpusten&&!dum_ma&&grose>=240" },
   { "text": "Moji lidé čekají na místě lovu. Nit mě tam dovede.", "kdyz": "cech_lov" },
   { "text": "Poslat lidi na lov nebo pro suroviny: mapa v domě cechu.", "kdyz": "cech_ma&&cech_lidi>0&&!cech_lov" },
   { "text": "Krabička zpod lípy. Ukázat ji Bělce na radnici v Dlani.", "kdyz": "valka_listina==mam&&!valka_svolano&&!valka_konec" },
