@@ -185,7 +185,7 @@ export class Game {
   breakCombo() { this.combo = 0; this.comboT = 0; }
 
   /** Only one enemy strikes at a time; a group stays readable. */
-  mayAttack(enemy) { return !this.enemies.some(e => e !== enemy && e.attack && e.attack.phase !== 'recovery'); }
+  mayAttack(enemy) { return !this.enemies.some(e => e !== enemy && e.attack && !e.attack.move.errand && e.attack.phase !== 'recovery'); }
 
   // --- simulation -------------------------------------------------------
 

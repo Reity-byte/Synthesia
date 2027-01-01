@@ -3,6 +3,7 @@ import { WILD_MOVES } from './wild.js';
 import { SCHOOL_MOVES } from './schools.js';
 import { WEAPON_MOVES } from './weapons.js';
 import { FINALE_MOVES } from './finales.js';
+import { RADA_MOVES } from './rada.js';
 
 /*
  * Attacks. Times in seconds, distances in px, box relative to the feet, facing right.
@@ -32,6 +33,7 @@ export const MOVES = {
   ...WEAPON_MOVES,
   ...SCHOOL_MOVES,
   ...FINALE_MOVES,
+  ...RADA_MOVES,
 
   light1:    { startup: 0.055, active: 0.07, recovery: 0.17, cancel: 0.03, box: { x: 4, y: -23, w: 21, h: 13 },
                damage: 6, poise: 9, lunge: 95, knock: [50, 0], stun: 0.24, hitstop: 0.045, next: 'light2' },
