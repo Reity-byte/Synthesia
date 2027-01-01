@@ -2,6 +2,8 @@
 import { barrel } from '../paint.js';
 import { HOUSE, drawSign } from '../../dum.js';
 import { A1, A2, A3, A4, B1, B2, B3, B4, B5, F3, G, P1, P2, P3, P4, P5, D1, ROCK, S1, S2, S3, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, arch, ashlar, backRow, bush, canvas, column, cornice, gateDoor, house, ivy, lampPost, moss, pavement, props, vista, walks } from './kit.js';
+/** Ráno, kdy zvon nezazvoní: věž se hýbe, ale mlčí (game/endings/pravda.js). */
+export const TOLL = { silent: false };
 const TOWER = 1180, BELL = [TOWER, 40];
 export default function zvonice(place) {
   const w = place.width, p = canvas(w), near = canvas(w), k = ROCK.svetla, z = ROCK.zed;
@@ -49,7 +51,7 @@ function life({ S, h, put, seen, add, rnd, near, R, wind, easel, wx }) {
   let a = 0, v = 0, hum = 0, last = -1; const leaves = Array.from({ length: 14 }, () => ({ x: rnd(240, 520), y: rnd(40, 220), p: rnd(0, 6) })), rings = [];
   return {
     step() {
-      v += (wind(TOWER) - .2) * .0004 - a * .004; v *= .996; a += v; const beat = Math.floor(S.t / 34); if (beat !== last) { if (last >= 0) { v += .045; rings.push(0); if (seen(TOWER, 300)) S.noise('amb.bell', { x: TOWER }); } last = beat; }
+      v += (wind(TOWER) - .2) * .0004 - a * .004; v *= .996; a += v; const beat = Math.floor(S.t / 34); if (beat !== last) { if (last >= 0 && !TOLL.silent) { v += .045; rings.push(0); if (seen(TOWER, 300)) S.noise('amb.bell', { x: TOWER }); } last = beat; }
       for (let i = rings.length; i--;) if ((rings[i] += 1.6) > 420) rings.splice(i, 1); for (const l of leaves) { l.y += .28; l.x += Math.sin(S.t * 1.4 + l.p) * .5 + wind(l.x) * .5; if (l.y > G) { l.y = 50; l.x = rnd(270, 440); } }
       if (near(TOWER, 26) && S.t > hum) { hum = S.t + 7; for (let i = 0; i < 10; i++) add(TOWER + rnd(-40, 40), rnd(20, 90), rnd(-.1, .1), rnd(.2, .5), B4, 120, .003); }
     },
