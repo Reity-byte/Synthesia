@@ -8,6 +8,10 @@ import { drawCrowd, drawCrowdNear, drawCrowdRear } from '../../art/scenes/crowd.
 import { drawLamp } from '../../art/scenes/kolbiste.js';
 import { drawSky } from '../../art/scenes/sky.js';
 import { G, LAMPS, W, buildBoards, buildFrame, buildHouses, buildPlanks, drawCloth, drawFlags, drawFootlight, drawNameStone } from '../../art/scenes/jeviste.js';
+import { ASH, DUST, LAMPS as SIN_LAMPS, WINDOWS, buildBeam, buildFloor, buildWall, drawBooks, drawGlass, drawRope, drawShelf } from '../../art/scenes/sinburzy.js';
+import { HALL } from '../endings/krach-show.js';
+import { trayOf } from '../endings/krach.js';
+import { FINALES } from '../endings/places.js';
 import { SHOW } from '../endings/slava-show.js';
 import * as vez from '../../art/scenes/rano.js';
 import { HANG, SHOW as RANO } from '../endings/pravda-show.js';
@@ -71,4 +75,29 @@ function createRano(easel) {
     setSky() {}, punch(x, y, face) { dust(x + face * 14, 3, face); return false; }, bounce() {},
   };
 }
-export const FINALE_SCENES = { namesti: createNamesti, rano: createRano };
+
+/** Síň burzy za krachu: celá se vejde na obrazovku, kamera stojí. */
+function createSin(easel) {
+  const { fb, depth } = easel, wall = buildWall(), floor = buildFloor(), beam = buildBeam(), layer = new Pix(VW, 270), shelves = FINALES.sin.ledges.filter(l => l.pult);
+  const S = { t: 0, cam: 0, sky: { from: 'soumrak', to: 'soumrak', k: 1 }, calm: false, rain: 0, noise() {} }, hero = { x: 0, y: G };
+  return {
+    S, step(h) { S.t += 1 / 60; Object.assign(hero, h); S.calm = h.calm; },
+    render(cam, people, { lights = [], back, front } = {}) {
+      S.cam = cam; const { t, sky, calm } = S, { crash } = HALL, crowd = { waves: HALL.waves.map(q => ({ ...q, t: q.t + t - HALL.t })), calm }, half = 240, on = hero.ground && crash?.jak ? { x: hero.x, y: hero.y } : null;
+      depth.fill(LAYER.BACK); fb.d.set(wall.d); beam.blit(fb, 0, 0, false, LAYER.BACK, depth);
+      layer.clear(); drawCrowdRear(layer, half, t, HALL.crowd, hero.x + half, crowd); layer.blit(fb, 0, 0, false, LAYER.FAR, depth); layer.clear(); drawCrowd(layer, half, t, HALL.crowd, hero.x + half, crowd); layer.blit(fb, 0, 0, false, LAYER.MID, depth);
+      floor.blit(fb, 0, 0, false, LAYER.NEAR, depth); for (const l of shelves) drawShelf(easel, l); for (const [x, y] of SIN_LAMPS) drawLamp((a, b, c) => easel.put(a, b, c), x, y, t, true);
+      for (const r of crash?.ropes ?? []) { const trays = { podnik: trayOf(r, 'podnik'), zavazi: trayOf(r, 'zavazi') }, side = on && Object.keys(trays).find(k => Math.abs(trays[k][2] - on.y) < 4 && on.x > trays[k][0] - 5 && on.x < trays[k][1] + 5); drawRope(easel, r, { podnik: trays.podnik.map(Math.round), zavazi: trays.zavazi.map(Math.round) }, { t, calm, on: side ? { side } : null, hold: crash.jak === 'drzet' }); }
+      if (crash?.jak) drawGlass(easel, crash.left, t); back?.(); people?.(); front?.(); for (const s of crash?.stones ?? []) drawBooks(easel, s, t);
+      for (const q of HALL.dust) easel.put(q.x, Math.min(G + 4, q.y), DUST[q.c], LAYER.NEAR); for (const q of HALL.ash) easel.put(q.x, q.y, ASH[q.life > 60 ? 0 : q.life > 30 ? 1 : 2], LAYER.RAW);
+      const flick = Math.sin(t * 9) > .6 ? 2 : 0, hot = (crash?.ropes ?? []).filter(r => r.panic > 0 || r.prop > 0);
+      easel.light({ from: sky.from, mood: sky.to, fade: sky.k, lights: [...lights, ...SIN_LAMPS.map(([x, y]) => ({ x, y, r: 64 + flick })), ...WINDOWS.map(x => ({ x, y: 130, r: 84, plain: true })), ...hot.map(r => ({ x: r.x - 15, y: G - r.h - 27, r: 36 })), { x: 240, y: G - 10, r: 150, plain: true }, { x: hero.x, y: hero.y - 16, r: 52, plain: true }] });
+    },
+    setSky(sky) { S.sky = sky; }, punch() { return false; }, bounce() {},
+  };
+}
+export const FINALE_SCENES = {
+  namesti: createNamesti,
+  rano: createRano,
+  sin: createSin,
+};

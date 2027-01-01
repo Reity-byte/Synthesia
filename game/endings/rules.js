@@ -2,11 +2,17 @@
 // Stav je v run.today.flags.finale, smrt ho tedy vrátí na ráno. Jak přidat konec: design/konce-rozhrani.md.
 import slava from '../../design/konec-slava.json' with { type: 'json' };
 import podsveti from '../../design/konec-podsveti.json' with { type: 'json' };
+import bohatstvi from '../../design/konec-bohatstvi.json' with { type: 'json' };
 import { check } from '../../ui/src/dialogue.js';
 import pravda from '../../design/konec-pravda.json' with { type: 'json' };
 
 /** Data všech postavených konců podle přání ze strouhy. */
-export const DATA = { jilec: slava, kostka: podsveti, strep: pravda };
+export const DATA = {
+  jilec: slava,
+  kostka: podsveti,
+  strep: pravda,
+  gros: bohatstvi,
+};
 export const dataOf = run => DATA[run?.keep.wish] ?? null;
 /** { kroky: { id: den }, stav: '' | 'otevreno' | 'hotovo', jak, den, jmeno }. Kdo změní přání (ukázky), začíná znovu. */
 export function stateOf(run) {

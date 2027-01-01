@@ -5,8 +5,14 @@ import { factsOf } from '../aims.js';
 import { podsveti } from './podsveti.js';
 import { slava } from './slava.js';
 import { pravda } from './pravda.js';
+import { bohatstvi } from './bohatstvi.js';
 
-export const ENDINGS = [slava, podsveti, pravda];
+export const ENDINGS = [
+  slava,
+  podsveti,
+  pravda,
+  bohatstvi,
+];
 const mine = w => ENDINGS.find(e => e.wish === w.run?.keep.wish) ?? null;
 const all = key => Object.assign({}, ...ENDINGS.map(e => e.data[key] ?? e[key] ?? {}));
 const pass = (hook, at = 0) => (...a) => mine(a[at])?.[hook]?.(...a);
