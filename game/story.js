@@ -23,6 +23,7 @@ import { gainXp, heroMods, nickname } from './growth.js';
 import { giftOf, rollGift } from './gifts/index.js';
 import { wearGifts } from './gifts/deeds.js';
 import { ASKING, Waking } from './gifts/waking.js';
+import { Watch } from './endings/index.js';
 import { remark } from './remarks.js';
 import { Tutorial } from './tutorial.js';
 import { YARD } from './scenes/yard.js';
@@ -41,7 +42,7 @@ export class Story {
   constructor({ game, ui, sound = () => {}, music = () => {}, hooks, random = Math.random }) {
     this.random = random;                                    // los darů; testy si ho drží pevný
     Object.assign(this, { game, ui, sound, music, hooks, tutorial: null, barkState: null, sitting: false, timers: [], talking: null, seen: new Set(), quiet: 0, activity: null });
-    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this); this.waking = new Waking(this);
+    this.life = new TownLife(this, mesto); this.ambush = new Ambush(this); this.challenge = new Challenge(this); this.wilds = new Wilds(this); this.waking = new Waking(this); this.finale = new Watch(this);
     const on = (name, fn) => game.bus.on(name, fn); bindGear(game);
     on('zone.enter', () => this.#enterRing());
     on('mluv', e => this.#talkTo(e.prop));
@@ -412,7 +413,7 @@ export class Story {
   }
   #hud() { this.release?.(); this.release = null; this.sitting = false; if (this.ui.screen !== 'hud') this.ui.show('hud'); }
   #hold() { if (!this.game.locked) this.release = this.game.lockControl(); }
-  #clear() { this.growing = null; this.waking?.reset(); this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.challenge?.reset(); this.release?.(); this.release = null; }
+  #clear() { this.growing = null; this.waking?.reset(); this.finale?.reset(); this.timers = []; this.settling = false; this.tutorial?.stop(); this.tutorial = null; this.barkState = null; this.afterKo = null; this.talking = null; this.seen.clear(); this.warned = false; this.dropActivity(); this.life?.reset(); this.ambush?.reset(); this.challenge?.reset(); this.release?.(); this.release = null; }
   /** Pro lapky na mostě: vzít a vrátit ovládání, vrátit hudbu místa. */
   hold() { this.#hold(); }
   free() { this.#hud(); }
@@ -432,7 +433,7 @@ export class Story {
     for (const t of [...this.timers]) if ((t.left -= dt) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); }
     this.wilds.sync(); this.#walkers(dt);
     if (!this.playing) return;
-    if (this.waking.update(dt)) return;
+    if (this.waking.update(dt) || this.finale.update(dt)) return;
     if (this.wilds.place) return this.wilds.update(dt);
     this.wilds.follow();
     this.tutorial?.update(dt);

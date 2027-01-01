@@ -13,10 +13,12 @@ import { kresba, kresbaVeMeste } from './mapmaker.js';
 import { valka, dlan } from '../war/index.js';
 import { dum } from '../home/index.js';
 import { mesto } from '../city/index.js';
+import { konce } from '../endings/index.js';
 
 export const SYSTEMS = [
   companion,                       // první: jen počítá společná vítězství a nechá je dál
   raid,                            // lov s lidmi z cechu: vyklidí si místo a stojí před nestvůrami
+  konce,                           // finále podle přání: smí přebrat řeč i vítězství ostatním
   doly,                            // před sběrem: v koši vybírá S patro, sběr by si ho vzal na plížení
   sber,
   monsters,

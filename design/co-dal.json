@@ -31,6 +31,9 @@
   { "text": "od Kliky, falešný a za 40 grošů.", "kdyz": "papir&&!propustka", "pod": true },
   { "text": "Podpis mám. Kubát mi zvedne bránu.", "kdyz": "propustka&&!vpusten" },
 
+  { "text": "{konec_cil}", "kdyz": "konec_cil&&vpusten" },
+  { "text": "{konec_rada}", "kdyz": "konec_rada&&vpusten", "pod": true },
+  { "text": "{konec_rada2}", "kdyz": "konec_rada2&&vpusten", "pod": true },
   { "text": "Kubát platí za každé nové místo na mapě.", "kdyz": "papir&&mapa_novych>0" },
   { "text": "Založit cech: Dům převozníků na Velkém trhu.", "kdyz": "vpusten&&!cech_ma" },
   { "text": "Najmout lidi. Čekají na lavici na Velkém trhu.", "kdyz": "cech_ma&&cech_lidi==0" },

@@ -37,13 +37,13 @@ const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Ar
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null],
-  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), bojiste: ['plane', 'skaly', null], zapesti: ['hradby', 'hradby', null], dlan: ['trh', 'trh', null], prsty: ['zvonice', 'zvonice', null],
+  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), bojiste: ['plane', 'skaly', null], namesti: ['trh', 'kolbiste', null], zapesti: ['hradby', 'hradby', null], dlan: ['trh', 'trh', null], prsty: ['zvonice', 'zvonice', null],
   ...Object.fromEntries(['hvozd', 'nema', ...Object.keys(DEPTHS)].map(id => { const { place, track, level } = soundOf(id); return [id, [place, track, null, level]]; })) };     // čím hlouběji, tím víc hraje
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
 /** Místa pod širým nebem, kde je slyšet déšť. */
-const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'hvozd', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice', 'bojiste', 'zapesti', 'dlan', 'prsty']);
+const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'hvozd', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice', 'bojiste', 'zapesti', 'dlan', 'prsty', 'namesti']);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
 /** how: storage = kam se ukládá, ready = co udělat po spuštění (ukázky jednotlivých částí). */

@@ -1,0 +1,755 @@
+{
+ "verze": 1,
+ "poznamka": "Konec pro přání „Chci, aby si mě pamatovali.“ (zlomený jílec, Sláva). Tvar souboru popisuje design/konce-rozhrani.md. Podmínky kdyz jsou stejné jako v rozhovorech.",
+ "id": "slava",
+ "nazev": "První jméno",
+ "treba": 7,
+ "xp": 400,
+ "finale": {
+  "place": "trh",
+  "x": 2290
+ },
+ "cil": {
+  "cesta": "Aby mě znala každá čtvrť. Zná mě {n} ze {z}.",
+  "otevreno": "Kámen na Velkém trhu. Někdo tam hraje mě."
+ },
+ "kroky": [
+  {
+   "id": "brod",
+   "nazev": "Mokrá čtvrť tě zná",
+   "ciny": [
+    {
+     "kdyz": "vyzva_n>=3",
+     "rec": "Ohrada už ti nenadává. Zdraví."
+    },
+    {
+     "kdyz": "mapa_cela",
+     "rec": "Kubát ukazuje tvou mapu i těm, kdo nechtějí."
+    },
+    {
+     "kdyz": "zabil_zvon==1&&arena_mistr",
+     "rec": "Kdo položil Zvona, ten se v Brodě nemusí představovat."
+    }
+   ],
+   "rada": "Mokrá čtvrť: přijmout výzvy v Ohradě.",
+   "place": "ohrada",
+   "x": 480
+  },
+  {
+   "id": "hradby",
+   "nazev": "Hradby tě znají",
+   "ciny": [
+    {
+     "kdyz": "arena_mistr",
+     "rec": "Kaňka tě zapsal inkoustem. Ne tužkou."
+    },
+    {
+     "kdyz": "hlidka_hotovo",
+     "rec": "Stráž ti kývla. U stráže je to řeč."
+    }
+   ],
+   "rada": "Hradby: vyhrát Kolbiště, nebo obejít noční hlídku.",
+   "place": "hradby",
+   "x": 1020
+  },
+  {
+   "id": "trh",
+   "nazev": "Velký trh tě zná",
+   "ciny": [
+    {
+     "kdyz": "cech_uroven>=2",
+     "rec": "Tvůj cech má na trhu vlastní drby."
+    },
+    {
+     "kdyz": "cech_lidi>=3",
+     "rec": "Tři lidi říkají, že jsou od tebe. A nestydí se."
+    },
+    {
+     "kdyz": "ma_stanek",
+     "rec": "Stánek nese tvoje jméno. Polévka taky."
+    },
+    {
+     "kdyz": "jitka_zna",
+     "rec": "Jitka o tobě říká, že vidíš. Od ní je to hodně."
+    }
+   ],
+   "rada": "Velký trh: vést cech, stánek, nebo hlídat kapsy.",
+   "place": "trh",
+   "x": 1420
+  },
+  {
+   "id": "kovarny",
+   "nazev": "Kovárny tě znají",
+   "ciny": [
+    {
+     "kdyz": "mistr_n>=1",
+     "rec": "Struska si tvůj kus obrátil dvakrát v ruce."
+    },
+    {
+     "kdyz": "kusu>=3",
+     "rec": "Tři dobré kusy. Kováři počítají jen ty dobré."
+    },
+    {
+     "kdyz": "ma_dilna",
+     "rec": "Dílna má nad dveřmi tvoje jméno. Rovně."
+    }
+   ],
+   "rada": "Kovárny: odevzdat Hromkovi tři dobré kusy.",
+   "place": "kovarny",
+   "x": 730
+  },
+  {
+   "id": "vahy",
+   "nazev": "Váhy tě znají",
+   "ciny": [
+    {
+     "kdyz": "ulozeno>=100",
+     "rec": "V bance ti poprvé řekli „vážen{ý pane|á paní}“."
+    },
+    {
+     "kdyz": "uc_ma",
+     "rec": "Běla Součková tě má v knize. V té lepší."
+    },
+    {
+     "kdyz": "ma_sklad",
+     "rec": "Kdo má sklad, toho si Váhy pamatují i s adresou."
+    }
+   ],
+   "rada": "Váhy: uložit do banky aspoň 100 grošů.",
+   "place": "vahy",
+   "x": 450
+  },
+  {
+   "id": "zvonice",
+   "nazev": "Zvonice tě zná",
+   "ciny": [
+    {
+     "kdyz": "dopis==3",
+     "rec": "Sestra Ticho o tobě promluvila. Nahlas."
+    },
+    {
+     "kdyz": "dum_ma",
+     "rec": "Máš tu dveře. Sousedi už vědí, kdy chodíš domů."
+    },
+    {
+     "kdyz": "kult_hlasu>=1",
+     "rec": "Jeden z Hlasů zmlkl. Ve Zvonici to slyšeli."
+    }
+   ],
+   "rada": "Zvonice: doručit dopis, nebo mít vlastní dům.",
+   "place": "zvonice",
+   "x": 1180
+  },
+  {
+   "id": "podbrodi",
+   "nazev": "Podbrodí tě zná",
+   "ciny": [
+    {
+     "kdyz": "pramen==4",
+     "rec": "Dole teče voda a říká se jí po tobě."
+    },
+    {
+     "kdyz": "rec==jama_mistr",
+     "rec": "Jáma vyvolává tvoje jméno, i když tam nejsi."
+    },
+    {
+     "kdyz": "palec_vedl",
+     "rec": "Kdo vedl skořápky, toho Podbrodí zná. A počítá si prsty."
+    }
+   ],
+   "rada": "Podbrodí: najít sedmý pramen, nebo vyhrát Jámu.",
+   "place": "podbrodi",
+   "x": 408
+  }
+ ],
+ "jmena": {
+  "povest": "Kryštof Pověst"
+ },
+ "hlasy": {
+  "povest": [
+   "vrana",
+   0.9
+  ]
+ },
+ "vyska": {
+  "povest": 50
+ },
+ "cisla": {
+  "prodej": 60,
+  "predstaveni": 15,
+  "od": 3
+ },
+ "text": {
+  "kamen": "Přečíst kámen",
+  "povest": "Promluvit",
+  "nabidka": "{prezdivka} se hledá.",
+  "akty": [
+   "Dějství první: Jak jsem porazil Zvona!",
+   "Dějství druhé: Jak jsem zlomil Kolbiště!",
+   "Dějství třetí: Jak… počkat. Tohle nemám napsaný."
+  ],
+  "uklona": [
+   "A teď se ukloním.",
+   "Potlesk, prosím.",
+   "Děkuju, děkuju."
+  ],
+  "preruseno": [
+   "Do úklony se nebije!",
+   "To nebylo ve scénáři!",
+   "Nápověda! NÁPOVĚDA!"
+  ],
+  "dav_hrdina": [
+   "{prezdivka}!",
+   "To je {on|ona}! {Ten pravej|Ta pravá}!",
+   "Přesně takhle to bylo na Hradbách!"
+  ],
+  "dav_povest": [
+   "Pověst! Pověst!",
+   "Bravo! Ještě!",
+   "Ten ve žlutým je lepší."
+  ],
+  "prijem": "Představení vyneslo {n}."
+ },
+ "konce": {
+  "jmeno": {
+   "nazev": "První jméno",
+   "prezdivka": "{jmeno}",
+   "prani": "Pamatují si mě.",
+   "bonus": {
+    "maxHp": 20,
+    "damage": 0.05
+   },
+   "epilog": [
+    "Nikdo nedal znamení. Trh to řekl naráz.",
+    "Do kamene, který Rada sto let nedokázala koupit, se vyrylo: {jmeno}.",
+    "Stálo to {dni} dní a {navraty} návratů. Ty dny si nepamatuje nikdo.",
+    "Jméno zůstalo. {Ten|Ta}, kdo ho nosí, jde zítra zase ven."
+   ]
+  },
+  "spolu": {
+   "nazev": "Dvě jména",
+   "prezdivka": "{jmeno}",
+   "prani": "Pamatují si mě. I to, co nevyšlo.",
+   "bonus": {
+    "maxHp": 10,
+    "guardCut": 0.04
+   },
+   "epilog": [
+    "Pověst si sundal klobouk a začal od začátku. Od louže.",
+    "Poprvé hrál i to, jak {jsi prohrál|jsi prohrála}. Smáli se. Pak přestali.",
+    "V kameni stojí dvě jména. To menší dole, jako poznámka pod čarou.",
+    "Hraje se každý večer. Ty máš ráno co dělat."
+   ]
+  },
+  "prazdny": {
+   "nazev": "Beze jména",
+   "prezdivka": "{Ten bez jména|Ta bez jména}",
+   "prani": "Ať si pamatují, co se stalo. Ne mě.",
+   "bonus": {
+    "maxHp": 10,
+    "damage": 0.08
+   },
+   "epilog": [
+    "Trh se nadechl a {tys zavrtěl|tys zavrtěla} hlavou.",
+    "Kámen zůstal hladký. Lidi k němu chodí a každý si tam čte někoho jiného.",
+    "Děti si hrají na {toho bez jména|tu bez jména}. Hádají se, kdo jím bude.",
+    "Ze všech {navraty} návratů je tohle první věc, kterou nechceš zpátky."
+   ]
+  }
+ },
+ "dialogy": {
+  "konec.slava.otevreno": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Na zdi visí leták. Ještě mokrý."
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Dnes a denně na Velkém trhu! {prezdivka} osobně vypráví svoje činy!“"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Osobně."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A já jsem kdo?"
+    }
+   ],
+   "do": "@finale_slava_volno"
+  },
+  "konec.slava.kamen": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Kámen prvního jména. Hladký jako voda.",
+     "kdyz": "konec_stav!=hotovo"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Vedle visí cedule: „Nabídky Rady se nepřijímají. Ani ta poslední. Ani ta po ní.“",
+     "kdyz": "konec_stav!=hotovo"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Jméno se tu prý vyryje samo. Až ho celý trh řekne naráz.",
+     "kdyz": "konec_stav!=hotovo"
+    },
+    {
+     "kdo": "mysl",
+     "text": "{prezdivka}. Písmena jsou teplá.",
+     "kdyz": "konec_jak==jmeno"
+    },
+    {
+     "kdo": "mysl",
+     "text": "{prezdivka}. A pod tím drobně: „hrál K. Pověst“.",
+     "kdyz": "konec_jak==spolu"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Pořád hladký. Někdo k němu položil květiny a někdo druhý housku.",
+     "kdyz": "konec_jak==prazdny"
+    }
+   ],
+   "do": "@finale_slava_volno"
+  },
+  "konec.slava.povest": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "…a tehdy jsem ho chytil za srdce na řetězu a povídám: Zvone, zvoní ti hrana!",
+     "kdyz": "!slava_zna"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "To se nestalo.",
+     "kdyz": "!slava_zna"
+    },
+    {
+     "kdo": "povest",
+     "text": "{Byls tam snad?|Bylas tam snad?}",
+     "kdyz": "!slava_zna"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Ano.",
+     "kdyz": "!slava_zna"
+    },
+    {
+     "kdo": "povest",
+     "text": "Zase ty. Stoupni si dozadu, vepředu se platí.",
+     "kdyz": "slava_zna&&!konec_stav&&!slava_prodano"
+    },
+    {
+     "kdo": "povest",
+     "text": "{Můj nejoblíbenější dodavatel|Moje nejoblíbenější dodavatelka}! Máš něco novýho?",
+     "kdyz": "slava_zna&&!konec_stav&&slava_prodano"
+    },
+    {
+     "kdo": "povest",
+     "text": "Vyprodáno. Dnes večer ten kámen konečně promluví. Mým hlasem.",
+     "kdyz": "konec_stav==otevreno"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ty činy jsou moje.",
+     "do": "konec.slava.povest.moje"
+    },
+    {
+     "text": "Kdo vlastně jsi?",
+     "do": "konec.slava.povest.kdo"
+    },
+    {
+     "text": "Řeknu ti, jak to bylo. (+60 grošů)",
+     "do": "@finale_slava_prodat",
+     "kdyz": "!konec_stav&&!slava_prodano"
+    },
+    {
+     "text": "Dnes večer. Ty, já a kámen. (finále)",
+     "do": "konec.slava.vyzva",
+     "kdyz": "konec_stav==otevreno"
+    },
+    {
+     "text": "Nic.",
+     "do": "@finale_slava_volno"
+    }
+   ]
+  },
+  "konec.slava.povest.moje": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "Tvoje? Ty jsi je jenom udělal{|a}."
+    },
+    {
+     "kdo": "povest",
+     "text": "Já jsem je vyprávěl. Hádej, co si lidi pamatujou."
+    }
+   ],
+   "do": "konec.slava.povest"
+  },
+  "konec.slava.povest.kdo": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "Kryštof Pověst. Herec. Hrál jsem krále, tři loupežníky a jednou půlku koně."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kterou?"
+    },
+    {
+     "kdo": "povest",
+     "text": "Na to se umělce neptá."
+    },
+    {
+     "kdo": "povest",
+     "text": "Pak jsem slyšel o někom z louže, kdo vstává, i když nemá. To se hraje samo."
+    }
+   ],
+   "do": "konec.slava.povest"
+  },
+  "konec.slava.prodano": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Vyprávím. On si píše. Občas škrtne, co se mi povedlo nejvíc."
+    },
+    {
+     "kdo": "povest",
+     "text": "Ta louže je skvělá. Louži nechám. Tebe trochu zkrátím."
+    }
+   ],
+   "do": "@finale_slava_volno"
+  },
+  "konec.slava.vyzva": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "Souboj? Před lidmi? O jméno?"
+    },
+    {
+     "kdo": "povest",
+     "text": "Víš, že tu budou stát ti, co mě viděli dvanáctkrát. A tebe ani jednou."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tak se aspoň podívají na něco novýho."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdeme na to.",
+     "do": "@finale_slava_boj"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@finale_slava_volno"
+    }
+   ]
+  },
+  "konec.slava.pred": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "Vážení! Dnes naposledy! {prezdivka}, jak {ho|ji} znáte!"
+    },
+    {
+     "kdo": "povest",
+     "text": "A tady… kolega z publika. Taky prý {prezdivka}.",
+     "kdyz": "!zena"
+    },
+    {
+     "kdo": "povest",
+     "text": "A tady… kolegyně z publika. Taky prý {prezdivka}.",
+     "kdyz": "zena"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Lidi, kdo mě kdy viděl, ať se dívá."
+    },
+    {
+     "kdo": "povest",
+     "text": "Koho si nakonec vyvolají, toho jméno tam bude. Scénář mám jen já."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Dav fandí tomu, na koho se dobře kouká. Pestré rány ho baví. Jeho úklona taky, pokud ji dokončí."
+    }
+   ],
+   "do": "@finale_slava_zacit"
+  },
+  "konec.slava.znovu": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "Repríza! Na žádost publika. Tedy mou."
+    }
+   ],
+   "do": "@finale_slava_zacit"
+  },
+  "konec.slava.ko": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Ležíš za kulisami. Je slyšet potlesk. Není tvůj."
+    },
+    {
+     "kdo": "povest",
+     "text": "{Byls výborný|Bylas výborná}. Umírání ti jde. Zítra zase?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kámen je pořád prázdný. Takže ani on nevyhrál."
+    }
+   ],
+   "do": "@finale_slava_volno"
+  },
+  "konec.slava.vyhra": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "…tohle v textu není."
+    },
+    {
+     "kdo": "povest",
+     "text": "Já nemám vlastní konec. Nikdy jsem ho nepotřeboval."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je ticho. Celý trh se nadechuje. Kámen taky."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Ať řeknou, koho viděli.",
+     "do": "@finale_slava_jmeno"
+    },
+    {
+     "text": "Řekni jim to ty. Ale pravdu.",
+     "do": "@finale_slava_spolu"
+    },
+    {
+     "text": "Nechte ho prázdný.",
+     "do": "@finale_slava_prazdny"
+    }
+   ]
+  },
+  "konec.slava.po": {
+   "radky": [
+    {
+     "kdo": "povest",
+     "text": "{prezdivka}. Hraju teď půlku koně. Tu lepší.",
+     "kdyz": "konec_jak==jmeno"
+    },
+    {
+     "kdo": "povest",
+     "text": "Kdyby ses nudil{|a}, mám volnou druhou.",
+     "kdyz": "konec_jak==jmeno"
+    },
+    {
+     "kdo": "povest",
+     "text": "Včera plakal řezník. U té části s louží. Nic jsem nepřidal.",
+     "kdyz": "konec_jak==spolu"
+    },
+    {
+     "kdo": "povest",
+     "text": "Tvůj podíl leží každé ráno v klobouku. Klobouk mi nech.",
+     "kdyz": "konec_jak==spolu"
+    },
+    {
+     "kdo": "povest",
+     "text": "Zkouším hrát {toho bez jména|tu bez jména}. Nevím, co říkat. Lidi tleskají tichu.",
+     "kdyz": "konec_jak==prazdny"
+    }
+   ],
+   "do": "@finale_slava_volno"
+  }
+ },
+ "slyset": [
+  {
+   "id": "k-s-1",
+   "misto": "trh",
+   "x": 1900,
+   "kdyz": "konec_n>=2&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ten herec prej porazil Zvona holýma rukama.",
+     "s": 2.6
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Kterou rukou?",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "To ještě nedopsal.",
+     "s": 1.7
+    }
+   ]
+  },
+  {
+   "id": "k-s-2",
+   "misto": "hradby",
+   "x": 1500,
+   "kdyz": "konec_n>=3&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Já je viděl oba. Ten ve žlutým mluví líp.",
+     "s": 2.5
+    },
+    {
+     "kdo": "straz",
+     "text": "Ten druhej ale vstává.",
+     "s": 1.9
+    }
+   ]
+  },
+  {
+   "id": "k-s-3",
+   "misto": "vahy",
+   "x": 1100,
+   "kdyz": "konec_n>=4&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Rada zase nabídla za ten kámen. Dvojnásobek.",
+     "s": 2.6
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A kámen?",
+     "s": 1.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Mlčel. Tvrdej vyjednavač.",
+     "s": 2.0
+    }
+   ]
+  },
+  {
+   "id": "k-s-4",
+   "misto": "trh",
+   "x": 2000,
+   "kdyz": "konec_stav==otevreno",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Dneska večer hrajou {prezdivka}.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "A kdo hraje mě? Já tam taky byl.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "k-s-5",
+   "misto": "trh",
+   "x": 2200,
+   "kdyz": "konec_jak==jmeno",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Řekla jsem to jméno nahlas a řekli ho všichni.",
+     "s": 2.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Já jenom kejchl. Ale taky naráz.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "k-s-6",
+   "misto": "hradby",
+   "x": 1300,
+   "kdyz": "konec_jak==jmeno",
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "{prezdivka}. Procházejte. Teda… projděte, prosím.",
+     "s": 2.8
+    }
+   ]
+  },
+  {
+   "id": "k-s-7",
+   "misto": "trh",
+   "x": 2200,
+   "kdyz": "konec_jak==spolu",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ve třetím dějství {prezdivka} spadne do louže.",
+     "s": 2.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Neprozrazuj!",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestan",
+     "text": "Dvakrát.",
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "id": "k-s-8",
+   "misto": "trh",
+   "x": 2200,
+   "kdyz": "konec_jak==prazdny",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Mně se zdá, že tam stojí moje máma.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tam nic nestojí.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Právě.",
+     "s": 1.3
+    }
+   ]
+  },
+  {
+   "id": "k-s-9",
+   "misto": "zvonice",
+   "x": 1000,
+   "kdyz": "konec_jak==prazdny",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Jak se jmenuje? {prezdivka}.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "To není jméno.",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "Vysvětli to všem ostatním.",
+     "s": 2.0
+    }
+   ]
+  }
+ ]
+}

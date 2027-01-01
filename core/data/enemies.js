@@ -1,6 +1,7 @@
 import { ARENA_ENEMIES } from './arena.js';
 import { TEACHER_ENEMIES } from './teachers.js';
 import { WAR_ENEMIES } from './war.js';
+import { FINALE_ENEMIES } from './finales.js';
 import { WILD_ENEMIES } from './wild.js';
 
 /*
@@ -99,5 +100,6 @@ export const ENEMIES = {
   ...ARENA_ENEMIES,
   ...TEACHER_ENEMIES,
   ...WAR_ENEMIES,
+  ...FINALE_ENEMIES,
   dummy: { name: 'Slaměný panák', w: 14, h: 28, hp: 9999, poise: 60, poiseRegen: 40, stagger: 0.9, passive: true, attacks: [] },
 };

@@ -7,9 +7,10 @@ import { paintFolk } from '../../art/scenes/townsfolk.js';
 import '../../art/scenes/city/folk.js';
 import { check } from '../../ui/src/dialogue.js';
 import { nickname } from '../growth.js';
+import { SAID as KONCE } from '../endings/said.js';
 import { CITY } from './places.js';
 
-const { ceny, hlasky } = data, SAID = [...data.slyset, ...more.slyset, ...valka.slyset];
+const { ceny, hlasky } = data, SAID = [...data.slyset, ...more.slyset, ...valka.slyset, ...KONCE];
 /** Kdo kde stojí: [čtvrť, x, kam se dívá, co dělá]. */
 export const PEOPLE = { bruna: ['hradby', 296, -1], havlova: ['trh', 396, 1], struska: ['kovarny', 1190, -1], pavouk: ['vahy', 850, -1], ticho: ['zvonice', 1108, -1], kapr: ['podbrodi', 716, -1] };
 const MINE = new Set(['hostinec', 'vez']), BOAT = 1420;          // kde Kapr vysadí v Dolním Brodě

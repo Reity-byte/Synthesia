@@ -46,8 +46,8 @@ export class Wilds {
   marks() { return [...TOWN_MARKS, ...Object.values(this.map.marks)]; }
   setGoal(goal) { this.map.goal = goal && { place: goal.place, x: goal.x ?? null, y: goal.y ?? undefined, label: goal.label ?? NODES[goal.place].name, id: goal.id ?? null }; this.game.save(); }
   open(exit) { if (exit.strazce) return Boolean(this.run.keep.strazci?.[exit.strazce]); return exit.id === 'dira' ? Boolean(this.flags.dira) : exit.id !== 'velke-mesto' || Boolean(this.flags.propustka); }
-  /** Systémy, které na tomhle místě žijí: do města patří jen ty s mesto: true. */
-  get active() { return this.systems.filter(s => Boolean(s.mesto) === Boolean(this.place?.city)); }
+  /** Systémy, které na tomhle místě žijí: do města patří jen ty s mesto: true, vsude: true jde s hrdinou kamkoli. */
+  get active() { return this.systems.filter(s => s.vsude || Boolean(s.mesto) === Boolean(this.place?.city)); }
   /** Kam má nit ukazovat tady a teď: { x, y?, here }, nebo null. */
   lead() {
     const goal = this.hasPaper && this.map.goal, { here } = this;
@@ -66,7 +66,7 @@ export class Wilds {
    */
   sheet(rub = this.place?.id in CITY) {
     const { map, here, run } = this, p = this.game.player, on = id => id === 'mestecko' || rub === (id in CITY), floor = n => n?.patro > 1, door = n => floor(n) ? Object.values(NODES).find(q => q.dul === n.dul && q.patro === 1)?.id : n?.id, seen = id => id in HOMELAND || map.seen.includes(id);
-    const t = { ...texts.mapa, ...mesto.mapa }, say = s => inForm(s, run.keep.look?.form), nodes = Object.values(NODES).filter(n => on(n.id) && !floor(n)), at = n => rub && n.id === 'mestecko' ? mesto.brod : n.map;
+    const t = { ...texts.mapa, ...mesto.mapa }, say = s => inForm(s, run.keep.look?.form), nodes = Object.values(NODES).filter(n => on(n.id) && !floor(n) && !n.hidden), at = n => rub && n.id === 'mestecko' ? mesto.brod : n.map;
     const about = n => ({ id: n.id, name: n.name, seen: seen(n.id), text: texts.popisky[n.id] ?? mesto.popisky[n.id] ?? n.popis ?? '', nebezpeci: n.nebezpeci ?? 0, nalezy: (n.nalezy ?? []).map(findName).filter(Boolean) });
     const places = nodes.filter(n => seen(n.id) || n.exits.some(e => on(e.to) && this.open(e) && seen(e.to))).map(n => ({ ...about(n), map: at(n), biome: n.biome ?? 'mesto', ...(n.dul ? { dul: n.dul, patra: this.#floors(n, seen, about) } : {}) }));
     const ids = new Set(places.map(q => q.id)), paths = [], links = [], start = ids.has(door(NODES[here])) ? here : 'mestecko';
@@ -125,7 +125,7 @@ export class Wilds {
     this.hero = player; this.place = level.wild ? SITES[level.place] : null; this.arrived = 0;
     if (!this.place || !this.run) return;
     for (const s of this.active) { const w = this.worlds.get(s); w.reseed(); s.enter?.(w); }
-    if (!this.map.seen.includes(this.place.id)) { this.map.seen.push(this.place.id); this.fresh = this.place.id; }
+    if (!this.place.hidden && !this.map.seen.includes(this.place.id)) { this.map.seen.push(this.place.id); this.fresh = this.place.id; }
     this.game.save();
   }
   update(dt) {

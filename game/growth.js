@@ -6,6 +6,7 @@ import { NEUTRAL, magicWith, merge } from './bonuses.js';
 import { treeBonus, treeState } from './tree.js';
 import KULT from '../design/kult.json' with { type: 'json' };
 import { skillsOf, tuned } from './teachers/skills.js';
+import { legacyOf, nameAfter } from './endings/rules.js';
 import { MAX, bonusesOf, giftsOf, growthOf, nextWaking } from './gifts/index.js';
 import dary from '../design/dary.json' with { type: 'json' };
 import data from '../design/prvni-cast.json' with { type: 'json' };
@@ -27,6 +28,7 @@ export function heroMods(run) {
   treeBonus(run, mods);
   // sem patří další zdroje bonusů: merge(mods, …)
   for (const bonus of bonusesOf(run, mods)) merge(mods, bonus);
+  merge(mods, legacyOf(run)?.bonus);
   mods.magic = magicWith(tuned(run, magicOf(run)), mods); mods.skills = skillsOf(run);
   return mods;
 }
@@ -55,13 +57,13 @@ function bundles(run) {
 export function whoState(run) {
   const t = run.today;
   const stats = { sila: 1, telo: 1, hbitost: 1, um: 1, jazyk: 1, ...t.stats };
-  return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null,
+  return { name: nickname(run), level: t.level ?? 1, xp: t.xp ?? 0, xpNext: xpFor(t.level ?? 1), age: t.age, coins: t.coins, wish: run.keep.wish ?? null, wishDone: legacyOf(run)?.prani ?? null,
     points: t.points ?? 0, stats, tree: treeState(run), spells: knownSpells(run), blessing: run.keep.dary?.vyslysen ? { name: dary.vyslysen.nazev, effect: `${upper(dary.vyslysen.efekt)}.` } : null,
     gifts: bundles(run) };
 }
 /** Přezdívka: platí první splněný řádek z návrhu. Dokud Zvon stojí, je to Mokrej. */
 export function nickname(run) {
-  const f = run.today.flags, by = text => inForm(text, run.keep.look?.form);
+  const f = run.today.flags, by = text => inForm(text, run.keep.look?.form), after = nameAfter(run); if (after) return by(after);
   if (f.dohoda_splnena) return by('{Ležák|Ležačka}');
   if (f.zvon_osud === 'vyhnan') return by('{Pan|Paní} Louže');
   if (f.zvonem) return by('{Zvoník|Zvonařka}');
