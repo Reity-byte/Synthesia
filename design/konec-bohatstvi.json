@@ -1,0 +1,835 @@
+{
+ "verze": 1,
+ "poznamka": "Konec pro přání „Už nikdy nechci prosit.“ (ohlazený groš, Bohatství). Tvar souboru popisuje design/konce-rozhrani.md. Čísla krachu čte game/endings/krach.js.",
+ "id": "bohatstvi",
+ "nazev": "Krach",
+ "treba": 4,
+ "xp": 400,
+ "finale": {
+  "place": "vahy",
+  "x": 1022
+ },
+ "cil": {
+  "cesta": "Ať město prosí mě. Radní, co mi dluží: {n} ze {z}.",
+  "otevreno": "Burza se trhá. Všechna lana visí na mém měšci."
+ },
+ "kroky": [
+  {
+   "id": "banka",
+   "nazev": "Dluží ti radní Kvasnice",
+   "ciny": [
+    {
+     "kdyz": "ulozeno>=150",
+     "rec": "Banka půjčila radnímu na lázně. Z tvých peněz."
+    }
+   ],
+   "rada": "Váhy: mít v bance aspoň 150 grošů.",
+   "place": "vahy",
+   "x": 450
+  },
+  {
+   "id": "burza",
+   "nazev": "Dluží ti radní Ocásek",
+   "ciny": [
+    {
+     "kdyz": "b_podily>=250",
+     "rec": "Visí na stejných lanech jako ty. Jen na dluh."
+    }
+   ],
+   "rada": "Burza: držet podíly aspoň za 250 grošů.",
+   "place": "vahy",
+   "x": 940
+  },
+  {
+   "id": "stanek",
+   "nazev": "Dluží ti radní Buchtová",
+   "ciny": [
+    {
+     "kdyz": "ma_stanek",
+     "rec": "Jí u tvého stánku. Platit prý bude Rada."
+    }
+   ],
+   "rada": "Velký trh: koupit stánek.",
+   "place": "trh",
+   "x": 1236
+  },
+  {
+   "id": "dilna",
+   "nazev": "Dluží ti radní Kachlík",
+   "ciny": [
+    {
+     "kdyz": "ma_dilna",
+     "rec": "Objednal si z tvé dílny sto kusů. A splatnost."
+    }
+   ],
+   "rada": "Kovárny: koupit dílnu.",
+   "place": "kovarny",
+   "x": 730
+  },
+  {
+   "id": "sklad",
+   "nazev": "Dluží ti radní Sejpka",
+   "ciny": [
+    {
+     "kdyz": "ma_sklad",
+     "rec": "Má u tebe ve skladu obilí. Nájem nemá."
+    }
+   ],
+   "rada": "Velký trh: koupit sklad karavan.",
+   "place": "trh",
+   "x": 1980
+  },
+  {
+   "id": "cech",
+   "nazev": "Dluží ti radní Hlásek",
+   "ciny": [
+    {
+     "kdyz": "cech_uroven>=2",
+     "rec": "Tvoji lidé ho hlídají. Účet hlídá on."
+    },
+    {
+     "kdyz": "cech_lidi>=3",
+     "rec": "Půjčil si tři tvoje lidi. Vrátil dva a omluvu."
+    }
+   ],
+   "rada": "Velký trh: mít v cechu aspoň tři lidi.",
+   "place": "trh",
+   "x": 1420
+  },
+  {
+   "id": "hotovost",
+   "nazev": "Dluží ti radní Převážilová",
+   "ciny": [
+    {
+     "kdyz": "b_grose>=400",
+     "rec": "Slyšela tvůj měšec přes dvě ulice. A přišla."
+    }
+   ],
+   "rada": "Mít u sebe najednou aspoň 400 grošů.",
+   "place": "vahy",
+   "x": 1022
+  }
+ ],
+ "jmena": {
+  "prevazilova": "Radní Převážilová"
+ },
+ "hlasy": {
+  "prevazilova": [
+   "licha",
+   1.05
+  ]
+ },
+ "vyska": {
+  "prevazilova": 42,
+  "vazka": 40
+ },
+ "cisla": {
+  "od": 2,
+  "pujcka": 100,
+  "splatka": 6,
+  "vytezek": 600,
+  "otres": {
+   "veritel": 0.1,
+   "odpusteno": 0.25,
+   "krach": -0.45,
+   "gros": -0.3
+  },
+  "krach": {"cas": 66, "vlny": 3, "tah": 52, "skok": 9, "drop": 24, "zpet": 88, "padlych": 3, "srazit": 5, "prameny": 2, "klesa": [0.9, 1.2, 1.5], "panika": [5.5, 7.5, 9.5], "panika_co": [5.2, 4.4, 3.7], "panika_trva": 7, "strop_srazit": 108, "stoupa": 4, "tah_dolu": 38, "opora": 16, "opora_po": 1.9, "vymrst": 170, "opora_trva": [6, 0.4], "trosky": [7.5, 6, 4.8]}
+ },
+ "text": {
+  "radni": "Promluvit",
+  "upisu": [
+   "úpis",
+   "úpisy",
+   "úpisů"
+  ],
+  "start": {
+   "drzet": "Na závaží, {prezdivka}! Kdo stojí, ten drží!",
+   "srazit": "Skákej po nich. Já se nedívám."
+  },
+  "panika": [
+   "Prodávám! Všechno!",
+   "Viděl jsem {ho|ji} počítat drobné!",
+   "Moje lano! Kdo drží moje lano?",
+   "Zítra je nula! Dneska jsou dvě!"
+  ],
+  "upis": [
+   "Chytil to úpis od Kvasnice. Škrtnuto.",
+   "Ocásek ti už nedluží. Podlaha málem ano.",
+   "Úpis v plamenech. Lano drží.",
+   "Buchtová je z toho venku. Šťastná ženská.",
+   "Další dluh pryč. Visí to."
+  ],
+  "krach": [
+   "Podlaha! To byla podlaha!",
+   "Jedno je dole.",
+   "Slyšeli to až na Hradbách."
+  ],
+  "opora": [
+   "Rada kupuje! Držte to!",
+   "Přihoďte tam erár!",
+   "To lano je státní majetek!"
+  ],
+  "pramen": "Jeden pramen praskl. Ještě jednou.",
+  "vlny": [
+   "",
+   "Přišli i ti z trhu. Držte se.",
+   "Poslední přesýpka. Teď prodává i kočka."
+  ],
+  "vlny_srazit": [
+   "",
+   "Rada otevřela druhou truhlu.",
+   "Poslední přesýpka. Zvoní se za chvíli."
+  ],
+  "zvon": "Zvon! Zavírá se! Nikdo ani groš!",
+  "splatka": "Od Rady přišlo {n}. Převázané stužkou."
+ },
+ "konce": {
+  "veritel": {
+   "nazev": "Věřitel",
+   "prani": "Už neprosím. Prosí mě.",
+   "bonus": {
+    "maxHp": 10,
+    "guardCut": 0.04
+   },
+   "epilog": [
+    "Lana vydržela. Jen teď všechna vedou k tobě.",
+    "Rada vah zasedá dál. Než zvedne ruku, podívá se, jestli kýveš.",
+    "Každé ráno ti někdo splácí. Zdvořile. A dívá se při tom do země.",
+    "Ten pohled znáš. Z louže, před {dni} dny. Jen z druhé strany."
+   ]
+  },
+  "odpusteno": {
+   "nazev": "Smazaný dluh",
+   "prani": "Nikdo už prosit nemusí. Ani já.",
+   "bonus": {
+    "maxHp": 25,
+    "damage": 0.03
+   },
+   "epilog": [
+    "Úpisy hořely v krbu burzy. Radní se hřáli a nevěděli, co říct.",
+    "Ráno lidi otevřeli krámy. Nikdo nevěděl, kdo komu dluží, tak si prostě nesli, co potřebovali.",
+    "Trvalo to čtyři dny. V knihách je ta stránka prázdná.",
+    "Ohlazený groš ti zůstal. Konečně na něm je vidět, co na něm bylo: váhy. Rovné."
+   ]
+  },
+  "krach": {
+   "nazev": "Poslední měšec",
+   "prani": "Mám všechno. Nikdo jiný nic.",
+   "bonus": {
+    "damage": 0.07
+   },
+   "epilog": [
+    "V síni bylo ticho a na podlaze ležel celý Sedmibrod. Po kusech.",
+    "{Kupoval jsi|Kupovala jsi} je po groši. Nikdo jiný žádný neměl.",
+    "Před burzou sedí člověk s kloboukem v klíně. Ještě včera to byl radní.",
+    "{Dal jsi|Dala jsi} mu groš. Ohlazený. Podíval se na něj stejně jako kdysi ty."
+   ]
+  },
+  "gros": {
+   "nazev": "Jeden groš",
+   "prezdivka": "{Ten s jedním grošem|Ta s jedním grošem}",
+   "prani": "Stačí mi jeden.",
+   "bonus": {
+    "maxHp": 15,
+    "damage": 0.05
+   },
+   "epilog": [
+    "Nejdřív to znělo jako krupobití. Pak si toho všimly děti.",
+    "Z oken burzy padaly peníze celou noc. Ráno měl každý stejně a nikdo nevěděl, jak se tváří.",
+    "Rada vah to vážila týden. Vyšlo jí, že se to nevejde na váhy.",
+    "Z celé té hromady sis {nechal|nechala} jeden groš. Ten první. Prosit už nemusíš."
+   ]
+  }
+ },
+ "dialogy": {
+  "konec.bohatstvi.otevreno": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Z Vah se nese křik. Takhle město křičí, jen když hoří, nebo když zlevní."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Co se děje?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kluk s novinami běží kolem a nezastaví: „Krach! Na burze je krach! Ten měšec došel!“"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Čí měšec?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Ohlédl se. Podíval se na tvůj."
+    }
+   ],
+   "do": "@finale_bohatstvi_volno"
+  },
+  "konec.bohatstvi.radni": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Vás znám. Vám dlužím.",
+     "kdyz": "!boh_zna"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Vidíme se poprvé.",
+     "kdyz": "!boh_zna"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "To bývá nejlepší chvíle. Radní Převážilová. Rada vah. Dlužíme vám skoro všichni.",
+     "kdyz": "!boh_zna"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Zase vy. Mám utíkat, nebo zdravit?",
+     "kdyz": "boh_zna&&!konec_stav"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Konečně! Víte, co jste {provedl|provedla}?",
+     "kdyz": "konec_stav==otevreno&&!boh_pokus"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Zítra to zkusí spadnout znovu. Krach je vytrvalý, má na to lidi.",
+     "kdyz": "konec_stav==otevreno&&boh_pokus"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co se stalo?",
+     "do": "konec.bohatstvi.proc",
+     "kdyz": "konec_stav==otevreno"
+    },
+    {
+     "text": "Pusťte mě dovnitř. (finále)",
+     "do": "konec.bohatstvi.vyzva",
+     "kdyz": "konec_stav==otevreno"
+    },
+    {
+     "text": "Proč mi radní dluží?",
+     "do": "konec.bohatstvi.dluhy"
+    },
+    {
+     "text": "Půjčím ti. (100 grošů za úpis navíc)",
+     "do": "@finale_bohatstvi_pujcit",
+     "kdyz": "!boh_pujceno&&grose>=100"
+    },
+    {
+     "text": "Nic.",
+     "do": "@finale_bohatstvi_volno"
+    }
+   ]
+  },
+  "konec.bohatstvi.dluhy": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Město stojí na tom, že všichni věří, že někdo má. Dlouho jsme nevěděli kdo."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Pak jste {přišel|přišla} vy. S penězi, co si neberete zpátky. To je u nás zázrak."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Já si je zpátky vezmu."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Tohle nahlas neříkejte. Prosím. Ani šeptem. Hlavně ne na burze."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Každý úpis, který u tebe leží, chytí na burze jeden pád. Kdyby na to došlo."
+    }
+   ],
+   "do": "konec.bohatstvi.radni"
+  },
+  "konec.bohatstvi.pujceno": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Sto grošů. Podepíšu cokoli."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Nechceš si to přečíst?"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Čtu jen to, co nechci podepsat."
+    }
+   ],
+   "do": "@finale_bohatstvi_volno"
+  },
+  "konec.bohatstvi.proc": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Koupil{|a} jste si dneska housku."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "…ano?"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "A {počítal|počítala} jste drobné. Na ulici. Přede všemi."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Pekař to řekl ženě, žena kočímu, kočí na burze. „Ten měšec počítá drobné.“ Do poledne se prodávalo všechno."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Mám dost peněz na celou pekárnu."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "To nikoho nezajímá. Zajímá je, jestli si to myslí ostatní."
+    }
+   ],
+   "do": "konec.bohatstvi.radni"
+  },
+  "konec.bohatstvi.vyzva": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Šest lan. Na nich celý Sedmibrod. A na druhém konci každého jste vy."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Udržte je do zvonu, a přežijeme to. Nebo…"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Nebo?"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Kdo má po krachu poslední groš, tomu patří všechno. Já vám to neříkala."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdu tam.",
+     "do": "@finale_bohatstvi_vejit"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@finale_bohatstvi_volno"
+    }
+   ]
+  },
+  "konec.bohatstvi.pred": {
+   "radky": [
+    {
+     "kdo": "vazka",
+     "text": "Tady ho máme! Ten měšec! Rozestupte se!",
+     "kdyz": "!boh_pokus"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Síň ztichla. Lana ne. Lana praskají.",
+     "kdyz": "!boh_pokus"
+    },
+    {
+     "kdo": "vazka",
+     "text": "Ještě visí. Nechápu proč. Asi ze zvyku.",
+     "kdyz": "boh_pokus"
+    },
+    {
+     "kdo": "vazka",
+     "text": "Každé lano má dva konce. Na jednom je podnik, na druhém mosazné závaží."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Stoupni na závaží a podnik jede nahoru. Stoupni na podnik a jede dolů. Těžší to není. Nikdy nebylo."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Skok s úderem dolů škubne víc."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Úpisy radních visí na tvé niti. Čím víc jich je, tím víc toho dnes vydržíš."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Udržím to. (ustát krach)",
+     "do": "@finale_bohatstvi_drzet"
+    },
+    {
+     "text": "Ať to spadne. Pomůžu tomu. (způsobit krach)",
+     "do": "@finale_bohatstvi_srazit"
+    },
+    {
+     "text": "Potřebuju na vzduch.",
+     "do": "@finale_bohatstvi_ven"
+    }
+   ]
+  },
+  "konec.bohatstvi.ko_drzet": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Tři rány o podlahu. Dav tě vynesl ven jako nábytek."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Dva podniky jsme po zavření přivázali zpátky. Řekli jsme lidem, že to byla zkouška."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A věřili tomu?"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Do zítřka. Pak to musíte zkusit znovu."
+    }
+   ],
+   "do": "@finale_bohatstvi_volno"
+  },
+  "konec.bohatstvi.ko_srazit": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Zvon. Lana visí dál. Vyvedli tě ven a oprášili ti rameno."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Myslela jsem, že jste nám {přišel|přišla} pomoct."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kloužou."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Jistě. Zítra máme otevřeno zas. Bohužel."
+    }
+   ],
+   "do": "@finale_bohatstvi_volno"
+  },
+  "konec.bohatstvi.udrzel": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Zvon dozněl. Všech, co ještě visí, se nikdo neodváží dotknout."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Ono to drží. Ty to držíš. Všichni to viděli."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Zbývají úpisy. Naše podpisy, vaše právo. Co s nimi bude?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Papír je lehký. Sedm lidí na něj nedýchá."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Budete splácet. Každé ráno.",
+     "do": "@finale_bohatstvi_veritel"
+    },
+    {
+     "text": "Do krbu s nimi.",
+     "do": "@finale_bohatstvi_odpusteno"
+    }
+   ]
+  },
+  "konec.bohatstvi.spadlo": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Poslední rána. Pak jen prach a jedno mosazné kolečko, které se kutálí a kutálí."
+    },
+    {
+     "kdo": "vazka",
+     "text": "Šest lan. A nikdo nemá ani groš. Nikdo kromě tebe."
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Prodáme. Cokoli. Řekněte cenu. Prosím."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Prosím. Řekla to přesně tak, jak se to říká v louži."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru všechno.",
+     "do": "@finale_bohatstvi_krach"
+    },
+    {
+     "text": "Otevřete okna. Ať si to seberou.",
+     "do": "@finale_bohatstvi_gros"
+    }
+   ]
+  },
+  "konec.bohatstvi.po": {
+   "radky": [
+    {
+     "kdo": "prevazilova",
+     "text": "Dobré ráno. Splátka odešla. Stužku vybírala celá Rada.",
+     "kdyz": "konec_jak==veritel"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Hlasovali jsme o nové kašně. Líbí se vám kašny? Můžeme ji zase zrušit.",
+     "kdyz": "konec_jak==veritel"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Nemám dluhy. Poprvé od svatby. Nevím, co s rukama.",
+     "kdyz": "konec_jak==odpusteno"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Kdybyste někdy něco {potřeboval|potřebovala}, neprosil{|a} byste. Stačí říct.",
+     "kdyz": "konec_jak==odpusteno"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Nemáte drobné? Ne. Pardon. Zvyk. Nový.",
+     "kdyz": "konec_jak==krach"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Zametám teď před burzou. Před vaší burzou. Je to poctivé, jen studené.",
+     "kdyz": "konec_jak==krach"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Jeden groš mi spadl rovnou do klobouku. Nechala jsem si ho. Rada hlasovala, že smím.",
+     "kdyz": "konec_jak==gros"
+    },
+    {
+     "kdo": "prevazilova",
+     "text": "Ceny? Nikdo neví. Včera jsem koupila rybu za písničku.",
+     "kdyz": "konec_jak==gros"
+    }
+   ],
+   "do": "@finale_bohatstvi_volno"
+  }
+ },
+ "slyset": [
+  {
+   "id": "k-b-1",
+   "misto": "vahy",
+   "x": 620,
+   "kdyz": "konec_n>=1&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Rada si prý půjčila. Od někoho z louže.",
+     "s": 2.4
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Z které?",
+     "s": 1.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "Z té mokré.",
+     "s": 1.5
+    }
+   ]
+  },
+  {
+   "id": "k-b-2",
+   "misto": "trh",
+   "x": 1100,
+   "kdyz": "konec_n>=2&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Kdo teď vlastně platí kašnu?",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestan",
+     "text": "Ten, co platí všechno.",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A ví o tom?",
+     "s": 1.5
+    }
+   ]
+  },
+  {
+   "id": "k-b-3",
+   "misto": "vahy",
+   "x": 1300,
+   "kdyz": "konec_n>=3&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ten měšec drží půlku města.",
+     "s": 2.1
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A co drží ten měšec?",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tkanička.",
+     "s": 1.5
+    }
+   ]
+  },
+  {
+   "id": "k-b-4",
+   "misto": "trh",
+   "x": 900,
+   "kdyz": "konec_stav==otevreno",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Počítal{|a} prý drobné. Viděl to pekař.",
+     "s": 2.5
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tak to je konec. Prodej slepici.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "k-b-5",
+   "misto": "vahy",
+   "x": 760,
+   "kdyz": "konec_stav==otevreno",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Kupte si lano! Skoro nespadlo!",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Kolik?",
+     "s": 1.1
+    },
+    {
+     "kdo": "mestan",
+     "text": "Kolik máte?",
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "id": "k-b-6",
+   "misto": "vahy",
+   "x": 1240,
+   "kdyz": "konec_jak==veritel",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Nedívej se tam. Dlužíš {mu|jí}.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Všichni {mu|jí} dlužíme.",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tak se nedívej nikdo.",
+     "s": 1.8
+    }
+   ]
+  },
+  {
+   "id": "k-b-7",
+   "misto": "trh",
+   "x": 1000,
+   "kdyz": "konec_jak==odpusteno",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Kolik jsem ti dlužila?",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestan",
+     "text": "Už nevím. Dej mi kousek koláče.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "k-b-8",
+   "misto": "vahy",
+   "x": 800,
+   "kdyz": "konec_jak==krach",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Drobné. Nemáte drobné?",
+     "s": 2.0
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Nikdo nemá drobné. {On|Ona} má drobné.",
+     "s": 2.4
+    }
+   ]
+  },
+  {
+   "id": "k-b-9",
+   "misto": "trh",
+   "x": 1700,
+   "kdyz": "konec_jak==krach",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Včera jsem měla krám.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Já včera taky. Ten samý.",
+     "s": 1.9
+    }
+   ]
+  },
+  {
+   "id": "k-b-10",
+   "misto": "vahy",
+   "x": 900,
+   "kdyz": "konec_jak==gros",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Našel jsem v okapu dva groše.",
+     "s": 2.0
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Vrať jeden. Ať máme stejně.",
+     "s": 2.0
+    }
+   ]
+  }
+ ]
+}

@@ -81,6 +81,7 @@ export class Game {
     else this.enterLevel(level, options);
   }
   enterLevel(level, options) {
+    this.gaze = null;                          // a fixed point the camera watches instead of the hero, set by the story
     this.level = level;
     this.loadWorld(options);
     this.bus.emit('level.loaded', { level: level.id, x: this.player.x, y: this.player.y });
@@ -185,7 +186,7 @@ export class Game {
   breakCombo() { this.combo = 0; this.comboT = 0; }
 
   /** Only one enemy strikes at a time; a group stays readable. */
-  mayAttack(enemy) { return !this.enemies.some(e => e !== enemy && e.attack && e.attack.phase !== 'recovery'); }
+  mayAttack(enemy) { return !this.enemies.some(e => e !== enemy && e.attack && !e.attack.move.errand && e.attack.phase !== 'recovery'); }
 
   // --- simulation -------------------------------------------------------
 
@@ -256,7 +257,7 @@ export class Game {
       if (this.player.y > this.level.height + 60) { this.player.hp = 0; this.playerDefeated(); }
     }
     const foe = this.nearestFoe();
-    this.camera.update(dt, this.player.focus ?? this.player, this.level, foe, foe?.zone?.lockCamera ? foe.zone : null);
+    this.camera.update(dt, this.gaze ?? this.player.focus ?? this.player, this.level, foe, foe?.zone?.lockCamera ? foe.zone : null);
   }
 
   nearestFoe() {

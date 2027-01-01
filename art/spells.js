@@ -1,4 +1,5 @@
 // Kouzla a střely. Magie je v tomhle světě zvuk, který jde vidět: kruhy, uzly na niti a ozvěny. Barva X1, X2, nic jiného ji nemá.
+import { drawSharpened } from './brus.js';
 import { C } from './palette.js';
 import { POSES, blend } from './rig.js';
 import { ARENA_BODIES } from './arena.js';
@@ -55,7 +56,7 @@ function roots(easel, v, t) {
   for (const [o, s, l] of [[-9, .75, -4], [8, .85, 5], [0, 1, 2], [-4, .55, -7], [12, .5, 6]]) for (const pass of [2, 1]) for (let j = 0; j < h * s; j++) { const u = j / (v.h * s), r = (1 - u) * 3.4 + (pass > 1 ? 1 : 0), X = x + o + l * u * u * 1.6 + Math.sin(j * .3 + o) * 1.2; for (let i = -r; i <= r; i++) easel.put(X + i, y - j, pass > 1 ? P1 : i < 0 ? W2 : u > .85 ? B4 : j % 7 === 0 ? V4 : W3, 4); }
 }
 const DRAW = {
-  ...ARENA_BODIES, ...DEEP_BODIES, ...CULT_BODIES,
+  ...ARENA_BODIES, ...DEEP_BODIES, ...CULT_BODIES, nabrouseno: drawSharpened,
   kruh: circle, koreny: roots,
   /** Ticho: tenká slupka, na které zvuk zhasíná. Celé slovo je prstenec, co se rozletí. */
   ticho(easel, v, t) {

@@ -38,7 +38,8 @@ export class Wish {
       for (const k of this.cells) b[k] = ((a[k - 1] + a[k + 1] + a[k - W] + a[k + W]) * .5 - b[k]) * damp;
       this.a = b; this.b = a; }
   }
-  draw(ctx, img) {
+  /** Kámen, voda a věc v ní. */
+  surface(ctx, img) {
     const lift = this.hold, L = { x: CX, y: 116, r: 190, power: 1.25 + lift * .4 }, h = this.a;
     this.ground.render(img, [L], .2);
     const d = img.data, R = this.ramp, cur = this.vis[this.sel], old = this.prev < 0 ? null : this.vis[this.prev];
@@ -54,6 +55,9 @@ export class Wish {
       const c = R[clamp(t + by, 0, 7) | 0], o = k * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
     }
     ctx.putImageData(img, 0, 0);
+  }
+  draw(ctx, img) {
+    this.surface(ctx, img); const lift = this.hold;
     const wash = this.done > 0 ? clamp(this.done * 1.4) : this.done < 0 ? 1 : 0, list = T.wish.list, n = list.length;
     this.ask.draw(ctx, { write: (this.t - .3) / .9, fresh: 1, wash });
     if (!wash && this.t > .9) {

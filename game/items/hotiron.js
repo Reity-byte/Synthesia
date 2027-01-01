@@ -16,6 +16,7 @@ const SHAPES = {
   zbroj: { w: 30, h: 22, stand: true, draw: p => { p.poly([[2, 2], [8, 0], [11, 4], [18, 4], [21, 0], [27, 2], [29, 9], [26, 14], [25, 21], [4, 21], [3, 14], [0, 9]], MID); p.rect(14, 5, 1, 16, HI); p.rect(15, 5, 1, 16, DARK); p.rect(5, 15, 20, 1, DARK); p.rect(5, 18, 20, 1, DARK); } },
   // zakázky pro Hromka
   hrebiky: { w: 45, h: 5, draw: p => { for (let i = 0; i < 5; i++) { p.rect(i * 9 + 2, 2, 5, 1, MID); p.rect(i * 9 + 4, 1, 3, 3, MID); p.rect(i * 9 + 7, 0, 1, 5, MID); p.px(i * 9 + 1, 2, MID); } } },
+  hreb: { w: 70, h: 15, draw: p => { p.poly([[0, 7], [22, 5], [58, 3], [58, 11], [22, 9]], MID); p.poly([[58, 1], [62, 0], [66, 1], [69, 4], [69, 10], [66, 13], [62, 14], [58, 13]], MID); p.rect(61, 2, 1, 11, DARK); p.line(8, 7, 54, 7, HI); for (const x of [30, 40, 50]) p.px(x, 9, DARK); } },
   podkova: { w: 24, h: 18, draw: p => { for (let a = -45; a <= 225; a += 2) { const t = a * Math.PI / 180; p.rect(10.5 + Math.cos(t) * 9, 9 - Math.sin(t) * 8, 4, 4, MID); } for (const a of [-10, 35, 145, 190]) { const t = a * Math.PI / 180; p.px(12 + Math.cos(t) * 9, 11 - Math.sin(t) * 8, DARK); } } },
   nuz: { w: 38, h: 7, draw: p => { p.poly([[0, 6], [8, 1], [25, 1], [25, 6]], MID); p.rect(25, 2, 13, 3, MID); } },
 };

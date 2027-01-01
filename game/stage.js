@@ -17,6 +17,7 @@ import { gymMarks } from './work/training.js';
 import { createWild } from './scenes/wild.js';
 import { createCity } from './scenes/city.js';
 import { createKolbiste } from './scenes/kolbiste.js';
+import { FINALE_SCENES } from './scenes/finales.js';
 import { SITES } from './wilds/places.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
@@ -54,7 +55,7 @@ export class Stage {
   get inWild() { return this.game.level.wild; }
   get scene() { if (this.inWild) { const id = this.game.level.place; if (!this.scenes[id]) { for (const old of Object.keys(this.scenes)) if (/-\d+$/.test(old)) delete this.scenes[old]; this.scenes[id] = this.#site(id); } return this.scenes[id]; } return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
   /** Krajina, čtvrť města, nebo Kolbiště: všechny scény mají stejný tvar. */
-  #site(id) { return id === 'kolbiste' ? createKolbiste(this.easel) : SITES[id].city ? createCity(this.easel, id) : createWild(this.easel, id); }
+  #site(id) { return FINALE_SCENES[id] ? FINALE_SCENES[id](this.easel) : id === 'kolbiste' ? createKolbiste(this.easel) : SITES[id].city ? createCity(this.easel, id) : createWild(this.easel, id); }
   get minutes() { return this.game.run?.today.minutes ?? 420; }
   /** Světlo jde za hodinami. Když příběh poskočí o hodiny, dožene je během pár vteřin, aby se nesetmělo naráz. */
   #clock(dt) {

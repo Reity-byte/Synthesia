@@ -1,0 +1,758 @@
+{
+ "verze": 1,
+ "poznamka": "Konec pro přání „Chci vyhrávat, i když se nehraje fér.“ (cinknutá kostka, Podsvětí). Tvar souboru popisuje design/konce-rozhrani.md. Pravidla partie: game/endings/partie.js.",
+ "id": "podsveti",
+ "nazev": "Sedmá židle",
+ "treba": 5,
+ "xp": 400,
+ "finale": {
+  "place": "podbrodi",
+  "x": 1034
+ },
+ "cil": {
+  "cesta": "Aby mě Dům Sedmi pustil ke stolu. Ví o mně {n} z {z} světel.",
+  "otevreno": "Sedmá židle v Podbrodí je volná. Hraje se o lidi."
+ },
+ "kroky": [
+  {
+   "id": "licha",
+   "nazev": "Lichá o tobě mluví",
+   "ciny": [
+    {
+     "kdyz": "ks_balicek",
+     "rec": "Odnesl{|a} jsi balíček a neptal{|a} ses. Lichá to poslala výš."
+    },
+    {
+     "kdyz": "ks_vsimli",
+     "rec": "Lichá napsala dolů: „Ví, co padne. Neví, že to vím.“"
+    },
+    {
+     "kdyz": "ks_pristizen",
+     "rec": "Lichá tě chytila za zápěstí. A pak tě doporučila."
+    }
+   ],
+   "rada": "Dolní Brod: hrát u Liché, až si tě dům všimne, nebo pro ni něco odnést.",
+   "place": "mestecko",
+   "x": 1676
+  },
+  {
+   "id": "karty",
+   "nazev": "Karty tě znají",
+   "ciny": [
+    {
+     "kdyz": "ks_ctenych>=2",
+     "rec": "Dva hráči u karet si kvůli tobě sedají na ruce."
+    },
+    {
+     "kdyz": "ks_vybral",
+     "rec": "Protihráč odešel od karet pěšky a bez bot."
+    }
+   ],
+   "rada": "Podbrodí, po páté: naučit se číst dva protihráče u karet.",
+   "place": "podbrodi",
+   "x": 1000
+  },
+  {
+   "id": "skorapky",
+   "nazev": "Palec ti přikývl",
+   "ciny": [
+    {
+     "kdyz": "palec_vedl",
+     "rec": "Vedl{|a} jsi stůl se skořápkami. Hrášek mlčí."
+    },
+    {
+     "kdyz": "ks_skorapky>=3",
+     "rec": "Třikrát jsi {našel|našla} hrášek. Palec ti přestal říkat zákazník."
+    }
+   ],
+   "rada": "Podbrodí: třikrát vyhrát skořápky, nebo je vést za Palce.",
+   "place": "podbrodi",
+   "x": 1220
+  },
+  {
+   "id": "nitka",
+   "nazev": "Nitka tě má v lemu",
+   "ciny": [
+    {
+     "kdyz": "ks_strach>=1",
+     "rec": "Někdo zmizel. Podbrodí se tě neptá, a to je odpověď."
+    },
+    {
+     "kdyz": "ks_laska>=1",
+     "rec": "Někdo žije, protože jsi chtěl{|a}. I to se dole počítá."
+    }
+   ],
+   "rada": "Podbrodí, večer: vzít od Nitky zakázku. Jak dopadne, je na tobě.",
+   "place": "podbrodi",
+   "x": 1480
+  },
+  {
+   "id": "jama",
+   "nazev": "Jáma tě pamatuje",
+   "ciny": [
+    {
+     "kdyz": "rec==jama_mistr",
+     "rec": "V Jámě už s tebou nikdo nechce. Tam dole je to poklona."
+    },
+    {
+     "kdyz": "rec==jama_lezel",
+     "rec": "Lehl{|a} sis za peníze. Dům Sedmi tleskal nejhlasitěji."
+    }
+   ],
+   "rada": "Podbrodí, večer: vyhrát Jámu. Nebo v ní za peníze prohrát.",
+   "place": "podbrodi",
+   "x": 408
+  },
+  {
+   "id": "ulice",
+   "nazev": "Ulice tě neviděla",
+   "ciny": [
+    {
+     "kdyz": "hledany>=2",
+     "rec": "Stráž se ptala po tobě. Celé Podbrodí koukalo do vody."
+    },
+    {
+     "kdyz": "propustka==padelek",
+     "rec": "Máš falešnou propustku. Dole se to bere jako křestní list."
+    },
+    {
+     "kdyz": "pramen==4",
+     "rec": "Pustil{|a} jsi do Podbrodí vodu. Takové dluhy tu platí mlčením."
+    }
+   ],
+   "rada": "Podbrodí: pustit sedmý pramen, nebo mít na krku stráž.",
+   "place": "podbrodi",
+   "x": 330
+  },
+  {
+   "id": "lide",
+   "nazev": "Máš vlastní lidi",
+   "ciny": [
+    {
+     "kdyz": "cech_lidi>=3",
+     "rec": "Tři lidi jdou, když řekneš. Dům Sedmi začínal se dvěma."
+    },
+    {
+     "kdyz": "neco_ma",
+     "rec": "Tvůj podnik platí za klid včas. Páni si všimli, že tebou."
+    }
+   ],
+   "rada": "Velké město: najmout tři lidi do cechu, nebo koupit podnik.",
+   "place": "trh",
+   "x": 1420
+  }
+ ],
+ "jmena": {
+  "rehor": "Řehoř Nedohraný"
+ },
+ "hlasy": {
+  "rehor": [
+   "kvicala",
+   0.7
+  ]
+ },
+ "vyska": {
+  "rehor": 38
+ },
+ "cisla": {
+  "podil": 20,
+  "minut": 60,
+  "od": 3
+ },
+ "text": {
+  "zidle": "Sedmá židle",
+  "rehor": "Promluvit",
+  "podil": "Podíl ze stolu. {n}.",
+  "lide": {
+   "cvrcek": {
+    "nazev": "Cvrček",
+    "dluh": "Vsadil všechno. Pak ještě sebe.",
+    "umi": "cvrnkne mincí, stařec se otočí",
+    "rec": "Hele! Támhle!"
+   },
+   "nitka": {
+    "nazev": "Nitka",
+    "dluh": "Podepsala se. Cizím jménem. Platí obě.",
+    "umi": "prozradí, co má pod kelímkem",
+    "rec": "Vidím mu do karet i do lemu."
+   },
+   "trasak": {
+    "nazev": "Třasák",
+    "dluh": "Dluží jednu výhru. Ještě ji neměl.",
+    "umi": "klepne do stolu, stařec hází znovu",
+    "rec": "P-pardon!"
+   },
+   "kamila": {
+    "nazev": "Bába Kamila",
+    "dluh": "Přišla pro manžela. Manžel odešel.",
+    "umi": "sebere ti poslední kostku",
+    "rec": "Tuhle nechceš, zlatíčko."
+   },
+   "palec": {
+    "nazev": "Palec",
+    "dluh": "Zastavil prsty. Zbyl ten jeden.",
+    "umi": "prohodí kelímky",
+    "rec": "Tudy, tudy a tudy."
+   },
+   "mlcoch": {
+    "nazev": "Pan Mlčoch",
+    "dluh": "Viděl, jak se tu hraje. Od té doby mlčí.",
+    "umi": "chytí starce za rukáv",
+    "rec": "…"
+   },
+   "hrdina": {
+    "nazev": "Ty",
+    "dluh": "Tři na tři. Zbýváš ty.",
+    "umi": "",
+    "rec": ""
+   }
+  },
+  "posunky": {
+   "vousy": "Hladí si vousy.",
+   "prsty": "Bubnuje prsty.",
+   "ucho": "Tahá se za ucho."
+  },
+  "vyznam": {
+   "vousy": "Má skoro sedm.",
+   "prsty": "Má něco uprostřed.",
+   "ucho": "Má špatnou ruku."
+  },
+  "vyber": [
+   "O koho?",
+   "Kdo bude další?",
+   "Vyber. Oni si vybrat nemohli."
+  ],
+  "posledni": "Šest je rozebraných. Ten sedmý sedí na tvé židli.",
+  "ceka": [
+   "Já mám čas. Ty ne.",
+   "Umřel jsem nudou už dvakrát.",
+   "No tak. Sto let na to čekám."
+  ],
+  "naplano": [
+   "Ruce mám na stole. Kam se díváš ty?",
+   "Svědí mě loket. To se smí."
+  ],
+  "vyhral": [
+   "Jde k tobě.",
+   "Tak běžte. A zavřete, táhne.",
+   "Hm. To bolelo jen trochu."
+  ],
+  "prohral": [
+   "Zůstane tu.",
+   "Zpátky do knihy.",
+   "Děkuju. S tebou se hraje hezky."
+  ],
+  "vysledek": {
+   "ruka": "Ruka byla pod stolem.",
+   "chycen": "Viděl ti na prsty.",
+   "krive": "Podruhé naplano.",
+   "pres": "Přetaženo.",
+   "odkryto": "{mine} proti {his}.",
+   "rovnost": "Rovnost bere starší."
+  },
+  "chyceny": "No ne. Naposled mě chytil můj děda.",
+  "chytil": "Podvádět se smí. Chytit se ne."
+ },
+ "konce": {
+  "zidle": {
+   "nazev": "Sedmá židle",
+   "prezdivka": "{Sedmý pán|Sedmá paní}",
+   "prani": "Vyhrávám. A pravidla jsou moje.",
+   "bonus": {
+    "damage": 0.08,
+    "maxHp": 10
+   },
+   "epilog": [
+    "Židle byla ještě teplá. Po kom, to se v Domě Sedmi neptají.",
+    "Nad řekou svítí sedm světel. Lidi je poprvé počítají nahlas.",
+    "Podbrodí ti říká {pane|paní}. Kostku máš v kapse a nikdy s ní neházíš.",
+    "Stačí, že o ní vědí."
+   ]
+  },
+  "kniha": {
+   "nazev": "Prázdná kniha",
+   "prezdivka": "{jmeno}",
+   "prani": "Vyhrál{|a} jsem. Tak se přestalo hrát o lidi.",
+   "bonus": {
+    "maxHp": 25
+   },
+   "epilog": [
+    "Kniha dluhů hořela do rána. Byla silná a hodně lidí v ní bylo vlhkých.",
+    "Ráno chodili po jednom kolem a hledali svoje jméno v popelu.",
+    "Karty se hrají dál. O groše, o boty, jednou o husu. O lidi ne.",
+    "Za {dni} dní jsi vyhrál{|a} leccos. Tohle jediné ti nikdo nechce ukrást."
+   ]
+  },
+  "dohrat": {
+   "nazev": "Dohráno",
+   "prezdivka": "{jmeno}",
+   "prani": "Vyhrál{|a} jsem. Jednou i poctivě.",
+   "bonus": {
+    "earlyTelegraph": 0.06,
+    "guardCut": 0.03
+   },
+   "epilog": [
+    "Hráli jste ještě jednu. Ruce na stole, kostky z jednoho kelímku.",
+    "Kdo vyhrál, to oba tvrdí o tom druhém.",
+    "Řehoř vstal. Nohy si chvíli nemohly vzpomenout, na co jsou.",
+    "Venku pršelo. Stál v tom a smál se, že je to zadarmo."
+   ]
+  }
+ },
+ "dialogy": {
+  "konec.podsveti.otevreno": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Mám v kapse něco, co tam nebylo."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kostka. Ta ze strouhy. A kolem ní ovinutý papírek."
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Šest pánů kývlo. Sedmá židle stojí před domem. Přines všechno, o co nechceš přijít.“"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "To je milé. Nikdo mě ještě nikam nepozval tak výhružně."
+    }
+   ],
+   "do": "@finale_podsveti_volno"
+  },
+  "konec.podsveti.zidle": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Židle pod sedmým světlem. Nikdo na ní nesedí. Všichni ji obcházejí obloukem.",
+     "kdyz": "!konec_stav"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kdybych si sedl{|a}?",
+     "kdyz": "!konec_stav"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Ještě ne. Zatím o tobě nevíme dost na to, abychom ti mohli ublížit.",
+     "kdyz": "!konec_stav"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Pojď dál. Kostku si vezmi. Já mám taky svoje.",
+     "kdyz": "konec_stav==otevreno&&!ks_pokus"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Dohrajeme to? Já z minula nevstal.",
+     "kdyz": "konec_stav==otevreno&&ks_pokus"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na židli je tvůj kabát. Nikdo si netroufl ho složit.",
+     "kdyz": "konec_jak==zidle"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Židle zůstala. Sedávají na ní kočky a jeden výběrčí, co neví, co dělat.",
+     "kdyz": "konec_jak==kniha"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Někdo na ni vyryl: „Dohráno.“ A pod to skóre. Nesouhlasí.",
+     "kdyz": "konec_jak==dohrat"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Sednout si. (finále)",
+     "do": "konec.podsveti.vstup",
+     "kdyz": "konec_stav==otevreno"
+    },
+    {
+     "text": "Kdo to mluví?",
+     "do": "konec.podsveti.kdo",
+     "kdyz": "konec_stav!=hotovo"
+    },
+    {
+     "text": "Jít dál.",
+     "do": "@finale_podsveti_volno"
+    }
+   ]
+  },
+  "konec.podsveti.kdo": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "Řehoř. Nedohraný. Nejstarší hráč u stolu."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Dům má jedno pravidlo: kdo nedohrál, nesmí vstát. Tak jsem nedohrál."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Jak dlouho?"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Když jsem si sedal, stál tenhle most na druhé straně řeky."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Smrt sem chodí každý čtvrtek. Sedne si, počká a zase jde. Ctí pravidla."
+    }
+   ],
+   "do": "konec.podsveti.zidle"
+  },
+  "konec.podsveti.vstup": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "O co se hraje?"
+    },
+    {
+     "kdo": "rehor",
+     "text": "O groše se hraje nahoře u Vah. Tady sedí na stole lidé."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Šest jich je v mojí knize. Ty jsi sedmý zápis.",
+     "kdyz": "!zena"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Šest jich je v mojí knize. Ty jsi sedmá.",
+     "kdyz": "zena"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Sednout si.",
+     "do": "@finale_podsveti_hra"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@finale_podsveti_volno"
+    }
+   ]
+  },
+  "konec.podsveti.uvod": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "Hází se, kolik chceš. Kdo je blíž sedmi, bere. Kdo sedm přeskočí, prohrál. Při rovnosti bere starší."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A starší jsi ty."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Vždycky."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Podvádět se smí. Chytit se ne. To platí pro nás pro oba."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Moje kostka se dá překlopit prstem. Jen ne, když se mi dívá na ruce."
+    },
+    {
+     "kdo": "mysl",
+     "text": "A když jemu zmizí ruka pod stolem, mám to říct nahlas."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kdo mě tu zná, ten mi pomůže. Každý jednou.",
+     "kdyz": "ks_pomoc"
+    }
+   ],
+   "do": "@finale_podsveti_zacit"
+  },
+  "konec.podsveti.znovu": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "Nedohraná se nepočítá. Posaď se. Figurky jsem ti oprášil."
+    }
+   ],
+   "do": "@finale_podsveti_zacit"
+  },
+  "konec.podsveti.prohra": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "Čtyři. To je moje."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Tedy bylo by. Jenže já partii nedohrávám. Nikdy."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Takže jsem neprohrál{|a}?"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Odkládáme. To je u mě nejlaskavější slovo."
+    }
+   ],
+   "do": "@finale_podsveti_odejit"
+  },
+  "konec.podsveti.ko": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Venku je vzduch. Vevnitř byl taky, ale patřil domu."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kouká na ruce, když cvakne kost. A pod stůl sahá, jen když má málo."
+    }
+   ],
+   "do": "@finale_podsveti_volno"
+  },
+  "konec.podsveti.vyhra": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "Čtyři."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Je ticho. Šest pánů přestalo dýchat. Dva z nich možná dřív než dnes."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Víš, že jsi podváděl?",
+     "kdyz": "!zena"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Víš, že jsi podváděla?",
+     "kdyz": "zena"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Ty taky."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Ano. Ale já u toho prohrál. To je nové."
+    },
+    {
+     "kdo": "rehor",
+     "text": "Kniha je tvoje. Židle je tvoje. Já jsem… vlastně taky tvůj. Co s námi?"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Sednu si na tu židli.",
+     "do": "@finale_podsveti_konec_zidle"
+    },
+    {
+     "text": "Knihu do ohně.",
+     "do": "@finale_podsveti_konec_kniha"
+    },
+    {
+     "text": "Ještě jednu. Poctivě. Ať můžeš vstát.",
+     "do": "@finale_podsveti_konec_dohrat"
+    }
+   ]
+  },
+  "konec.podsveti.po": {
+   "radky": [
+    {
+     "kdo": "rehor",
+     "text": "{Pane|Paní}. Držím ti místo u okna. Páni si přesedli, aby byli dál.",
+     "kdyz": "konec_jak==zidle"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Podíl máš každé ráno na židli. Nikdo ho neukradl. Zkoušeli to a omluvili se.",
+     "kdyz": "konec_jak==zidle"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Hledám práci. Umím počítat do sedmi a sedět.",
+     "kdyz": "konec_jak==kniha"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Kamila mi dává polévku. Prý na dluh. Smála se u toho.",
+     "kdyz": "konec_jak==kniha"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Dneska jsem šel až na konec mostu. A pak zpátky. Nikdo mi v tom nebránil.",
+     "kdyz": "konec_jak==dohrat"
+    },
+    {
+     "kdo": "rehor",
+     "text": "Smrt se stavila. Řekl jsem jí, že je čtvrtek až zítra. Šla.",
+     "kdyz": "konec_jak==dohrat"
+    }
+   ],
+   "do": "@finale_podsveti_volno"
+  }
+ },
+ "slyset": [
+  {
+   "id": "k-p-1",
+   "misto": "podbrodi",
+   "x": 1100,
+   "kdyz": "konec_n>=2&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Před domem stojí židle.",
+     "s": 1.9
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Nekoukej na ni. Počítá to.",
+     "s": 2.1
+    }
+   ]
+  },
+  {
+   "id": "k-p-2",
+   "misto": "podbrodi",
+   "x": 700,
+   "kdyz": "konec_n>=4&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Páni kývli už čtyřikrát.",
+     "s": 2
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Možná jen usínají.",
+     "s": 1.8
+    }
+   ]
+  },
+  {
+   "id": "k-p-3",
+   "misto": "podbrodi",
+   "x": 960,
+   "kdyz": "konec_stav==otevreno",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Starej prej dneska hraje.",
+     "s": 2
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Hraje pořád. Dneska ale s někým.",
+     "s": 2.3
+    }
+   ]
+  },
+  {
+   "id": "k-p-4",
+   "misto": "podbrodi",
+   "x": 960,
+   "kdyz": "konec_jak==zidle",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Sedm světel, sedm pánů.",
+     "s": 2
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Teď to klidně počítej nahlas.",
+     "s": 2.2
+    }
+   ]
+  },
+  {
+   "id": "k-p-5",
+   "misto": "trh",
+   "x": 1700,
+   "kdyz": "konec_jak==zidle",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Komu teď patří Podbrodí?",
+     "s": 2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Nesahej si na kapsu a mluv tišeji.",
+     "s": 2.5
+    }
+   ]
+  },
+  {
+   "id": "k-p-6",
+   "misto": "podbrodi",
+   "x": 960,
+   "kdyz": "konec_jak==kniha",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Já dlužil sedmdesát let.",
+     "s": 2
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Nevím, co s volným odpolednem.",
+     "s": 2.3
+    }
+   ]
+  },
+  {
+   "id": "k-p-7",
+   "misto": "vahy",
+   "x": 1100,
+   "kdyz": "konec_jak==kniha",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Shořela kniha dluhů. Bez náhrady!",
+     "s": 2.4
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A kdo z toho má zisk?",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestan",
+     "text": "Lidi. Nechutné.",
+     "s": 1.8
+    }
+   ]
+  },
+  {
+   "id": "k-p-8",
+   "misto": "podbrodi",
+   "x": 960,
+   "kdyz": "konec_jak==dohrat",
+   "radky": [
+    {
+     "kdo": "zebrak",
+     "text": "Ten dědek na mostě je prej starší než most.",
+     "s": 2.6
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Kterej most?",
+     "s": 1.5
+    },
+    {
+     "kdo": "zebrak",
+     "text": "Všechny.",
+     "s": 1.4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,837 @@
+{
+ "verze": 1,
+ "poznamka": "Konec pro přání „Chci po sobě něco nechat.“ (ručně kovaný hřebík, Dílo). Tvar souboru popisuje design/konce-rozhrani.md. Podmínky kdyz jsou stejné jako v rozhovorech.",
+ "id": "dilo",
+ "nazev": "Poslední hřeb",
+ "treba": 5,
+ "xp": 400,
+ "finale": {
+  "place": "kovarny",
+  "x": 606
+ },
+ "cil": {
+  "cesta": "Ukovat věc, která mě přežije. Mám {n} z {z}.",
+  "otevreno": "Stará výheň v Kovárnách. Čeká na hvězdu, srdce a kost."
+ },
+ "kroky": [
+  {
+   "id": "ruka",
+   "nazev": "Ruka, která umí",
+   "ciny": [
+    {
+     "kdyz": "kladivo",
+     "rec": "Hromkovo kladivo je moje. Je těžší, než vypadá."
+    },
+    {
+     "kdyz": "ma_dilna",
+     "rec": "Mám vlastní dílnu. Hromek se přišel podívat a neřekl nic. To byla pochvala."
+    }
+   ],
+   "rada": "Ruka: pět mistrovských kusů pro Hromka, nebo vlastní dílna.",
+   "place": "kovarny",
+   "x": 730
+  },
+  {
+   "id": "kus",
+   "nazev": "Kus, který má duši",
+   "ciny": [
+    {
+     "kdyz": "dilo_kus",
+     "rec": "Tenhle kus se na mě dívá. A není sám, kdo se dívá na něj."
+    },
+    {
+     "kdyz": "valka_konec==dilo",
+     "rec": "Ze zbraní je zvon. Něco v těch rukách přece jen bude."
+    }
+   ],
+   "rada": "Duše: ukovat vlastní kus, který bude aspoň epický.",
+   "place": "kovarny",
+   "x": 730
+  },
+  {
+   "id": "hvezda",
+   "nazev": "Kousek nebe",
+   "ciny": [
+    {
+     "kdyz": "dilo_hvezda",
+     "rec": "Hvězdná ruda. Spadla kvůli mně, tváří se."
+    }
+   ],
+   "rada": "Nebe: hvězdná ruda. Skřetí doupě, nebo vítězství v Kolbišti.",
+   "place": "doupe",
+   "x": 1480
+  },
+  {
+   "id": "srdce",
+   "nazev": "Srdce hory",
+   "ciny": [
+    {
+     "kdyz": "dilo_srdce",
+     "rec": "Tluče to. Když se bojím, tluče to se mnou."
+    }
+   ],
+   "rada": "Hora: Srdce hory. Desáté patro kteréhokoli dolu.",
+   "place": "skaly",
+   "x": 2010
+  },
+  {
+   "id": "kost",
+   "nazev": "Kost obra",
+   "ciny": [
+    {
+     "kdyz": "dilo_kost",
+     "rec": "Kost z Žeber. Kousek toho, v čem všichni bydlíme."
+    }
+   ],
+   "rada": "Obr: Kost z Žeber. Desáté patro Mrazivé sluje.",
+   "place": "skaly",
+   "x": 1740
+  }
+ ],
+ "jmena": {
+  "brus": "Zbrojmistr Brus"
+ },
+ "hlasy": {
+  "brus": [
+   "zvon",
+   1.45
+  ]
+ },
+ "vyska": {
+  "brus": 54
+ },
+ "cisla": {
+  "od": 2,
+  "cena": {
+   "hvezda": 260,
+   "srdce": 650,
+   "kost": 650
+  },
+  "hrebiky": 12,
+  "dosah": 170,
+  "zpev": 0.05,
+  "drzi": 9,
+  "sila": 1.35
+ },
+ "text": {
+  "vyhen": "Stará výheň",
+  "brus": "Promluvit",
+  "kovar": "Hromek",
+  "faze": {
+   "hvezda": [
+    "Hvězda je pyšná. Rychle a nalehko!",
+    "Hvězda povolila. Teď srdce."
+   ],
+   "srdce": [
+    "Srdce si takt určuje samo. Poslouchej.",
+    "Slyšíš? Tluče do rytmu s tebou."
+   ],
+   "kost": [
+    "Kost nespěchá. Těžkou. Každou těžkou.",
+    "Hotovo. Ticho. Poslouchej ho."
+   ]
+  },
+  "vady": {
+   "cold": "Studené! Do ohně s ním.",
+   "soft": "Tady přitlač. Těžkou.",
+   "hard": "Pomalu! Lehkou.",
+   "off": "Počkej na mě. Ťuk… a ty.",
+   "burn": "Ven s ním, pálíš ho!"
+  },
+  "kvalita": [
+   "Je křivý. Ale drží. Jako my dva.",
+   "Dobrý hřeb. Lepší než já v tvém věku.",
+   "Tohle už nikdo neukove. Ani ty, ani já."
+  ],
+  "akty": [
+   "Jenom ho zvážím. Na bojišti.",
+   "Všechno je nůž. Jen to o sobě ještě neví!",
+   "Nic na světě neleží jen tak! NIC!"
+  ],
+  "uchop": [
+   "Na tohle mám kleště!",
+   "Pojď k mistrovi, krásko.",
+   "A jde se do služby!"
+  ],
+  "preruseno": [
+   "Moje prsty!",
+   "Do rukou se nebije!",
+   "Kleště byly nové!"
+  ],
+  "drzi": [
+   "Konečně je to zbraň!",
+   "Cítíš to? Tisíc za kus!"
+  ],
+  "pustil": [
+   "Pálí! PÁLÍ!",
+   "Ono se to brání!"
+  ],
+  "zpev": [
+   "Zpívá!",
+   "To je ono! Ještě!",
+   "Tak zní poctivá práce!"
+  ],
+  "hrebiky": "Na prahu leželo {n}. Prý za hřebík."
+ },
+ "konce": {
+  "drzi": {
+   "nazev": "Hřeb v Žebru",
+   "prani": "Něco po mně zůstalo. Drží to.",
+   "bonus": {
+    "maxHp": 20,
+    "guardCut": 0.05
+   },
+   "epilog": [
+    "Hřeb zajel do praskliny až po hlavu. Město si oddychlo a nevědělo proč.",
+    "Od té doby ve Zvonici nevržou dveře. Lidi si na to stěžují.",
+    "Stálo to {dni} dní a {navraty} návratů. Nikde to na něm není napsané.",
+    "Až tu jednou nebude nikdo, kdo tě znal, bude to pořád držet."
+   ]
+  },
+  "sto": {
+   "nazev": "Sto hřebíků",
+   "prani": "Něco po mně zůstalo. V každém domě.",
+   "bonus": {
+    "maxHp": 12,
+    "damage": 0.04
+   },
+   "epilog": [
+    "Z jednoho hřebu je sto hřebíků. Hromek je přepočítal dvakrát, aby měl kam koukat.",
+    "Visí na nich hrnce, obrazy, zvonky a jedna plachta v Mokré uličce.",
+    "O hřebík se nikdo neporve. Brus to zkoušel prodat a neprodal.",
+    "Ten stý sis {nechal|nechala}. Cinká v kapse vedle toho z louže."
+   ]
+  },
+  "hrot": {
+   "nazev": "Poslední hrot",
+   "prani": "Něco po mně zůstane. Bojí se toho.",
+   "bonus": {
+    "damage": 0.12
+   },
+   "epilog": [
+    "Brus měl pravdu. Byl to hrot. Jen čekal na ruku.",
+    "Vydrží déle než ten, kdo ho nese. Déle než všichni, na které ukáže.",
+    "V noci občas zatluče. Jako srdce. Nebo jako kladivo.",
+    "Hromek se neptal. Jen už neťuká do rytmu."
+   ]
+  }
+ },
+ "dialogy": {
+  "konec.dilo.otevreno": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Nebe. Hora. Obr. Všechno už jsem {držel|držela} v ruce."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Srdce hory tluče. Kost mu odpovídá. Hvězda dělá, že k nim nepatří."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Obyčejná výheň tohle neuživí."
+    },
+    {
+     "kdo": "mysl",
+     "text": "V Kovárnách je jedna stará, mezi trubkami. Hromek o ní nerad mluví."
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  },
+  "konec.dilo.vyhen": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Oblouk z kosti. Vzadu studená výheň a na kovadlině prach."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tady se kdysi kovalo něco velkého."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na hraně je vyryté: „Nebe, hora, obr. Jinak ani nezatápěj.“"
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  },
+  "konec.dilo.chybi": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Výheň čeká. Něco mi ale chybí."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Hvězdná ruda. Je ve skřetím doupěti a v Kolbišti ji dávají za vítězství.",
+     "kdyz": "!dilo_hvezda"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Srdce hory. Desáté patro kteréhokoli dolu.",
+     "kdyz": "!dilo_srdce"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kost z Žeber. Desáté patro Mrazivé sluje.",
+     "kdyz": "!dilo_kost"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Nebo Brus. Ten má všechno. Za něco."
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  },
+  "konec.dilo.vstup": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Z oblouku táhne teplo. Někdo uvnitř zametl.",
+     "kdyz": "!dilo_ukuto"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Uvnitř něco pomalu tluče. Vedle toho někdo nadává.",
+     "kdyz": "dilo_ukuto&&konec_stav!=hotovo"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Oblouk je teplý, i když se netopí.",
+     "kdyz": "konec_stav==hotovo"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vejít.",
+     "do": "@finale_dilo_vejit"
+    },
+    {
+     "text": "Ještě ne.",
+     "do": "@finale_dilo_volno"
+    }
+   ]
+  },
+  "konec.dilo.pred": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Tak sem přece."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Tuhle výheň postavili přímo do žebra. Kov se tu kuje a město ho poslouchá."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Proč je studená?"
+    },
+    {
+     "kdo": "kovar",
+     "text": "Poslední mistr chtěl ukovat něco, co ho přežije. Povedlo se mu to. Stojíš v tom."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Tak co to bude? Meč? Koruna?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Hřebík."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Hřebík. Z hvězdy, srdce a kosti."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Konečně někdo normální."
+    }
+   ],
+   "do": "konec.dilo.kovat"
+  },
+  "konec.dilo.kovat": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Já ťuknu, ty udeříš o dobu později. Takt ale dneska neurčuju já."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zatopit.",
+     "do": "@finale_dilo_kovat"
+    },
+    {
+     "text": "Ještě chvíli.",
+     "do": "@finale_dilo_volno"
+    }
+   ]
+  },
+  "konec.dilo.brus": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Na schodech zaskřípe brusný kámen."
+    },
+    {
+     "kdo": "brus",
+     "text": "Nádhera. Tři stopy, hrot jako vlas. O tomhle oštěpu se bude mluvit."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Je to hřebík."
+    },
+    {
+     "kdo": "brus",
+     "text": "Všechno je oštěp, když se to správně chytí."
+    },
+    {
+     "kdo": "brus",
+     "text": "Kus z něj je navíc můj. Máme na to účet, vzpomínáš?",
+     "kdyz": "dilo_dluh"
+    },
+    {
+     "kdo": "brus",
+     "text": "Modří dají tisíc. Šedí taky. Prodám ho oběma a vyhraje kovář.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "brus",
+     "text": "Válka prý skončila. S tímhle začne nová. Lepší.",
+     "kdyz": "valka_konec"
+    },
+    {
+     "kdo": "kovar",
+     "text": "Nedávej mu ho! A kdyby bylo nejhůř, mlať do kovadliny. Umíš to."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Těžký úder do kovadliny dílo rozezní a Bruse srazí. Pak musí zase nabrat žár. Když Brus hodí kleště, zasáhni ho."
+    }
+   ],
+   "do": "@finale_dilo_zacit"
+  },
+  "konec.dilo.znovu": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "Zvednout nejde. Tak jsem počkal, až se vzbudíš, a donesl delší kleště."
+    }
+   ],
+   "do": "@finale_dilo_zacit"
+  },
+  "konec.dilo.ko": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Ležíš před obloukem. Uvnitř někdo funí a táhne."
+    },
+    {
+     "kdo": "brus",
+     "text": "Tři chlapi, a ani se nehne! Co jsi do toho dal{|a}?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Všechno."
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  },
+  "konec.dilo.vyhra": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "…vždyť je to jenom hřebík."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "To říkám celou dobu."
+    },
+    {
+     "kdo": "kovar",
+     "text": "Ještě je teplý. Dokud je teplý, může z něj být cokoli."
+    },
+    {
+     "kdo": "mysl",
+     "text": "V Žebru za výhní je prasklina. Je stará jako město. Od rána je o prst delší."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Zatlouct ho do praskliny.",
+     "do": "@finale_dilo_drzi"
+    },
+    {
+     "text": "Rozsekat ho. Ať je z něj sto hřebíků.",
+     "do": "@finale_dilo_sto"
+    },
+    {
+     "text": "Nechat si ho. Jako oštěp.",
+     "do": "@finale_dilo_hrot"
+    }
+   ]
+  },
+  "konec.dilo.kovar_po": {
+   "radky": [
+    {
+     "kdo": "kovar",
+     "text": "Chodím sem poslouchat. Drží. Nic víc hřebík umět nemusí.",
+     "kdyz": "konec_jak==drzi"
+    },
+    {
+     "kdo": "kovar",
+     "text": "Učeň se ptal, kdo vymyslel hřebík. Řekl jsem mu, že ty. Skoro to sedí.",
+     "kdyz": "konec_jak==sto"
+    },
+    {
+     "kdo": "kovar",
+     "text": "Nesedí mi to v ruce. To není výčitka. Jen ti to říkám.",
+     "kdyz": "konec_jak==hrot"
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  },
+  "konec.dilo.brus.ulice": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "Brus. Zbrojmistr. Modrým, šedým, Radě. Komu zrovna chybí.",
+     "kdyz": "!dilo_zna"
+    },
+    {
+     "kdo": "brus",
+     "text": "Slyšel jsem, že sháníš věci, co se sehnat nedají. Ty já vedu pod pultem.",
+     "kdyz": "!dilo_zna"
+    },
+    {
+     "kdo": "brus",
+     "text": "Tak co, jak roste můj oštěp?",
+     "kdyz": "dilo_zna&&konec_stav!=hotovo"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co z toho budeš mít ty?",
+     "do": "konec.dilo.brus.proc"
+    },
+    {
+     "text": "Nebude to zbraň.",
+     "do": "konec.dilo.brus.zbran"
+    },
+    {
+     "text": "Vzít, co mi chybí, na dluh.",
+     "do": "konec.dilo.brus.dluh",
+     "kdyz": "dilo_chybi&&!dilo_dluh"
+    },
+    {
+     "text": "Koupit Kost z Žeber. (650 grošů)",
+     "do": "@finale_dilo_koupit",
+     "kdyz": "dilo_chybi==kost&&grose>=650"
+    },
+    {
+     "text": "Koupit Srdce hory. (650 grošů)",
+     "do": "@finale_dilo_koupit",
+     "kdyz": "dilo_chybi==srdce&&grose>=650"
+    },
+    {
+     "text": "Koupit hvězdnou rudu. (260 grošů)",
+     "do": "@finale_dilo_koupit",
+     "kdyz": "dilo_chybi==hvezda&&grose>=260"
+    },
+    {
+     "text": "Nic.",
+     "do": "@finale_dilo_volno"
+    }
+   ]
+  },
+  "konec.dilo.brus.proc": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "Já? Radost z řemesla. A třetinu."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Z čeho třetinu?"
+    },
+    {
+     "kdo": "brus",
+     "text": "Z každého, koho to potká."
+    }
+   ],
+   "do": "konec.dilo.brus.ulice"
+  },
+  "konec.dilo.brus.zbran": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "To říkají všichni. Pluh taky nebyl zbraň."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Opírá se o radlici. Je nabroušená z obou stran."
+    }
+   ],
+   "do": "konec.dilo.brus.ulice"
+  },
+  "konec.dilo.brus.dluh": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "Na dluh, milerád. Jednou si pro to přijdu a budu mít nárok."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kdo mu bude dlužit, na toho přijde Brus rovnou s kleštěmi."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru.",
+     "do": "@finale_dilo_dluh"
+    },
+    {
+     "text": "Radši ne.",
+     "do": "@finale_dilo_volno"
+    }
+   ]
+  },
+  "konec.dilo.brus.po": {
+   "radky": [
+    {
+     "kdo": "brus",
+     "text": "Zkoušel jsem ho vytáhnout. Ohnul jsem páčidlo, dvě kleště a jeden názor.",
+     "kdyz": "konec_jak==drzi"
+    },
+    {
+     "kdo": "brus",
+     "text": "Teď prodávám kliky. Lidi je chtějí tupé. Zvykám si.",
+     "kdyz": "konec_jak==drzi"
+    },
+    {
+     "kdo": "brus",
+     "text": "Sto hřebíků! Víš, kolik je to šípů? Nula. Nikdo je nechce vrátit!",
+     "kdyz": "konec_jak==sto"
+    },
+    {
+     "kdo": "brus",
+     "text": "Jeden mi drží boudu. Drží dobře. Mlč.",
+     "kdyz": "konec_jak==sto"
+    },
+    {
+     "kdo": "brus",
+     "text": "Já to říkal. Oštěp.",
+     "kdyz": "konec_jak==hrot"
+    },
+    {
+     "kdo": "brus",
+     "text": "Nechceš ho prodat? Ne? Dobře. Tak se na mě tím koncem nedívej.",
+     "kdyz": "konec_jak==hrot"
+    }
+   ],
+   "do": "@finale_dilo_volno"
+  }
+ },
+ "slyset": [
+  {
+   "id": "k-d-1",
+   "misto": "kovarny",
+   "x": 940,
+   "kdyz": "konec_n>=1&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Hromek prej dneska někoho pochválil.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Nahlas?",
+     "s": 1.4
+    },
+    {
+     "kdo": "mestan",
+     "text": "Zamručel. Ale do dur.",
+     "s": 1.9
+    }
+   ]
+  },
+  {
+   "id": "k-d-2",
+   "misto": "kovarny",
+   "x": 560,
+   "kdyz": "konec_n>=2&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Ten s tou radlicí tu zas obchází.",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "Koupil ode mě hrábě. Vrátil se mi syn a měl je v helmě.",
+     "s": 3.2
+    }
+   ]
+  },
+  {
+   "id": "k-d-3",
+   "misto": "trh",
+   "x": 1900,
+   "kdyz": "konec_n>=3&&!konec_stav",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Srdce hory. Co to váží?",
+     "s": 2
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Prej podle toho, jak spíš.",
+     "s": 2.1
+    }
+   ]
+  },
+  {
+   "id": "k-d-4",
+   "misto": "kovarny",
+   "x": 900,
+   "kdyz": "konec_stav==otevreno",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Ze starý výhně se kouří.",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Ta je sto let studená.",
+     "s": 1.9
+    },
+    {
+     "kdo": "mestan",
+     "text": "Tak se sto let rozmejšlela.",
+     "s": 2
+    }
+   ]
+  },
+  {
+   "id": "k-d-5",
+   "misto": "zvonice",
+   "x": 1000,
+   "kdyz": "konec_jak==drzi",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Slyšíš to?",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestan",
+     "text": "Nic neslyším.",
+     "s": 1.5
+    },
+    {
+     "kdo": "mestanka",
+     "text": "No právě. Ta prasklina přestala hučet.",
+     "s": 2.4
+    }
+   ]
+  },
+  {
+   "id": "k-d-6",
+   "misto": "kovarny",
+   "x": 1080,
+   "kdyz": "konec_jak==drzi",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "V Žebru je hlava hřebu. Velká jako talíř.",
+     "s": 2.5
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A co na něm visí?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "My.",
+     "s": 1.5
+    }
+   ]
+  },
+  {
+   "id": "k-d-7",
+   "misto": "trh",
+   "x": 1310,
+   "kdyz": "konec_jak==sto",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Na tom hřebíku visí už třetí kabát.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "Mně na něm visí tchán. Teda obraz.",
+     "s": 2.3
+    }
+   ]
+  },
+  {
+   "id": "k-d-8",
+   "misto": "podbrodi",
+   "x": 780,
+   "kdyz": "konec_jak==sto",
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Dal mi ho zadarmo.",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A kde je háček?",
+     "s": 1.6
+    },
+    {
+     "kdo": "mestan",
+     "text": "Hřebík. Háček není.",
+     "s": 2
+    }
+   ]
+  },
+  {
+   "id": "k-d-9",
+   "misto": "hradby",
+   "x": 1300,
+   "kdyz": "konec_jak==hrot",
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Zbraně se… ne, dobrý. Jděte. Pomalu.",
+     "s": 2.6
+    }
+   ]
+  },
+  {
+   "id": "k-d-10",
+   "misto": "kovarny",
+   "x": 940,
+   "kdyz": "konec_jak==hrot",
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "To je ten hřebík?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Už se mu tak neříká.",
+     "s": 2
+    }
+   ]
+  }
+ ]
+}

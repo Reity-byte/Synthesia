@@ -5,6 +5,10 @@ import { DYE, OVER_JIRA, OVER_VRANA } from './streetfoes.js';
 import { soldiers } from './soldiers.js';
 import './rivals.js';
 import { ARENA } from './arena.js';
+import { drawPovest } from './povest.js';
+import { drawKdoZvoni } from './kdozvoni.js';
+import { drawOlovnice } from './rada.js';
+import { drawBrus } from './brus.js';
 import { C } from './palette.js';
 import { Pix } from './pix.js';
 import { ik, foot, blend, TAU, mix, drawKvicala, drawVrana } from './rig.js';
@@ -60,6 +64,7 @@ function jiraPose(v) {
       return p;
     }
     case 'objeti': return track(I, JT.objeti, v);
+    case 'plomba': { const k = v.phase === 'startup' ? Math.sin(v.t * 15) : 0; return v.phase === 'recovery' ? I : J({ x: 2, dip: -3, lean: 2, hf: [10, -40 + k * 7], hb: [17, -39], f: [7, 0], b: [-7, 0], mad: 1 }); }        // obě ruce nahoře u dveří: jedna drží, druhá zatlouká
     case 'hurt': return J({ x: -2, lean: -7, hf: [1, -14], hb: [14, -29], f: [8, -1] });
     case 'stagger': { const w = Math.sin(v.t * 6); return J({ x: w * 2, dip: 5, lean: w * 3, hf: [5 + w * 2, -9], hb: [16 + w * 2, -10] }); }
     case 'dead': return J({ lean: -5, hf: [-17, -26], hb: [15, -26] });
@@ -319,7 +324,7 @@ function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlo
 const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
 const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = map.get(b[i]) ?? b[i]; return d; }, drawSojka = dyed(JAY);
 
-const DRAW = { ...soldiers(drawJira, drawVranaFight, drawRytir), ...ARENA, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+const DRAW = { ...soldiers(drawJira, drawVranaFight, drawRytir), ...ARENA, povest: drawPovest, kdozvoni: drawKdoZvoni, brus: drawBrus, olovnice: drawOlovnice, zrizenec: drawJira, stehovak: drawJira, meric: dyed(DYE.meric), ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
 const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec', 'netopyr', 'mimik', 'pavouk', 'golem', 'obr', 'bedlak', 'baba', 'krtek', 'san', 'kralovna', 'plamen']);
