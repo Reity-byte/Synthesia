@@ -62,7 +62,7 @@ export const mesto = {
   talkOf,
   vars(w) {
     const { today, keep } = w.run, rec = today.flags.reci_mesto;
-    return { kusu: today.prace?.dobrych ?? 0, dopis: letter(w), dluzis: Boolean(w.memo.dluh), bruna_zna: Boolean(w.memo.zna_bruna), hostinec_znam: today.flags.spal === 'ctvrt', ticho_zna: letter(w) > 1, zena: keep.look?.form === 'ona', rec: rec && today.day - rec.den <= 1 ? rec.id : '' };
+    return { kusu: today.prace?.dobrych ?? 0, dopis: letter(w), dluzis: Boolean(w.memo.dluh), bruna_zna: Boolean(w.memo.zna_bruna), hostinec_znam: today.flags.spal === 'ctvrt' && today.flags.spal_kde?.place === 'trh', ticho_zna: letter(w) > 1, zena: keep.look?.form === 'ona', rec: rec && today.day - rec.den <= 1 ? rec.id : '' };
   },
   go(w, id) {
     if (!id.startsWith('@mesto_')) return false;

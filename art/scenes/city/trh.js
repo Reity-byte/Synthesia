@@ -55,7 +55,7 @@ function fountain(p, near) {
   for (const s of [-1, 1]) for (const [j, l] of [[142, 9], [156, 11], [170, 13]]) { p.limb(x + s * 8, j, x + s * l, j + 1, 4, 3, m[2]); p.disc(x + s * (l - 2), j - 2, 1.4, m[4]); p.px(x + s * (l - 2), j - 2, P1); p.line(x + s * 9, j - 4, x + s * (l - 3), j - 7, m[3]); p.rect(x + s * l + (s < 0 ? -2 : 1), j + 1, 2, 2, V4); }
   p.poly([[x - 7, 126], [x + 8, 126], [x + 5, 106], [x + 11, 104], [x, 96], [x - 9, 104], [x - 4, 107]], m[2]); p.line(x - 4, 107, x - 7, 125, m[4]); p.disc(x, 104, 3, m[3]); p.px(x + 1, 103, P1); p.rect(x - 1, 111, 4, 4, P1); p.line(x + 3, 116, x + 4, 126, m[1]);
   near.rect(x - 60, 210, 121, 14, m[2]); for (let i = -60; i < 60; i += 15) { near.rect(x + i, 211, 1, 13, m[1]); near.rect(x + i + 1, 211, 1, 13, m[3]); } near.rect(x - 63, 206, 127, 5, m[3]); near.rect(x - 63, 206, 127, 1, m[4]); near.rect(x - 63, 211, 127, 1, m[0]); near.rect(x - 60, 222, 121, 2, m[1]); moss(near, x - 50, 208, 30, 4); moss(near, x + 24, 208, 24, 6);
-  p.rect(x - 58, 202, 117, 5, A2);
+  p.rect(x - 58, 199, 117, 5, A2);
 }
 function wagon(p, x) { for (const o of [16, 60]) { p.disc(x + o, G - 11, 11, W2); p.disc(x + o, G - 11, 8, P1); for (let a = 0; a < 6; a++) p.line(x + o, G - 11, x + o + Math.cos(a * 1.047) * 9, G - 11 + Math.sin(a * 1.047) * 9, W4); p.disc(x + o, G - 11, 2, B2); } p.rect(x - 2, G - 30, 80, 12, W3); for (let i = 0; i < 80; i += 13) p.rect(x - 2 + i, G - 30, 1, 12, W1); p.rect(x - 2, G - 30, 80, 1, W5); p.rect(x, 186, 76, 9, B3); p.rect(x, 186, 76, 1, B5); for (let i = 5; i < 76; i += 9) p.line(x + i, 187, x + i - 2, 194, B2); p.line(x + 78, G - 22, x + 96, G - 6, W3, 3); }
 function life({ S, h, put, seen, add, rnd, near, R }) {

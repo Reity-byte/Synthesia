@@ -1,5 +1,6 @@
 // Zvonice: zahrada, ambit, písárna a věž, která je vyšší než obraz. Za zábradlím končí město a je vidět na kraj.
 import { barrel } from '../paint.js';
+import { HOUSE, drawSign } from '../../dum.js';
 import { A1, A2, A3, A4, B1, B2, B3, B4, B5, F3, G, P1, P2, P3, P4, P5, D1, ROCK, S1, S2, S3, V1, V2, V3, V4, V5, W1, W2, W3, W4, W5, arch, ashlar, backRow, bush, canvas, column, cornice, gateDoor, house, ivy, lampPost, moss, pavement, props, vista, walks } from './kit.js';
 const TOWER = 1180, BELL = [TOWER, 40];
 export default function zvonice(place) {
@@ -19,14 +20,15 @@ export default function zvonice(place) {
   for (let x = 796; x < 990; x += 39) bush(p, x + 10, 196, 8, x); ashlar(p, 780, 197, 1000, G, k, 27, 9, 20);
   tower(p, k, z); scaffold(p, place); 
   // vyhlídka: zábradlí nad krajem
-  for (let x = 1390; x < w; x += 16) { p.rect(x + 3, 198, 7, 22, k[2]); p.rect(x + 3, 198, 2, 22, k[4]); p.rect(x + 2, 204, 9, 8, k[3]); p.rect(x + 9, 199, 1, 20, k[0]); } p.rect(1384, 192, w - 1384, 6, k[3]); p.rect(1384, 192, w - 1384, 1, k[4]); p.rect(1384, 198, w - 1384, 1, k[0]); p.rect(1384, G - 4, w - 1384, 4, k[2]); p.rect(1384, G - 4, w - 1384, 1, k[4]); for (const x of [1384, 1520, 1656]) { p.rect(x, 184, 14, 40, k[2]); p.rect(x, 184, 3, 40, k[4]); p.rect(x - 2, 182, 18, 4, k[3]); p.rect(x - 2, 182, 18, 1, k[4]); p.disc(x + 7, 176, 6, k[3]); p.disc(x + 5, 174, 3, k[4]); }
+  for (let x = 1390; x < w; x += 16) { p.rect(x + 3, 198, 7, 22, k[2]); p.rect(x + 3, 198, 2, 22, k[4]); p.rect(x + 2, 204, 9, 8, k[3]); p.rect(x + 9, 199, 1, 20, k[0]); } p.rect(1384, 192, w - 1384, 6, k[3]); p.rect(1384, 192, w - 1384, 1, k[4]); p.rect(1384, 198, w - 1384, 1, k[0]); p.rect(1384, G - 4, w - 1384, 4, k[2]); p.rect(1384, G - 4, w - 1384, 1, k[4]); for (const x of [1384, 1520, 1656, 1890]) { p.rect(x, 184, 14, 40, k[2]); p.rect(x, 184, 3, 40, k[4]); p.rect(x - 2, 182, 18, 4, k[3]); p.rect(x - 2, 182, 18, 1, k[4]); p.disc(x + 7, 176, 6, k[3]); p.disc(x + 5, 174, 3, k[4]); }
   p.line(1470, 192, 1470, 170, B1, 3); p.poly([[1452, 158], [1490, 166], [1489, 174], [1452, 170]], W4); p.line(1452, 158, 1490, 166, W5); p.rect(1488, 164, 4, 12, B2);
   walks(p, place.ledges.filter(l => l.id.startsWith('leseni') || l.id.startsWith('ambit')), k);
-  const lamps = [[244, 160], [532, 160], [762, 160], [1040, 160], [1370, 158]]; for (const q of lamps) lampPost(p, ...q, true);
+  house(p, 1730, HOUSE);                                                                       // dům na prodej: dveře vyjdou na 1790
+  const lamps = [[244, 160], [532, 160], [762, 160], [1040, 160], [1370, 158], [1700, 160]]; for (const q of lamps) lampPost(p, ...q, true);
   for (let x = 1010; x < 1380; x += 90) { near.rect(x, 216, 26, 8, k[2]); near.rect(x, 216, 26, 1, k[4]); }
   const v = vista({ seed: 83, far: { base: 186, amp: 20 }, mid: { base: 206, amp: 22 }, ribs: 180 });
   return { ...v, main: p, near, lamps, ground: pavement(w, 29, [V1, B1, B2, B3, B4], { puddles: [[880, 246, 80, 8]], big: 15 }), back: backRow(700, [[430, 15]], { wall: 'kost' }),
-    signs: [], banners: [{ x: 1128, y: 120, w: 14, h: 56, c: [B4, B3, B2] }, { x: 1218, y: 120, w: 14, h: 56, c: [B4, B3, B2] }], doves: [[270, 188], [288, 188], [820, 133], [850, 133], [930, 133], [1420, 182 + 10], [1580, 192], [1596, 192], [1070, G], [1084, G]], cats: [[960, 182 - 49]],
+    signs: [{ x: 1806, y: 140, draw: drawSign }], banners: [{ x: 1128, y: 120, w: 14, h: 56, c: [B4, B3, B2] }, { x: 1218, y: 120, w: 14, h: 56, c: [B4, B3, B2] }], doves: [[270, 188], [288, 188], [820, 133], [850, 133], [930, 133], [1420, 182 + 10], [1580, 192], [1596, 192], [1070, G], [1084, G]], cats: [[960, 182 - 49]],
     walkers: { usvit: [['mnich', 2], ['mnich', 5]], den: [['mnich', 2], ['mnich', 5], ['pisar', 3], ['pani', 9], ['mnich', 11], ['hul', 12]], vecer: [['mnich', 2], ['mnich', 5], ['pisar', 3]], noc: [['mnich', 5], ['strazny', 1]] },
     chats: [[700, 'pisar', 6, -1, 'den'], [676, 'pisar', 9, 1, 'den'], [1540, 'pani', 5, 1, 'vecer'], [1562, 'zoldak', 3, -1, 'vecer']], shade: [[1112, 0, 30, 224]], life };
 }

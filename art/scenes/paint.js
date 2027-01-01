@@ -164,3 +164,15 @@ export function buildFront() { // tmavé popředí, dává ulici hloubku
   for (const x of [430, 480, 520, 720, 800]) { const y = (x < 640 ? 24 : 27) + (x % 3) * 2; p.poly([[x, y], [x + 16, y + 1], [x + 8, y + 19]], P3); }
   return p;
 }
+
+/** Pulty, kašny a lavice stojí o kousek dál než chodník, po kterém se chodí: posune je nahoru a pod nimi nechá stín.
+    Bez toho mají paty na stejné čáře jako hrdina a vypadají jako překážka. from/to = jen sloupce v tomhle rozsahu. */
+export function recede(near, ground = 224, from = 0, to = near.w, up = 3) {
+  const { d, w } = near;
+  for (let x = from; x < to; x++) {
+    const stands = d[(ground - 1) * w + x] || d[(ground - 2) * w + x];
+    for (let y = 0; y < ground - up; y++) d[y * w + x] = d[(y + up) * w + x];
+    for (let y = ground - up; y < ground; y++) d[y * w + x] = stands ? y === ground - up ? C.P1 : C.P2 : 0;
+  }
+  return near;
+}

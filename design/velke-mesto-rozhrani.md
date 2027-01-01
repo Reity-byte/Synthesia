@@ -79,3 +79,5 @@ Hrdina má Kubátův papír, ale prázdný. Dovnitř platí až s podpisem něko
 - `hut`: Velká huť, `game/items/smelter.js`. Skořápky (Podbrodí x 1220) a kapsáři (trh x 2160): `game/trades/`.
 - Učitelé: `game/teachers/`, na Hradbách x 1300, v Podbrodí x 1640, v Kovárnách x 900 a ve Zvonici x 900.
 - Všechny dveře ve městě jsou obsazené. Kdo přidává další věc, přidá bod v `places.js`.
+- `dum` (Zvonice x 1790, čtvrť je kvůli němu široká 1920): vlastní dům, `game/home/`, `art/dum.js`, texty `design/dum.json`. Kdo přidá další věc, kterou jde vlastnit, dopíše cíl do `game/home/keys.js`, háček do `design/dum.json` (`hacky`, `hlasky.prazdny`), háček a klíč do `art/dum.js` (`ROOM.hooks`, `MARKS`, `BOW`, `TEETH`, `METAL`). Vlevo od dveří takové věci (x - 34) nechte volno, je tam znamení domů.
+- `w.open(činnost, true)` otevře činnost bez zatmívačky, když hrdina na místo právě přichází.

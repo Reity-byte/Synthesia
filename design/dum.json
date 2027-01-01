@@ -1,0 +1,51 @@
+{
+  "verze": 1,
+  "poznamka": "Vlastní dům na konci Zvonice. Cena je i ve volbě rozhovoru dum.slavka, při změně přepsat obojí. Kdo přidá věc, která jde vlastnit, dopíše háček do hacky (prazdny = co je u prázdného háčku) a cíl do game/home/keys.js.",
+  "cena": 240,
+  "minut": 5,
+  "jmena": { "slavka": "Slávka Zámečná" },
+  "napisy": { "prodej": "Dům na prodej", "muj": "Můj dům", "vejit": "Domů", "ven": "Ven", "postel": "Postel", "dvere": "Dveře plné dírek", "ponk": "Zámečníkův ponk" },
+  "hacky": {
+    "cech": { "nazev": "Cech", "prazdny": "Prázdný háček se značkou vesla" },
+    "stanek": { "nazev": "Stánek na trhu", "prazdny": "Prázdný háček se značkou naběračky" },
+    "dilna": { "nazev": "Dílna v Kovárnách", "prazdny": "Prázdný háček se značkou kladiva" },
+    "sklad": { "nazev": "Sklad karavan", "prazdny": "Prázdný háček se značkou kola" }
+  },
+  "stav": { "lide": "volno {volno}, na cestě {venku}", "mzdy": "čekají na výplatu", "bez_lidi": "zatím bez lidí", "prazdno": "zatím nic neprodává", "udalost": "chtějí, ať rozhodneš", "kasa": "v kase {kasa}" },
+  "hlasky": {
+    "poprve": "Tak tohle je moje. I ta postel, co skřípe.",
+    "prazdny": { "cech": "Sem patří klíč od cechu. Ten se zakládá v Domě převozníků na Velkém trhu.", "stanek": "Stánek prodává Kolík ve Vahách.", "dilna": "Dílnu prodává Kolík ve Vahách.", "sklad": "Sklad karavan prodává Kolík ve Vahách." },
+    "dvere": "Bez klíče je za nimi jen zeď.",
+    "ponk": ["Pilník, vosk a třicet zámků. Žádný k ničemu nepatří.", "Do posledního klíče vyryl jméno. Slávka.", "Jeden zámek tiká. Radši ho nechám."],
+    "rano": ["Vlastní strop. Dívám se na něj už chvíli.", "Skřípe vlevo. Měla pravdu.", "Ráno za zábradlím. Celý kraj pod oknem."]
+  },
+  "ukol": ["Dům na prodej", "Slávka Zámečná prodává dům na konci Zvonice za 240 grošů. Jedny dveře v něm vedou, kam patří klíč."],
+  "dialogy": {
+    "dum.slavka": { "radky": [
+      { "kdo": "slavka", "text": "Výhled je zadarmo. Dům za dvě stě čtyřicet." },
+      { "kdo": "hrdina", "text": "Proč ho prodáváte?" },
+      { "kdo": "slavka", "text": "Muž byl zámečník. Jedny dveře udělal moc dobře." }
+    ], "volby": [
+      { "text": "Moc dobře?", "do": "dum.slavka.jak" },
+      { "text": "Beru ho. Tady je 240 grošů.", "do": "@dum_koupit", "kdyz": "grose>=240" },
+      { "text": "Jen se dívám.", "do": "@dum_nic" }
+    ] },
+    "dum.slavka.jak": { "radky": [
+      { "kdo": "slavka", "text": "Vedou tam, kam patří klíč. Cokoli si koupíš, od toho pověs klíč na háček." },
+      { "kdo": "slavka", "text": "Vezmeš ho, otevřeš a stojíš v cechu. Nebo ve skladu. Přes celý město, a boty suchý." },
+      { "kdo": "slavka", "text": "Zpátky je to stejný. U těch dveří ti zůstane znamení." }
+    ], "volby": [
+      { "text": "Beru ho. Tady je 240 grošů.", "do": "@dum_koupit", "kdyz": "grose>=240" },
+      { "text": "Přijdu, až na to budu mít.", "do": "@dum_nic", "kdyz": "grose<240" },
+      { "text": "Rozmyslím si to.", "do": "@dum_nic" }
+    ] },
+    "dum.slavka.koupeno": { "radky": [
+      { "kdo": "slavka", "text": "Tumáš klíč. Tenhle jedinej je obyčejnej." },
+      { "kdo": "slavka", "text": "Postel skřípe vlevo. A kdyby ty dveře otevřel on, řekni mu, že jsem u sestry v Dlani." }
+    ], "do": "@dum_vejit" },
+    "dum.postel": { "radky": [ { "kdo": "mysl", "text": "Peřina je studená, ale je moje." } ], "volby": [
+      { "text": "Prospat se do rána.", "do": "@dum_spat" },
+      { "text": "Ještě ne.", "do": "@dum_nic" }
+    ] }
+  }
+}

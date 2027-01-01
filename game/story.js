@@ -270,7 +270,7 @@ export class Story {
       Object.assign(flags, { stage: 'mesto', spal: where, noc: undefined }); delete flags.vyzva_boj; delete flags.venek;
       this.seen.clear(); this.life.reset(); this.hooks.crowd('klid');
       const before = bodyOfRun(this.run), grown = grow(this.run);
-      game.run.today.minutes = 420; game.loadLevel(this.#homeDef()); game.sleep();
+      game.run.today.minutes = 420; game.loadLevel(this.#homeDef()); game.sleep(); for (const s of SYSTEMS) s.rano?.(this.run, this);
       this.applyMods(); game.player.hp = game.player.maxHp; game.save(); this.#hud();
       if (grown) this.#stretch(before, grown);
     });
@@ -309,8 +309,8 @@ export class Story {
       else this.talk(this.life.talkOf(kind));
     });
   }
-  /** Činnost, kterou otevřel systém venku. */
-  openActivity(activity) { this.#hold(); this.barkState = null; this.hooks.fade(() => { this.activity = activity; activity.done ??= () => this.#leave(); }); }
+  /** Činnost, kterou otevřel systém venku. now = obraz už je zatmělý, hrdina přichází rovnou dovnitř. */
+  openActivity(activity, now = false) { this.#hold(); this.barkState = null; const open = () => { this.activity = activity; activity.done ??= () => this.#leave(); }; now ? open() : this.hooks.fade(open); }
   /** Batoh jde otevřít všude, kde se zrovna nebojuje a nemluví. bagFree platí i se zavřenýma očima, v pauze. */
   get canOpenBag() { return this.playing && this.bagFree; }
   get bagFree() { return !this.game.locked && !this.activity && !this.sitting && !this.tutorial && !this.flags.vyzva_boj && !this.game.nearestFoe(); }
