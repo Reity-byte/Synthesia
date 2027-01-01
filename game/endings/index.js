@@ -7,6 +7,7 @@ import { slava } from './slava.js';
 import { pravda } from './pravda.js';
 import { bohatstvi } from './bohatstvi.js';
 import { panstvi } from './panstvi.js';
+import { dilo } from './dilo.js';
 
 export const ENDINGS = [
   slava,
@@ -14,6 +15,7 @@ export const ENDINGS = [
   pravda,
   bohatstvi,
   panstvi,
+  dilo,
 ];
 const mine = w => ENDINGS.find(e => e.wish === w.run?.keep.wish) ?? null;
 const all = key => Object.assign({}, ...ENDINGS.map(e => e.data[key] ?? e[key] ?? {}));
