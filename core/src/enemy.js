@@ -86,6 +86,7 @@ export class Enemy extends Actor {
       this.awake = true; this.think = 0.7;
       this.emit('enemy.alert', { kind: this.kind });
     }
+    if (this.errand && this.onGround && this.sinceHurt > 2.6) { this.runErrand(dt); return this.physics(dt); }
     const dx = p.x - this.x, dir = Math.sign(dx) || this.facing;
     const gap = Math.abs(dx) - (this.w + p.w) / 2, rise = this.y - p.y;
     this.turnT = dir === this.facing ? 0 : this.turnT + dt;
@@ -120,6 +121,13 @@ export class Enemy extends Actor {
     else speed = dir * this.strafe * this.def.walk * 0.55;
     this.go(dt, speed * this.rate);
     this.physics(dt);
+  }
+
+  /** Has work to do somewhere, errand = { x, move }, and minds the hero only for a while after being hit. */
+  runErrand(dt) {
+    const d = this.errand.x - this.x;
+    if (Math.abs(d) <= 6) { this.vx = 0; return this.strike(this.errand.move); }
+    this.facing = Math.sign(d); this.go(dt, this.facing * this.def.run * 0.8 * this.rate);
   }
 
   /** Fire and cold that stay after the blow. Neither makes it flinch, neither wakes its patience. */
@@ -312,8 +320,8 @@ export class Enemy extends Actor {
     } else if (a.phase === 'startup') {
       if (m.blink && !a.blinked && a.t >= m.blink.at + a.extra) { a.blinked = true; this.vanish(m.blink); }
       // Tracks the hero early in the wind-up, then commits: that is what makes a dodge work.
-      if (this.windup < 0.6 && a.hits === 1 && p.x !== this.x) this.facing = Math.sign(p.x - this.x);
-      this.vx = approach(this.vx, -this.facing * 14, 700 * dt);
+      if (this.windup < 0.6 && a.hits === 1 && p.x !== this.x && !m.errand) this.facing = Math.sign(p.x - this.x);
+      this.vx = approach(this.vx, m.errand ? 0 : -this.facing * 14, 700 * dt);
     } else if (m.run && a.phase === 'active') {
       this.vx = this.facing * m.run;
       if (a.landed && !m.keepGoing) a.t = m.active;

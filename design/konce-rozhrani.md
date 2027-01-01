@@ -31,3 +31,7 @@ Vzor: Podsvětí (`game/endings/podsveti.js`, `podsveti-stul.js`, pravidla `part
 - Prohra finále jen omráčí (`defeat: 'knockout'`) a finále zůstane otevřené.
 - Rumělka patří hrdinovi, jedovatá zeleň magii.
 - Každý konec přidává do `DATA`, `ENDINGS`, `places.js`, `finales.js`, `PARTS` jen vlastní řádky, ať se větve dobře spojují. Testy vlastního konce patří do vlastního souboru `test/konec-<id>.test.js`; obecný test v `endings.test.js` zkontroluje tvar všech dat sám.
+
+## Obrana místa (Panství)
+
+Soupeř umí mít i práci, ne jen hrdinu: `enemy.errand = { x, move }` ho pošle na místo a tam spustí ránu `move`, která má v datech `errand: true` (příklad `plomba` v `core/data/rada.js`). Dokončenou práci ohlásí běžná událost `swing`, co se tím změní, je na finále. Zásah ho od práce na 2,6 s odláká a ostatní při ní smějí útočit. Vlny, oddechy, návrat k dosažené vlně a pomocníci z cechu jsou v `game/endings/panstvi.js`, věci na dveřích kreslí `art/scenes/prah.js`.

@@ -18,4 +18,9 @@ export const FINALES = {
     id: 'sin', name: 'Síň burzy', width: 480, map: [530, 190], city: true, hidden: true, indoors: true, biome: 'mesto', ambience: 'burza', surface: 'stone',
     terrain: [[0, 224], [480, 224]], ledges: [...pulty, ...lana], spots: [], exits: [{ id: 'ven', to: 'vahy', x: 240, hidden: true }],
   },
+  prah: {
+    id: 'prah', name: 'Před mým domem', width: 960, map: [470, 120], city: true, hidden: true, biome: 'mesto', ambience: 'zvonice', surface: 'stone',
+    terrain: [[0, 224], [960, 224]], ledges: [], spots: [{ id: 'ring', kind: 'ring', x: 480, range: [200, 760] }],
+    exits: [{ id: 'ven', to: 'zvonice', x: 84, text: 'Zpátky do Zvonice' }],
+  },
 };

@@ -6,12 +6,14 @@ import { podsveti } from './podsveti.js';
 import { slava } from './slava.js';
 import { pravda } from './pravda.js';
 import { bohatstvi } from './bohatstvi.js';
+import { panstvi } from './panstvi.js';
 
 export const ENDINGS = [
   slava,
   podsveti,
   pravda,
   bohatstvi,
+  panstvi,
 ];
 const mine = w => ENDINGS.find(e => e.wish === w.run?.keep.wish) ?? null;
 const all = key => Object.assign({}, ...ENDINGS.map(e => e.data[key] ?? e[key] ?? {}));

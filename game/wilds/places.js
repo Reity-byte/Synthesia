@@ -87,6 +87,7 @@ const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, nema: 6, skaly: 2, stola: 
 CITY.trh.exits.push({ id: 'jeviste', to: 'namesti', x: 2290, hidden: true });     // cestu na jeviště otevírá finále (game/endings/slava.js)
 CITY.zvonice.exits.push({ id: 'snura', to: 'rano', x: 1236, hidden: true });     // ke zvonu se leze po šňůře (game/endings/pravda.js)
 CITY.vahy.exits.push({ id: 'sin', to: 'sin', x: 940, hidden: true });     // do síně burzy za krachu pouští jen finále (game/endings/bohatstvi.js)
+CITY.zvonice.exits.push({ id: 'prah', to: 'prah', x: 1860, hidden: true });       // obrana domu, otevírá ji finále (game/endings/panstvi.js)
 for (const p of Object.values(PLACES)) Object.assign(p, { nebezpeci: DANGER[p.id], nalezy: [...new Set([...(data.rudy[p.id] ?? []).map(k => data.zily[k].ruda), ...(data.zeme[p.id] ?? []).map(k => data.stromy[k].drevo), ...(data.mista[p.id] ?? []).flatMap(([k]) => data.zver[k].korist.map(([id]) => id))])] });
 
 /** Branka v městské zdi, kterou se chodí ven. */
