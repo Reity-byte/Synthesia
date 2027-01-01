@@ -8,7 +8,7 @@ import { inForm } from '../../art/look.js';
 import { dress } from '../arena/rules.js';
 import { nickname } from '../growth.js';
 import { inflect } from '../work/place.js';
-import { finish } from './index.js';
+import { finish } from './finish.js';
 import { doneCount, isDone, isOpen, stateOf } from './rules.js';
 import { SHOW, resetShow } from './slava-show.js';
 
@@ -18,7 +18,7 @@ const pick = (w, list) => list[Math.floor(w.random() * list.length)], fill = (w,
 /** Jak dav mění Pověstovu sílu: s davem za zády bije víc, bez něj míň. */
 export const mightOf = favour => 1 - favour * .2;
 /** O kolik se dav přikloní k hrdinovi za jeho ránu. Pořád dokola totéž ho nudí. */
-export const worth = (move, last, critical) => (critical ? .09 : .035) * (move === last ? .4 : 1);
+export const worth = (move, last, critical) => (critical ? .05 : .018) * (move === last ? .4 : 1);
 
 function sway(w, by) {
   const f = SHOW.favour = Math.max(-1, Math.min(1, SHOW.favour + by)), e = w.game.enemies.find(q => q.kind === 'povest'); if (e) e.might = S.base * mightOf(f);

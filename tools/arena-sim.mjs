@@ -12,10 +12,10 @@ export const PLAYERS = { zacatecnik: { react: .34, miss: .42, jitter: .10, reads
 /** Čím se brání a čím útočí; stridavy pokaždé jinak. */
 export const STYLES = { stridavy: null, uskoky: ['dodge', 'light'], odrazeni: ['parry', 'light'], kryt: ['block', 'light'], tezke: ['dodge', 'heavy'], mackani: ['none', 'light'] };
 
-export function fight({ kind, player = 'prumerny', style = 'stridavy', seed = 1, hp = 150, damage = 1.24, weapon = null, guardCut = .7, book = null, kolo = 0, limit = 150 }) {
+export function fight({ kind, player = 'prumerny', style = 'stridavy', seed = 1, hp = 150, damage = 1.24, weapon = null, guardCut = .7, book = null, kolo = 0, limit = 150, setup = null }) {
   const game = new Game({ level: pit(kind), seed }), input = new Input(), me = PLAYERS[player]; game.newRun('normal');
   Object.assign(game.heroMods, { maxHp: hp, damage, guardCut }); game.heroWeapon = weapon;
-  const p = game.player, e = game.enemies[0]; p.maxHp = p.hp = hp; dress(e, { mods: game.heroMods, weapon }, kolo);
+  const p = game.player, e = game.enemies[0]; p.maxHp = p.hp = hp; dress(e, { mods: game.heroMods, weapon }, kolo); setup?.(game, e);
   game.study = book ? new Study(game, book, e.def.learns) : null;
   let s = seed * 7919; const R = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }, N = () => (R() + R() + R() - 1.5) / 1.5;
   let ended = null, plan = null, seen = null, next = 0, t = 0; const hits = {}; const held = new Set();

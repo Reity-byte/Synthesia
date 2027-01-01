@@ -5,7 +5,8 @@ Vzor: Sláva (`design/konec-slava.json`, `game/endings/slava.js`, `test/endings.
 
 ## Co dělá základ sám (`game/endings/`)
 - `rules.js`: zapisuje splněné kroky (`flags.finale`, smrt ho vrátí na ráno), otevře finále, uzavře ho, drží přezdívku a bonus.
-- `index.js`: systém `konec` v SYSTEMS, který pustí ke slovu jen konec k přání hrdiny. Žije ve městě i venku (`vsude: true`). `finish(w, jak, then)` uzavře finále a ukáže obraz. `Watch` v klidné chvíli ohlásí nový krok a otevře finále.
+- `index.js`: systém `konec` v SYSTEMS, který pustí ke slovu jen konec k přání hrdiny. Žije ve městě i venku (`vsude: true`). `Watch` v klidné chvíli ohlásí nový krok a otevře finále.
+- `finish.js`: `finish(w, jak, then)` uzavře finále, dá odměnu a ukáže obraz. Konec si ho bere odsud, ne z `index.js` (kruh).
 - `epilogue.js` a `visions.js`: kaluž ze začátku hry, rozbitá věc se v ní spojí. Celé věci jsou nakreslené pro všech šest přání.
 - Řádky v „Co dál“, úkoly na magické mapě, řeči na ulici (`slyset`), řádek v „Kdo jsem“, jména a hlasy vzniknou z dat.
 
