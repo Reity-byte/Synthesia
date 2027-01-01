@@ -6,11 +6,11 @@
  */
 const man = { defeat: 'knockout', coins: 0, steadfast: true, jump: null, patience: null, perch: 'lopata' };
 export const RADA_ENEMIES = {
-  zrizenec: { ...man, name: 'Zřízenec Rady', w: 20, h: 32, hp: 150, poise: 95, poiseRegen: 9, stagger: 1.2, walk: 54, run: 92, spacing: 42, think: [0.5, 1],
+  zrizenec: { ...man, name: 'Zřízenec Rady', w: 20, h: 32, hp: 200, poise: 105, poiseRegen: 9, stagger: 1.2, walk: 54, run: 92, spacing: 42, think: [0.5, 1],
     attacks: [{ move: 'lopata', range: [0, 44], weight: 5, cooldown: 0.4 }, { move: 'objeti', range: [0, 20], weight: 2, cooldown: 4 }] },
-  stehovak: { ...man, name: 'Stěhovák', w: 22, h: 34, hp: 260, poise: 140, poiseRegen: 9, stagger: 1.3, walk: 46, run: 88, spacing: 44, think: [0.45, 0.9],
+  stehovak: { ...man, name: 'Stěhovák', w: 22, h: 34, hp: 330, poise: 150, poiseRegen: 9, stagger: 1.3, walk: 46, run: 88, spacing: 44, think: [0.45, 0.9],
     attacks: [{ move: 'beran', range: [60, 260], weight: 5, cooldown: 3 }, { move: 'lopata', range: [0, 44], weight: 4, cooldown: 0.4 }, { move: 'objeti', range: [0, 20], weight: 3, cooldown: 3.4 }] },
-  meric: { ...man, name: 'Měřič Rady', w: 14, h: 28, hp: 130, poise: 90, poiseRegen: 10, stagger: 1, walk: 95, run: 160, spacing: 84, think: [0.3, 0.6], patience: 5, counter: 'escape', airFall: 1.6, perch: 'klovnuti',
+  meric: { ...man, name: 'Měřič Rady', w: 14, h: 28, hp: 160, poise: 90, poiseRegen: 10, stagger: 1, walk: 95, run: 160, spacing: 84, think: [0.3, 0.6], patience: 5, counter: 'escape', airFall: 1.6, perch: 'klovnuti',
     attacks: [{ move: 'klovnuti', range: [0, 36], weight: 5, cooldown: 0 }, { move: 'slet', range: [30, 190], weight: 4, cooldown: 3.4, anyHeight: true }] },
   // Váží všechno přezmenem: na jednom konci miska, na druhém olověná hruška.
   olovnice: {

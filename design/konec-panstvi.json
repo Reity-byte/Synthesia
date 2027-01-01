@@ -4,6 +4,7 @@
  "id": "panstvi",
  "nazev": "Místo, které je moje",
  "xp": 400,
+ "treba": 6,
  "finale": {
   "place": "zvonice",
   "x": 1850
@@ -175,6 +176,7 @@
    "Maří výkon!",
    "To se bude psát!"
   ],
+  "polevka": "Vypij to. Je to polévka, ne rada.",
   "posledni": "Ještě jedna plomba a dům je jejich!",
   "pomoc": [
    "Plomby dolů! Já držím žebřík.",
@@ -523,7 +525,7 @@
    "radky": [
     {
      "kdo": "mysl",
-     "text": "Přezmen leží na dlažbě. Obě misky jsou prázdné a poprvé rovně."
+     "text": "Přezmen se opřel o dlažbu. Misky jsou prázdné a poprvé rovně."
     },
     {
      "kdo": "olovnice",
