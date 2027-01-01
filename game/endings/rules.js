@@ -3,9 +3,10 @@
 import slava from '../../design/konec-slava.json' with { type: 'json' };
 import podsveti from '../../design/konec-podsveti.json' with { type: 'json' };
 import { check } from '../../ui/src/dialogue.js';
+import pravda from '../../design/konec-pravda.json' with { type: 'json' };
 
 /** Data všech postavených konců podle přání ze strouhy. */
-export const DATA = { jilec: slava, kostka: podsveti };
+export const DATA = { jilec: slava, kostka: podsveti, strep: pravda };
 export const dataOf = run => DATA[run?.keep.wish] ?? null;
 /** { kroky: { id: den }, stav: '' | 'otevreno' | 'hotovo', jak, den, jmeno }. Kdo změní přání (ukázky), začíná znovu. */
 export function stateOf(run) {

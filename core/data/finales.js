@@ -19,6 +19,21 @@ export const FINALE_ENEMIES = {
       { move: 'opona', range: [30, 420], weight: 6, cooldown: 3.4, phase: 3, anyHeight: true },
     ],
   },
+  // Ten, kdo zvoní: hrdinova zapomenutá půlka. Bije lanem od zvonu a zvon rozhoupe nad oběma (game/endings/pravda-bell.js).
+  kdozvoni: {
+    name: 'Kdo zvoní', w: 16, h: 38, hp: 1850, poise: 220, poiseRegen: 12, stagger: 1.3, defeat: 'knockout',
+    walk: 74, run: 142, spacing: 66, think: [0.28, 0.55], patience: 7, counter: 'escape', steadfast: true, perch: 'nahoz', coins: 0, jump: null, burst: 0.25,
+    phases: [{ below: 0.68, pause: 0.85, opener: 'zvonit' }, { below: 0.34, pause: 0.65, opener: 'zvonit' }],
+    attacks: [
+      { move: 'svih', range: [12, 72], weight: 5, cooldown: 0.5 },
+      { move: 'uzel', range: [0, 58], weight: 4, cooldown: 2.2 },
+      { move: 'nahoz', range: [0, 28], weight: 2, cooldown: 2.4 },
+      { move: 'zvonit', range: [0, 420], weight: 4, cooldown: 15, anyHeight: true },
+      { move: 'smycka', range: [50, 170], weight: 5, cooldown: 2.8, phase: 2 },
+      { move: 'zhoup', range: [70, 420], weight: 4, cooldown: 5, phase: 2 },
+      { move: 'hrana', range: [0, 260], weight: 5, cooldown: 4.5, phase: 3, anyHeight: true },
+    ],
+  },
 };
 export const FINALE_MOVES = {
   berla:      { startup: 0.50, active: 0.10, recovery: 0.50, box: { x: 8, y: -34, w: 62, h: 12 },
@@ -35,4 +50,22 @@ export const FINALE_MOVES = {
                 damage: 37, run: 285, knock: [290, -170], stun: 0.42, hitstop: 0.12, armor: true, unblockable: true, telegraph: 'unblockable', wallStagger: 1.8 },
   opona:      { startup: 1.00, active: 0.12, recovery: 0.75, blink: { at: 0.42, behind: 40 }, box: { x: 2, y: -46, w: 50, h: 44 },
                 damage: 33, guardDamage: 46, lunge: 110, knock: [210, -120], stun: 0.38, hitstop: 0.11, armor: true, telegraph: 'heavy', chain: 'berla', chainChance: 0.3 },
+  svih:       { startup: 0.50, active: 0.10, recovery: 0.48, box: { x: 8, y: -34, w: 70, h: 14 },
+                damage: 25, guardDamage: 30, lunge: 110, knock: [190, -50], stun: 0.30, hitstop: 0.08, armor: 0.4, chain: 'uzel', chainChance: 0.2 },
+  uzel:       { startup: 0.80, active: 0.13, recovery: 0.82, box: { x: 2, y: -66, w: 62, h: 66 },
+                damage: 35, guardDamage: 54, lunge: 50, knock: [200, -150], stun: 0.38, hitstop: 0.12, armor: true, telegraph: 'heavy' },
+  nahoz:      { startup: 0.44, active: 0.16, recovery: 0.60, box: { x: -18, y: -92, w: 46, h: 60 },
+                damage: 24, guardDamage: 30, knock: [140, 80], stun: 0.34, hitstop: 0.08, armor: true },
+  zvonit:     { startup: 1.20, active: 0.25, recovery: 0.75, box: { x: 0, y: 0, w: 0, h: 0 },
+                damage: 0, knock: [0, 0], stun: 0, hitstop: 0, armor: true, telegraph: 'heavy' },
+  // letí těsně nad prkny: dá se přeskočit
+  smycka:     { startup: 0.74, active: 0.24, recovery: 0.88, box: { x: 22, y: -13, w: 146, h: 13 },
+                damage: 21, guardDamage: 34, knock: [-320, -90], stun: 0.40, hitstop: 0.08, armor: 0.4, telegraph: 'heavy', chain: 'svih', chainChance: 0.5 },
+  zhoup:      { startup: 0.92, active: 1.05, recovery: 0.95, box: { x: -2, y: -52, w: 30, h: 46 },
+                damage: 37, run: 300, knock: [290, -170], stun: 0.42, hitstop: 0.12, armor: true, unblockable: true, telegraph: 'unblockable', wallStagger: 1.8 },
+  hrana:      { startup: 0.95, active: 0.14, recovery: 1.00, wave: 225, box: { x: 0, y: 0, w: 0, h: 0 },
+                damage: 32, knock: [160, -210], stun: 0.40, hitstop: 0.11, armor: true, unblockable: true, telegraph: 'unblockable' },
+  // dolní okraj houpajícího se zvonu: bere hrdinu i toho, kdo ho rozhoupal
+  zvonrana:   { startup: 0, active: 9, recovery: 0, box: { x: 0, y: 0, w: 0, h: 0 },
+                damage: 38, poise: 999, knock: [300, -190], stun: 0.45, hitstop: 0.14, unblockable: true },
 };

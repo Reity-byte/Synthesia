@@ -9,6 +9,8 @@ import { drawLamp } from '../../art/scenes/kolbiste.js';
 import { drawSky } from '../../art/scenes/sky.js';
 import { G, LAMPS, W, buildBoards, buildFrame, buildHouses, buildPlanks, drawCloth, drawFlags, drawFootlight, drawNameStone } from '../../art/scenes/jeviste.js';
 import { SHOW } from '../endings/slava-show.js';
+import * as vez from '../../art/scenes/rano.js';
+import { HANG, SHOW as RANO } from '../endings/pravda-show.js';
 import { VH, VW } from '../easel.js';
 const { P1, P2, W3, W4, W5, B4, D1 } = C;
 
@@ -39,4 +41,34 @@ function createNamesti(easel) {
     setSky(sky) { S.sky = sky; }, punch(x, y, face) { dust(x + face * 14, 3, face); return false; }, bounce() {},
   };
 }
-export const FINALE_SCENES = { namesti: createNamesti };
+
+/** Zvonové patro: nahoře je pořád ráno, ať je dole kolik chce hodin. */
+function createRano(easel) {
+  const { fb, depth } = easel, walls = vez.buildWalls(), frame = vez.buildFrame(), floor = vez.buildFloor(), ground = vez.G, far = mistBand(buildSkyline(900, 31, { base: 176, amp: 26, size: .7, tower: .2 }), 168, 226, D1), sky = { from: 'usvit', to: 'usvit', k: 1 };
+  const S = { t: 0, cam: 0, sky, calm: false, rain: 0, noise() {} }, parts = [], hero = { x: 0, y: ground, vx: 0, ground: true }, rnd = (a, b) => a + Math.random() * (b - a);
+  const dust = (x, n, dir = 0) => { for (let i = 0; i < n && parts.length < 120; i++) parts.push({ x: x + rnd(-6, 6), y: ground, vx: dir * rnd(.2, 1) + rnd(-.5, .5), vy: -rnd(.2, 1), c: i % 3 ? W5 : B4, life: rnd(12, 24) }); };
+  const motes = Array.from({ length: 26 }, () => ({ x: rnd(120, 840), y: rnd(60, 215), p: rnd(0, 6) }));
+  return {
+    S,
+    step(h) {
+      S.t += 1 / 60; const was = hero.ground; Object.assign(hero, h); S.calm = h.calm; if (hero.ground && !was) dust(hero.x, 7); else if (hero.ground && Math.abs(hero.vx) > 1.6 && Math.random() < .15) dust(hero.x, 1, -Math.sign(hero.vx));
+      if (RANO.len > HANG.low - 6 && Math.abs(RANO.a) < .12) dust(HANG.x + Math.sin(RANO.a) * RANO.len, 4);
+      for (let i = parts.length; i--;) { const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += .07; if (--q.life < 0) parts.splice(i, 1); }
+    },
+    render(cam, people, { lights = [], back, front } = {}) {
+      S.cam = cam; const { t } = S, wx = x => x - cam, here = (x, y, c, d) => easel.put(wx(x), y, c, d), calm = S.calm;
+      drawSky(fb, depth, cam, t, sky); far.blit(fb, -Math.round(cam * .3) + 20, 0, false, LAYER.FAR, depth); vez.drawPayers((x, y, c, d) => easel.put(x, y, c, d), cam, RANO.paid, t, RANO.mark === 'vratit' ? RANO.write : 0);
+      walls.blit(fb, -cam, 0, false, LAYER.BACK, depth); vez.drawWriting((x, y, c) => here(x, y, c, LAYER.BACK), RANO.mark, RANO.write); frame.blit(fb, -cam, 0, false, LAYER.NEAR, depth);
+      for (const x of [270, 690]) vez.drawCord((X, y, c, d) => here(X, y, c, d ?? LAYER.NEAR), x, 206, t, false, 18);
+      floor.blit(fb, -cam, 0, false, LAYER.NEAR, depth); for (let x = 0; x < VW; x++) easel.put(x, 270, P2); vez.LAMPS.forEach(l => drawLamp((x, y, c, d) => easel.put(x, y, c, d ?? LAYER.NEAR), wx(l.x), l.y, t, true));
+      const low = RANO.len > HANG.rest + 20, bell = () => vez.drawGreatBell((x, y, c, d) => here(x, y, c, d), HANG.x, HANG.y, RANO.len, RANO.a, { whole: RANO.whole, t }, low ? LAYER.ACTOR : LAYER.NEAR), bx = HANG.x + Math.sin(RANO.a) * RANO.len;
+      if (low) { const w = Math.max(6, 30 - (HANG.y + Math.cos(RANO.a) * RANO.len - ground) * -.16); for (let i = -w; i <= w; i++) for (let j = 0; j < 4; j++) if ((i / w) ** 2 + ((j - 1.5) / 2.2) ** 2 < 1) here(bx + i, ground + 1 + j, P2, LAYER.NEAR); }
+      back?.(); bell(); people?.(); front?.(); for (const q of parts) here(q.x, q.y, q.c, LAYER.NEAR);
+      if (!calm) for (const m of motes) here(m.x + Math.sin(t * .4 + m.p) * 12, m.y + Math.sin(t * .3 + m.p * 2) * 8, D1, LAYER.NEAR);
+      if (RANO.pulse > 0) vez.drawReturn((x, y, c, d) => here(x, y, c, d), bx, HANG.y + Math.cos(RANO.a) * RANO.len - 26, RANO.pulse);
+      easel.light({ from: 'usvit', mood: 'usvit', fade: 1, lights: [...lights, ...vez.LAMPS.map(l => ({ x: wx(l.x), y: l.y, r: 54 + (Math.sin(t * 9) > .6 ? 2 : 0) })), { x: wx(480), y: 130, r: 230, plain: true }, { x: wx(250), y: 180, r: 120, plain: true }, { x: wx(710), y: 180, r: 120, plain: true }, { x: wx(hero.x), y: hero.y - 16, r: 44, plain: true }] });
+    },
+    setSky() {}, punch(x, y, face) { dust(x + face * 14, 3, face); return false; }, bounce() {},
+  };
+}
+export const FINALE_SCENES = { namesti: createNamesti, rano: createRano };

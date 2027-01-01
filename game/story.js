@@ -109,7 +109,7 @@ export class Story {
   }
   returned() {
     if (this.flags.stage !== 'mesto') return this.#wake();
-    this.#hud(); this.later(.6, () => this.bark('hrdina', 'Tohle ráno už znám.', 2.4));
+    this.#hud(); this.later(.6, () => this.bark('hrdina', this.finale.returnLine() ?? 'Tohle ráno už znám.', 2.4));
   }
 
   // --- rozhovory -----------------------------------------------------------

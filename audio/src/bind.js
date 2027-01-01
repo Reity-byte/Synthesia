@@ -6,7 +6,7 @@ import { SFX } from './sfx.js';
 const FIGHT = {
   jira: ['ohrada', 2], brawler: ['ohrada', 2], vorar: ['ohrada', 2], vrana: ['ohrada', 3], jiskra: ['ohrada', 3], rytir: ['ohrada', 3], zvon: ['zvon', 1],
   klin: ['most', 2], sojka: ['most', 3], lasicka: ['most', 3],
-  verej: ['zapas', 1], cvik: ['zapas', 2], kotva: ['zapas', 3], ozvena: ['zapas', 4], povest: ['zapas', 4],
+  verej: ['zapas', 1], cvik: ['zapas', 2], kotva: ['zapas', 3], ozvena: ['zapas', 4], povest: ['zapas', 4], kdozvoni: ['kult', 2],
   soudek: ['jama', 1], udice: ['jama', 2], mnisek: ['jama', 3],
   goblin: ['lov', 1], prakac: ['lov', 1], saman: ['lov', 1], cepnik: ['lov', 2], kusnik: ['lov', 2],
   sliz: ['lov', 3], sliz_jantar: ['lov', 3], rudozrout: ['lov', 3], mura: ['lov', 3], kostlivec: ['lov', 3],
@@ -17,7 +17,7 @@ const FIGHT = {
   valcha: ['ohrada', 2], beta: ['ohrada', 2], andela: ['ohrada', 2], jilek: ['ohrada', 3], sidlo: ['ohrada', 3], // teachers: a sparring match, nobody's life is at stake
 };
 /** Pitch of a human voice. Creatures have sounds of their own below. */
-const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8, verej: 1.15, cvik: 1.05, kotva: 0.62, ozvena: 1.4, povest: 1.2, cepnik: 0.82, kusnik: 1.05, soudek: 0.75, udice: 1.3, mnisek: 1.15, lasicka: 1.5, valcha: 1.25, jilek: 0.92, sidlo: 1.2, beta: 1.1, andela: 1.35 };
+const VOICE = { jira: 0.88, brawler: 1, vrana: 1.55, zvon: 0.74, klin: 0.8, sojka: 1.35, vorar: 0.95, jiskra: 1.45, rytir: 0.8, verej: 1.15, cvik: 1.05, kotva: 0.62, ozvena: 1.4, povest: 1.2, kdozvoni: 0.9, cepnik: 0.82, kusnik: 1.05, soudek: 0.75, udice: 1.3, mnisek: 1.15, lasicka: 1.5, valcha: 1.25, jilek: 0.92, sidlo: 1.2, beta: 1.1, andela: 1.35 };
 /** Creatures: [pitch, alert, attack, hurt, death]. */
 const goblin = (pitch, attack = 'mon.goblin.attack') => [pitch, 'mon.goblin.alert', attack, 'mon.goblin.hurt', 'mon.goblin.die'];
 const sliz = (pitch) => [pitch, 'mon.sliz.wind', 'mon.sliz.wind', 'mon.sliz.hurt', 'mon.sliz.die'];
@@ -63,6 +63,7 @@ const MOVE_SOUND = {
   pocitadlo: ['kult.zapsano', 'combat.swing.heavy'], mesec: ['kult.zapsano', 'world.coin.spend'], kniha: ['kult.kniha', 'combat.swing.heavy'], zhasinadlo: ['combat.windup', 'zvon.sweep'], vosk: ['mon.kult', 'mon.sliz.wind'], plameny: ['kult.svice', 'mon.san.dech'],
   kop: ['combat.windup', 'combat.swing.heavy'], celo: ['mon.kult', 'combat.swing.heavy'], ruce: ['mon.kult', 'mon.koren'], srpy: ['mon.nedoznely', 'blade.swing'], predevcirem: ['kult.pretoceni', 'blade.swing.big'], hodiny: ['arena.hodiny', 'zvon.wave'],
   berla: ['combat.windup', 'combat.swing.light'], papzvon: ['ui.page', 'combat.swing.heavy'], smeknuti: ['combat.windup', 'vrana.flap'], potlesk: ['enemy.attack', 'world.chime'], plechkotva: ['work.tap', 'combat.swing.heavy'], kulisa: ['enemy.attack', 'world.gate.shut'], opona: ['vrana.flap', 'combat.swing.heavy'],
+  svih: ['amb.rope', 'vrana.flap'], uzel: ['amb.rope', 'combat.swing.heavy'], nahoz: ['amb.rope', 'vrana.flap'], zvonit: ['zvon.lift', 'zvon.pull'], smycka: ['amb.rope', 'zvon.sweep'], zhoup: ['amb.rope', 'combat.swing.heavy'], hrana: ['zvon.lift', 'combat.slam'],
   slet: ['vrana.whistle', 'vrana.flap'], beran: ['enemy.attack', 'combat.swing.heavy'],
 };
 /** Things that fly and break without magic, and what comes out of the ground or the ceiling. */
