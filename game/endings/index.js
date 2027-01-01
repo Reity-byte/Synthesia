@@ -2,9 +2,10 @@
 // Každý konec je modul vedle (slava.js) se stejnými háčky jako systém venku. Jak přidat další: design/konce-rozhrani.md.
 import { dataOf, isDone, isOpen, questsFor, ripe, varsOf, advance, openUp, doneCount } from './rules.js';
 import { factsOf } from '../aims.js';
+import { podsveti } from './podsveti.js';
 import { slava } from './slava.js';
 
-export const ENDINGS = [slava];
+export const ENDINGS = [slava, podsveti];
 const mine = w => ENDINGS.find(e => e.wish === w.run?.keep.wish) ?? null;
 const all = key => Object.assign({}, ...ENDINGS.map(e => e.data[key] ?? e[key] ?? {}));
 const pass = (hook, at = 0) => (...a) => mine(a[at])?.[hook]?.(...a);

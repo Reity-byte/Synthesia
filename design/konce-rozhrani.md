@@ -22,6 +22,9 @@ Vzor: Sláva (`design/konec-slava.json`, `game/endings/slava.js`, `test/endings.
 5. Vlastní soupeř: `core/data/finales.js`, kresba zapsaná v `art/foes.js`, zvuky ran v `audio/src/bind.js`. Rána, kterou nejde krýt, patří i do `UNBLOCKABLE` v `art/motion.js`. Jména ran musí být jedinečná, test to hlídá.
 6. Ukázka: `game/endings/demo-<id>.js` a řádek v `PARTS` v `tools/build.mjs`. Klávesy 1 až 3 skáčou před finále, do finále a na začátek cesty.
 
+## Finále u stolu místo souboje
+Vzor: Podsvětí (`game/endings/podsveti.js`, `podsveti-stul.js`, pravidla `partie.js`). Finále nemusí mít vlastní místo: je to činnost (`Place` z `game/work/place.js`) otevřená přes `w.open`. Rozhovory uvnitř pouští sama a konce `@finale_…` dostane její `go()`; odsud se zavolá `finish`.
+
 ## Pozor
 - Akce z rozhovorů začínají `@finale_<id>_`. Předpona `@konec_` patří první části hry.
 - Podmínka neumí prázdnou hodnotu: `!konec_stav`, ne `konec_stav==`. Hodnoty `konec_stav`: prázdná, `otevreno`, `hotovo`. K tomu `konec_n`, `konec_jak`, `konec_<krok>`.
