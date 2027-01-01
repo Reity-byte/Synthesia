@@ -46,7 +46,7 @@
  },
  "xp": {
   "nasobek": 1.35,
-  "vzorec": "round(40 * uroven^1.6)",
+  "krivka": { "start": 32, "mocnina": 1.6, "krok": 1600, "zlom": 30, "pak": 150, "pak2": 8, "poznamka": "Další úroveň stojí min(start * uroven^mocnina, krok). Nad úrovní zlom se za každou další úroveň přidá pak a k tomu pak2 * (o kolik je nad zlomem)^2. Počítá game/growth.js." },
   "tutorial": 10,
   "tutorial_preskocen": 10,
   "jira": 40,

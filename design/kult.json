@@ -1,0 +1,85 @@
+{
+  "poznamka": "Kult Nedoznělých. stopa = šance, že v noci přijdou: zaklad + za_smrt * počet smrtí hrdiny.",
+  "stopa": {"od_urovne": 5, "zaklad": 0.25, "za_smrt": 0.1, "strop": 0.75},
+  "soumrak": 1110,
+  "kde": ["plane", "les", "hvozd", "skaly", "kruh"],
+  "xp": {
+    "nedoznely": 34,
+    "septac": 36,
+    "plamen": 0,
+    "uctar": 260,
+    "bozena": 300,
+    "vratislav": 340,
+    "ludmila": 480,
+    "zvon": 400
+  },
+  "korist": {
+    "nedoznely": [["latka_smutek", 0.4, 1], ["strep_proklety", 0.08, 1]],
+    "septac": [["krystal_many", 0.4, 1], ["latka_smutek", 0.3, 1]],
+    "uctar": [["mince_mrtveho", 1, 2], ["pecet", 0.8, 1], ["rubin", 0.6, 1]],
+    "bozena": [["jantar", 1, 3], ["latka_zlatohlav", 0.8, 1], ["topaz", 0.6, 1]],
+    "vratislav": [["strep_proklety", 1, 1], ["latka_samet", 1, 2], ["ametyst", 0.8, 1]],
+    "ludmila": [["ruda_srdce", 1, 1], ["slza_pece", 0.7, 1], ["zvonek_svaty", 1, 1], ["safir", 0.8, 1]]
+  },
+  "jmena": {
+    "uctar": "Ambrož Úrok",
+    "bozena": "Božena",
+    "vratislav": "Vratislav",
+    "ludmila": "Ludmila",
+    "nedoznela": "Nedozněná",
+    "nedoznely": "Nedoznělý",
+    "septac": "Šeptač"
+  },
+  "pokrik": {
+    "nedoznely": ["Cinkáš. Slyšíme tě přes tři kopce.", "Ona tě má ráda. Umíráš tak krásně.", "Dej nám dnešek. Ty máš přece další."],
+    "septac": ["Pššt. Ještě zní.", "Kolikrát už? My to počítáme."],
+    "uctar": {"poprve": "Co mi dáš, to si zapíšu. A co si zapíšu, to vrátím.", "znovu": "Dlužíš {n}krát ráno. Vrátím ti to i s úrokem."},
+    "bozena": {"poprve": "Dokud svítí, nejsem tu. Jsou tu jen ony.", "znovu": "Za každou tvou smrt hoří jedna. Mám jich {n}."},
+    "vratislav": {"poprve": "Ruce mám svázané. Tak proč tě někdo drží?", "znovu": "Tyhle ruce byly tvoje. Při smrti číslo {n}. Nepamatuješ si?"},
+    "ludmila": {"poprve": "Myslíš, že se vracíš jenom ty?", "znovu": "Tak ty {n}krát. Já přestala počítat."}
+  },
+  "hlasky": {
+    "splatka": ["I s úrokem!", "Účet je vyrovnaný."],
+    "prazdno": ["Nic? Nikdo mi nic nedluží?"],
+    "zapalit": ["Hořte, děti."],
+    "zhasla": ["Ne. Tma ne!"],
+    "navrat": ["Ještě ne. Znovu.", "Naposled. Znovu."],
+    "pamet": {"lehke": "Rychlé rány. To už znám.", "tezke": "Těžká rána. Podruhé mě nedostane.", "kouzla": "Zabila mě magie. Na tu si dám pozor."}
+  },
+  "rada": {
+    "kniha": "Zapisuje si každou ránu. Dokud má knihu otevřenou, radši nic.",
+    "svice": "Rány jí nic nedělají. Ty svíce kolem hoří za ni.",
+    "pamet": "Pamatuje si, čím umřela. Musím na to jinak."
+  },
+  "zapomnel": {
+    "dodge": "Jak se… uhýbá?",
+    "heavy": "Jak se bije těžce? Měl jsem to na jazyku.",
+    "guard": "Ruce nevědí, jak se krýt.",
+    "magic": "To slovo. Jak znělo to slovo?"
+  },
+  "dovednost": {"dodge": "úskok", "heavy": "těžká rána", "guard": "kryt", "magic": "kouzlo"},
+  "zavreno": "Závěs z hadrů. Drží pevněji než zeď, dokud někdo mluví.",
+  "nalez": "V kápi má kus papíru. Kamenný kruh, schody pod překladem. Němá zvonice.",
+  "znacka": "Schody do Němé zvonice",
+  "zvon": "Sáhnout na němý zvon",
+  "sepot": {
+    "uctar": "Ambrož dopočítal. Nevadí. Mám času, kolik mi ho dáš.",
+    "bozena": "Zhasla. Víš, že jsi teď jediné světlo, které vidím?",
+    "vratislav": "Pustil tě. Já tě nepustím.",
+    "ludmila": "Ona to také zkoušela znovu a znovu. Pojď ke zvonu."
+  },
+  "konec": {
+    "rozeznel": "Zvon dozněl. Někde dole v městě si někdo vzpomněl na jméno své dcery.",
+    "vzal": "Slyším všechna jejich rána. Jsou teď moje. Je mi z toho zle a je to krásné."
+  },
+  "dialogy": {
+    "kult.zvon": {"radky": [{"kdo": "mysl", "text": "Zvon bez srdce. Je teplý, jako by v něm někdo dýchal."}, {"kdo": "nedoznela", "text": "Před čtyřmi sty lety mě zabili a zvon mi nestihl dozvonit. Od té doby bydlím ve dnech, které někomu chybí."}, {"kdo": "nedoznela", "text": "Pokaždé, když umřeš a vrátíš se, jeden takový den mi přineseš. Děkuju ti."}], "volby": [{"text": "Čí jsou ty dny?", "do": "kult.zvon.ci"}, {"text": "[Rozeznít zvon] Vrátím jim je.", "do": "kult.zvon.rozeznit"}, {"text": "[Vzít si dny] Budou moje.", "do": "kult.zvon.vzit"}, {"text": "Ještě ne.", "do": "@kult_nechat"}]},
+    "kult.zvon.ci": {"radky": [{"kdo": "nedoznela", "text": "Kvíčaly. Pekařů. Vojáků, co si nepamatují, že mír už podepsali. Kdo by ty jména počítal."}, {"kdo": "nedoznela", "text": "Můžeš jim je vrátit. Nebo si je nechat, silnějšího bys nepotkal. Já se zlobit nebudu. Mám dost času."}], "volby": [{"text": "[Rozeznít zvon] Vrátím jim je.", "do": "kult.zvon.rozeznit"}, {"text": "[Vzít si dny] Budou moje.", "do": "kult.zvon.vzit"}, {"text": "Ještě ne.", "do": "@kult_nechat"}]},
+    "kult.zvon.rozeznit": {"radky": [{"kdo": "nedoznela", "text": "Škoda. Ale ještě jsi neumřel naposled. A já jsem ještě nedozněla."}], "do": "@kult_rozeznit"},
+    "kult.zvon.vzit": {"radky": [{"kdo": "nedoznela", "text": "Hodné dítě. Uvidíš, jak jsou sladké."}], "do": "@kult_vzit"}
+  },
+  "dar": {
+    "rozeznel": {"maxHp": 25, "uzel": 1},
+    "vzal": {"damage": 0.12, "power": 0.25, "maxHp": -10}
+  }
+}

@@ -2,6 +2,7 @@ import { SCHOOLS } from '../data/schools.js';
 import { WEAPONS } from '../data/weapons.js';
 import { Actor, GRAVITY } from './actor.js';
 import { MANA, installCasting } from './magic.js';
+import { SecondCut } from './bodies.js';
 import { approach, clamp } from './physics.js';
 import { TECHNIQUES } from './techniques.js';
 
@@ -37,6 +38,7 @@ export class Player extends Actor {
     this.riposteT = 0; this.readyT = 0;        // after a parry, after a perfect dodge
     this.focus = null;                         // where the camera looks while the hero is away for a flash
     this.flashes = 0;
+    this.ran = this.sprinting = false; this.airJumps = 0; this.dodges = 0;    // gifts: a run that follows a held dodge, further jumps, dodges in a row
     this.chain = 0; this.finisher = 0;         // light blows of this series that landed; let go sooner than this and the charge is a finisher
   }
 
@@ -45,13 +47,17 @@ export class Player extends Actor {
   get armed() { return this.style !== 'pesti'; }
   /** Kind of the weapon in hand, or 'pesti'. */
   get style() { const druh = this.game.heroWeapon?.druh; return WEAPONS[druh] ? druh : 'pesti'; }
+  /** A multiplier from heroMods (game/bonuses.js lists them), 1 when nobody gave any. */
+  bonus(key) { return this.game.heroMods[key] ?? 1; }
+  get dodgeWait() { return this.arms.dodge * this.bonus('dashCooldown'); }
+  get chargeTime() { return this.arms.charge / this.bonus('chargeSpeed'); }
   /** What a teacher has taught the hero for this style (data/schools.js), or null. */
   learned(lesson) { const { style } = this; return this.game.heroMods.skills?.[style]?.includes(lesson) ? SCHOOLS[style]?.[lesson] ?? null : null; }
 
   startAttack(name, power = 0) {
     const weapon = this.armed ? this.game.heroWeapon : null;
     super.startAttack(name, power);
-    this.attack.weapon = weapon; this.rate = weapon?.rychlost ?? 1;
+    this.attack.weapon = weapon; this.rate = (weapon?.rychlost ?? 1) * this.bonus('attackSpeed');
     this.technique?.begin?.(this, this.attack);
   }
   get technique() { return TECHNIQUES[this.attack?.move.tech]; }
@@ -78,10 +84,24 @@ export class Player extends Actor {
     const a = this.attack;
     return { ...super.view(alpha), weapon: this.armed ? this.game.heroWeapon : null, power: a?.power ?? 0, hit: a?.hits ?? 1, leapt: Boolean(a?.leapt),
       blink: this.flashed ?? null, ready: this.arms.trait.pohotovost && this.readyT > 0 || this.arms.trait.odveta && this.riposteT > 0,
-      mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell };
+      mana: this.magic ? this.mana : 0, maxMana: this.magic?.max ?? 0, castForm: this.state === 'cast' ? this.castForm : null, spell: this.spell, sprint: this.sprinting };
+  }
+
+  /** Forgets one of its own skills for a while. A different one each time. */
+  seal(seconds) {
+    const all = ['dodge', 'heavy', 'guard', ...(this.magic ? ['magic'] : [])], skill = all[(this.seals = (this.seals ?? -1) + 1) % all.length];
+    this.sealed = { skill, t: seconds, of: seconds }; this.chargeLevel = 0; this.emit('seal', { skill, seconds });
+  }
+  /** The input as the hero remembers it: presses for the forgotten skill go nowhere. */
+  remembered(input) {
+    const lost = this.sealed?.skill; if (!lost) return input;
+    const deny = (name, args) => { if (args[0] !== lost) return input[name](...args); if (name === 'consume' && input.consume(...args)) this.emit('seal.deny', { skill: lost }); return false; };
+    return { get axis() { return input.axis; }, held: (...a) => deny('held', a), buffered: (...a) => deny('buffered', a), consume: (...a) => deny('consume', a), waited: a => input.waited(a) };
   }
 
   update(dt, input) {
+    if (this.sealed && (this.sealed.t -= dt) <= 0) { const { skill } = this.sealed; this.sealed = null; this.emit('seal.end', { skill }); }
+    input = this.remembered(input);
     this.maxHp = this.game.heroMods.maxHp;
     this.tickTimers(dt);
     this.coyote = this.onGround ? FEEL.coyote : Math.max(0, this.coyote - dt);
@@ -95,7 +115,10 @@ export class Player extends Actor {
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) { this.comboNext = null; if (this.state !== 'attack') this.chain = 0; }
     this.gainMana(MANA.perSecond * dt);
     this.game.heroMods.tick?.(dt);
-    if (this.onGround) { this.airDodge = true; this.airHits = 0; }
+    if (this.onGround) { this.airDodge = true; this.airHits = 0; this.airJumps = this.game.heroMods.airJumps ?? 0; }
+    if (!input.held('dodge')) this.ran = false;      // the press that dodged goes on as a run until it is let go
+    this.sprinting = Boolean(this.ran && this.game.heroMods.sprint && input.axis && this.state === 'free');
+    if (this.dodges && this.state !== 'dodge' && (this.dodgeT -= dt) <= 0) this.dodges = 0;
     this[`_${this.state}`](dt, input);
     this.setAnim(this.pickAnim(input), dt);
   }
@@ -132,7 +155,7 @@ export class Player extends Actor {
       this.comboNext = m.next ?? null; this.comboT = FEEL.comboMemory;
       this.setState('free');
     } else if (m.dive && wasStartup && a.phase === 'active') this.emit('slam', { surface: this.surface, strength: 0.9, move: a.name });
-    if (this.attack === a && (a.phase !== phase || a.hits !== blow)) technique?.enter?.(this, a, a.phase);
+    if (this.attack === a && (a.phase !== phase || a.hits !== blow)) { technique?.enter?.(this, a, a.phase); if (a.phase === 'active') this.cutAgain(a); }
     if (moved || this.focus) return;
     if (m.dive && a.phase === 'startup' && a.t >= m.startup) this.physics(dt, 0, m.dive);
     else if (m.dive && a.phase === 'startup') this.physics(dt, 0);
@@ -142,12 +165,12 @@ export class Player extends Actor {
   _charge(dt, input) {
     if (this.tryDodge(input)) return this.fall(dt, input);
     const before = this.chargeLevel;
-    this.chargeLevel = clamp(this.stateT / this.arms.charge, 0, 1);
+    this.chargeLevel = clamp(this.stateT / this.chargeTime, 0, 1);
     if (before < 1 && this.chargeLevel === 1) this.emit('charge.full');
     if (input.axis) this.facing = input.axis;
     this.friction(1100, dt);
     const letGo = !input.held('heavy') && this.stateT >= FEEL.chargeMin;
-    if (letGo || this.stateT >= this.arms.charge + 0.8) {
+    if (letGo || this.stateT >= this.chargeTime + 0.8) {
       const end = this.stateT <= this.finisher && this.learned('konec');
       this.chain = 0;
       // A quick tap counts as no charge at all.
@@ -159,7 +182,7 @@ export class Player extends Actor {
 
   _dodge(dt, input) {
     const k = this.stateT / FEEL.dodgeTime;
-    this.vx = this.facing * FEEL.dodgeSpeed * (1 - 0.55 * k * k);
+    this.vx = this.facing * FEEL.dodgeSpeed * this.bonus('dashLength') * (1 - 0.55 * k * k);
     if (this.tryMagic(input, 'krok')) return this.fall(dt, input);
     if (this.stateT > 0.09) {
       if (this.onGround && input.consume('light', FEEL.attackBuffer)) {
@@ -170,9 +193,9 @@ export class Player extends Actor {
       }
       const out = this.onGround && !(this.arms.trait.pohotovost && this.readyT > 0) && this.learned('uskok');
       if (out && input.consume('heavy', FEEL.attackBuffer)) { this.endDodge(); this.chain = 0; this.startAttack(out); return this.fall(dt, input); }
-      if (this.tryJump(input)) { this.dodgeCd = this.arms.dodge; return this.fall(dt, input); }
+      if (this.tryJump(input)) { this.dodgeCd = this.dodgeWait; return this.fall(dt, input); }
     }
-    if (k >= 1) this.endDodge();
+    if (k >= 1) { this.endDodge(); this.ran = input.held('dodge'); }
     if (this.airborneDodge) { this.vy = 0; this.physics(dt, 0); } else this.fall(dt, input);
   }
 
@@ -195,7 +218,7 @@ export class Player extends Actor {
   // --- actions ----------------------------------------------------------
 
   steer(dt, axis, turn = true) {
-    const target = axis * FEEL.run * this.arms.run * (this.game.heroMods.pace ?? 1);
+    const target = axis * FEEL.run * this.arms.run * this.bonus('run') * (this.game.heroMods.pace ?? 1) * (this.sprinting ? this.bonus('sprint') : 1);
     let rate;
     if (!this.onGround) rate = axis ? FEEL.airAccel : FEEL.airBrake;
     else if (!axis) rate = FEEL.brake;
@@ -211,12 +234,16 @@ export class Player extends Actor {
     else if (this.jumping && !input.held('jump')) g *= FEEL.cutGravity;
     else if (this.vy > 0) g *= FEEL.fallGravity;
     if (input.held('down') && !this.onGround && this.vy > 0) { g *= 1.6; max = FEEL.fastFall; }
+    const { glide } = this.game.heroMods;
+    if (glide && this.vy > 0 && input.held('jump') && !input.held('down')) max = glide;
     this.physics(dt, g, max);
   }
 
   tryJump(input) {
-    if (this.coyote <= 0 || !input.buffered('jump', FEEL.jumpBuffer)) return false;
+    const again = this.coyote <= 0;
+    if (again && !(this.airJumps > 0) || !input.buffered('jump', FEEL.jumpBuffer)) return false;
     input.consume('jump');
+    if (again) this.airJumps--;
     this.setState('free');
     this.coyote = 0;
     if (input.held('down') && this.onGround && this.onOneway) { this.dropT = 0.16; this.vy = 60; this.onGround = false; return true; }
@@ -236,7 +263,11 @@ export class Player extends Actor {
     this.emit('dodge', { air: this.airborneDodge });
     return true;
   }
-  endDodge() { this.dodgeCd = this.arms.dodge; this.setState('free'); }
+  endDodge() {
+    this.dodges++; this.dodgeT = 0.45;
+    if (this.dodges < (this.game.heroMods.dodges ?? 1)) { this.dodgeCd = 0; this.airDodge = true; } else { this.dodgeCd = this.dodgeWait; this.dodges = 0; }
+    this.setState('free');
+  }
   get dodging() {
     return this.state === 'dodge' && this.stateT >= FEEL.dodgeInvuln[0] && this.stateT <= Math.min(FEEL.dodgeTime, FEEL.dodgeInvuln[1] * this.game.heroMods.dodgeInvuln);
   }
@@ -256,11 +287,18 @@ export class Player extends Actor {
     if (!input.consume('light', FEEL.attackBuffer)) return false;
     if (!this.onGround) this.airHits++;
     if (input.axis) this.facing = input.axis;
-    const { first, air, trait } = this.arms;
+    const { first, air, dash, trait } = this.arms, rush = this.sprinting && Math.abs(this.vx) > FEEL.run * this.arms.run * this.bonus('run') * 1.2;
     if (this.onGround && trait.odveta && this.riposteT > 0) { this.riposteT = 0; next = trait.odveta; }
-    this.startAttack(this.onGround ? next ?? first : air);
+    this.startAttack(!this.onGround ? air : rush ? dash : next ?? first);
+    this.attack.rush = rush;
     this.comboNext = null;
     return true;
+  }
+
+  /** Double cut: a moment after the blow a second one follows the same way. Of several blows only the last is doubled. */
+  cutAgain(a) {
+    const heavy = a.move.heavy || a.move.dive || a.name === 'heavy', share = this.game.heroMods[heavy ? 'doubleHeavy' : 'doubleCut'] ?? 0;
+    if (share > 0 && a.move.box.w && a.hits >= (a.count ?? a.move.hits ?? 1)) this.game.bodies.push(new SecondCut(this, a, share));
   }
 
   tryGuard(input) {

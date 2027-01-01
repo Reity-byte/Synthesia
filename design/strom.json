@@ -1,0 +1,31 @@
+{
+ "poznamka": "Strom vylepšení na těle hrdiny. Každých `po_urovnich` úrovní jeden uzel. Klíče bonusů popisuje game/bonuses.js. V každé větvi se váže popořadě. Názvy uzlů nejvýš 9 znaků, stojí pod nimi v obrazovce.",
+ "po_urovnich": 5,
+ "vetve": [
+  { "id": "ramena", "nazev": "Ramena", "uzly": [
+   { "id": "rozmach", "nazev": "Rozmach", "text": "Těžký úder nabiješ o třetinu rychleji.", "bonus": { "chargeSpeed": 1.35 } },
+   { "id": "tiha", "nazev": "Tíha", "text": "Těžké údery o 30 % silnější.", "bonus": { "heavy": 1.3 } },
+   { "id": "dozvuk", "nazev": "Dozvuk", "text": "Po těžkém úderu přijde hned druhý, poloviční. S každou zbraní i pěstmi.", "bonus": { "doubleHeavy": 0.5 } },
+   { "id": "lavina", "nazev": "Lavina", "text": "Těžké údery o dalších 35 % silnější a nabité ještě dřív.", "bonus": { "heavy": 1.35, "chargeSpeed": 1.25 } } ] },
+  { "id": "ruce", "nazev": "Ruce", "uzly": [
+   { "id": "klouby", "nazev": "Klouby", "text": "Všechny údery o 15 % silnější.", "bonus": { "damage": 0.15 } },
+   { "id": "dvojsek", "nazev": "Dvojsek", "text": "Každý rychlý úder sekne dvakrát, podruhé napůl. S každou zbraní i pěstmi.", "bonus": { "doubleCut": 0.5 } },
+   { "id": "hbitost", "nazev": "Kmitání", "text": "Všechny údery o 18 % rychlejší.", "bonus": { "attackSpeed": 1.18 } },
+   { "id": "ozvena", "nazev": "Souzvuk", "text": "Druhý sek má tři čtvrtiny síly prvního a všechny údery přidají 20 %.", "bonus": { "doubleCut": 0.25, "damage": 0.2 } } ] },
+  { "id": "nohy", "nazev": "Nohy", "uzly": [
+   { "id": "beh", "nazev": "Běh", "text": "Běháš o 15 % rychleji.", "bonus": { "run": 1.15 } },
+   { "id": "uskok", "nazev": "Úskok", "text": "Úskok tě odnese o 30 % dál.", "bonus": { "dashLength": 1.3 } },
+   { "id": "lehkost", "nazev": "Lehkost", "text": "Uhnout můžeš znovu dvakrát dřív a úskok tě déle chrání.", "bonus": { "dashCooldown": 0.5, "dodgeInvuln": 1.2 } },
+   { "id": "vichr", "nazev": "Vichr", "text": "Běh o dalších 20 % rychlejší, úskok o 20 % delší.", "bonus": { "run": 1.2, "dashLength": 1.2 } } ] },
+  { "id": "hlava", "nazev": "Hlava", "magie": true, "uzly": [
+   { "id": "nit", "nazev": "Delší nit", "text": "O dva uzly many víc.", "bonus": { "mana": 2 } },
+   { "id": "jazyk", "nazev": "Výřečnost", "text": "Kouzla řekneš o 40 % rychleji.", "bonus": { "castSpeed": 1.4 } },
+   { "id": "slovo", "nazev": "Slovo", "text": "Kouzla o 35 % silnější.", "bonus": { "magicPower": 1.35 } },
+   { "id": "pramen", "nazev": "Pramen", "text": "Další dva uzly many a všechny se vracejí dvakrát rychleji.", "bonus": { "mana": 2, "manaRegen": 2 } } ] },
+  { "id": "srdce", "nazev": "Srdce", "uzly": [
+   { "id": "tep", "nazev": "Tep", "text": "O 40 zdraví víc.", "bonus": { "maxHp": 40 } },
+   { "id": "klid", "nazev": "Klid", "text": "Soupeřův úmysl vidíš dřív, máš víc času uhnout.", "bonus": { "earlyTelegraph": 0.08 } },
+   { "id": "stit", "nazev": "Štít", "text": "Kryt zadrží o desetinu rány víc.", "bonus": { "guardCut": 0.1 } },
+   { "id": "zvon", "nazev": "Zvon", "text": "O dalších 90 zdraví víc.", "bonus": { "maxHp": 90 } } ] }
+ ]
+}

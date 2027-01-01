@@ -82,14 +82,14 @@ function guard(game, attacker, player, m, dir, at) {
 }
 
 /** A big weapon already on its way: the blow hurts, but does not stop it. */
-const steady = p => { const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
+const steady = (p, m) => { if (m.damage <= (p.game.heroMods.rooted ?? 0)) return true; const a = p.attack, armor = a?.move.armor; return Boolean(armor) && a.phase !== 'recovery' && (armor === true || a.phase === 'active' || p.windup >= armor); };
 
 function hurtPlayer(game, attacker, player, m, dir, at) {
   const { taken, planted } = game.heroMods, less = taken?.(attacker, m) ?? 1;       // what the armour is made of
   if (less !== 1) m = { ...m, damage: Math.max(1, Math.round(m.damage * less)) };
   if (planted && m.knock) m = { ...m, knock: [m.knock[0] * planted, m.knock[1] * planted] };
   const through = Math.round(m.damage * (player.arms.trait.tvrdy ?? 1));
-  if (steady(player) && player.hp > through) {
+  if (steady(player, m) && player.hp > through) {
     player.hp -= through; player.flash = 1; player.invulnT = 0.45;
     game.freeze(m.hitstop * 0.8); game.camera.shake(0.25, dir);
     game.bus.emit('hit', { ...at, damage: through, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: true });
@@ -101,10 +101,16 @@ function hurtPlayer(game, attacker, player, m, dir, at) {
   player.takePush(dir, m.knock);
   player.invulnT = m.stun + FEEL.hurtInvuln;
   player.setState('hurt', m.stun);
+  if (m.seal && player.hp > 0) player.seal(m.seal);
   game.breakCombo();
   game.freeze(m.hitstop); game.camera.shake(clamp(m.damage / 26, 0.15, 0.9), dir);
   game.bus.emit('hit', { ...at, damage: m.damage, strength: clamp(m.damage / 22, 0, 1), critical: false, armored: false });
-  if (player.hp <= 0) game.playerDefeated(attacker);
+  if (player.hp > 0) return;
+  const left = game.heroMods.lastStand?.() ?? 0;     // a gift that does not let the hero go yet
+  if (!left) return game.playerDefeated(attacker);
+  player.hp = left; player.invulnT = 1.6;
+  game.slow(0.25, 0.6); game.camera.shake(0.7, dir);
+  game.bus.emit('last.stand', at);
 }
 
 /** Trait of the weapon that struck: what the hero has made of it, or the plain one when it is no longer in hand. */
@@ -149,7 +155,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   const critical = enemy.state === 'stagger';
   const crush = traitWith(game, weapon)?.drtic ? 1.4 : 1;
   const read = critical || !enemy.def.learns ? 0 : familiar(enemy, game.study?.kindOf(a.name) ?? 'kouzla');      // a blow they know slides off
-  const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy, m, a) ?? 1);
+  const raw = (1 - 0.5 * read) * m.damage * scale * mods.damage * (a.name === 'heavy' || m.heavy ? mods.heavy : 1) * (critical ? 1.5 : 1) * (weapon?.poskozeni ?? 1) * trait * (mods.against?.(enemy, m, a) ?? 1) * enemy.recall(a.name, m);
   const e = enemy.attack;
   // armor: true = the whole blow, a number = from that share of the wind-up on.
   const armored = Boolean(e?.move.armor) && e.phase !== 'recovery'
@@ -157,6 +163,10 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
   if (enemy.shielded && enemy.facing === -dir) return intoShield(game, attacker, enemy, m, a, scale * (weapon?.vydrz ?? 1), dir, at);
   const plated = enemy.plate > 0, damage = Math.round(raw * enemy.wear(m.poise * scale * (weapon?.vydrz ?? 1) * crush * (mods.breaks ?? 1))), bared = plated && !enemy.plate;
   const strength = clamp(damage / 28, 0.15, 1);
+  if (enemy.refuses) {                         // the blow lands, but there is nothing to hurt right now
+    enemy.refuse(damage); game.freeze(m.hitstop * 0.6); game.camera.shake(0.12, dir);
+    return game.bus.emit('refuse', { ...at, kind: enemy.kind, why: enemy.refuses, damage });
+  }
 
   // Knocked out of a leap of her own, not out of a launch she is already falling from.
   const shotDown = enemy.def.airFall && !enemy.onGround && ['free', 'attack'].includes(enemy.state);
@@ -170,7 +180,7 @@ function hurtEnemy(game, attacker, enemy, a, dir, at) {
 
   const push = [m.knock[0], m.knock[1]];
   enemy.hurtBy(damage, a.name);
-  if (enemy.state === 'pile') return;          // fell apart, but not for good
+  if (enemy.state === 'pile' || enemy.state === 'vraceni') return;          // fell apart, but not for good
   if (enemy.dead) enemy.takePush(dir, [Math.max(200, push[0] * 1.3), -190]);
   else if (shotDown) { enemy.takePush(dir, [60, 40]); enemy.staggerNow('air', enemy.def.airFall); }
   else if (critical) enemy.takePush(dir, push, enemy.def.passive ? 0.15 : 0.6);

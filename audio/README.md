@@ -82,6 +82,7 @@ Písek do očí hraje z události `stagger` s `cause: 'sand'`. `node tools/town.
 | `zapas` (Kolbiště) | 1 Veřej, 2 Cvik, 3 Kotva, 4 Ozvěna |
 | `hlubina`, `koreni`, `sluj` | 0 patra 1-2, 1 do 5., 2 do 8., 3 dno |
 | `strazce` | 1 strážce 5. patra, 2 strážce 10. patra, 3 dobitý na půl |
+| `kult` | 0 Němá zvonice (`nema`), 1 kultisté, 2 jeden ze čtyř Hlasů, 3 Hlas prohrává |
 | `jama` | 1 Soudek, 2 Udice, 3 Mníšek |
 | krajina a čtvrti | 0 den, 1 večer a noc (kde ji mají) |
 | `zvon` (sedm dob) | 0 příchod, 1 první fáze, 2 druhá fáze, 3 poslední čtvrtina |

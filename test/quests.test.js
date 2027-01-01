@@ -17,7 +17,7 @@ import { measure } from '../ui/src/font.js';
 
 function visit() {
   const maps = [], game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input(), ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map: () => maps.push(1) } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map: () => maps.push(1) } });
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); } };
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' }); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);
   Object.assign(game.run.today.flags, { papir: true, propustka: 'zvon', vpusten: true }); return { game, story, ui, run, maps, flags: game.run.today.flags, run_: game.run };

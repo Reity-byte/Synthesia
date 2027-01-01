@@ -42,7 +42,7 @@ export const sber = {
     if (id === '@sber_sipy') { memo.sipy = data.luk.sipu; w.sound('world.pickup'); }
     if (id === '@sber_sekera') { memo.sekera = 1; w.sound('world.pickup'); }
     if (id === '@sber_zakazka') { const next = f.trade.deliver(); if (next) { w.talk(next); return true; } }
-    if (id === '@sber_vim_doly') { w.mark({ id: 'vchod-hlubina', place: 'stola', x: 980, y: 496, label: 'Sestup do Hlubiny', icon: 'ruda', known: true }); w.mark({ id: 'vchod-sluj', place: 'skaly', x: 1740, label: 'Ledová trhlina', icon: 'ruda', known: true }); }
+    if (id === '@sber_vim_doly') { w.mark({ id: 'vchod-hlubina', place: 'stola', x: 980, y: 464, label: 'Sestup do Hlubiny', icon: 'ruda', known: true }); w.mark({ id: 'vchod-sluj', place: 'skaly', x: 1740, label: 'Ledová trhlina', icon: 'ruda', known: true }); }
     if (id === '@sber_vim_hvozd') { w.mark({ id: 'vchod-hvozd', place: 'les', x: 2490, label: 'Pěšina do hvozdu', icon: 'strom', known: true }); w.mark({ id: 'vchod-koreni', place: 'hvozd', x: 2930, label: 'Sestup mezi kořeny', icon: 'ruda', known: true }); }
     done(); if (id.startsWith('@sber_prodej_')) f?.trade.open(id.slice(13)); return true;
   },
@@ -59,9 +59,9 @@ export const sber = {
   held(easel, view, w, heroArt) { const f = at(w); if (!f) return; f.labour.held(easel, view, heroArt); f.hunt.held(easel, view, heroArt); },
   paint(easel, w, layer) {
     const f = at(w); if (!f) return; const put = (x, y, c, d) => easel.put(x - easel.cam, y, c, d), front = layer === 'front', { camp } = f;
-    if (!front && camp?.id === 'rohlena' && w.visible(camp.x, 190)) drawHuntCamp(put, camp.x + 14, camp.y, f.t, windAt(f.t, camp.x));
+    if (!front && camp?.id === 'rohlena' && w.visible(camp.x, 190)) drawHuntCamp(put, camp.x + 14, camp.y, f.t, windAt(f.t, camp.x), w.ground);
     f.labour.paint(put, front); f.hunt.paint(put, front, easel);
-    if (!front) { if (camp && w.visible(camp.x, 190)) { drawTable(put, camp.x + 14, camp.y); f.trade.paint(put); } f.paint(put); } else { f.paintFront(put); f.labour.paintFront(put); }
+    if (!front) { if (camp && w.visible(camp.x, 190)) { drawTable(put, camp.x + 14, camp.y, 84, w.ground); f.trade.paint(put); } f.paint(put); } else { f.paintFront(put); f.labour.paintFront(put); }
   },
   figure(easel, view, w) {
     const f = at(w); if (!f) return false; if (view.kind in PEOPLE) { paintFolk(easel, { ...view, hero: f.hero.x, talking: w.story.ui.screen === 'talk' || f.trade.job?.who === view.kind }); return true; }

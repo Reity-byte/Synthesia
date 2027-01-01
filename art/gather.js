@@ -72,7 +72,7 @@ export const ORES = { med: [S2, S3, W5], zelezo: [S1, B2, B3], stribro: [B2, B4,
   solna: [B2, D2, B5], ledova: [A2, A3, B5], blesk: [A1, A3, F4], mesicni: [P4, A3, B5], srdce: [S1, D1, B5], zebro: [B2, B4, B5], rubin: [S1, F1, S3], topaz: [W3, F3, B5], smaragd: [V1, V4, V6], safir: [P3, A1, A4], ametyst: [P3, P5, D2] };
 const GEMS = new Set(['rubin', 'topaz', 'smaragd', 'safir', 'ametyst', 'ledova', 'solna', 'opal']);
 /** Skála kolem rudy podle dolu: [tělo, plocha, plocha, světlá hrana, tmavá hrana]. */
-const HOST = { hlubina: [P3, P4, B1, B2, P2], koreni: [V1, V2, W2, V4, P2], sluj: [A1, A1, A2, A4, P3] };
+const HOST = { hlubina: [P3, P4, B1, B2, P2], koreni: [V2, V3, W2, V5, P2], sluj: [A1, A1, A2, A4, P3] };
 export const LEVELS = [13, 27, 41];                        // výšky, kam se kope: dole, uprostřed, nahoře
 const veins = new Map();
 function rock(kind, seed, host = 'hlubina') {
@@ -88,13 +88,20 @@ function rock(kind, seed, host = 'hlubina') {
   else if (kind === 'srdce') { for (let j = -20; j < 24; j++) for (let i = -20; i <= 20; i++) { const u = i / 18, v = -j / 18 + .25, q = (u * u + v * v - 1) ** 3 - u * u * v ** 3; if (q < 0) { const s = Math.sin(i * .5 + j * .3) + Math.sin(j * .6 - i * .2); p.px(X + i, Y - 27 + j, i + j < -14 ? h : q > -.06 ? d : s > 1.1 ? h : s < -1 ? d : m); } } for (const [a, b] of [[-14, -40], [13, -41], [-20, -14], [19, -12]]) p.limb(X + a * .7, Y - 27 + (b + 27) * .6, X + a * 1.3, Y + b, 3, 1, d); }
   else LEVELS.forEach((l, n) => { let x = X - 15 + n * 5, y = Y - l + 3; for (let i = 0; i < 24; i++) { const w = 1.4 + Math.sin(i / 24 * Math.PI) * 2.6; for (let j = -w; j <= w; j++) p.over(x | 0, (y + j) | 0, j < -w * .3 ? h : j < w * .4 ? m : d); x += 1.15; y += Math.sin(i * .8 + n * 2) * .8 - .12; } });
   for (let i = 0; i < 12; i++) { const x = X - 26 + r() * 52, y = Y - 5 - r() * 48; p.over(x | 0, y | 0, h); p.over((x | 0) + 1, y | 0, m); p.over(x | 0, (y | 0) + 1, d); }
+  // hrana proti stěně a kameny u paty: žíla stojí na zemi i tam, kde je její skála stejně tmavá jako štola za ní
+  const body = p.d.slice(), solid = (x, y) => x >= 0 && x < 76 && y >= 0 && body[y * 76 + x]; for (let y = 1; y < Y; y++) for (let x = 0; x < 76; x++) if (solid(x, y)) { if (!solid(x, y - 1) || !solid(x - 1, y)) p.px(x, y, hl); else if (!solid(x + 1, y)) p.px(x, y, h2); }
+  for (const [o, a, b] of [[-31, 5, 5], [-23, 6, 4], [-11, 4, 3], [16, 5, 3], [25, 6, 6], [32, 4, 3]]) { const x = X + o + r() * 3 - 1.5; for (let j = -b; j <= 0; j++) { const q = a * Math.sqrt(1 - (j / (b + .6)) ** 2); for (let k = -q; k <= q; k++) p.px((x + k) | 0, (Y + j) | 0, j < -b + 1 || k < -q + 1 ? hl : k > q * .5 ? hd : h1); } }
   p.outline(P1); veins.set(key, p); return p;
 }
 /** o: { spot 0..2 kde se leskne, glow 0..1, aim 0..2 nebo null, cracks [n, n, n], empty, shake, t } */
-export function drawVein(put, kind, seed, x, y, { spot = null, glow = 0, cracks = [0, 0, 0], empty = false, shake = 0, t = 0, host = 'hlubina' } = {}) {
+export function drawVein(put, kind, seed, x, y, { spot = null, glow = 0, cracks = [0, 0, 0], empty = false, shake = 0, t = 0, host = 'hlubina', floor = () => y } = {}) {
   const p = rock(kind, seed, host), X = x - 38 + shake, Y = y - 68, ore = new Set(ORES[kind]);
-  if (empty) { for (let j = 46; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i], cut = 50 + Math.sin(i * .5) * 3 + Math.sin(i * .17) * 4; if (c && j > cut) put(X + i, Y + j, c === P1 && j < 68 ? P1 : ore.has(c) ? P2 : j < cut + 1.5 ? P1 : c, 1); } return; }
-  for (let j = 0; j < 72; j++) for (let i = 0; i < 76; i++) { const c = p.d[j * 76 + i]; if (c) put(X + i, Y + j, c, 1); }
+  // ve svahu se skála ke kraji natáhne nebo zkrátí, aby každý sloupec končil v zemi
+  for (let i = 0; i < 76; i++) {
+    const tall = 69 + clamp(Math.round(floor(x - 38 + i) - y), -20, 20), at = j => Math.min(70, Math.round(j * 69 / tall)), cut = 50 + Math.sin(i * .5) * 3 + Math.sin(i * .17) * 4;
+    for (let j = 0; j <= tall + 1; j++) { const q = at(j), c = p.d[q * 76 + i]; if (!c) continue; if (!empty) put(X + i, Y + j, c, 1); else if (q > cut) put(X + i, Y + j, c === P1 ? P1 : ore.has(c) ? P2 : q < cut + 1.5 ? P1 : c, 1); }
+  }
+  if (empty) return;
   cracks.forEach((n, l) => { for (let k = 0; k < Math.min(3, n); k++) { let a = X + 38 - 6 + k * 7, b = y - LEVELS[l]; for (let i = 0; i < 9 + n * 2; i++) { put(a, b, P1, 1); a += k % 2 ? 1 : -1; b += Math.round(Math.sin(i * 1.7 + k * 2)); } } });
   if (spot === null || glow <= 0) { const k = Math.floor(t * .7 + seed) % 5; if (k < 3 && (t * .7 + seed) % 1 < .22) star(put, X + 30 + k * 6, y - LEVELS[k], 2, ORES[kind][2]); return; }
   const cy = y - LEVELS[spot], cx = X + 38 + Math.round(mix(-9, 9, 1 - glow)), size = glow > .45 ? 5 : glow > .15 ? 3 : 1;        // lesk žílou běží a slábne
@@ -156,15 +163,15 @@ export const kneelPose = t => from({ hy: -5, lean: 7, f: [7, 0], b: [-6, 0], hf:
 
 // ---- výkup ----
 /** Rám s nataženou kůží, stůl z prken, houpající se bažanti. x = levý okraj stolu. */
-export function drawHuntCamp(put, x, y, t, wind) {
+export function drawHuntCamp(put, x, y, t, wind, floor = () => y) {
   const line = (x0, y0, x1, y1, c, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) for (let k = 0; k < w; k++) put(x0 + (x1 - x0) * i / n + k, y0 + (y1 - y0) * i / n, c, 1); };
-  for (const [px, h] of [[100, 46], [140, 46]]) { line(x + px - 1, y, x + px - 1, y - h, P1, 5); line(x + px, y, x + px, y - h, W3, 3); line(x + px, y, x + px, y - h, W4); }
+  for (const [px, h] of [[100, 46], [140, 46]]) { const g = floor(x + px) + 1; line(x + px - 1, g, x + px - 1, y - h, P1, 5); line(x + px, g, x + px, y - h, W3, 3); line(x + px, g, x + px, y - h, W4); }
   line(x + 95, y - 42, x + 147, y - 43, P1, 1); line(x + 95, y - 41, x + 147, y - 42, W4); line(x + 95, y - 40, x + 147, y - 41, W3); line(x + 95, y - 39, x + 147, y - 40, P1);
   for (let j = 0; j < 30; j++) { const w = 13 - Math.sin(j / 30 * Math.PI) * 3 + (j < 4 || j > 26 ? 2 : 0), b = Math.sin(t * 1.6 + j * .12) * wind * 1.6; for (let i = -w; i <= w; i++) put(x + 121 + i + b, y - 37 + j, Math.abs(i) > w - 1.2 ? P1 : Math.abs(i) < 2 ? W3 : (i * 5 + j * 3) % 11 === 0 ? W5 : i < -w * .4 ? W5 : W4, 1); }
   for (const [i, j] of [[-15, -38], [15, -38], [-15, -8], [15, -8]]) line(x + 121 + i * .8, y + j + 2, x + 121 + i * 1.35, y + j, B3);
 }
-export function drawTable(put, x, y, w = 84) {
-  for (const px of [6, w - 10]) for (let j = 0; j < 14; j++) for (let i = -1; i < 5; i++) put(x + px + i, y - 13 + j, i < 0 || i > 3 ? P1 : i < 2 ? W4 : W3, 1);
+export function drawTable(put, x, y, w = 84, floor = () => y) {   // každá noha sahá až na svou zem
+  for (const px of [6, w - 10]) for (let j = 0, n = Math.max(4, Math.round(floor(x + px + 2) - y) + 14); j < n; j++) for (let i = -1; i < 5; i++) put(x + px + i, y - 13 + j, i < 0 || i > 3 ? P1 : i < 2 ? W4 : W3, 1);
   for (let i = 0; i < w; i++) { for (let j = 0; j < 6; j++) put(x + i, y - 18 + j, j === 0 || j === 5 || i === 0 || i === w - 1 ? P1 : j === 1 ? W5 : (i % 29 === 0) ? W2 : (i * 3 + j * 7) % 17 < 2 ? W3 : W4, 1); }
 }
 /** Ulomený stonek na stopě zraněné zvěře. */

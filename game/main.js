@@ -22,6 +22,7 @@ import { CITY } from './city/places.js';
 import { Swap } from './items/swap.js';
 import { Stage } from './stage.js';
 import { Story } from './story.js';
+import { grow, treePoints } from './tree.js';
 import { whoState } from './growth.js';
 import { bookOf } from './book.js';
 import { DEPTHS } from './wilds/depths.js';
@@ -36,12 +37,13 @@ const UI_KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Ar
 const UI_PAD = { interact: 'up', down: 'down', left: 'left', right: 'right', jump: 'confirm', dodge: 'back', pause: 'back' };
 const CROWD = { klid: 'calm', napeti: 'calm', jasot: 'hot', nuda: 'angry' };
 const SOUND_OF = { ulicka: ['ulicka', 'ulicka', null], ohrada: ['ohrada', 'ohrada', 'calm'], mestecko: ['mestecko', 'mestecko', null],
-  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), ...Object.fromEntries(['hvozd', ...Object.keys(DEPTHS)].map(id => { const { place, track, level } = soundOf(id); return [id, [place, track, null, level]]; })) };     // čím hlouběji, tím víc hraje
+  ...Object.fromEntries(['plane', 'les', 'kruh', 'skaly', 'stola', 'doupe', ...Object.keys(CITY)].map(id => [id, [id, id, null]])), bojiste: ['plane', 'skaly', null], zapesti: ['hradby', 'hradby', null], dlan: ['trh', 'trh', null], prsty: ['zvonice', 'zvonice', null],
+  ...Object.fromEntries(['hvozd', 'nema', ...Object.keys(DEPTHS)].map(id => { const { place, track, level } = soundOf(id); return [id, [place, track, null, level]]; })) };     // čím hlouběji, tím víc hraje
 /** Čím mluví lidé z města: [zvuk, výška]. */
 const VOICES = { vorar: ['jira', 1.08], jiskra: ['vrana', 1.3], rytir: ['zvon', 1.3], klin: ['jira', .8], sojka: ['vrana', 1.25], zejdlik: ['dura', .95], brblal: ['cvrcek', .7], stary: ['kvicala', .85], kapuce: ['vrana', .7], host: ['dav', .9], okno: ['dav', 1.1], mechova: ['jira', .92], sudy: ['cvrcek', .8], matlova: ['dura', 1.12], kubat: ['jira', 1.15], tuhyk: ['vrana', 1.1], repka: ['dura', 1.3], klika: ['vrana', .8], ondrej: ['kvicala', .8] };
 Object.assign(T.names, mesto.jmena, vyzvy.jmena, ...SYSTEMS.map(s => s.jmena ?? {})); Object.assign(VOICES, ...SYSTEMS.map(s => s.hlasy ?? {}));
 /** Místa pod širým nebem, kde je slyšet déšť. */
-const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'hvozd', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice']);
+const OPEN_AIR = new Set(['mestecko', 'plane', 'les', 'hvozd', 'kruh', 'skaly', 'hradby', 'trh', 'kovarny', 'vahy', 'zvonice', 'bojiste', 'zapesti', 'dlan', 'prsty']);
 const VOLUME = { music: .8, sfx: 1, amb: 1 };
 
 /** how: storage = kam se ukládá, ready = co udělat po spuštění (ukázky jednotlivých částí). */
@@ -68,9 +70,10 @@ export function start(canvas, how = {}) {
       crowd: mood => { if (stage.crowd === mood) return; stage.crowd = mood; quietly(a => a.setCrowd(game.enemies.some(e => e.kind === 'zvon') && mood !== 'jasot' ? 'hush' : CROWD[mood])); },
       stage: () => stage, place: () => place(),
       townTouch: id => { if (id === 'studna') stage.scene.draw(); },
-      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points),
+      levelUp: (level, gift) => overlay.levelUp(level, gift, () => { sound('hero.levelup'); if (gift && level <= 3) sound('hero.hint', { delay: 1.2 }); }, game.run.today.points, treePoints(game.run)),
+      gift: (title, lines, great) => overlay.gift(title, lines, () => sound(great ? 'hero.blessing' : 'hero.hint')),
       end: data => overlay.end(data),
-      map: () => openMap(), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
+      map: () => openMap(), titled: () => Boolean(overlay.level), discover: spot => stage.thread.found(spot), knot: (x, y) => stage.thread.knot(x, y),
     } });
 
   stage.wilds = story.wilds;
@@ -79,6 +82,7 @@ export function start(canvas, how = {}) {
   // --- události rozhraní ----------------------------------------------------
 
   function setting(key, value) {
+    if (key === 'sfx') quietly(a => a.setVolume('ui', value / SETTINGS.sfx)); // menu, hovory a zvon patří pod Zvuky
     if (VOLUME[key]) quietly(a => a.setVolume(key, VOLUME[key] * value / SETTINGS[key]));
     if (key === 'shake') game.settings.shake = value * (ui.settings.calm ? .2 : 1);
     if (key === 'calm') setting('shake', ui.settings.shake);
@@ -129,6 +133,7 @@ export function start(canvas, how = {}) {
       case 'ui:goal': story.wilds.setGoal(data.goal); return;
       case 'ui:settings': return ui.show('pause', { page: 'settings' });
       case 'ui:setting': setting(data.key, data.value); try { storage.setItem(SETTINGS_KEY, JSON.stringify(ui.settings)); } catch { /* bez uložení */ } return;
+      case 'ui:grow': if (grow(game.run, data.id)) { story.applyMods(); sound('hero.blessing'); game.save(); } return;
       case 'ui:spend': return spend(data.stat);
       case 'ui:returned': return story.returned();
       case 'ui:gameOver': game.loadLevel(alley()); return toMenu();
@@ -264,7 +269,7 @@ export function start(canvas, how = {}) {
     input.captured = ui.screen !== 'hud' || overlay.busy || Boolean(story.activity);
     pending += game.advanceClock(dt);
     try { while (pending >= STEP) { pending -= STEP; game.step(input); } } catch (err) { recover(err); }
-    swap.update(dt); story.update(dt); overlay.update(dt, ui.screen === 'hud');
+    swap.update(dt); story.update(dt); overlay.update(dt, ui.screen === 'hud' && (overlay.level?.t > 0 || !stage.thread.title));     // jméno místa a nová úroveň přes sebe nesmí
     if (game.mode !== 'paused') { story.activity?.update?.(dt); stage.update(dt); }
     refresh();
     ui.update(dt, state, { confirm: ui.screen === 'hud' ? held.has('Enter') : held.size > 0 });

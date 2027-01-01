@@ -25,7 +25,7 @@ const WHO = data.ucitele, NODES = ucitele.dialogy, STYLES = Object.keys(SCHOOLS)
 function visit(place) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input(), said = [];
   const ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
   const run = (seconds, each) => { for (let t = 0; t < seconds; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (story.barkState && said.at(-1) !== story.barkState.text) said.push(story.barkState.text); each?.(); } };
   const talk = (...picks) => { let id = ui.talk.start; const seen = [id]; while (id[0] !== '@') { const n = NODES[id], { vars } = ui.talk, open = (n.volby ?? []).filter(o => check(o.kdyz, vars)), o = open.find(q => picks.some(p => q.text.includes(p))) ?? open.at(-1); id = o?.do ?? n.do; if (o) picks = picks.filter(p => !o.text.includes(p)); if (id[0] === '@') { ui.screen = 'hud'; story.go(id); if (ui.screen !== 'talk') return seen; id = ui.talk.start; } seen.push(id); } return seen; };
   story.begin('normal'); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);

@@ -3,6 +3,7 @@ import { C } from './palette.js';
 import { POSES, blend } from './rig.js';
 import { ARENA_BODIES } from './arena.js';
 import { DEEP_BODIES, deepLights } from './deepspells.js';
+import { CULT_BODIES } from './cult.js';
 const { F1, F2, F3, F4, P1, P2, V4, W1, W2, W3, W4, W5, B1, B2, B3, B4, B5, X1, X2 } = C;
 const RAW = 3, TAU = Math.PI * 2, out = k => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
 
@@ -54,7 +55,7 @@ function roots(easel, v, t) {
   for (const [o, s, l] of [[-9, .75, -4], [8, .85, 5], [0, 1, 2], [-4, .55, -7], [12, .5, 6]]) for (const pass of [2, 1]) for (let j = 0; j < h * s; j++) { const u = j / (v.h * s), r = (1 - u) * 3.4 + (pass > 1 ? 1 : 0), X = x + o + l * u * u * 1.6 + Math.sin(j * .3 + o) * 1.2; for (let i = -r; i <= r; i++) easel.put(X + i, y - j, pass > 1 ? P1 : i < 0 ? W2 : u > .85 ? B4 : j % 7 === 0 ? V4 : W3, 4); }
 }
 const DRAW = {
-  ...ARENA_BODIES, ...DEEP_BODIES,
+  ...ARENA_BODIES, ...DEEP_BODIES, ...CULT_BODIES,
   kruh: circle, koreny: roots,
   /** Ticho: tenká slupka, na které zvuk zhasíná. Celé slovo je prstenec, co se rozletí. */
   ticho(easel, v, t) {

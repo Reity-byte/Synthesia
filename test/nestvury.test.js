@@ -1,4 +1,5 @@
 // Nestvůry, bandité a první magie. Jádro je skutečné, rozhraní jen přikyvuje.
+import kult from '../design/kult.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../design/nestvury.json' with { type: 'json' };
@@ -19,7 +20,7 @@ import { PLACES, SITES } from '../game/wilds/places.js';
 export function outside(place, x, { minutes = 700, coins = 40, magic = false, seed = 5 } = {}) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed }), input = new Input();
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   const run = (s, each) => { for (let t = 0; t < s; t += 1 / 60) { each?.(); let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   story.begin('normal'); Object.assign(game.run.today.flags, { stage: 'konec', zvon_porazen: true, zvon_osud: 'spojenec' }); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1); story.go('@venek_papir');
   if (magic) game.run.keep.magie = 'jiskra'; Object.assign(game.run.today, { coins, minutes }); story.wilds.go(place, x); run(.4);
@@ -32,7 +33,7 @@ test('rozhovory drží pohromadě a vejdou se', () => {
   const words = [...Object.values(all).flatMap(d => [...d.radky.map(r => r.text), ...(d.volby ?? []).map(o => o.text)]), ...Object.values(data.pokrik).flat(), ...data.napoveda, data.napoveda_nabiti];
   for (const w of words) { for (const ch of w) if (ch.trim() && ch !== '?') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${w}: ${ch}`); assert.ok(!/[—–]/.test(w), w); }
   for (const list of Object.values(data.korist)) for (const [id, chance, n] of list) assert.ok(MATERIALS[id] && chance > 0 && chance <= 1 && n > 0, id);
-  for (const kind of Object.keys(WILD_ENEMIES)) assert.ok(data.xp[kind] > 0, kind);
+  for (const kind of Object.keys(WILD_ENEMIES)) assert.ok(data.xp[kind] > 0 || kult.xp[kind] >= 0, kind);
 });
 test('každý útok má vlastní nápřah a barva záblesku sedí s tím, jestli jde krýt', () => {
   for (const [kind, def] of Object.entries(WILD_ENEMIES)) {
@@ -156,7 +157,7 @@ test('Truhlík spí jako truhla, dokud nepřijdeš blízko nebo do něj neprašt
   const w = field('mimik', 200); w.e.hurtBy(5, w.p); w.run(.3); assert.notEqual(w.e.state, 'sleep');
 });
 test('každá střela i znamení nových nestvůr mají kresbu a ork bere groše, ne život', async () => {
-  const { DEEP_BODIES } = await import('../art/deepspells.js'), { paintSpell } = await import('../art/spells.js'); assert.equal(typeof paintSpell, 'function');
-  for (const [id, m] of Object.entries(WILD_MOVES)) for (const kind of [m.throw?.kind, m.sigil?.kind]) if (kind && !['kruh', 'koreny', 'bludicka', 'kamen', 'sipka', 'prach'].includes(kind)) assert.ok(DEEP_BODIES[kind], `${id}: ${kind}`);
+  const { CULT_BODIES } = await import('../art/cult.js'), { DEEP_BODIES } = await import('../art/deepspells.js'), { paintSpell } = await import('../art/spells.js'); assert.equal(typeof paintSpell, 'function');
+  for (const [id, m] of Object.entries(WILD_MOVES)) for (const kind of [m.throw?.kind, m.sigil?.kind]) if (kind && !['kruh', 'koreny', 'bludicka', 'kamen', 'sipka', 'prach'].includes(kind)) assert.ok(DEEP_BODIES[kind] ?? CULT_BODIES[kind], `${id}: ${kind}`);
   assert.equal(ALL.ork.defeat, 'knockout');
 });

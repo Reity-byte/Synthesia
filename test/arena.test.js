@@ -20,7 +20,7 @@ import data from '../design/arena.json' with { type: 'json' };
 function visit() {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input(), said = [];
   const ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
   const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (story.barkState && said.at(-1) !== story.barkState.text) said.push(story.barkState.text); } };
   const converse = (...picks) => { let id = ui.talk.start; const { vars } = ui.talk; while (id[0] !== '@') { const n = data.dialogy[id], open = (n.volby ?? []).filter(o => check(o.kdyz, vars)), o = open.find(q => picks.some(p => q.text.includes(p) || q.do === p)) ?? open.at(-1); id = o?.do ?? n.do; if (o) picks = picks.filter(p => !o.text.includes(p)); } ui.screen = 'hud'; story.go(id); return id; };
   story.begin('normal'); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1);

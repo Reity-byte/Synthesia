@@ -1,0 +1,2302 @@
+{
+ "verze": 1,
+ "poznamka": "Válka o Pole beze jména a město Dlaň. Pravidla jsou v game/war/, místa v game/war/places.js. slyset čte game/city/index.js.",
+ "cisla": {
+  "plat": 40,
+  "plat_duvera": 8,
+  "plat_max": 88,
+  "nosne": 9,
+  "zaloha": 20,
+  "bedna": 48,
+  "bedna_nouze": 12,
+  "nocleh": 6,
+  "lecba": 5,
+  "uplatek": 10,
+  "pole": 300,
+  "dluhy": 400,
+  "listina": 250,
+  "mir": 80,
+  "slava": 120,
+  "najem": {
+   "panstvi": 16,
+   "bohatstvi": 22,
+   "podsveti": 18
+  },
+  "najem_dni": 6,
+  "xp": {
+   "zakopnik": 48,
+   "zved": 52,
+   "prapor": 180,
+   "bitva": 110,
+   "raneny": 26,
+   "bedna": 40,
+   "den": 120,
+   "listina": 160,
+   "konec": 520
+  }
+ },
+ "jmena": {
+  "hrazna": "Hejtmanka Hrázná",
+  "kyselo": "Hejtman Kyselo",
+  "siska": "Kaprál Šiška",
+  "mour": "Desátník Mour",
+  "jalovec": "Felčar Jalovec",
+  "raneny": "Raněný",
+  "zved": "Zvěd",
+  "belka": "Rychtářka Bělka",
+  "cara": "Čára",
+  "dvojak": "Dvoják",
+  "vrba": "Písmák Vrba",
+  "matej": "Hluchý Matěj",
+  "sepot": "",
+  "zakopnik": "Zákopník"
+ },
+ "dvere": {
+  "lazaret": "Lazaret",
+  "nocleh": "U Čáry života",
+  "radnice": "Radnice",
+  "kram": "Dvojákův krám",
+  "archiv": "Archiv",
+  "vyhled": "Vylézt na Prostředník"
+ },
+ "znacky": {
+  "siska": [
+   "bojiste",
+   430,
+   "Modrý zákop",
+   "tabor"
+  ],
+  "mour": [
+   "bojiste",
+   2330,
+   "Šedý zákop",
+   "tabor"
+  ],
+  "lazaret": [
+   "bojiste",
+   2596,
+   "Lazaret",
+   "ohen"
+  ],
+  "brana": [
+   "zapesti",
+   620,
+   "Hejtmani",
+   "hvezda"
+  ],
+  "nocleh": [
+   "dlan",
+   470,
+   "U Čáry života",
+   "dum"
+  ],
+  "radnice": [
+   "dlan",
+   1080,
+   "Radnice",
+   "hvezda"
+  ],
+  "dvojak": [
+   "dlan",
+   1640,
+   "Dvoják",
+   "obchod"
+  ],
+  "archiv": [
+   "prsty",
+   560,
+   "Archiv",
+   "hvezda"
+  ],
+  "matej": [
+   "prsty",
+   1290,
+   "Hluchý Matěj",
+   "otaznik"
+  ]
+ },
+ "hlasky": {
+  "prvni_pole": "Tráva po pás a v ní helmy. Tady se nikdo nikoho neptá na jméno.",
+  "prvni_dlan": "To není hora. To jsou prsty.",
+  "smlouva": "Mám podpis na den. Nit ví, kde se hlásit.",
+  "vlna": [
+   "Lezou z příkopu!",
+   "Druhá vlna!",
+   "Poslední. A nejhorší."
+  ],
+  "nesu": "Je lehčí, než vypadal. To není dobře.",
+  "donesen": [
+   "Polož ho sem. Pomalu.",
+   "Další. Dobře. Dej mi vodu.",
+   "To byli všichni. Dneska."
+  ],
+  "ruce": "Mám plné ruce.",
+  "duvod": [
+   "Most. Dobře. Zapamatuju si to.",
+   "To jsou dva důvody a ani jeden stejný.",
+   "Tři důvody. Buď lžou všichni, nebo to nikdo neví."
+  ],
+  "kopu": "Kořen. Kámen. Kořen. Železo.",
+  "hlidka_pryc": "Šel dál. Oba jsme si oddychli.",
+  "bedna": "Těžká. Voní po chlebu.",
+  "prodano": "Ani nepočkali, až otevřu víko.",
+  "bedna_ztracena": "Bedna zůstala v blátě. Záloha taky.",
+  "vyhled": "Teď vím, jak ta ruka leží.",
+  "lecba": "Zase držím pohromadě.",
+  "najem": "Pole nese. Je to divný pocit.",
+  "najem_nic": "Zatím nic. Prý zítra.",
+  "utek": "Odešel jsem z bitvy. Bitva si toho nevšimla.",
+  "zvon": "Zvoní. A nikomu nic nebere.",
+  "sepot": [
+   "Dej mi ho… už ho nepotřebuje…",
+   "Poslední den je nejsladší…"
+  ]
+ },
+ "mapa_ukoly": {
+  "smlouva": [
+   "Bitva o pole",
+   "Hlásit se u zákopu a vydržet tři vlny."
+  ],
+  "bitva": [
+   "Kdo dá den?",
+   "Obě strany berou lidi na den. Platí {valka_plat}."
+  ],
+  "raneni": [
+   "Ranění v poli",
+   "Donést je pod plachtu k Jalovcovi."
+  ],
+  "bedna": [
+   "Bedna obilí",
+   "Prodat v zákopu. Kdo prohrává, platí líp."
+  ],
+  "kseft": [
+   "Dvoják hledá nosiče",
+   "Záloha dvacet, zisk podle hladu."
+  ],
+  "duvody": [
+   "Proč se vlastně bijou?",
+   "Každý říká něco jiného. Mám {valka_duvodu} ze 3 důvodů."
+  ],
+  "archiv": [
+   "Zeptat se kroniky",
+   "Písmák Vrba, Prostředník."
+  ],
+  "matej": [
+   "Kdo neslyšel zvon",
+   "Hluchý Matěj ve čtvrti Prsty."
+  ],
+  "lipa": [
+   "Třetí kořen odspoda",
+   "Kopat pod lípou uprostřed pole."
+  ],
+  "rychta": [
+   "Listina pod kabátem",
+   "Ukázat ji rychtářce Bělce."
+  ],
+  "sraz": [
+   "Schůzka u lípy",
+   "Hejtmani čekají. Co jim řeknu?"
+  ]
+ },
+ "dialogy": {
+  "valka.hrazna": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Vilma Hrázná, hejtmanka Sedmibrodu. Kalamář je náš, brk je jejich.",
+     "kdyz": "valka_poprve"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Vítej v bráně, kterou držíme my. A oni. Je to složitý.",
+     "kdyz": "valka_poprve"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "{prezdivka}. Pole se pohnulo k nám. O tři kroky, ale pohnulo.",
+     "kdyz": "!valka_poprve&&!valka_konec&&valka_fronta>0"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "{prezdivka}. Ustupujeme. Říkáme tomu hluboká obrana.",
+     "kdyz": "!valka_poprve&&!valka_konec&&valka_fronta<0"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "{prezdivka}. Pole stojí. Už podruhý v tomhle týdnu.",
+     "kdyz": "!valka_poprve&&!valka_konec&&valka_fronta==0"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Vyhráli jsme. Teď nevím, kam s těma lopatama.",
+     "kdyz": "valka_konec==modra"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Prohráli jsme. Kyselo mi nechal stůl. Prej je zvyklej, že sedím naproti.",
+     "kdyz": "valka_konec==seda"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Mám papír, že nemám nepřítele. Pověsila jsem si ho nad postel.",
+     "kdyz": "valka_konec&&valka_konec!=modra&&valka_konec!=seda"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vezmete mě na dnešek?",
+     "do": "valka.hrazna.smlouva",
+     "kdyz": "!valka_konec&&!valka_smlouva&&!valka_hotovo"
+    },
+    {
+     "text": "Kvůli čemu se bijete?",
+     "do": "valka.hrazna.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Co je Popelec zač?",
+     "do": "valka.hrazna.popelec"
+    },
+    {
+     "text": "Kdo tady vlastně velí?",
+     "do": "valka.hrazna.veli",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Nic. Jdu dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.hrazna.smlouva": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Co od tý války chceš? Každej, kdo podepíše, něco chce."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Aby si mě pamatovali.",
+     "kdyz": "prani==jilec"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Tak si stoupni, kde je vidět. A dýchej.",
+     "kdyz": "prani==jilec"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kousek země.",
+     "kdyz": "prani==klic"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Tady ho každej dostane. Většinou dva metry.",
+     "kdyz": "prani==klic"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Vidět, jak se rozbíjej dobrý věci. A opravit je.",
+     "kdyz": "prani==hrebik"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Lopaty jsou támhle. Začni.",
+     "kdyz": "prani==hrebik"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Groše.",
+     "kdyz": "prani==gros"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Konečně někdo normální.",
+     "kdyz": "prani==gros"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Vyhrát. Je mi jedno za koho.",
+     "kdyz": "prani==kostka"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "To neříkej nahlas. Ale piš.",
+     "kdyz": "prani==kostka"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Vědět, proč začala.",
+     "kdyz": "prani==strep"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "To bych taky ráda.",
+     "kdyz": "prani==strep"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Hlas se u Šišky, náš konec pole. Tři vlny a jdeš domů. Dneska platím {valka_plat}."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Podepíšu. (bojovat dnes za modré)",
+     "do": "@valka_smlouva_modra"
+    },
+    {
+     "text": "Ještě si to rozmyslím.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.hrazna.duvod": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Kvůli mostu. Popelec nám ho spálil."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Kterej most?"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "No… ten. Před mojí dobou. Ptej se dědy, ten byl u toho. Umřel."
+    }
+   ],
+   "do": "@valka_duvod_most"
+  },
+  "valka.hrazna.popelec": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Království na východě. Hory, co čadí, a lidi, co kvůli tomu mluví krátce."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Král je starej, princ mladej a popel padá na oba."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Chtějí řeku. Teda myslím. Já bych na jejich místě chtěla řeku."
+    }
+   ],
+   "do": "valka.hrazna"
+  },
+  "valka.hrazna.veli": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Do poledne já, po poledni Kyselo. O polednách se bijeme o hodiny."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Město patří samo sobě. Rychtářka Prstýnková nám oběma účtuje nájem."
+    }
+   ],
+   "do": "valka.hrazna"
+  },
+  "valka.kyselo": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Hejtman Kyselo. Popelec. Podpis sem, stížnosti tam.",
+     "kdyz": "valka_poprve_k"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Tam je koš.",
+     "kdyz": "valka_poprve_k"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Couváme. Pole je hnusný, ať si ho mají.",
+     "kdyz": "!valka_poprve_k&&!valka_konec&&valka_fronta>0"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Postupujeme. Lidi se usmívaj. Nelíbí se mi to.",
+     "kdyz": "!valka_poprve_k&&!valka_konec&&valka_fronta<0"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Stojíme. Stání mi jde.",
+     "kdyz": "!valka_poprve_k&&!valka_konec&&valka_fronta==0"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Prohra. Aspoň něco skončilo.",
+     "kdyz": "valka_konec==modra"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Výhra. Hrázná nemluví. Je tu ticho. Nelíbí se mi to.",
+     "kdyz": "valka_konec==seda"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Mír. Posílám domů dvě stě lidí. Zapomněl jsem jim říct kudy.",
+     "kdyz": "valka_konec&&valka_konec!=modra&&valka_konec!=seda"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Berete lidi na den?",
+     "do": "valka.kyselo.smlouva",
+     "kdyz": "!valka_konec&&!valka_smlouva&&!valka_hotovo"
+    },
+    {
+     "text": "Kvůli čemu se bijete?",
+     "do": "valka.kyselo.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Proč sedíte s nepřítelem u jednoho stolu?",
+     "do": "valka.kyselo.stul"
+    },
+    {
+     "text": "Nic. Jdu dál.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.kyselo.smlouva": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Umíš držet lopatu?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Umím ji dostat přes hlavu."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "To je pokročilej kurz. Hlas se u Moura, východní zákop. Platím {valka_plat}."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Podepíšu. (bojovat dnes za šedé)",
+     "do": "@valka_smlouva_seda"
+    },
+    {
+     "text": "Radši ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.kyselo.duvod": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Princezna. Sedmibrod nám ji unes."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Jak se jmenovala?"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "…"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Dobrá otázka. Nelíbí se mi."
+    }
+   ],
+   "do": "@valka_duvod_princezna"
+  },
+  "valka.kyselo.stul": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Stůl je jeden. Brána je jedna. Válka je venku, tady je papírování."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Hrázná hází moc cukru do čaje. To je celý, co o ní vím. Za jedenáct let."
+    }
+   ],
+   "do": "valka.kyselo"
+  },
+  "valka.siska": {
+   "radky": [
+    {
+     "kdo": "siska",
+     "text": "Kaprál Šiška. Tohle je zákop, tohle je bláto, tohle jsem já.",
+     "kdyz": "!valka_konec&&valka_smlouva!=modra&&!valka_bedna"
+    },
+    {
+     "kdo": "siska",
+     "text": "Ty jsi dneska jejich. Tak přijď zejtra, ať tě nemusím praštit.",
+     "kdyz": "!valka_konec&&valka_smlouva==seda&&!valka_hotovo"
+    },
+    {
+     "kdo": "siska",
+     "text": "Jsi náš. Támhle lezou. Až řekneš, jdeme.",
+     "kdyz": "!valka_konec&&valka_smlouva==modra&&!valka_hotovo"
+    },
+    {
+     "kdo": "siska",
+     "text": "Dneska dost. Teď přijde ta část, kde se čeká.",
+     "kdyz": "!valka_konec&&valka_hotovo"
+    },
+    {
+     "kdo": "siska",
+     "text": "Cítím obilí. Prosím tě, řekni, že je to obilí.",
+     "kdyz": "!valka_konec&&valka_bedna"
+    },
+    {
+     "kdo": "siska",
+     "text": "Ta lopata umí i záhony. Kdo by to řek.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Jdeme na to.",
+     "do": "@valka_boj",
+     "kdyz": "!valka_konec&&valka_smlouva==modra&&!valka_hotovo"
+    },
+    {
+     "text": "Beru dnešek za vás. ({valka_plat})",
+     "do": "@valka_smlouva_modra",
+     "kdyz": "!valka_konec&&!valka_smlouva&&!valka_hotovo"
+    },
+    {
+     "text": "Bedna od Dvojáka. ({cena_modra})",
+     "do": "@valka_prodat_modra",
+     "kdyz": "valka_bedna"
+    },
+    {
+     "text": "Proč tu vlastně jsi?",
+     "do": "valka.siska.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Co ten strom uprostřed?",
+     "do": "valka.siska.lipa"
+    },
+    {
+     "text": "Drž se.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.siska.duvod": {
+   "radky": [
+    {
+     "kdo": "siska",
+     "text": "Kvůli tátovi. Von tu byl kvůli svýmu tátovi."
+    },
+    {
+     "kdo": "siska",
+     "text": "Prej jim kdysi někdo ukrad krávu. Celou válku kvůli krávě!"
+    },
+    {
+     "kdo": "siska",
+     "text": "Já bych ji vrátil."
+    }
+   ],
+   "do": "@valka_duvod_krava"
+  },
+  "valka.siska.lipa": {
+   "radky": [
+    {
+     "kdo": "siska",
+     "text": "Lípa. Na tu se nestřílí. Nevím proč, prostě ne."
+    },
+    {
+     "kdo": "siska",
+     "text": "Voni na ni taky nestřílej. V noci tam ale chodí ti v kápích a něco sbíraj.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "siska",
+     "text": "Od mrtvejch. Ale ne boty.",
+     "kdyz": "!valka_konec"
+    }
+   ],
+   "do": "valka.siska"
+  },
+  "valka.mour": {
+   "radky": [
+    {
+     "kdo": "mour",
+     "text": "Desátník Mour. Pozor, šlapeš mi do polívky.",
+     "kdyz": "!valka_konec&&valka_smlouva!=seda&&!valka_bedna"
+    },
+    {
+     "kdo": "mour",
+     "text": "Modrej podpis. Fuj. Zejtra je taky den.",
+     "kdyz": "!valka_konec&&valka_smlouva==modra&&!valka_hotovo"
+    },
+    {
+     "kdo": "mour",
+     "text": "Náš. Výborně. Máš hlad? My taky. Řekni a vyrážíme.",
+     "kdyz": "!valka_konec&&valka_smlouva==seda&&!valka_hotovo"
+    },
+    {
+     "kdo": "mour",
+     "text": "Dneska už nikdo nikam nejde. Polívka.",
+     "kdyz": "!valka_konec&&valka_hotovo"
+    },
+    {
+     "kdo": "mour",
+     "text": "Ta bedna voní. Neříkej jim, že brečím.",
+     "kdyz": "!valka_konec&&valka_bedna"
+    },
+    {
+     "kdo": "mour",
+     "text": "Vařím pro obě strany. Modrý chtěj víc soli.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Vyrážíme.",
+     "do": "@valka_boj",
+     "kdyz": "!valka_konec&&valka_smlouva==seda&&!valka_hotovo"
+    },
+    {
+     "text": "Beru dnešek za vás. ({valka_plat})",
+     "do": "@valka_smlouva_seda",
+     "kdyz": "!valka_konec&&!valka_smlouva&&!valka_hotovo"
+    },
+    {
+     "text": "Bedna od Dvojáka. ({cena_seda})",
+     "do": "@valka_prodat_seda",
+     "kdyz": "valka_bedna"
+    },
+    {
+     "text": "Proč tu vlastně jsi?",
+     "do": "valka.mour.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Co ten strom uprostřed?",
+     "do": "valka.mour.lipa"
+    },
+    {
+     "text": "Dobrou chuť.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.mour.duvod": {
+   "radky": [
+    {
+     "kdo": "mour",
+     "text": "Urazili nám krále. Řekli mu… no, něco vošklivýho."
+    },
+    {
+     "kdo": "mour",
+     "text": "Nikdo to nechce zopakovat. Myslím, že to nikdo neví."
+    }
+   ],
+   "do": "@valka_duvod_urazka"
+  },
+  "valka.mour.lipa": {
+   "radky": [
+    {
+     "kdo": "mour",
+     "text": "Děda říkal, že se pod ní jednou tancovalo. Obě barvy dohromady."
+    },
+    {
+     "kdo": "mour",
+     "text": "Děda taky říkal, že mluví s kozou."
+    }
+   ],
+   "do": "valka.mour"
+  },
+  "valka.jalovec": {
+   "radky": [
+    {
+     "kdo": "jalovec",
+     "text": "Felčar Jalovec. Pod plachtou není modrej ani šedej. Je jen kdo teče a kdo ne.",
+     "kdyz": "!valka_konec&&valka_nosil==0"
+    },
+    {
+     "kdo": "jalovec",
+     "text": "Ty ruce znám. Včera někoho donesly.",
+     "kdyz": "!valka_konec&&valka_nosil>0"
+    },
+    {
+     "kdo": "jalovec",
+     "text": "Prázdný stany. Třicet let jsem se na to těšil a teď se nudím.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Co můžu udělat?",
+     "do": "valka.jalovec.prace",
+     "kdyz": "!valka_konec&&valka_ranenych<3"
+    },
+    {
+     "text": "Další už venku nejsou?",
+     "do": "valka.jalovec.dost",
+     "kdyz": "!valka_konec&&valka_ranenych>=3"
+    },
+    {
+     "text": "Kvůli čemu ta válka je?",
+     "do": "valka.jalovec.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Hodně sil.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.jalovec.prace": {
+   "radky": [
+    {
+     "kdo": "jalovec",
+     "text": "V poli ležej tři. Hoď je na záda a přines. S raněným v náručí tě nikdo mlátit nebude."
+    },
+    {
+     "kdo": "jalovec",
+     "text": "Teda… slušnej člověk ne. Dostaneš {nosne} za každýho. Víc nemám, obvazy žerou."
+    }
+   ],
+   "do": "@valka_nosit"
+  },
+  "valka.jalovec.dost": {
+   "radky": [
+    {
+     "kdo": "jalovec",
+     "text": "Dneska ne. Zejtra ano. To je na tom to nejhorší."
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.jalovec.duvod": {
+   "radky": [
+    {
+     "kdo": "jalovec",
+     "text": "Ptal jsem se jich. Každýho, co tu ležel. Dvě stě lidí, dvě stě důvodů."
+    },
+    {
+     "kdo": "jalovec",
+     "text": "Kdyby to byla nemoc, řeknu, že si to vymejšlej v horečce."
+    }
+   ],
+   "do": "@valka_duvod_horecka"
+  },
+  "valka.raneny": {
+   "radky": [
+    {
+     "kdo": "raneny",
+     "text": "Hele. Nebe má dneska dvě barvy. Jako my."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Mlč a chyť se mě kolem krku."
+    }
+   ],
+   "do": "@valka_zvednout"
+  },
+  "valka.hlidka": {
+   "radky": [
+    {
+     "kdo": "zved",
+     "text": "Stát! Co je v bedně?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Druhá strana. A já nesu jídlo té první."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Obvazy pro Jalovce. (20 % obsahu)",
+     "do": "@valka_hlidka_podil"
+    },
+    {
+     "text": "Tady máš na zapomnění. (10 grošů)",
+     "do": "@valka_hlidka_uplatek",
+     "kdyz": "grose>=10"
+    },
+    {
+     "text": "[Vzpomínka] Tvůj desátník ti dluží boty. Mlčím a ty taky.",
+     "do": "@valka_hlidka_znam",
+     "kdyz": "valka_hlidku_znam"
+    },
+    {
+     "text": "Přijď si pro ni.",
+     "do": "@valka_hlidka_boj"
+    }
+   ]
+  },
+  "valka.sraz": {
+   "radky": [
+    {
+     "kdo": "jalovec",
+     "text": "Ležíš. Dýcháš. To je v téhle čtvrti skoro šlechtickej titul."
+    },
+    {
+     "kdo": "jalovec",
+     "text": "Bitva doběhla bez tebe. Obě strany tvrdí, že vyhrály."
+    }
+   ],
+   "do": "@valka_vstat"
+  },
+  "valka.boj.vyhra": {
+   "radky": [
+    {
+     "kdo": "siska",
+     "text": "Stáhli se! Vidíš? Tamhleten kopeček je náš!",
+     "kdyz": "valka_smlouva==modra"
+    },
+    {
+     "kdo": "siska",
+     "text": "Byl náš i v úterý. Ale dneska je náš víc.",
+     "kdyz": "valka_smlouva==modra"
+    },
+    {
+     "kdo": "mour",
+     "text": "Utíkaj. Výborně. Nikdo mi nešláp do polívky.",
+     "kdyz": "valka_smlouva==seda"
+    },
+    {
+     "kdo": "mour",
+     "text": "Pole je naše. Do zejtřka určitě.",
+     "kdyz": "valka_smlouva==seda"
+    }
+   ],
+   "do": "@valka_vyplata"
+  },
+  "valka.vitez.modra": {
+   "radky": [
+    {
+     "kdo": "siska",
+     "text": "Oni… balej. Oni balej! Celej zákop!"
+    },
+    {
+     "kdo": "siska",
+     "text": "Vyhráli jsme! Co se teď dělá? Co se dělá, když je konec?"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Nikdo neodpověděl. Na druhé straně nechali hrnec polívky. Ještě byla teplá."
+    }
+   ],
+   "do": "@valka_konec_modra"
+  },
+  "valka.vitez.seda": {
+   "radky": [
+    {
+     "kdo": "mour",
+     "text": "Šiška odchází. Zamával mi. Proč mi zamával?"
+    },
+    {
+     "kdo": "mour",
+     "text": "Vyhráli jsme. Polívku. Všem. I těm, co odešli, dokud vidíme jejich záda."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Vyhráli jsme válku, o které nikdo neví, proč byla."
+    }
+   ],
+   "do": "@valka_konec_seda"
+  },
+  "valka.lipa": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Stará lípa. Kolem ní nikdo nikdy nekopal. Šípy se jí vyhýbají.",
+     "kdyz": "!valka_matej"
+    },
+    {
+     "kdo": "mysl",
+     "text": "V kůře je otisk pečeti. Vosk vytek dávno, tvar zůstal.",
+     "kdyz": "!valka_matej"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Matěj ukazoval na kořeny. Tady.",
+     "kdyz": "valka_matej&&!valka_listina"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Díra je zahrabaná. Listina je jinde.",
+     "kdyz": "valka_listina&&!valka_konec&&!valka_svolano"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Přijdou. Nebo nepřijdou. Mám listinu a lopatu.",
+     "kdyz": "valka_svolano&&!valka_konec"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kvete. Přitom je jiná roční doba.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kopat.",
+     "do": "@valka_kopat",
+     "kdyz": "valka_matej&&!valka_listina&&!valka_konec"
+    },
+    {
+     "text": "[Vzpomínka] Kopat rovnou pod třetím kořenem.",
+     "do": "@valka_kopat",
+     "kdyz": "valka_lipu_znam&&!valka_matej&&!valka_listina&&!valka_konec"
+    },
+    {
+     "text": "Nechat ji být.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.lipa.nalez": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Železná krabička. Uvnitř kůže, na kůži písmo."
+    },
+    {
+     "kdo": "mysl",
+     "text": "„Sedmibrod a Popelec skládají zbraně. Dnes, zítra i potom.“ Dvě pečeti."
+    },
+    {
+     "kdo": "mysl",
+     "text": "A třetí podpis. Svědek. Jméno je rozmazané, jako by ho někdo snědl."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Ten tah písma… znám ho.",
+     "kdyz": "prani==strep"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Oni už mír podepsali. A pak ten den všichni zapomněli."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Tohle patří rychtářce. Do ruky, ne do schránky."
+    }
+   ],
+   "do": "@valka_listina"
+  },
+  "valka.lipa.sraz": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Rychtářka psala, že jde o život. Kyselo, jestli je to zas ten nájem…"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Já platil."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tohle leželo pod kořeny. Přečtěte si to."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "To je pečeť Sedmibrodu. A tohle je… to je moje bába."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Můj děd. Podpis má křivej. Vždycky měl."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Oba se dívají na mě. Dva zákopy taky. Takové ticho tu ještě nebylo."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Válka skončila. Jen vám to nikdo neřek. (mír)",
+     "do": "@valka_konec_mir"
+    },
+    {
+     "text": "[Sláva] Ať to dneska vidí všichni. Postavte proti mně svoje nejlepší.",
+     "do": "@valka_souboj",
+     "kdyz": "prani==jilec"
+    },
+    {
+     "text": "[Panství] Pole nikdo nechce. Já ho koupím. (300 grošů)",
+     "do": "@valka_konec_panstvi",
+     "kdyz": "prani==klic&&grose>=300"
+    },
+    {
+     "text": "[Dílo] Dejte mi ty lopaty a meče. Bude z nich zvon.",
+     "do": "@valka_konec_dilo",
+     "kdyz": "prani==hrebik&&kusu>=3"
+    },
+    {
+     "text": "[Bohatství] Koupil jsem dluhy obou armád. Teď velím já. (400 grošů)",
+     "do": "@valka_konec_bohatstvi",
+     "kdyz": "prani==gros&&grose>=400"
+    },
+    {
+     "text": "[Podsvětí] Dvoják mi ukázal knihu. Jste v ní oba.",
+     "do": "@valka_konec_podsveti",
+     "kdyz": "prani==kostka&&valka_kseft>=2"
+    },
+    {
+     "text": "[Pravda] Ten třetí podpis je můj.",
+     "do": "valka.pravda",
+     "kdyz": "prani==strep"
+    },
+    {
+     "text": "Listina má cenu. Kdo dá víc, ať si ji spálí. (250 grošů)",
+     "do": "@valka_prodat_listinu"
+    },
+    {
+     "text": "Ještě ne. Zítra tady.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.pravda": {
+   "radky": [
+    {
+     "kdo": "hrdina",
+     "text": "Napište stejnou větu, dejte mi brk. Vidíte? Stejné písmo."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Tomu je čtyřicet let. Tobě je dvacet."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Byl{|a} jsem u toho. Večer jsem umřel{|a}. A ten den někdo snědl i s mírem."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Nelíbí se mi to. Ale věřím tomu. To se mi nelíbí nejvíc."
+    },
+    {
+     "kdo": "sepot",
+     "text": "Cinkáš, maličk{ý|á}. Už tenkrát jsi cinkal{|a}."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Kdo to řekl? Oni nic neslyšeli."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Skončete to. Tentokrát to někdo zapíše."
+    }
+   ],
+   "do": "@valka_konec_pravda"
+  },
+  "valka.konec.mir": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Moje bába to podepsala a já… jedenáct let… Kyselo, máte ještě ten čaj?"
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Mám. Bez cukru."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Oba si sundali rukavice. Na poli někdo zahodil lopatu. Pak druhý. Znělo to jako déšť."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.slava": {
+   "radky": [
+    {
+     "kdo": "dav",
+     "text": "Slyšíš je? Oba zákopy volaj jedno jméno!"
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Takhle se na nás nikdo nedíval ani v první bitvě."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Podepíšu. Kdo by po tomhle ještě bojoval."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Budou si mě pamatovat. Modří i šedí. A stejnou větou."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.panstvi": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Prodat bitevní pole. To jsem v žádný příručce nečet."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Kdo sem vleze se zbraní, leze na cizí pozemek. To je geniální a otravný."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Pole beze jména má pána. Zítra tu bude první plot a první nájem."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.dilo": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Dvě stě mečů. Lopaty taky?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Lopaty hlavně."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "A když zvon praskne?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Tak přijdu a sleju ho znova. To je na díle to hezký."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Zvon bude viset v Dlani. Nebude nikomu nic brát. Jen zvonit."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.bohatstvi": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Ty vlastníš můj žold?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "A jeho boty. A tu polívku."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Kdo nás platí, tomu patříme. Nelíbí se mi, jak je to jednoduchý."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Dvě armády a obě dluží mně. Mír je levnější než úrok."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.podsveti": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Ta kniha je lež."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Strana čtrnáct. Vaše obilí. Strana patnáct, jeho boty. Váš podpis, jeho podpis."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Co chceš?"
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Klid na poli. A malou pozornost každej tejden."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Válka skončila potichu, u jednoho stolu, jako každý dobrý obchod."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.konec.pravda": {
+   "radky": [
+    {
+     "kdo": "hrazna",
+     "text": "Zapisuju: dnes, u lípy. Svědek: {prezdivka}."
+    },
+    {
+     "kdo": "kyselo",
+     "text": "Zapisuju taky. Kdyby se ten den zase ztratil, máme ho dvakrát."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Vím, kdo jsem byl{|a}. Aspoň jeden den. A vím, že mi ho někdo vzal."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.prodano": {
+   "radky": [
+    {
+     "kdo": "kyselo",
+     "text": "Beru."
+    },
+    {
+     "kdo": "hrazna",
+     "text": "Já taky. Půl na půl."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Zaplatili oba. Listina hořela modře i šedě. Pak se vrátili do zákopů."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Mám peníze. Lípa shodila list."
+    }
+   ],
+   "do": "@valka_dozneni"
+  },
+  "valka.souboj.vyhra": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Praporečníci leží vedle sebe. Drží se za ruce, aby vstali."
+    },
+    {
+     "kdo": "hrdina",
+     "text": "Ještě někdo?"
+    }
+   ],
+   "do": "@valka_konec_slava"
+  },
+  "valka.belka": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "Bělka Prstýnková, rychtářka. Město sedí v ruce mrtvého obra a já platím za okapy.",
+     "kdyz": "valka_poprve_b"
+    },
+    {
+     "kdo": "belka",
+     "text": "{prezdivka}! Pojď dál, střecha jen kape.",
+     "kdyz": "!valka_poprve_b"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Mám listinu. Ten mír už někdo podepsal.",
+     "do": "valka.belka.listina",
+     "kdyz": "valka_listina==mam&&!valka_svolano&&!valka_konec"
+    },
+    {
+     "text": "Kvůli čemu ta válka je?",
+     "do": "valka.belka.duvod",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Každej říká jiný důvod.",
+     "do": "valka.belka.archiv",
+     "kdyz": "!valka_konec&&valka_duvodu>=3&&!valka_den"
+    },
+    {
+     "text": "Co mi to pole vyneslo?",
+     "do": "@valka_najem",
+     "kdyz": "valka_najem>0"
+    },
+    {
+     "text": "Čí je to ruka?",
+     "do": "valka.belka.obr"
+    },
+    {
+     "text": "Proč jste se k nikomu nepřidali?",
+     "do": "valka.belka.stred"
+    },
+    {
+     "text": "Nic. Hezká střecha.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.belka.duvod": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "Oficiálně kvůli clu. Mám na to vyhlášku."
+    },
+    {
+     "kdo": "belka",
+     "text": "Vyhláška odkazuje na jinou vyhlášku. A ta druhá na tu první."
+    }
+   ],
+   "do": "@valka_duvod_clo"
+  },
+  "valka.belka.archiv": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "Most, princezna, kráva… Já vím. Taky mi to jednou začalo vrtat hlavou."
+    },
+    {
+     "kdo": "belka",
+     "text": "Zajdi do Prstů za Vrbou. Má kroniku. A jednu stránku, o který nemluví."
+    }
+   ],
+   "do": "@valka_do_archivu"
+  },
+  "valka.belka.obr": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "V Sedmibrodě bydlí v žebrech, my v dlani. Hlavu prej nikdo nenašel."
+    },
+    {
+     "kdo": "belka",
+     "text": "Padnul, když poprvé zazněl zvon. Ruku měl otevřenou. Něco držel, nebo o něco prosil."
+    },
+    {
+     "kdo": "belka",
+     "text": "Ulice jsou čáry. Tahle je Život. Je krátká a pořád ji opravujeme."
+    }
+   ],
+   "do": "valka.belka"
+  },
+  "valka.belka.stred": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "Protože nám platí nájem oba. A protože jsem viděla, co je v poli."
+    },
+    {
+     "kdo": "belka",
+     "text": "Neutrální město je to, na který jsou naštvaný všichni stejně."
+    }
+   ],
+   "do": "valka.belka"
+  },
+  "valka.belka.listina": {
+   "radky": [
+    {
+     "kdo": "belka",
+     "text": "Ukaž… Pečeť, pečeť… Panebože. Čtyřicet let."
+    },
+    {
+     "kdo": "belka",
+     "text": "Čtyřicet let účtuju nájem za válku, která skončila dřív, než jsem se naučila psát."
+    },
+    {
+     "kdo": "belka",
+     "text": "Svolám je k lípě. Oba. Napíšu, že hoří archiv, na to slyší."
+    },
+    {
+     "kdo": "belka",
+     "text": "Co jim řekneš, je na tobě. Ruka je otevřená."
+    }
+   ],
+   "do": "@valka_svolat"
+  },
+  "valka.cara": {
+   "radky": [
+    {
+     "kdo": "cara",
+     "text": "U Čáry života. Postele měkký, stěny slyšej, snídaně je, když je."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Přespím tady. (6 grošů)",
+     "do": "@valka_spat",
+     "kdyz": "grose>=6"
+    },
+    {
+     "text": "Kolik je za noc?",
+     "do": "valka.cara.cena",
+     "kdyz": "grose<6"
+    },
+    {
+     "text": "Co se povídá?",
+     "do": "valka.cara.drby"
+    },
+    {
+     "text": "Jen koukám.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.cara.cena": {
+   "radky": [
+    {
+     "kdo": "cara",
+     "text": "Šest grošů. Vojáci platí sedm, dělaj víc bláta."
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.cara.drby": {
+   "radky": [
+    {
+     "kdo": "cara",
+     "text": "V patře spí modrej, v přízemí šedej. Chrápou do rytmu.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "cara",
+     "text": "Nedoznělí. Lidi v kápích. Na poli sbíraj z padlejch poslední den. Prej ho někomu nosej jíst.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "cara",
+     "text": "Čarodějnice. Čtyři sta let mrtvá a pořád má hlad. Jméno neříkej, zní jako cinknutí.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "cara",
+     "text": "Modrej a šedej si vzali jeden pokoj. Levnější, říkaj. No jo.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "do": "valka.cara"
+  },
+  "valka.dvojak": {
+   "radky": [
+    {
+     "kdo": "dvojak",
+     "text": "Dvoják. Prodávám oběma, miluju všechny, svědomí mám v zástavě.",
+     "kdyz": "valka_kseft==0&&!valka_konec"
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Můj nejoblíbenější nosič! Říkám to každýmu, u tebe to myslím.",
+     "kdyz": "valka_kseft>0&&!valka_konec"
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Mír. Víš, co stojí v míru bedna sucharů? Nic! Jsem zruinovanej člověk.",
+     "kdyz": "valka_konec"
+    }
+   ],
+   "volby": [
+    {
+     "text": "Máš něco na nošení?",
+     "do": "valka.dvojak.bedna",
+     "kdyz": "!valka_konec&&!valka_bedna&&!valka_kseft_dnes"
+    },
+    {
+     "text": "Ukaž mi tu svoji knihu.",
+     "do": "valka.dvojak.kniha",
+     "kdyz": "valka_kseft>=2&&!valka_konec"
+    },
+    {
+     "text": "Komu přeješ výhru?",
+     "do": "valka.dvojak.vyhra",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "text": "Zase někdy.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.dvojak.bedna": {
+   "radky": [
+    {
+     "kdo": "dvojak",
+     "text": "Obilí. Záloha dvacet, ať mi s tím neutečeš. Prodej ho v kterým zákopu chceš."
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Kdo zrovna prohrává, platí líp. Hlad je nejlepší kupec."
+    },
+    {
+     "kdo": "dvojak",
+     "text": "A cestou se usmívej. Hlídky maj rády, když se člověk usmívá."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Beru bednu. (záloha 20 grošů)",
+     "do": "@valka_bedna",
+     "kdyz": "grose>=20"
+    },
+    {
+     "text": "Tolik nemám.",
+     "do": "@konec",
+     "kdyz": "grose<20"
+    },
+    {
+     "text": "Dneska ne.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.dvojak.kniha": {
+   "radky": [
+    {
+     "kdo": "dvojak",
+     "text": "Hele, strana čtrnáct, patnáct. Hejtmanka kupuje od Kysela boty. Kyselo od ní obilí."
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Přese mě. A oba podepsaný! Kdyby to někdo viděl… Proč se tak usmíváš?",
+     "kdyz": "prani==kostka"
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Přese mě. Je to dojemný, viď.",
+     "kdyz": "prani!=kostka"
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.dvojak.vyhra": {
+   "radky": [
+    {
+     "kdo": "dvojak",
+     "text": "Výhru? Nikomu! Výhra je konec obchodu."
+    },
+    {
+     "kdo": "dvojak",
+     "text": "Přeju jim oběma dlouhej, zdravej, nerozhodnej život."
+    }
+   ],
+   "do": "valka.dvojak"
+  },
+  "valka.vrba": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "Tiše, prosím. Knihy spí. Písmák Vrba, správce Prostředníku."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Kdy ta válka začala?",
+     "do": "valka.vrba.stranka",
+     "kdyz": "valka_duvodu>=3&&!valka_den&&!valka_konec"
+    },
+    {
+     "text": "Kdy ta válka začala?",
+     "do": "valka.vrba.nic",
+     "kdyz": "valka_duvodu<3&&!valka_den&&!valka_konec"
+    },
+    {
+     "text": "Kdo by si ten den mohl pamatovat?",
+     "do": "valka.vrba.matej",
+     "kdyz": "valka_den&&!valka_listina&&!valka_konec"
+    },
+    {
+     "text": "Co je v kronice o obrovi?",
+     "do": "valka.kronika.obr"
+    },
+    {
+     "text": "Co je v kronice o zvonu?",
+     "do": "valka.kronika.zvon"
+    },
+    {
+     "text": "Co je v kronice o čarodějnici?",
+     "do": "valka.kronika.carodejnice"
+    },
+    {
+     "text": "Co je v kronice o Popelci?",
+     "do": "valka.kronika.popelec"
+    },
+    {
+     "text": "Zapsal jste ten mír?",
+     "do": "valka.vrba.zapis",
+     "kdyz": "valka_konec"
+    },
+    {
+     "text": "Nebudu rušit.",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.vrba.nic": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "To se ptá každý. Každý ví přesně kdy, a každý jinak."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Obejdi je. Hejtmany, zákopy, radnici. Až budeš mít tři různé odpovědi, vrať se."
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.vrba.stranka": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "Tři důvody a žádný stejný. Tak pojď sem, ale nesahej."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Kronika. Zápis za zápisem, každý den. A tady."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Prázdná stránka. Není vytržená. Není smazaná. Jen bílá a ohmataná, jako by ji někdo četl každý den."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Den předtím: „Hosté se sjíždějí k lípě, vaří se pro obě strany.“ Den potom: „Zase se střílí.“"
+    },
+    {
+     "kdo": "vrba",
+     "text": "Můj děd to psal. Přísahal, že nevynechal ani den."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Každý můj návrat někomu vezme den. Tenhle vzal někdo všem.",
+     "kdyz": "navraty>0"
+    }
+   ],
+   "do": "@valka_den"
+  },
+  "valka.vrba.matej": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "Všichni slyšeli zvon a všichni zapomněli. Kdo by ho neslyšel?"
+    },
+    {
+     "kdo": "vrba",
+     "text": "Hluchý Matěj. Sedí za Malíčkem a opravuje zvonek, který nezvoní. Na toho nikdo nepomyslel."
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.vrba.zapis": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "Třikrát. Jednou do kroniky, jednou do kamene a jednou Matějovi na ruku."
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.kronika.obr": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "„Poslední z obrů šel od východu a nesl zvon. Když zazněl, klekl si, a už nevstal.“"
+    },
+    {
+     "kdo": "vrba",
+     "text": "Žebra má Sedmibrod, dlaň my. V Popelci prý hoří jeho srdce, proto tam padá popel."
+    },
+    {
+     "kdo": "vrba",
+     "text": "A o hlavě se píše jediné: „Neříkejte jí, že je mrtvá.“"
+    }
+   ],
+   "do": "valka.vrba"
+  },
+  "valka.kronika.zvon": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "„Zvon neměří čas. Zvon ho vrací.“ To je celý zápis, na dvou stranách, s obrázkem."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Obrázek je někdo na louži. Vypadá trochu jako ty."
+    }
+   ],
+   "do": "valka.vrba"
+  },
+  "valka.kronika.carodejnice": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "„Jedla dny. Nejdřív svoje, potom cizí.“ Zabili ji před čtyřmi sty lety."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Zvon jí ale nestihl dozvonit. Kdo nedozní, ten nedoumře. Proto jí říkají Nedozněná."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Živí se tím, co lidem chybí. A mrtvému chybí nejvíc dní ze všech. Proto má ráda války."
+    },
+    {
+     "kdo": "vrba",
+     "text": "Hlasů měla čtyři. Slyšel jsem, že dneska už míň.",
+     "kdyz": "kult_n>0"
+    }
+   ],
+   "do": "valka.vrba"
+  },
+  "valka.kronika.popelec": {
+   "radky": [
+    {
+     "kdo": "vrba",
+     "text": "„Země, kde sníh padá šedý a lidé si před spaním čistí okna, ne svědomí.“"
+    },
+    {
+     "kdo": "vrba",
+     "text": "To psal náš děd. Jejich kronika o nás píše totéž, jen místo popela mají bahno."
+    }
+   ],
+   "do": "valka.vrba"
+  },
+  "valka.matej": {
+   "radky": [
+    {
+     "kdo": "matej",
+     "text": "CO?",
+     "kdyz": "valka_poprve_t"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Neslyší. Na zádech má zvon bez srdce a v ruce srdce bez zvonu."
+    },
+    {
+     "kdo": "matej",
+     "text": "NEKŘIČ. VIDÍM TI NA PUSU.",
+     "kdyz": "!valka_poprve_t"
+    }
+   ],
+   "volby": [
+    {
+     "text": "(ukázat na pole, složit ruce) Mír?",
+     "do": "valka.matej.mir",
+     "kdyz": "valka_den&&!valka_matej"
+    },
+    {
+     "text": "(ukázat na lípu)",
+     "do": "valka.matej.znovu",
+     "kdyz": "valka_matej&&!valka_listina&&!valka_konec"
+    },
+    {
+     "text": "(ukázat na zvon a pokrčit rameny)",
+     "do": "valka.matej.zvon"
+    },
+    {
+     "text": "(zamávat)",
+     "do": "@konec"
+    }
+   ]
+  },
+  "valka.matej.mir": {
+   "radky": [
+    {
+     "kdo": "matej",
+     "text": "MÍR! NO JO! POD LÍPOU! BYL JSEM KLUK, DOSTAL JSEM KOLÁČ!"
+    },
+    {
+     "kdo": "matej",
+     "text": "MODRÝ A ŠEDÝ TANCOVALI. PAK VŠICHNI ZVEDLI HLAVU, JAKO KDYŽ NĚCO ZAZNÍ."
+    },
+    {
+     "kdo": "matej",
+     "text": "A RÁNO SE ZASE STŘÍLELO. MYSLEL JSEM, ŽE JSEM TO NĚJAK PŘESLECH."
+    },
+    {
+     "kdo": "matej",
+     "text": "KRABIČKU DALI POD KOŘENY. TŘETÍ ODSPODA."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Jediný člověk, co si ten den pamatuje. Protože neslyšel zvon."
+    }
+   ],
+   "do": "@valka_matej"
+  },
+  "valka.matej.znovu": {
+   "radky": [
+    {
+     "kdo": "matej",
+     "text": "TŘETÍ KOŘEN! A ZA TEN KOLÁČ PODĚKUJ, JESTLI TAM JEŠTĚ JSOU!"
+    }
+   ],
+   "do": "@konec"
+  },
+  "valka.matej.zvon": {
+   "radky": [
+    {
+     "kdo": "matej",
+     "text": "TEN NEZVONÍ. PROTO HO MÁM RÁD. TEN VELKEJ U VÁS MI PLAŠÍ HOLUBY."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Asi chtěl říct něco jiného. Nebo ne."
+    }
+   ],
+   "do": "valka.matej"
+  },
+  "valka.vyhled": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Schody uvnitř prstu. Kosti jsou duté a táhne tu."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na západě pole. Dva zákopy jako jizva, mezi nimi strom.",
+     "kdyz": "!valka_konec"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na západě pole. Zákopy zarůstají. Mezi nimi strom, a kolem něj lavice.",
+     "kdyz": "valka_konec"
+    },
+    {
+     "kdo": "mysl",
+     "text": "Za ním Sedmibrod a jeho žebra. Odtud je to vidět: leží na zádech. A sahá sem."
+    },
+    {
+     "kdo": "mysl",
+     "text": "Na východě hoří hora, která není hora. Bije to v ní. Pomalu."
+    }
+   ],
+   "do": "@valka_vyhled"
+  },
+  "valka.lazaret": {
+   "radky": [
+    {
+     "kdo": "mysl",
+     "text": "Čistá plachta, horká voda a cedule: Neumírejte ve dveřích."
+    }
+   ],
+   "volby": [
+    {
+     "text": "Nechat se ošetřit. (5 grošů)",
+     "do": "@valka_lecit",
+     "kdyz": "grose>=5&&valka_nosil<3"
+    },
+    {
+     "text": "Nechat se ošetřit. (pro nosiče zadarmo)",
+     "do": "@valka_lecit",
+     "kdyz": "valka_nosil>=3"
+    },
+    {
+     "text": "Nic mi není.",
+     "do": "@konec"
+    }
+   ]
+  }
+ },
+ "slyset": [
+  {
+   "id": "v-z-1",
+   "misto": "zapesti",
+   "x": 200,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Vlevo modrý, vpravo šedý. Já chodím prostředkem.",
+     "s": 2.6
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Prostředkem jezdí vozy.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-z-2",
+   "misto": "zapesti",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Heslo?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Včera bylo ‚kopřiva‘.",
+     "s": 1.7
+    },
+    {
+     "kdo": "straz",
+     "text": "To je pořád. Nikdo nic lepšího nevymyslel.",
+     "s": 2.3
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-z-3",
+   "misto": "zapesti",
+   "x": 1480,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Syna mám u modrých a synovce u šedých. Obědvaj spolu.",
+     "s": 2.9
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-z-4",
+   "misto": "zapesti",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Heslo?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Už není válka.",
+     "s": 1.7
+    },
+    {
+     "kdo": "straz",
+     "text": "To je dobrý heslo.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec"
+  },
+  {
+   "id": "v-z-5",
+   "misto": "zapesti",
+   "x": 300,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Vracej se. Podívej, kolik jich je. A všichni se ptaj na oběd.",
+     "s": 3.4
+    }
+   ],
+   "kdyz": "valka_konec"
+  },
+  {
+   "id": "v-d-1",
+   "misto": "dlan",
+   "x": 300,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Na Čáře srdce zas praskla voda.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Tam praská pořád.",
+     "s": 1.7
+    }
+   ]
+  },
+  {
+   "id": "v-d-2",
+   "misto": "dlan",
+   "x": 820,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Každá ulice prej něco věští. Bydlím na Čáře rozumu a podívej se na mě.",
+     "s": 3.9
+    }
+   ]
+  },
+  {
+   "id": "v-d-3",
+   "misto": "dlan",
+   "x": 1330,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Dvoják zdražil chleba.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Komu?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Oběma. Je spravedlivej.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-d-4",
+   "misto": "dlan",
+   "x": 1330,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Dvoják rozdává suchary.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Rozdává?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Brečí u toho.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec"
+  },
+  {
+   "id": "v-d-5",
+   "misto": "dlan",
+   "x": 1900,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Hele, {prezdivka}! Ten, co skončil válku.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "Myslel jsem, že bude vyšší.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec&&!zena"
+  },
+  {
+   "id": "v-d-6",
+   "misto": "dlan",
+   "x": 1900,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Hele, {prezdivka}! Ta, co skončila válku.",
+     "s": 2.3
+    },
+    {
+     "kdo": "mestan",
+     "text": "Myslel jsem, že bude vyšší.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec&&zena"
+  },
+  {
+   "id": "v-d-7",
+   "misto": "dlan",
+   "x": 560,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "V noci zase přešli přes náměstí. Ti v kápích.",
+     "s": 2.5
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A nic neukradli?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Já nevím. Chybí mi středa.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-p-1",
+   "misto": "prsty",
+   "x": 300,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Obr měl nehty jako vrata.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "To jsou vrata.",
+     "s": 1.7
+    }
+   ]
+  },
+  {
+   "id": "v-p-2",
+   "misto": "prsty",
+   "x": 800,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Prsteník je nejdražší. Jmenuje se podle prstenu, kterej nikdo nenašel.",
+     "s": 3.9
+    }
+   ]
+  },
+  {
+   "id": "v-p-3",
+   "misto": "prsty",
+   "x": 1480,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Matěj zas křičel ze spaní.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "On křičí i vzhůru.",
+     "s": 1.7
+    }
+   ]
+  },
+  {
+   "id": "v-p-4",
+   "misto": "prsty",
+   "x": 800,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Prázdná stránka má prej nápis.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Jakej?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Dnešní datum.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec"
+  },
+  {
+   "id": "v-s-1",
+   "misto": "hradby",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Z pole zas přišel vůz. Prázdnej.",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestan",
+     "text": "To je dobře?",
+     "s": 1.7
+    },
+    {
+     "kdo": "straz",
+     "text": "Odjížděl plnej.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-s-2",
+   "misto": "trh",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Obilí jde nahoru. Prej válka.",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Která?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Ta naše. Pořád ta naše.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-s-3",
+   "misto": "vahy",
+   "x": 590,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Kupuju lopaty. Vojna žere lopaty.",
+     "s": 1.8
+    },
+    {
+     "kdo": "mestanka",
+     "text": "A lidi?",
+     "s": 1.7
+    },
+    {
+     "kdo": "mestan",
+     "text": "Ty se nekupujou, ty chodí sami.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "!valka_konec"
+  },
+  {
+   "id": "v-s-4",
+   "misto": "trh",
+   "x": 700,
+   "radky": [
+    {
+     "kdo": "mestanka",
+     "text": "Je mír! Fakticky mír! Co se dělá v míru?",
+     "s": 2.2
+    },
+    {
+     "kdo": "mestan",
+     "text": "Asi to samý, ale víc nahlas.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec&&valka_konec!=modra&&valka_konec!=seda"
+  },
+  {
+   "id": "v-s-5",
+   "misto": "hradby",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Vyhráli jsme! Dostal jsem medaili za to, že jsem stál tady.",
+     "s": 3.2
+    }
+   ],
+   "kdyz": "valka_konec==modra"
+  },
+  {
+   "id": "v-s-6",
+   "misto": "hradby",
+   "x": 620,
+   "radky": [
+    {
+     "kdo": "straz",
+     "text": "Prohráli jsme. Nic se nezměnilo. To je na tom divný.",
+     "s": 2.9
+    }
+   ],
+   "kdyz": "valka_konec==seda"
+  },
+  {
+   "id": "v-s-7",
+   "misto": "zvonice",
+   "x": 900,
+   "radky": [
+    {
+     "kdo": "mestan",
+     "text": "Na poli prej podepsal mír někdo, kdo tam byl už před čtyřiceti lety.",
+     "s": 3.7
+    },
+    {
+     "kdo": "mestanka",
+     "text": "Lidi napovídaj.",
+     "s": 1.7
+    }
+   ],
+   "kdyz": "valka_konec==pravda"
+  }
+ ]
+}

@@ -44,8 +44,8 @@ export function buildYardFence() { // plot a všechno, co stojí v ohradě
   p.line(214, G - 1, 226, G - 48, W4, 2); p.poly([[208, G - 1], [213, G - 13], [220, G - 11], [217, G - 1]], B2); p.line(208, G - 1, 213, G - 13, B3);
   for (let a = 0; a < 40; a++) p.disc(735 + Math.cos(a * .5) * 6, G - 22 + Math.sin(a * .5) * 7, 1, a & 1 ? W5 : W4);
   crate(p, 722, G - 16); barrel(p, 740, G - 24);
-  // koryto
-  const T = YARD.trough; p.rect(T.x + 4, G - 5, 6, 5, W1); p.rect(T.x + T.w - 10, G - 5, 6, 5, W1); p.poly([[T.x, G - 18], [T.x + T.w, G - 18], [T.x + T.w - 4, G - 4], [T.x + 4, G - 4]], W3); p.line(T.x, G - 18, T.x + T.w, G - 18, W5, 2); p.line(T.x + 3, G - 10, T.x + T.w - 4, G - 10, W2); p.line(T.x + 4, G - 5, T.x + T.w - 5, G - 5, W1); p.rect(T.x + 3, G - 16, T.w - 6, 2, A2); for (const x of [8, 22, 31]) p.rect(T.x + x, G - 16, 5, 1, A4);
+  // koryto: nohy světlejší než plot za nimi, jinak by viselo
+  const T = YARD.trough; for (const x of [5, T.w - 12]) { p.rect(T.x + x - 1, G - 5, 9, 6, P1); p.rect(T.x + x, G - 5, 7, 6, W3); p.rect(T.x + x, G - 5, 2, 6, W5); } p.poly([[T.x, G - 18], [T.x + T.w, G - 18], [T.x + T.w - 4, G - 4], [T.x + 4, G - 4]], W3); p.line(T.x, G - 18, T.x + T.w, G - 18, W5, 2); p.line(T.x + 3, G - 10, T.x + T.w - 4, G - 10, W2); p.line(T.x + 4, G - 5, T.x + T.w - 5, G - 5, W1); p.rect(T.x + 3, G - 16, T.w - 6, 2, A2); for (const x of [8, 22, 31]) p.rect(T.x + x, G - 16, 5, 1, A4);
   // tři kůly k vyskočení
   for (const o of YARD.posts) { const x = o.tile * 16, y = G - o.h * 16; for (let j = y; j < G + 2; j++) for (let i = 2; i < 14; i++) p.px(x + i, j, i === 2 || i === 13 ? P1 : i < 5 ? W4 : i > 10 ? W2 : Math.sin(j * .3 + i * 2) > .9 ? W2 : W3);
     for (const j of [10, 12, 14, 22, 24]) { p.rect(x + 1, y + j, 14, 2, j & 2 ? B3 : B2); p.px(x + 1, y + j, B1); } // omotaný provazem od tréninku

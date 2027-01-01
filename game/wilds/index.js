@@ -64,7 +64,7 @@ export class Wilds {
    * Podklady pro obrazovku mapy (ui/src/map.js). Papír má dvě strany: líc je krajina, rub velké město. Dolní Brod leží na obou.
    * Patra dolů (dul, patro) nejsou samostatná místa na papíře: visí u svého vchodu jako `patra`.
    */
-  sheet(rub = Boolean(this.place?.city)) {
+  sheet(rub = this.place?.id in CITY) {
     const { map, here, run } = this, p = this.game.player, on = id => id === 'mestecko' || rub === (id in CITY), floor = n => n?.patro > 1, door = n => floor(n) ? Object.values(NODES).find(q => q.dul === n.dul && q.patro === 1)?.id : n?.id, seen = id => id in HOMELAND || map.seen.includes(id);
     const t = { ...texts.mapa, ...mesto.mapa }, say = s => inForm(s, run.keep.look?.form), nodes = Object.values(NODES).filter(n => on(n.id) && !floor(n)), at = n => rub && n.id === 'mestecko' ? mesto.brod : n.map;
     const about = n => ({ id: n.id, name: n.name, seen: seen(n.id), text: texts.popisky[n.id] ?? mesto.popisky[n.id] ?? n.popis ?? '', nebezpeci: n.nebezpeci ?? 0, nalezy: (n.nalezy ?? []).map(findName).filter(Boolean) });
@@ -132,7 +132,7 @@ export class Wilds {
     const { game, place } = this, { player: p } = game;
     if (!place) return;
     this.arrived += dt; this.#where(place.id, { x: Math.round(p.x), y: place.height ? Math.round(p.y) : undefined });
-    if (this.fresh && this.arrived > 1.2 && !game.nearestFoe()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
+    if (this.fresh && this.arrived > 1.2 && !game.nearestFoe() && !this.story.hooks.titled?.()) { this.fresh = null; this.story.sound('ui.page'); this.story.hooks.discover?.(place); }
     for (const m of Object.values(this.map.marks)) if (!m.known && m.place === place.id && Math.abs(m.x - p.x) < NEAR_MARK) { m.known = true; this.story.sound('ui.page'); }
     this.#follow(p);
     if (!place.terrain) return this.#edges(p) || this.#tick(dt);
@@ -187,7 +187,7 @@ export class Wilds {
   /** Hrdina leží venku. Vrací { level, talk }; bez vlastního přání systému ho někdo dovleče k bráně. */
   lost(by) {
     if (!this.place) return null;
-    const own = this.eachHere((s, w) => s.lost?.(w, by)) ?? {}, { today } = this.run, id = own.place ?? (this.place.city ? 'hradby' : 'mestecko'), x = own.x ?? (id === 'hradby' ? CITY.hradby.spots.find(s => s.id === 'straznice').x : null) ?? (id === 'mestecko' ? WICKET - 40 : arrival(id).x);
+    const own = this.eachHere((s, w) => s.lost?.(w, by)) ?? {}, { today } = this.run, id = own.place ?? (this.place.hand ? 'zapesti' : this.place.city ? 'hradby' : 'mestecko'), x = own.x ?? (id === 'hradby' ? CITY.hradby.spots.find(s => s.id === 'straznice').x : null) ?? (id === 'mestecko' ? WICKET - 40 : arrival(id).x);
     today.minutes = Math.min(LAST_MINUTE, today.minutes + 60); this.#where(id, { x });
     return { level: parseLevel(id === 'mestecko' ? town({ start: x, minutes: today.minutes }) : wildLevel(id, { x })), talk: own.talk ?? null };
   }

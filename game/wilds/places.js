@@ -2,7 +2,9 @@
 // Smlouva pro ostatní vlákna: design/venek-rozhrani.md. Souřadnice jsou pixely světa.
 import { TOWN } from '../../art/scenes/town.js';
 import { CITY, PORTAL } from '../city/places.js';
+import { EAST } from '../war/places.js';
 import { DEPTHS } from './depths.js';
+import { ZVONICE } from './zvonice.js';
 import data from '../../design/sber.json' with { type: 'json' };
 
 const spots = (kind, list) => list.map(([x, more], i) => ({ id: `${kind}-${i}`, kind, x, ...more }));
@@ -24,7 +26,7 @@ export const PLACES = {
     id: 'plane', name: 'Pláně za zdí', width: 2880, biome: 'louka', ambience: 'plane', map: [285, 240],
     terrain: [[0, 224], [430, 224], [620, 212], [820, 226], [1040, 190], [1240, 214], [1400, 216], [1520, 216], [1720, 180], [1900, 222], [2080, 228], [2300, 200], [2520, 224], [2700, 214], [2880, 218]],
     ledges: [{ id: 'stoh-0', x0: 700, x1: 742, y: 194, surface: 'straw', bounce: 300 }, { id: 'stoh-1', x0: 1960, x1: 2002, y: 196, surface: 'straw', bounce: 300 }, { id: 'zed-0', x0: 2150, x1: 2196, y: 180, surface: 'stone' }, { id: 'zed-1', x0: 2206, x1: 2262, y: 142, surface: 'stone' }],
-    exits: [{ id: 'brana', to: 'mestecko', x: 84, text: 'Do města' }, { id: 'stezka', to: 'skaly', x: 1452, text: 'Stezkou ke skalám' }, { id: 'les', to: 'les', side: 1 }],
+    exits: [{ id: 'brana', to: 'mestecko', x: 84, text: 'Do města' }, { id: 'stezka', to: 'skaly', x: 1452, text: 'Stezkou ke skalám' }, { id: 'les', to: 'les', side: 1 }, { id: 'valka', to: 'bojiste', x: 2600, text: 'Po staré válečné cestě' }],
     spots: [...spots('obchod', [[430]]), ...spots('zver', [[860, { range: [560, 1300] }], [1180, { range: [800, 1380] }], [1780, { range: [1560, 2100] }], [2420, { range: [2280, 2800] }], [2660, { range: [2300, 2840] }], [1480, { range: [1400, 1720] }], [2080, { range: [1900, 2300] }]]),
       ...spots('strom', [[640], [1600], [2560], [980], [1100], [1330], [2040], [2760]]), ...spots('ruda', [[760, { rank: 1 }], [1500, { rank: 1 }], [2450, { rank: 1 }]]), ...spots('nepratele', [[1880, { rank: 1, range: [1600, 2140] }], [2330, { rank: 1, range: [2100, 2700] }]])],
   },
@@ -50,7 +52,7 @@ export const PLACES = {
     id: 'kruh', name: 'Kamenný kruh', width: 1440, biome: 'kruh', ambience: 'kruh', map: [610, 130],
     terrain: [[0, 218], [260, 226], [480, 202], [620, 196], [1000, 196], [1140, 204], [1300, 226], [1440, 222]],
     ledges: [{ id: 'preklad-0', x0: 584, x1: 654, y: 150, surface: 'stone' }, { id: 'kamen-0', x0: 530, x1: 562, y: 160, surface: 'stone' }, { id: 'preklad-1', x0: 946, x1: 1016, y: 150, surface: 'stone' }, { id: 'kamen-1', x0: 1040, x1: 1070, y: 164, surface: 'stone' }],
-    exits: [{ id: 'les', to: 'les', side: -1 }, { id: 'dira', to: 'doupe', x: 1300, text: 'Slézt do díry' }],
+    exits: [{ id: 'les', to: 'les', side: -1 }, { id: 'dira', to: 'doupe', x: 1300, text: 'Slézt do díry' }, { id: 'schody', to: 'nema', x: 620, text: 'Sejít po schodech pod překladem' }],
     spots: [...spots('magie', [[800]]), ...spots('strom', [[190], [1200], [270]]), ...spots('nepratele', [[420, { rank: 2, range: [160, 640] }], [1120, { rank: 2, range: [900, 1380] }]])],
   },
   skaly: {
@@ -66,8 +68,8 @@ export const PLACES = {
     /** Skála po dlaždicích: [sloupec od, do, řádek od, do]. */
     rock: [[0, 119, 0, 2], [0, 0, 0, 33], [119, 119, 0, 28], [0, 45, 14, 17], [53, 83, 14, 17], [91, 119, 14, 17], [0, 119, 31, 33], [14, 22, 3, 4], [30, 36, 3, 5], [60, 71, 3, 4], [97, 108, 3, 5], [0, 7, 18, 30], [8, 9, 18, 20], [24, 34, 18, 19], [63, 72, 18, 20], [100, 110, 18, 19], [58, 66, 30, 30], [59, 64, 29, 29], [64, 68, 13, 13], [102, 106, 13, 13]],
     ledges: SHAFTS.flatMap(([a, b], n) => rungs(a, b, n)),
-    exits: [{ id: 'ven', to: 'skaly', x: 76, y: 224, text: 'Ven na světlo' }, { id: 'doupe', to: 'doupe', side: 1, y: 496 }, { id: 'hlubina', to: 'hlubina-1', x: 980, y: 496, text: 'Slézt do Hlubiny' }],
-    spots: [...spots('ruda', [[240, { y: 224, rank: 1 }], [420, { y: 224, rank: 1 }], [640, { y: 224, rank: 1 }], [940, { y: 224, rank: 2 }], [1240, { y: 224, rank: 2 }], [1580, { y: 224, rank: 2 }], [1820, { y: 224, rank: 2 }], [200, { y: 496, rank: 2 }], [420, { y: 496, rank: 2 }], [620, { y: 496, rank: 2 }], [1160, { y: 496, rank: 3 }], [1560, { y: 496, rank: 3 }], [330, { y: 224, rank: 1 }], [1125, { y: 224, rank: 1 }], [1745, { y: 224, rank: 2 }], [310, { y: 496, rank: 2 }], [1270, { y: 496, rank: 2 }], [1800, { y: 496, rank: 3 }]]),
+    exits: [{ id: 'ven', to: 'skaly', x: 76, y: 224, text: 'Ven na světlo' }, { id: 'doupe', to: 'doupe', side: 1, y: 496 }, { id: 'hlubina', to: 'hlubina-1', x: 980, y: 464, text: 'Slézt do Hlubiny' }],
+    spots: [...spots('ruda', [[240, { y: 224, rank: 1 }], [420, { y: 224, rank: 1 }], [640, { y: 224, rank: 1 }], [940, { y: 224, rank: 2 }], [1240, { y: 224, rank: 2 }], [1580, { y: 224, rank: 2 }], [1820, { y: 224, rank: 2 }], [200, { y: 496, rank: 2 }], [420, { y: 496, rank: 2 }], [620, { y: 496, rank: 2 }], [1160, { y: 496, rank: 3 }], [1560, { y: 496, rank: 3 }], [330, { y: 224, rank: 1 }], [1142, { y: 224, rank: 1 }], [1745, { y: 224, rank: 2 }], [310, { y: 496, rank: 2 }], [1270, { y: 496, rank: 2 }], [1800, { y: 496, rank: 3 }]]),
       ...spots('nepratele', [[560, { y: 224, rank: 1, range: [340, 730] }], [1180, { y: 224, rank: 2, range: [860, 1330] }], [1780, { y: 224, rank: 2, range: [1470, 1890] }], [340, { y: 496, rank: 2, range: [150, 700] }], [1240, { y: 496, rank: 2, range: [1090, 1480] }], [1700, { y: 496, rank: 3, range: [1480, 1880] }]])],
   },
   doupe: {
@@ -80,7 +82,7 @@ export const PLACES = {
 };
 
 // Co se kde najde a jak je tam nebezpečno. Čte to mapa a cechovní výpravy.
-const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, skaly: 2, stola: 3, doupe: 4 };
+const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, nema: 6, skaly: 2, stola: 3, doupe: 4 };
 for (const p of Object.values(PLACES)) Object.assign(p, { nebezpeci: DANGER[p.id], nalezy: [...new Set([...(data.rudy[p.id] ?? []).map(k => data.zily[k].ruda), ...(data.zeme[p.id] ?? []).map(k => data.stromy[k].drevo), ...(data.mista[p.id] ?? []).flatMap(([k]) => data.zver[k].korist.map(([id]) => id))])] });
 
 /** Branka v městské zdi, kterou se chodí ven. */
@@ -91,7 +93,7 @@ export const HOMELAND = {
   ohrada: { id: 'ohrada', name: 'Ohrada', width: 960, map: [66, 352], exits: [{ id: 'do-mesta', to: 'mestecko', x: 66 }] },
 };
 /** Všechna místa, kde běží systémy: krajina za zdí i čtvrti města. */
-export const SITES = { ...PLACES, ...DEPTHS, ...CITY };
+export const SITES = { ...PLACES, nema: ZVONICE, ...EAST, ...DEPTHS, ...CITY };
 export const NODES = { ...HOMELAND, ...SITES };
 
 /** Kudy z místa `from` do `to`: první východ na nejkratší cestě, nebo null. open(exit) = dá se tudy projít? */

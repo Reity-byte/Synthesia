@@ -19,7 +19,7 @@ const DYE = { // tři tóny střapce: stín, barva, světlo
 const KNOT = (key, i) => Math.round(X0 + (i + .5) * (X1 - X0) / LOOK[key].length);  // uzly se rozdělí po celé šňůrce
 const ACT = [{ y: 212, k: 2 }, { y: 234, k: 1 }, { y: 234, k: 1 }];
 /** Zvětší kresbu 2× a vyhladí schody (Scale2x), barvy zůstávají z palety. */
-function twice(s, w, h) {
+export function twice(s, w, h) {
   const o = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x, p = s[i], a = y ? s[i - w] : 0, d = y < h - 1 ? s[i + w] : 0, c = x ? s[i - 1] : 0, b = x < w - 1 ? s[i + 1] : 0, q = (y * 4 * w) + x * 2;

@@ -2,7 +2,7 @@
 import { C } from '../art/palette.js';
 import { bodyOf, current } from '../art/look.js';
 import { moodAt, skyAt } from '../art/scenes/sky.js';
-import { HeroArt, paintFoe } from '../art/cast.js';
+import { HeroArt, drawSecondCut, paintFoe } from '../art/cast.js';
 import { FOLK_KINDS, paintFolk } from '../art/scenes/townsfolk.js';
 import { crystalWave, paintSpell } from '../art/spells.js';
 import { Effects } from '../art/effects.js';
@@ -17,7 +17,7 @@ import { gymMarks } from './work/training.js';
 import { createWild } from './scenes/wild.js';
 import { createCity } from './scenes/city.js';
 import { createKolbiste } from './scenes/kolbiste.js';
-import { CITY } from './city/places.js';
+import { SITES } from './wilds/places.js';
 import { createYard, drawBeet, drawWave, YARD } from './scenes/yard.js';
 
 const TICK = 1 / 60;
@@ -54,7 +54,7 @@ export class Stage {
   get inWild() { return this.game.level.wild; }
   get scene() { if (this.inWild) { const id = this.game.level.place; if (!this.scenes[id]) { for (const old of Object.keys(this.scenes)) if (/-\d+$/.test(old)) delete this.scenes[old]; this.scenes[id] = this.#site(id); } return this.scenes[id]; } return this.inAlley ? this.scenes.alley : this.inTown ? this.scenes.town ??= createTown(this.easel) : this.scenes.yard; }
   /** Krajina, čtvrť města, nebo Kolbiště: všechny scény mají stejný tvar. */
-  #site(id) { return id === 'kolbiste' ? createKolbiste(this.easel) : id in CITY ? createCity(this.easel, id) : createWild(this.easel, id); }
+  #site(id) { return id === 'kolbiste' ? createKolbiste(this.easel) : SITES[id].city ? createCity(this.easel, id) : createWild(this.easel, id); }
   get minutes() { return this.game.run?.today.minutes ?? 420; }
   /** Světlo jde za hodinami. Když příběh poskočí o hodiny, dožene je během pár vteřin, aby se nesetmělo naráz. */
   #clock(dt) {
@@ -173,6 +173,7 @@ export class Stage {
       const v = b.view(alpha);
       if (v.kind === 'repa') drawBeet(easel, v, v.t); else if (v.kind === 'kuzelka') drawClub((x, y, c) => easel.put(x, y, c, 3), easel.wx(v.x), v.y - easel.drop - 5, v.t * 13 * v.facing); else if (v.kind === 'vlna') b.name === 'krystaly' || b.name === 'ledotres' ? crystalWave(easel, v, v.t) : drawWave(easel, v, v.t);
       else if (v.kind === 'srp') drawCrescent((x, y, c) => easel.put(easel.wx(v.x) + x * v.facing, v.y - easel.drop + y, c, 3), v);
+      else if (v.kind === 'druhySek') drawSecondCut(easel, v);
       else if (v.kind === 'kamen') drawStone((x, y, c) => easel.put(easel.wx(v.x) + x * v.facing, v.y - easel.drop + y, c, 4), v);
       else paintSpell(easel, v, this.t);
     }

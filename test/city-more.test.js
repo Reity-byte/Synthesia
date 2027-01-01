@@ -22,7 +22,7 @@ const NODES = { ...city.dialogy, ...data.dialogy };
 function visit(place, minutes = 700, day = 9) {
   const game = new Game({ level: alley(), storage: memoryStorage(), seed: 5 }), input = new Input();
   const ui = { screen: 'menu', show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {}, map() {} } });
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); } };
   const converse = (...picks) => { let id = ui.talk.start; const { vars } = ui.talk; while (id[0] !== '@') { const n = NODES[id]; assert.ok(n, id); assert.ok(n.radky.some(l => check(l.kdyz, vars)), `${id} mlčí`); const all = (n.volby ?? []).filter(o => check(o.kdyz, vars)), o = all.find(q => picks.some(p => q.text.includes(p))) ?? all.at(-1); id = o?.do ?? n.do; if (o) picks = picks.filter(p => !o.text.includes(p)); } ui.screen = 'hud'; story.go(id); return id; };
   story.begin('normal'); game.run.keep.wish = 'jilec'; story.nextMorning('ohrada'); run(1); Object.assign(game.run.today.flags, { papir: true, propustka: 'zvon', vpusten: true }); game.run.today.day = day;

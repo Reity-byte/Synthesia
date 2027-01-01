@@ -156,7 +156,7 @@ export class Game {
   enemyDied(enemy, by) {
     this.freeze(0.16); this.slow(0.3, 0.45); this.camera.shake(0.6);
     this.run?.today.defeated.push(enemy.id);
-    const amount = enemy.def.coins ?? 0;
+    const amount = Math.round((enemy.def.coins ?? 0) * (this.heroMods.coins ?? 1));
     if (this.run) this.run.today.coins += amount;
     const at = { who: enemy.id, x: enemy.x, y: enemy.y };
     this.bus.emit('enemy.died', { ...at, kind: enemy.kind, by });

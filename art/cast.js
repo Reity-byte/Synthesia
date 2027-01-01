@@ -14,6 +14,13 @@ const step = (v, n = 12) => Math.floor(v * n) / n, clamp = (v, a, b) => Math.max
 const SNAPPY = new Set(['run', 'dodge', 'airDodge', 'hurt', 'parry', 'sit']);
 const LINGER = 7;                                        // kolik kroků po úderu ještě visí stopa
 
+/** Druhý sek: červená ozvěna rány, o kousek výš a obráceně, ať je poznat, že sekla podruhé. */
+export function drawSecondCut(easel, { shown: v, x, y, facing, age, weapon }) {
+  if (age < 0) return; const a = armed(v), ground = y - easel.drop;
+  swoosh(v.anim, 1 + age * 60 * .6, LINGER, (i, j, c) => { const h = -20 - (j + 20) * .8; easel.put(easel.wx(x) + (i + 3) * facing, Math.min(ground + h, ground + 1), c, 3); }, { shape: a, ramp: auraOf(weapon)?.ramp ?? RED });
+}
+const RED = [C.P2, C.R1, C.R2, R3], armed = v => v.weapon ? armTrail(v) : undefined;
+
 /** Hrdina s pamětí: přechody mezi pózami, nit na zápěstí, hadr a vlasy, které dobíhají za tělem. */
 export class HeroArt {
   constructor() { this.reset(); }
@@ -43,7 +50,7 @@ export class HeroArt {
     const art = this.draw(v), { buf, wrist } = art, th = this.thread, dodging = v.anim === 'dodge' || v.anim === 'airDodge';
     if (this.streak && ++this.streak.age > 9) this.streak = null;
     for (const g of this.ghosts) g.life--; this.ghosts = this.ghosts.filter(g => g.life > 0);
-    if (dodging && (this.beat = (this.beat ?? 0) + 1) % 3 === 1) this.ghosts.push({ d: buf.d.slice(), w: buf.w, h: buf.h, x: v.x, y: v.y, facing: v.facing, life: 12 }); else if (!dodging) this.beat = 0;
+    if ((dodging || v.sprint) && (this.beat = (this.beat ?? 0) + 1) % 3 === 1) this.ghosts.push({ d: buf.d.slice(), w: buf.w, h: buf.h, x: v.x, y: v.y, facing: v.facing, life: 12 }); else if (!dodging && !v.sprint) this.beat = 0;
     th[0].x = v.x + wrist[0] * v.facing; th[0].y = v.y + wrist[1];
     for (let i = 1; i < th.length; i++) {
       const a = th[i], nx = a.x + (a.x - a.px) * .9 + Math.sin(this.t * 4 - i * .8) * .05 - wind - v.facing * (v.onGround ? .055 : 0), ny = a.y + (a.y - a.py) * .9 + .09;

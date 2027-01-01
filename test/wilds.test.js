@@ -16,7 +16,7 @@ import { textPixels } from '../ui/src/font.js';
 function visit(storage = memoryStorage()) {
   const game = new Game({ level: alley(), storage, seed: 5 }), input = new Input();
   const ui = { screen: 'menu', talk: null, show(name, info) { this.screen = name; this.talk = name === 'talk' ? info : null; } };
-  const story = new Story({ game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
+  const story = new Story({ random: () => .05, game, ui, hooks: { fade: fn => fn(), crowd() {}, bucket() {}, anchors() {}, levelUp() {}, end() {} } });
   const run = (seconds, each) => { for (let t = 0; t < seconds; t += 1 / 60) { each?.(); let n = Math.round(game.advanceClock(1 / 60) / STEP); while (n-- > 0) game.step(input); story.update(1 / 60); if (ui.screen === 'returning' && game.mode === 'play') story.returned(); } };
   return { game, input, ui, story, run, storage };
 }
@@ -140,7 +140,7 @@ test('texty venku umí písmo', () => {
 test('mapa ukáže jen to, co hrdina zná nebo na co mu někdo ukázal, a zapíše cíl', async () => {
   const { MapSheet } = await import('../ui/src/map.js'); const v = outside(); leave(v); const { wilds } = v.story, sheet = wilds.sheet();
   assert.deepEqual(sheet.places.filter(p => p.seen).map(p => p.id).sort(), ['mestecko', 'ohrada', 'plane']);
-  assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['les', 'skaly']);
+  assert.deepEqual(sheet.places.filter(p => !p.seen).map(p => p.id).sort(), ['bojiste', 'les', 'skaly']);
   assert.ok(sheet.paths.length >= 4);
   assert.deepEqual(wilds.sheet().known.sort(), ['mestecko', 'ohrada', 'plane'], 'podruhé už se pláně nekreslí znovu');
   const sent = [], map = new MapSheet((e, d) => sent.push([e, d]), { calm: true }); map.enter(sheet); map.update(.5);

@@ -277,6 +277,7 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - `view` hrdiny má navíc `weapon, power, hit, leapt, blink, ready`.
 - `reap { targets, strength }`: kosa zahákla soupeře a stahuje je k hrdinovi. Kdo zrovna útočí, ten se zapře a nestáhne ho to. Na `steadfast` nezáleží: má ho skoro každý skutečný soupeř.
 - `heroMods.against?.(enemy, m, a)` je násobek poškození podle cíle (například proti nestvůrám), `m` je pohyb a `a` útok.
+- Násobky a přídavky ze stromu vylepšení a darů (`run`, `dashLength`, `dashCooldown`, `attackSpeed`, `chargeSpeed`, `castSpeed`, `manaRegen`, `doubleCut`, `doubleHeavy`…) popisuje a skládá `game/bonuses.js`. Chybějící klíč nic nemění. Dvojitý sek je těleso `druhySek` a udeří jako `hero`; ohlásí se událostí `second.cut`.
 - Další nepovinné `heroMods` od výbavy: `breaks` (síla proti štítu a plátům), `stagger` (otřes těžkých úderů), `guardWear` (opotřebení krytu), `planted` (odhození hrdiny), `taken(attacker, m)` (násobek přijaté rány), `tick(dt)` (volá se každý krok).
 - Nepřítel může mít `burn { t, dps }` a `chill { t, rate }`; hoření zraňuje, chlad zpomaluje. Obojí hlásí událost `ore` (`kind: 'horeni' | 'chlad'`).
 - Nová zbraň: řádek ve `WEAPONS`, pohyby ve `WEAPON_MOVES`, pózy v `art/arms.js`, předloha v `art/weapons.js`, zvuky ve `STEEL` v `audio/src/bind.js`. Hlídá to `test/weapons.test.js`.
@@ -295,3 +296,15 @@ Nastavuje ho ten, kdo spravuje výstroj (`heroWeapon(run)` v `game/items/bag.js`
 - `e.tint` (`zar`, `led`, `hniloba`) přebarví běžné druhy v hlubších patrech, tabulka `TINTS` je v `art/foes.js`.
 - Tuhnutí s hloubkou je `hloubka` v `design/nestvury.json`, kde kdo žije říká `vyskyt` tamtéž.
 - Po pádu strážce přijde na sběrnici `strazce.padl { patro, dul, kind, x, y }`.
+
+## Kult Nedoznělých: schopnosti, které mění pravidla
+
+Data `core/data/cult.js`, háčky v `core/src/enemy.js` (`refuses`, `bend`, `recall`) a `player.js` (`seal`, `remembered`). Jsou obecné, může je dostat kdokoli:
+
+- `move.ledger { base, share, cap }`: během nápřahu rány nebolí a sčítají se, znamení pak nesou `base + share × dluh`. Bez dluhu zavrávorá. Události `ledger.pay`, `ledger.empty`.
+- `enemy.wards { kind, count, again, stun }`: nezranitelný, dokud stojí jeho svíce. Události `candles.lit`, `candles.out`.
+- `move.seal`: po zásahu hrdina na tolik vteřin zapomene jednu dovednost (`player.sealed { skill, t, of }`). Události `seal`, `seal.deny`, `seal.end`.
+- `enemy.returns { hp, after }`: po smrti se vrátí o chvíli zpět a způsob, kterým umřel (`lehke`, `tezke`, `kouzla`), ho pak bolí jen z 35 %. Události `enemy.rewind`, `enemy.return`.
+- `refuse { kind, why }`: rána, která nic neudělala. `bursts.kind` určuje kresbu dozvuku.
+
+Místo `nema` (Němá zvonice) a kult venku: `game/wilds/kult.js`, `zvonice.js`, čísla a texty `design/kult.json`. Postup je v `run.keep.kult { hlasy, potkal, osud }`, `vars`: `kult_porazen`, `kult_hlasu`, `kult_osud`.
