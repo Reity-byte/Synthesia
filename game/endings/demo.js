@@ -8,7 +8,7 @@ export const demo = wish => canvas => play(canvas, { storage: memoryStorage(), r
   story.begin('easy'); game.run.keep.wish = wish; game.setMode('play'); story.nextMorning('ohrada');
   const jump = n => {
     const { run } = game, d = dataOf(run), s = stateOf(run); story.dropActivity(); Object.assign(run.today.flags, { papir: true, propustka: 'zvon', vpusten: true }); run.today.minutes = n === 2 ? 1110 : 960;
-    Object.assign(s, { stav: STATE[n], kroky: Object.fromEntries((n === 3 ? d.kroky.slice(0, 2) : d.kroky).map(k => [k.id, run.today.day])), jak: undefined, pokusu: 0 }); run.today.level = Math.max(12, run.today.level); story.applyMods(); game.player.hp = game.player.maxHp;
+    Object.assign(s, { stav: STATE[n], kroky: Object.fromEntries((n === 3 ? d.kroky.slice(0, 2) : d.kroky).map(k => [k.id, run.today.day])), jak: undefined, pokusu: 0 }); run.today.level = Math.max(12, run.today.level ?? 1); story.applyMods(); game.player.hp = game.player.maxHp;
     if (n === 2 && wish === 'jilec') story.wilds.go('namesti', 330); else story.wilds.go(d.finale.place, d.finale.x - 150);
   };
   const wait = setInterval(() => { if (!story.inTown || ui.screen !== 'hud') return; clearInterval(wait); jump(1); }, 100);

@@ -46,7 +46,7 @@ function begin(w) {
   dress(e, { mods: game.heroMods, weapon: game.heroWeapon }); S.base = e.might; S.fight = true; S.last = ''; SHOW.favour = stateOf(w.run).prodano ? -.45 : -.25; sway(w, 0);
   SHOW.crowd = 'napeti'; story.hooks.crowd('napeti'); w.sound('world.gate.shut'); w.say('povest', text.akty[0], 2.6); game.save();
 }
-const over = () => { S.fight = false; };
+const over = () => { S.fight = S.held = false; }, CENTRE = { x: 480, y: 224, facing: 0, vx: 0, onGround: true };
 
 export const slava = {
   id: 'slava', wish: 'jilec', data,
@@ -63,7 +63,8 @@ export const slava = {
     const him = w.prop('povest'); if (him && !S.fight) him.facing = Math.sign(w.game.player.x - him.px) || him.facing;
     if (w.id === 'trh' && !him && doneCount(w.run) >= cisla.od && Math.abs(w.game.player.x - HIM) > 300) this.enter(w);
   },
-  tick() {
+  tick(w) {
+    if (S.held && w.id === 'namesti') w.game.gaze = CENTRE;      // po výhře obraz zůstane na kameni, i když kruh už nikoho nedrží
     SHOW.t += 1 / 60; SHOW.shown += (SHOW.favour - SHOW.shown) * .06; if (SHOW.mark) SHOW.write = Math.min(1, SHOW.write + 1 / 110);
     SHOW.curtain = Math.max(0, Math.min(1, SHOW.curtain + (SHOW.open ? -1 : 1) / 38)); if (!SHOW.open && SHOW.curtain >= 1) { SHOW.act = SHOW.next; SHOW.open = true; }
   },
@@ -86,8 +87,7 @@ export const slava = {
     return true;
   },
   won(w, who) {
-    if (w.id !== 'namesti' || !String(who).startsWith('povest')) return false; const { story, game } = w; over(); SHOW.favour = 1; SHOW.crowd = 'jasot'; story.hooks.crowd('jasot'); crowdWave(SHOW.waves, game.player.x, SHOW.t, 1); story.settling = true;
-    game.player.focus = { x: 480, y: 224, facing: 0, vx: 0, onGround: true };      // obraz zůstane na kameni, i když kruh už nikoho nedrží
+    if (w.id !== 'namesti' || !String(who).startsWith('povest')) return false; const { story, game } = w; over(); S.held = true; SHOW.favour = 1; SHOW.crowd = 'jasot'; story.hooks.crowd('jasot'); crowdWave(SHOW.waves, game.player.x, SHOW.t, 1); story.settling = true;
     story.later(1.7, () => {
       story.settling = false; if (w.id !== 'namesti') return; story.hold(); const at = game.enemies.find(e => e.id === who); game.enemies = game.enemies.filter(e => e.id !== who); game.actors = [game.player, ...game.enemies];
       const x = Math.max(RING[0] + 24, Math.min(RING[1] - 24, at?.x ?? FOE)); w.add({ id: 'povest', kind: 'povest', x, facing: Math.sign(game.player.x - x) || -1, anim: 'stagger' }); SHOW.crowd = 'klid'; story.hooks.crowd('klid'); w.talk('konec.slava.vyhra');
