@@ -164,7 +164,7 @@ export function start(canvas, how = {}) {
   let rolled = 0, padPolling = false, pointer = null, mouse = null;
   const act = action => {
     if (overlay.ending) { if (action === 'confirm' && overlay.ready) { overlay.clear(); story.nextMorning('ohrada'); } return; }
-    if (action === 'back' && ui.screen === 'hud' && !overlay.busy && story.activity?.back?.()) return;     // Esc nejdřív zavře to, co je rozložené
+    if (action === 'back' && ui.screen === 'hud' && !overlay.busy && story.activity?.back?.()) return;     // Esc nejdřív zavře to, co je rozložené. V místnosti, po které se chodí, otevře nabídku: ven vedou dveře
     if (ui.screen !== 'hud' || action === 'back') ui.action(action, state);
   };
   // Zachytává se dřív než v jádru: klávesa patří tomu, co bylo na obrazovce při stisku.

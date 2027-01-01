@@ -37,7 +37,6 @@ export class Home extends Place {
 
   // --- ovládání ---
   press(name, down) { if (down && name === 'interact' && this.ready) this.spot?.use(); }
-  back() { if (this.ready) this.leave(); return true; }
 
   tick(dt) {
     const { hero, going } = this, want = going ? going.step === 'jde' ? Math.sign(ROOM.door - 20 - hero.x) : going.step === 'vchazi' ? 1 : 0 : this.ready ? (this.held.has('right') ? 1 : 0) - (this.held.has('left') ? 1 : 0) : 0;

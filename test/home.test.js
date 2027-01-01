@@ -69,3 +69,8 @@ test('texty se vejdou, mají všechna písmena a rozhovory nekončí ve slepé u
   const deep = q => typeof q === 'string' ? all.push(q) : Object.values(q).forEach(deep); [data.hlasky, data.napisy, data.hacky, data.stav, data.ukol].forEach(deep); assert.ok(measure(data.ukol[0]) <= 172);
   for (const t of all) for (const ch of t.replace(/\{\w+\}/g, '')) if (ch.trim() && ch !== '?') assert.notDeepEqual(textPixels(ch), textPixels('?'), `${t}: ${ch}`);
 });
+
+test('Esc v domě nikoho nevyhodí: nezabere ho pokoj, takže otevře nabídku, a ven vedou dveře', () => {
+  const v = atHome(), room = v.story.activity; assert.ok(!room.back?.()); v.run(.5); assert.equal(v.story.activity, room);
+  room.hero.x = ROOM.exit; assert.ok(room.spot); room.spot.use(); v.run(.3); assert.equal(v.story.activity, null);
+});

@@ -107,7 +107,8 @@ export class Hall extends Place {
   get busy() { return Boolean(this.event); }
   skip() { if (this.note) this.note.left = Math.min(this.note.left, .2); }
   point(x, y, click) { return Boolean(this.desk?.point(x, y, click)); }
-  back() { if (!this.free) return false; if (this.desk) { if (!this.desk.back()) { this.desk = null; this.said = null; this.sound('ui.back'); } return true; } this.leave(); return true; }
+  /** Esc složí, co leží na stole. Jinak otevře nabídku jako na ulici, ven se chodí dveřmi. */
+  back() { if (!this.free || !this.desk) return false; if (!this.desk.back()) { this.desk = null; this.said = null; this.sound('ui.back'); } return true; }
   sitDown(Kind = Desk) { if (!this.g) { this.sound('ui.deny'); return this.say('vydra', H.bez_cechu, 3); } this.said = this.note = null; this.held.clear(); this.desk = new Kind(this); this.sound('ui.page'); }
   buy(id) { const { cena } = GEAR[id]; if (!buyGear(this.run, id)) { this.sound('ui.deny'); return this.say('vydra', H.nema, 2.8); } this.paid(-cena); this.sound('ui.seal'); this.say('vydra', H.koupeno, 2.8); this.save(); for (let i = 0; i < 26; i++) this.add(HALL.gear[id] - this.cam + this.rnd(-22, 22), id === 'prapor' || id === 'zvonek' ? 110 : G - 30 + this.rnd(-20, 20), this.rnd(-30, 30), this.rnd(-50, 0), i & 1 ? B4 : C.B3, .8, 120); }
   get spot() {
