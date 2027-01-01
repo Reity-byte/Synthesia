@@ -6,6 +6,7 @@ import { soldiers } from './soldiers.js';
 import './rivals.js';
 import { ARENA } from './arena.js';
 import { drawPovest } from './povest.js';
+import { drawBrus } from './brus.js';
 import { C } from './palette.js';
 import { Pix } from './pix.js';
 import { ik, foot, blend, TAU, mix, drawKvicala, drawVrana } from './rig.js';
@@ -320,7 +321,7 @@ function sojkaWear(p, X, Y, q, t) { // špičatá kapuce s modrým pírkem a dlo
 const JAY = new Map([[A1, W2], [P3, W3], [P4, W4]]);
 const dyed = map => v => { const d = drawVranaFight(v), b = d.buf.d; for (let i = 0; i < b.length; i++) b[i] = map.get(b[i]) ?? b[i]; return d; }, drawSojka = dyed(JAY);
 
-const DRAW = { ...soldiers(drawJira, drawVranaFight, drawRytir), ...ARENA, povest: drawPovest, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
+const DRAW = { ...soldiers(drawJira, drawVranaFight, drawRytir), ...ARENA, povest: drawPovest, brus: drawBrus, ...TEACHERS, ...MONSTERS, ...BANDITS, vorar: drawVorar, jiskra: drawJiskra, rytir: drawRytir, stitNaZemi: drawDroppedShield, klin: drawJira, sojka: drawSojka, soudek: drawJira, mnisek: drawJira, udice: dyed(DYE.udice), lasicka: dyed(DYE.lasicka), cechy_rafa: drawJira, cechy_radim: drawJira, cechy_vesna: dyed(DYE.cechy_vesna), cechy_kalina: dyed(DYE.cechy_kalina), cechy_livie: dyed(DYE.cechy_livie), jira: drawJira, brawler: drawJira, vrana: drawVranaFight, zvon: drawZvon, dura: drawDura, cvrcek: drawCvrcek, dummy: drawStarosta, starosta: drawStarosta,
   kvicala: v => { drawKvicala(kb0, v.t, v.look || -1); return { buf: kb0, ox: 18, oy: 31 }; },
   vranaKul: v => { drawVrana(vb0, v.t, v.look || 1, false); return { buf: vb0, ox: 20, oy: 26 }; } };
 const FALLS_OWN_WAY = new Set(['zvon', 'sliz', 'slizek', 'sliz_jantar', 'rudozrout', 'hejkal', 'mura', 'kostlivec', 'netopyr', 'mimik', 'pavouk', 'golem', 'obr', 'bedlak', 'baba', 'krtek', 'san', 'kralovna', 'plamen']);

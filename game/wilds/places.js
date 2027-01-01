@@ -85,6 +85,7 @@ export const PLACES = {
 // Co se kde najde a jak je tam nebezpečno. Čte to mapa a cechovní výpravy.
 const DANGER = { plane: 1, les: 2, hvozd: 3, kruh: 3, nema: 6, skaly: 2, stola: 3, doupe: 4 };
 CITY.trh.exits.push({ id: 'jeviste', to: 'namesti', x: 2290, hidden: true });     // cestu na jeviště otevírá finále (game/endings/slava.js)
+CITY.kovarny.exits.push({ id: 'vyhen', to: 'vyhen', x: 606, hidden: true });     // starou výheň otevírá finále Díla (game/endings/dilo.js)
 for (const p of Object.values(PLACES)) Object.assign(p, { nebezpeci: DANGER[p.id], nalezy: [...new Set([...(data.rudy[p.id] ?? []).map(k => data.zily[k].ruda), ...(data.zeme[p.id] ?? []).map(k => data.stromy[k].drevo), ...(data.mista[p.id] ?? []).flatMap(([k]) => data.zver[k].korist.map(([id]) => id))])] });
 
 /** Branka v městské zdi, kterou se chodí ven. */
